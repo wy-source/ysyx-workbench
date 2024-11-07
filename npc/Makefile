@@ -39,15 +39,13 @@ $(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 all: default
 	@echo "Write this Makefile by your self."
 
+# +trace is needed to gengerate waveforms for gtkwave
 sim: $(BIN)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@echo "-- VERILATE ----------------"
 	@$^
 
 	@echo "-- RUN ---------------------"
-	@rm -rf logs
-	@mkdir -p logs
-	obj_dir/Vtop +trace
 
 clean:
 	rm -rf $(BUILD_DIR)

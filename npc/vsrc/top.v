@@ -11,6 +11,7 @@ wire [2:0] func;
 wire [11:0] imm;
 wire [6:0] opcode;
 wire [31:0] rs1, rs2, rd;
+wire wen;
 
 idu my_idu(
     .inst(inst),
@@ -40,7 +41,8 @@ exu my_exu(
    .opcode(opcode),
    .func(func),
    .addr_rd(addr_rd),
-   .rd(rd)
+   .rd(rd),
+   .wen(wen)
 );
 
 endmodule

@@ -29,7 +29,9 @@ int main(int argc, char *argv[]) {
   init_monitor(argc, argv);
 #endif
 
+#ifdef CONFIG_EXPR_TEST
   unit_test_expr();
+#endif
   /* Start engine. */
   engine_start();
 

@@ -166,6 +166,11 @@ config WATCHPOINT
   help
     Enable watchpointers for NEMU which is disabled by default
 
+config EXPR_TEST
+  bool "Enable expr unit test for NEMU"
+  default n
+  help
+    Enable expr unit test for NEMU which is disabled by default
 
 choice
   prompt "Reference design"

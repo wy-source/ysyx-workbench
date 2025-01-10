@@ -166,7 +166,7 @@ static int cmd_x(char *args) {
   if (arg == NULL) {
     /* no argument given */
     Log("Needs 2 args, e.g. x 10 0x80000000\n");
-    return -1;
+    return 0;
   }
   len = atoi(arg);
 
@@ -174,7 +174,7 @@ static int cmd_x(char *args) {
   if (arg == NULL) {
     /* no argument given */
     Log("Needs 2 args, e.g. x 10 0x80000000\n");
-    return -1;
+    return 0;
   }
   //addr = strtol(arg, NULL, 0);
   addr = expr(arg, &status);

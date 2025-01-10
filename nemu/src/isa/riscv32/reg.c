@@ -26,8 +26,12 @@ const char *regs[] = {
 void isa_reg_display() {
   int i;
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %s value 0x%x\n", regs[i], gpr(i));
+    printf("reg %-4s value 0x%08x\t", regs[i], gpr(i));
+    if (i % 4 == 0)
+      printf("\n");
   }
+
+  printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {
@@ -40,6 +44,12 @@ word_t isa_reg_str2val(const char *s, bool *success) {
     *success = true;
     return gpr(0);
   }
+
+  if (!strcmp(s, "pc")) {
+    *success = true;
+    return cpu.pc;
+  }
+
 
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
    if (!strcmp(regs[i], s)) {

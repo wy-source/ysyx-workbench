@@ -4,22 +4,26 @@ module exu(
     input [31:0] rs2,
     input [6:0] opcode,
     input [2:0] func,
-    output [4:0] addr_rd,
-    output [31:0] rd
+    output reg [4:0] addr_rd,
+    output reg [31:0] rd,
+    output reg wen
 );
 
 wire [31:0] sext_imm;
 
 assign sext_imm = {{20{imm[11]}}, imm};
 
+always @(*) begin
 if (opcode == 7'b0010011) begin
-    if (func == 3'b000) begin
-       assign rd = rs1 + sext_imm;
-    end else begin
-       assign rd = 32'b0;
-    end
+    if (func == 3'b000)
+       rd = rs1 + sext_imm;
+    else
+       rd = 32'b0;
+    wen = 1'b1;
 end else begin
-    assign rd = 32'b0;
+    rd = 32'b0;
+    wen = 1'b0;
+end
 end
 
 endmodule

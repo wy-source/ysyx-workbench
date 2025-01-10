@@ -327,6 +327,7 @@ word_t expr(char *e, bool *success) {
   return res;
 }
 
+#ifdef CONFIG_EXPR_TEST
 int unit_test_expr_once (const char *input)
 {
   int expected_value;
@@ -386,3 +387,4 @@ void unit_test_expr(void)
 
   fclose(file);
 }
+#endif

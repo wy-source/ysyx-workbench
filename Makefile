@@ -1,4 +1,4 @@
-STUID = ysyx_22040000
+STUID = ysyx_24110012
 STUNAME = 王源
 
 # DO NOT modify the following code!!!

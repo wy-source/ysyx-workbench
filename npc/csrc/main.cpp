@@ -10,8 +10,15 @@
 // use x0 to test as it is always 0 which make it
 // easy for testing
 static const uint32_t mem[4096] = {
+  0x00100293,    // addi x5, x0, 8
+  0x00200293,    // addi x5, x0, 8
+  0x00300293,    // addi x5, x0, 8
+  0x00400293,    // addi x5, x0, 8
   0x00500293,    // addi x5, x0, 5
+  0x00600293,    // addi x5, x0, 8
+  0x00700293,    // addi x5, x0, 8
   0x00800293,    // addi x5, x0, 8
+  0x00900293,    // addi x5, x0, 8
   0x00100073,  // ebreak (used as nemu_trap)
 };
 

@@ -1,6 +1,8 @@
 module top(
     input [31:0] inst,
-    input clk
+    input clk,
+    input reset,
+    output reg [31:0] pc
 );
 
 wire [6:0] opcode;
@@ -21,6 +23,12 @@ idu my_idu(
     .addr_rd(addr_rd),
     .func(func),
     .imm(imm)
+);
+
+ifu my_ifu(
+    .clk(clk),
+    .pc(pc),
+    .reset(reset)
 );
 
 RegisterFile #(5, 32) regfile(

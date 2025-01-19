@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
     Vtop* top = new Vtop{contextp};
     VerilatedVcdC* tfp = new VerilatedVcdC;
     top->trace(tfp, 99);
-    tfp->open("obj_dir/riscv.vcd");
+    tfp->open("build/obj_dir/riscv.vcd");
 
     // initial clock and reset
     top->clk = 0;
@@ -67,9 +67,9 @@ int main(int argc, char** argv) {
 
         contextp->timeInc(1);
         //printf("time %lu\n", contextp->time());
-	if (contextp->time() >= 1000) {
-		break;
-	}
+        if (contextp->time() >= 1000) {
+            break;
+        }
     }
 
     tfp->close();

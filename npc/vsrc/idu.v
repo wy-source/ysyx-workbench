@@ -8,11 +8,26 @@ module idu(
     output reg [11:0] imm
 );
 
+import "DPI-C" function void ebreak_catch();
+
 assign opcode = inst[6:0];
 
 always @(*) begin
-// I type
-// I type didn't use rs2 but we provide it a value to avoid build warnings
+
+if (inst == 32'h00100073) begin
+// catch ebreak
+    ebreak_catch();
+end else begin
+    // 默认值，防止综合工具生成锁存器
+    addr_rs1 = 5'b0;
+    addr_rs2 = 5'b0;
+    addr_rd  = 5'b0;
+    func     = 3'b0;
+    imm      = 12'b0;
+end
+
+// I type didn't use rs2 but we provide it
+// to avoid build warnings
 if (opcode == 7'b0010011) begin
     addr_rs1 = inst[19:15];
     addr_rs2 = 5'b0;
@@ -28,5 +43,4 @@ end else begin
     imm      = 12'b0;
 end 
 end
-
 endmodule

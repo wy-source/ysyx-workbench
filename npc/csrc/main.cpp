@@ -1,6 +1,7 @@
 #include "Vtop.h"
 #include "verilated.h"
 #include "verilated_vcd_c.h"
+#include "dpi_functions.h"
 #include <iostream>
 
 // no rst/clk for top module, so
@@ -66,9 +67,9 @@ int main(int argc, char** argv) {
 
         contextp->timeInc(1);
         //printf("time %lu\n", contextp->time());
-		if (contextp->time() >= 1000) {
-	      break;
-		}
+	if (contextp->time() >= 1000) {
+		break;
+	}
     }
 
     tfp->close();

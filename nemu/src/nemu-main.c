@@ -19,6 +19,7 @@ void init_monitor(int, char *[]);
 void am_init_monitor();
 void engine_start();
 int is_exit_status_bad();
+void unit_test_expr(void);
 
 int main(int argc, char *argv[]) {
   /* Initialize the monitor. */
@@ -28,6 +29,7 @@ int main(int argc, char *argv[]) {
   init_monitor(argc, argv);
 #endif
 
+  unit_test_expr();
   /* Start engine. */
   engine_start();
 

@@ -104,6 +104,18 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
+#define log_mtrace(addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_mem; \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      if (! type) fprintf(log_fp_mem, "read mem 0x%x len %d\n", addr, len); \
+      else fprintf(log_fp_mem, "write mem 0x%x len %d\n", addr, len); \
+      fflush(log_fp_mem); \
+    } \
+  } while (0) \
+)
+
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \

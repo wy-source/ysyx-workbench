@@ -19,6 +19,7 @@ extern uint64_t g_nr_guest_inst;
 
 #ifndef CONFIG_TARGET_AM
 FILE *log_fp = NULL;
+FILE *log_fp_mem = NULL;
 
 struct inst_ringbuf iringbuf;
 
@@ -32,6 +33,15 @@ void init_log(const char *log_file) {
   iringbuf.head = 0;
   iringbuf.tail = 0;
   Log("Log is written to %s", log_file ? log_file : "stdout");
+}
+
+void init_log_m(const char *log_file) {
+  if (log_file != NULL) {
+    FILE *fp = fopen(log_file, "w");
+    Assert(fp, "Can not open '%s'", log_file);
+    log_fp_mem = fp;
+  }
+  Log("Mem Log is written to %s", log_file? log_file : "stdout");
 }
 
 bool log_enable() {

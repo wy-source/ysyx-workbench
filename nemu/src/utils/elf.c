@@ -4,7 +4,7 @@
 #include <elf.h>
 
 typedef struct {
-    Elf64_Sym *symtab;   // symbol table
+    Elf32_Sym *symtab;   // symbol table
     char *strtab;        // string table
     int num_symbols;     // size of symbol tables
 } ElfSymbols;
@@ -19,7 +19,7 @@ void load_elf_symbols(const char *elf_file) {
     }
 
     // read elf header
-    Elf64_Ehdr ehdr;
+    Elf32_Ehdr ehdr = {0};
     if (read(fd, &ehdr, sizeof(ehdr)) != sizeof(ehdr)) {
         perror("read ELF header");
         close(fd);
@@ -27,10 +27,10 @@ void load_elf_symbols(const char *elf_file) {
     }
 
     // read section headers
-    Elf64_Shdr shdr;
+    Elf32_Shdr shdr = {0};
     lseek(fd, ehdr.e_shoff, SEEK_SET);
 
-    Elf64_Shdr symtab = {0}, strtab = {0};
+    Elf32_Shdr symtab = {0}, strtab = {0};
     int found_symtab = 0, found_strtab = 0;
     for (int i = 0; i < ehdr.e_shnum; i++) {
         if (read(fd, &shdr, sizeof(shdr)) != sizeof(shdr)) {
@@ -67,7 +67,7 @@ void load_elf_symbols(const char *elf_file) {
     }
 
     // read `.symtab`
-    Elf64_Sym *symtab_data = malloc(symtab.sh_size);
+    Elf32_Sym *symtab_data = malloc(symtab.sh_size);
     lseek(fd, symtab.sh_offset, SEEK_SET);
     if(read(fd, symtab_data, symtab.sh_size) != symtab.sh_size) {
         perror("read symtab");
@@ -81,7 +81,7 @@ void load_elf_symbols(const char *elf_file) {
     symbol_cache = malloc(sizeof(ElfSymbols));
     symbol_cache->symtab = symtab_data;
     symbol_cache->strtab = strtab_data;
-    symbol_cache->num_symbols = symtab.sh_size / sizeof(Elf64_Sym);
+    symbol_cache->num_symbols = symtab.sh_size / sizeof(Elf32_Sym);
 }
 
 const char* find_symbol_by_address(vaddr_t address) {
@@ -89,10 +89,10 @@ const char* find_symbol_by_address(vaddr_t address) {
     unsigned long best_addr = 0;
 
     for (int i = 0; i < symbol_cache->num_symbols; i++) {
-        Elf64_Sym *sym = &symbol_cache->symtab[i];
+        Elf32_Sym *sym = &symbol_cache->symtab[i];
         
         // the address is always bigger than start address of the function
-        if (ELF64_ST_TYPE(sym->st_info) == STT_FUNC) {
+        if (ELF32_ST_TYPE(sym->st_info) == STT_FUNC) {
             if (sym->st_value <= address && sym->st_value > best_addr) {
                 best_addr = sym->st_value;
                 best_match = symbol_cache->strtab + sym->st_name;

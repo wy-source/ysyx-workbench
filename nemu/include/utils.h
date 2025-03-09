@@ -116,6 +116,17 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
+#define log_ftrace(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_func; \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      fprintf(log_fp_func, __VA_ARGS__); \
+      fflush(log_fp_func); \
+    } \
+  } while (0) \
+)
+
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \

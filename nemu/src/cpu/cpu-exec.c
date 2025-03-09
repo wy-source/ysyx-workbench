@@ -25,6 +25,8 @@
  */
 #define MAX_INST_TO_PRINT 10
 
+#define OPTMASK 0x7f
+
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
@@ -32,15 +34,28 @@ static bool g_print_step = false;
 
 void device_update();
 bool check_watchpointers(void);
+char* find_symbol_by_address(vaddr_t address);
 
-static find_symbol_by_address()
-{
+static void decode_jal_jalr_func(Decode *_this) {
+    vaddr_t addr;
+    char *sym_name;
+    uint32_t i = _this->isa.inst.val;
+    uint32_t opcode = i & OPTMASK;
 
-}
+    addr = _this->dnpc;
+    sym_name = find_symbol_by_address(addr);
 
-static void parse_func(Decode *_this)
-{
+    /* JAL */
+    if (opcode == 0x6f) {
+        sprintf(_this->ftracebuf, "%x call %s@%x\n",
+          _this->pc, sym_name, addr);
+    }
 
+    /* JALR */
+    if (opcode == 0x67) {
+        sprintf(_this->ftracebuf, "%x ret %s@%x\n",
+          _this->pc, sym_name, addr);
+    }
 }
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
@@ -51,8 +66,8 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
   }
 #endif
 #ifdef CONFIG_FTRACE
-  parse_func(_this);
-  log_func(_this->ftracebuf);
+  decode_jal_jalr_func(_this);
+  log_ftrace("%s\n", _this->ftracebuf);
 #endif
   if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
   IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));

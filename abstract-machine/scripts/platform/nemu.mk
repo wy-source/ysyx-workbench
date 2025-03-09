@@ -13,6 +13,7 @@ LDFLAGS   += -T $(AM_HOME)/scripts/linker.ld \
 LDFLAGS   += --gc-sections -e _start
 NEMUFLAGS += -l $(shell dirname $(IMAGE).elf)/nemu-log.txt
 NEMUFLAGS += -m $(shell dirname $(IMAGE).elf)/nemu-log-mem.txt
+NEMUFLAGS += -f $(shell dirname $(IMAGE).elf)/nemu-log-func.txt
 NEMUFLAGS += -e $(IMAGE).elf
 
 # batch mode for nemu

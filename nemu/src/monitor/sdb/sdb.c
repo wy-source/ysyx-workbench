@@ -97,17 +97,17 @@ static int cmd_help(char *args) {
   if (arg == NULL) {
     /* no argument given */
     for (i = 0; i < NR_CMD; i ++) {
-      Log("%s - %s\n", cmd_table[i].name, cmd_table[i].description);
+      printf("%s - %s\n", cmd_table[i].name, cmd_table[i].description);
     }
   }
   else {
     for (i = 0; i < NR_CMD; i ++) {
       if (strcmp(arg, cmd_table[i].name) == 0) {
-        Log("%s - %s\n", cmd_table[i].name, cmd_table[i].description);
+        printf("%s - %s\n", cmd_table[i].name, cmd_table[i].description);
         return 0;
       }
     }
-    Log("Unknown command '%s'\n", arg);
+    Log("Unknown command '%s'", arg);
   }
   return 0;
 }
@@ -135,7 +135,7 @@ static int cmd_info(char *args) {
 
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 1 more arg, e.g. r or w\n");
+    Log("Needs 1 more arg, e.g. r or w");
     return -1;
   }
 
@@ -165,7 +165,7 @@ static int cmd_x(char *args) {
   arg = strtok(NULL, " ");
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 2 args, e.g. x 10 0x80000000\n");
+    Log("Needs 2 args, e.g. x 10 0x80000000");
     return 0;
   }
   len = atoi(arg);
@@ -173,20 +173,20 @@ static int cmd_x(char *args) {
   arg = strtok(NULL, " ");
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 2 args, e.g. x 10 0x80000000\n");
+    Log("Needs 2 args, e.g. x 10 0x80000000");
     return 0;
   }
   //addr = strtol(arg, NULL, 0);
   addr = expr(arg, &status);
   if(!status)
-    Log("Expression calculate failure\n");
+    Log("Expression calculate failure");
 
   if (addr < 0x80000000) {
-    Log("Incorrect addr 0x%x and len 0x%x\n", addr, len);
+    Log("Incorrect addr 0x%x and len 0x%x", addr, len);
     return -1;
   }
  
-  Log("memory dump: start addr 0x%x, len 0x%x\n",
+  Log("memory dump: start addr 0x%x, len 0x%x",
           (addr), len);
 
   byte = (unsigned char *)guest_to_host(addr);
@@ -209,13 +209,13 @@ static int cmd_p(char *args) {
 
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 1 arg as an expression, e.g. 5 + 3 * 2\n");
+    Log("Needs 1 arg as an expression, e.g. 5 + 3 * 2");
     return -1;
   }
 
   res = expr(arg, &status);
   if(!status)
-    Log("Expression calculate failure\n");
+    Log("Expression calculate failure");
   printf("Result of expression: 0x%x\n", res);
  
   return 0;
@@ -227,14 +227,14 @@ static int cmd_w(char *args) {
 
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 1 arg as an expression, e.g. *0x80000000\n");
+    Log("Needs 1 arg as an expression, e.g. *0x80000000");
     return 0;
   }
 
   WP *wp = new_wp();
 
   if (!wp)
-    Log("Failed to create wp\n");
+    Log("Failed to create wp");
 
   fill_wp(wp, arg);
 
@@ -249,7 +249,7 @@ static int cmd_d(char *args) {
 
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 1 arg as an arg, e.g. 1\n");
+    Log("Needs 1 arg as an arg, e.g. 1");
     return -1;
   }
   num = atoi(args);
@@ -297,7 +297,7 @@ void sdb_mainloop() {
       }
     }
 
-    if (i == NR_CMD) { Log("Unknown command '%s'\n", cmd); }
+    if (i == NR_CMD) { Log("Unknown command '%s'", cmd); }
   }
 }
 

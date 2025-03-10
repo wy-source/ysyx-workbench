@@ -25,6 +25,8 @@
  */
 #define MAX_INST_TO_PRINT 10
 
+#define OPTMASK 0x7f
+
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
@@ -32,10 +34,40 @@ static bool g_print_step = false;
 
 void device_update();
 bool check_watchpointers(void);
+char* find_symbol_by_address(vaddr_t address);
+
+static void decode_jal_jalr_func(Decode *_this) {
+    vaddr_t addr;
+    char *sym_name;
+    uint32_t i = _this->isa.inst.val;
+    uint32_t opcode = i & OPTMASK;
+
+    addr = _this->dnpc;
+    sym_name = find_symbol_by_address(addr);
+
+    /* JAL */
+    if (opcode == 0x6f) {
+        sprintf(_this->ftracebuf, "%x call %s@%x\n",
+          _this->pc, sym_name, addr);
+    }
+
+    /* JALR */
+    if (opcode == 0x67) {
+        sprintf(_this->ftracebuf, "%x ret %s@%x\n",
+          _this->pc, sym_name, addr);
+    }
+}
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) { log_write("%s\n", _this->logbuf); }
+  if (ITRACE_COND) {
+    log_write("%s\n", _this->logbuf);
+    log_wr_iringbuf("%s\n", _this->logbuf);
+  }
+#endif
+#ifdef CONFIG_FTRACE
+  decode_jal_jalr_func(_this);
+  log_ftrace("%s\n", _this->ftracebuf);
 #endif
   if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
   IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
@@ -131,6 +163,7 @@ void cpu_exec(uint64_t n) {
            (nemu_state.halt_ret == 0 ? ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN) :
             ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
           nemu_state.halt_pc);
+      log_show_iringbuf();
       // fall through
     case NEMU_QUIT: statistic();
   }

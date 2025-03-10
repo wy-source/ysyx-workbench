@@ -67,6 +67,66 @@ uint64_t get_time();
   } while (0) \
 )
 
+#define RING_SIZE 16
+#define BUF_SIZE 256
+struct inst_ringbuf {
+  uint32_t head;
+  uint32_t tail;
+  char ringbuf[RING_SIZE][BUF_SIZE];
+};
+extern struct inst_ringbuf iringbuf;
+
+#define log_wr_iringbuf(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      snprintf(iringbuf.ringbuf[iringbuf.tail], BUF_SIZE, __VA_ARGS__); \
+      iringbuf.tail = (iringbuf.tail + 1) % RING_SIZE; \
+    } \
+  } while (0) \
+)
+
+#define log_show_iringbuf(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    uint32_t index = 0; \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      while (index != RING_SIZE - 1) { \
+        if (index == iringbuf.tail - 1) { \
+          printf("--> "); \
+        } else { \
+          printf("    "); \
+        } \
+        printf("%s\n", iringbuf.ringbuf[index]); \
+        index++; \
+      } \
+    } \
+  } while (0) \
+)
+
+#define log_mtrace(addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_mem; \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      if (! type) fprintf(log_fp_mem, "read mem 0x%x len %d\n", addr, len); \
+      else fprintf(log_fp_mem, "write mem 0x%x len %d\n", addr, len); \
+      fflush(log_fp_mem); \
+    } \
+  } while (0) \
+)
+
+#define log_ftrace(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_func; \
+    extern bool log_enable(); \
+    if (log_enable()) { \
+      fprintf(log_fp_func, __VA_ARGS__); \
+      fflush(log_fp_func); \
+    } \
+  } while (0) \
+)
+
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \

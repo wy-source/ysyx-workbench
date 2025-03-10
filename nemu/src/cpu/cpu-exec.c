@@ -26,6 +26,7 @@
 #define MAX_INST_TO_PRINT 10
 
 #define OPTMASK 0x7f
+#define RDMASK 0x1f
 
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
@@ -41,6 +42,7 @@ static bool decode_jal_jalr_func(Decode *_this) {
     char *sym_name;
     uint32_t i = _this->isa.inst.val;
     uint32_t opcode = i & OPTMASK;
+    uint32_t rd = (i >> 7) & RDMASK;
 
     addr = _this->dnpc;
     sym_name = find_symbol_by_address(addr);
@@ -54,9 +56,14 @@ static bool decode_jal_jalr_func(Decode *_this) {
 
     /* JALR */
     if (opcode == 0x67) {
+      if (rd) {
+        sprintf(_this->ftracebuf, "%x call %s@%x\n",
+                _this->pc, sym_name, addr);
+      } else {
         sprintf(_this->ftracebuf, "%x ret %s@%x\n",
-          _this->pc, sym_name, addr);
-        return true;
+                _this->pc, sym_name, addr);
+      }
+      return true;
     }
     return false;
 }

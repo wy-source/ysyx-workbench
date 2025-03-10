@@ -36,7 +36,7 @@ void device_update();
 bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
 
-static void decode_jal_jalr_func(Decode *_this) {
+static bool decode_jal_jalr_func(Decode *_this) {
     vaddr_t addr;
     char *sym_name;
     uint32_t i = _this->isa.inst.val;
@@ -49,13 +49,16 @@ static void decode_jal_jalr_func(Decode *_this) {
     if (opcode == 0x6f) {
         sprintf(_this->ftracebuf, "%x call %s@%x\n",
           _this->pc, sym_name, addr);
+        return true;
     }
 
     /* JALR */
     if (opcode == 0x67) {
         sprintf(_this->ftracebuf, "%x ret %s@%x\n",
           _this->pc, sym_name, addr);
+        return true;
     }
+    return false;
 }
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
@@ -66,8 +69,7 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
   }
 #endif
 #ifdef CONFIG_FTRACE
-  decode_jal_jalr_func(_this);
-  log_ftrace("%s\n", _this->ftracebuf);
+  if (decode_jal_jalr_func(_this)) log_ftrace("%s\n", _this->ftracebuf);
 #endif
   if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
   IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));

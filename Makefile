@@ -41,4 +41,9 @@ endef
 _default:
 	@echo "Please run 'make' under subprojects."
 
+verify:
+	$(MAKE) -C nemu clean
+	$(MAKE) -C nemu
+	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32-nemu ALL=fib run
+
 .PHONY: .git_commit .clean_index _default

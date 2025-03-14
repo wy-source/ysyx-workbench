@@ -52,8 +52,7 @@ static bool decode_jal_jalr_func(Decode *_this) {
 
     /* JAL */
     if (opcode == 0x6f) {
-        level++;
-        spaces = level * INDENT_SIZE;
+        spaces = (level++) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
           _this->pc, spaces, "", sym_name, addr);
         return true;
@@ -62,13 +61,11 @@ static bool decode_jal_jalr_func(Decode *_this) {
     /* JALR */
     if (opcode == 0x67) {
       if (rd) {
-        level++;
-        spaces = level * INDENT_SIZE;
+        spaces = (level++) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
                 _this->pc, spaces, "", sym_name, addr);
       } else {
-        level--;
-        spaces = level * INDENT_SIZE;
+        spaces = (--level) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s ret %s@%x\n",
                 _this->pc, spaces, "", sym_name, addr);
       }

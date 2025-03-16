@@ -39,7 +39,7 @@ bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
 
 static bool decode_jal_jalr_func(Decode *_this) {
-    vaddr_t addr;
+    vaddr_t call_addr, ret_addr;
     char *sym_name;
     uint32_t i = _this->isa.inst.val;
     uint32_t opcode = i & OPTMASK;
@@ -47,14 +47,15 @@ static bool decode_jal_jalr_func(Decode *_this) {
     static uint32_t level = 0;
     uint32_t spaces = 0;
 
-    addr = _this->dnpc;
-    sym_name = find_symbol_by_address(addr);
+    call_addr = _this->dnpc;
+    ret_addr = _this->pc;
+    sym_name = find_symbol_by_address(call_addr);
 
     /* JAL */
     if (opcode == 0x6f) {
         spaces = (level++) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
-          _this->pc, spaces, "", sym_name, addr);
+          _this->pc, spaces, "", sym_name, call_addr);
         return true;
     }
 
@@ -63,11 +64,12 @@ static bool decode_jal_jalr_func(Decode *_this) {
       if (rd) {
         spaces = (level++) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
-                _this->pc, spaces, "", sym_name, addr);
+                _this->pc, spaces, "", sym_name, call_addr);
       } else {
+        sym_name = find_symbol_by_address(ret_addr);
         spaces = (--level) * INDENT_SIZE;
         sprintf(_this->ftracebuf, "%x %*s ret %s@%x\n",
-                _this->pc, spaces, "", sym_name, addr);
+                _this->pc, spaces, "", sym_name, ret_addr);
       }
       return true;
     }

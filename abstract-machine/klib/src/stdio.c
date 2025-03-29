@@ -5,37 +5,33 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
-char *itoa(int value, char *str, int base) {
-    if (base < 2 || base > 36) {  // restrict
-        *str = '\0';
-        return str;
+void itoa(int value, char *buffer, int base) {
+    char temp[32];
+    int i = 0, is_negative = 0;
+
+    if (value == 0) {
+        buffer[i++] = '0';
+        buffer[i] = '\0';
+        return;
     }
 
-    char *ptr = str, *ptr1 = str, tmp_char;
-    int tmp_value;
-
-    // negative
     if (value < 0 && base == 10) {
+        is_negative = 1;
         value = -value;
-        *ptr++ = '-';
     }
 
-    // transfer
-    do {
-        tmp_value = value;
+    while (value) {
+        int digit = value % base;
+        temp[i++] = (digit < 10) ? (digit + '0') : (digit - 10 + 'a');
         value /= base;
-        *ptr++ = "0123456789abcdefghijklmnopqrstuvwxyz"[tmp_value % base];
-    } while (value);
-
-    *ptr-- = '\0';  // tail
-
-    // reverse
-    while (ptr1 < ptr) {
-        tmp_char = *ptr;
-        *ptr-- = *ptr1;
-        *ptr1++ = tmp_char;
     }
-    return str;
+
+    if (is_negative) temp[i++] = '-';
+
+    // 反转字符串
+    int j = 0;
+    while (i--) buffer[j++] = temp[i];
+    buffer[j] = '\0';
 }
 
 int printf(const char *fmt, ...) {

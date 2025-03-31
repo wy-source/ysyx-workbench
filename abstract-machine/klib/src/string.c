@@ -5,7 +5,25 @@
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
 size_t strlen(const char *s) {
-  panic("Not implemented");
+   const char *start = s;
+
+    // 逐字节检查，直到 `s` 按 `uintptr_t` 对齐
+    while ((uintptr_t)s % sizeof(uintptr_t) && *s) s++;
+
+    // 按 `uintptr_t` 大块读取，加速
+    const uintptr_t *word_ptr = (const uintptr_t *)s;
+    while (1) {
+        uintptr_t word = *word_ptr++;
+        if ((word - 0x0101010101010101ULL) & ~word & 0x8080808080808080ULL) {
+            break;  // 发现 `\0`
+        }
+    }
+
+    // 继续逐字节检查
+    s = (const char *)(word_ptr - 1);
+    while (*s) s++;
+
+    return s - start;
 }
 
 char *strcpy(char *dst, const char *src) {
@@ -63,7 +81,22 @@ void *memmove(void *dst, const void *src, size_t n) {
 }
 
 void *memcpy(void *out, const void *in, size_t n) {
-  panic("Not implemented");
+    uintptr_t *dest = (uintptr_t *)out;
+    const uintptr_t *src = (const uintptr_t *)in;
+
+    while (n >= sizeof(uintptr_t)) {  // 以 `uintptr_t` 为单位拷贝
+        *dest++ = *src++;
+        n -= sizeof(uintptr_t);
+    }
+
+    // 处理剩余的字节
+    unsigned char *d = (unsigned char *)dest;
+    const unsigned char *s = (const unsigned char *)src;
+    while (n--) {
+        *d++ = *s++;
+    }
+
+    return out;
 }
 
 int memcmp(const void *s1, const void *s2, size_t n) {

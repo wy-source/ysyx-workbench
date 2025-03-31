@@ -27,6 +27,7 @@
 
 #define OPTMASK 0x7f
 #define RDMASK 0x1f
+#define INDENT_SIZE 2
 
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
@@ -38,30 +39,43 @@ bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
 
 static bool decode_jal_jalr_func(Decode *_this) {
-    vaddr_t addr;
+    vaddr_t call_addr, ret_addr;
     char *sym_name;
     uint32_t i = _this->isa.inst.val;
     uint32_t opcode = i & OPTMASK;
     uint32_t rd = (i >> 7) & RDMASK;
+    static uint32_t level = 0;
+    uint32_t spaces = 0;
 
-    addr = _this->dnpc;
-    sym_name = find_symbol_by_address(addr);
+    call_addr = _this->dnpc;
+    ret_addr = _this->pc;
+    sym_name = find_symbol_by_address(call_addr);
 
     /* JAL */
     if (opcode == 0x6f) {
-        sprintf(_this->ftracebuf, "%x call %s@%x\n",
-          _this->pc, sym_name, addr);
+      if (rd) {
+        spaces = (level++) * INDENT_SIZE;
+        sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
+          _this->pc, spaces, "", sym_name, call_addr);
+      } else {
+        spaces = (level) * INDENT_SIZE;
+        sprintf(_this->ftracebuf, "%x %*s J %s@%x\n",
+          _this->pc, spaces, "", sym_name, call_addr);
+      }
         return true;
     }
 
     /* JALR */
     if (opcode == 0x67) {
       if (rd) {
-        sprintf(_this->ftracebuf, "%x call %s@%x\n",
-                _this->pc, sym_name, addr);
+        spaces = (level++) * INDENT_SIZE;
+        sprintf(_this->ftracebuf, "%x %*s call %s@%x\n",
+                _this->pc, spaces, "", sym_name, call_addr);
       } else {
-        sprintf(_this->ftracebuf, "%x ret %s@%x\n",
-                _this->pc, sym_name, addr);
+        sym_name = find_symbol_by_address(ret_addr);
+        spaces = (--level) * INDENT_SIZE;
+        sprintf(_this->ftracebuf, "%x %*s ret %s@%x\n",
+                _this->pc, spaces, "", sym_name, ret_addr);
       }
       return true;
     }
@@ -72,11 +86,11 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
   if (ITRACE_COND) {
     log_write("%s\n", _this->logbuf);
-    log_wr_iringbuf("%s\n", _this->logbuf);
+    log_wr_iringbuf("%s", _this->logbuf);
   }
 #endif
 #ifdef CONFIG_FTRACE
-  if (decode_jal_jalr_func(_this)) log_ftrace("%s\n", _this->ftracebuf);
+  if (decode_jal_jalr_func(_this)) log_ftrace("%s", _this->ftracebuf);
 #endif
   if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
   IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));

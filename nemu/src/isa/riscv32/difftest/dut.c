@@ -18,7 +18,26 @@
 #include "../local-include/reg.h"
 
 bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
-  return false;
+// Debug purpose
+#if 0
+  int i;
+  for (i = 0; i < sizeof(ref_r->gpr)/sizeof(ref_r->gpr[0]); i++) {
+    printf("reg %d value 0x%08x\t", i, ref_r->gpr[i]);
+    if (i % 4 == 0)
+      printf("\n");
+  }
+
+  printf("reg %-4s value 0x%08x\n", "pc", ref_r->pc);
+#endif
+  int i;
+  bool same = true;
+  for (i = 0; i < sizeof(ref_r->gpr)/sizeof(ref_r->gpr[0]); i++) {
+    if (ref_r->gpr[i] != gpr(i)) {
+      printf("different regs found at index %d\n", i);
+      same = false;
+    }
+  }
+  return same;
 }
 
 void isa_difftest_attach() {

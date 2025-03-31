@@ -44,9 +44,14 @@ all: default
 sim: $(BIN)
 	$(call git_commit, "sim RTL") # DO NOT REMOVE THIS LINE!!!
 	@echo "-- VERILATE ----------------"
-	@$^ +trace
+	@$^ $(IMG) +trace
 
 	@echo "-- RUN ---------------------"
+
+debug: $(BIN)
+	@echo "-- VERILATE ----------------"
+	@cgdb -s $^ --args $(IMG) +trace
+
 
 clean:
 	rm -rf $(BUILD_DIR)

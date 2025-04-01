@@ -28,7 +28,7 @@ CSRCS += $(SRC_AUTO_BIND)
 # rules for verilator
 INCFLAGS = $(addprefix -I, $(INC_PATH))
 CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
-CXXFLAGS += -g
+CXXFLAGS += -g -O0
 
 #$(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 $(BIN): $(VSRCS) $(CSRCS)
@@ -51,8 +51,8 @@ sim: $(BIN)
 
 debug: $(BIN)
 	@echo "-- VERILATE ----------------"
-	@cgdb -s $^ --args $(IMG) +trace
-
+	cgdb --args $^ $(IMG) +trace
+	@echo "-- VERILATE debug done------"
 
 clean:
 	rm -rf $(BUILD_DIR)

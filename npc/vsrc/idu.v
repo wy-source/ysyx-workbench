@@ -1,46 +1,46 @@
 module idu(
     input [31:0] inst,
-    output [6:0] opcode,
+    input [1:0] imm_type,
+    output reg [6:0] opcode,
     output reg [4:0] addr_rs1,
     output reg [4:0] addr_rs2,
     output reg [4:0] addr_rd,
-    output reg [2:0] func,
-    output reg [11:0] imm
+    output reg [2:0] func3,
+    output reg [6:0] func7,
+    output reg [31:0] imm
 );
 
 import "DPI-C" function void ebreak_catch();
 
-assign opcode = inst[6:0];
-
 always @(*) begin
-
-if (inst == 32'h00100073) begin
-// catch ebreak
-    ebreak_catch();
-end else begin
+    opcode   = inst[6:0];
+    addr_rs1 = inst[19:15];   // rs1 寄存器索引
+    addr_rs2 = inst[24:20];   // rs2 寄存器索引（仅 R/S/B 类型指令使用）
+    addr_rd  = inst[11:7];    // 目标寄存器索引（R/I/U/J 指令使用）
+    func3    = inst[14:12];   // func3 for R/I/S/B
+    func7    = inst[31:25];   // func7 for I type
     // 默认值，防止综合工具生成锁存器
-    addr_rs1 = 5'b0;
-    addr_rs2 = 5'b0;
-    addr_rd  = 5'b0;
-    func     = 3'b0;
-    imm      = 12'b0;
+    imm      = 32'b0;
 end
 
-// I type didn't use rs2 but we provide it
-// to avoid build warnings
-if (opcode == 7'b0010011) begin
-    addr_rs1 = inst[19:15];
-    addr_rs2 = 5'b0;
-    addr_rd = inst[11:7];
-    func = inst[14:12];
-    imm = inst[31:20];
-end else begin
-    // 默认值，防止综合工具生成锁存器
-    addr_rs1 = 5'b0;
-    addr_rs2 = 5'b0;
-    addr_rd  = 5'b0;
-    func     = 3'b0;
-    imm      = 12'b0;
-end 
+// 处理 ebreak 指令
+always @(*) begin
+    if (inst == 32'h00100073) begin
+        // 捕获 ebreak
+        ebreak_catch();
+    end
+    // 其他情况由第一个 always 块处理
 end
+
+// 立即数扩展
+always @(*) begin
+    case (imm_type)
+        2'b00: imm = {{20{inst[31]}}, inst[31:20]};  // I-Type（addi, lw, jalr）
+        2'b01: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
+        2'b10: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
+        2'b11: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc） & J-Type（jal）
+        default: imm = 32'b0;
+    endcase
+end
+
 endmodule

@@ -39,7 +39,7 @@ always @(*) begin
         3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
         3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
         3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）
-        3'b100: imm = {{12{inst[20]}}, inst[10:1], inst[11], inst[19:12], 1'b0};  // J-Type（jal）
+        3'b100: imm = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};  // J-Type（jal）
         default: imm = 32'b0;
     endcase
 end

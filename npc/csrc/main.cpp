@@ -86,6 +86,7 @@ int main(int argc, char** argv) {
     top->clk = 0;
     top->reset = 1;
     top->inst = 0;
+    top->pc = BASE;
 
     // reset the system
     for (int i = 0; i < 2; ++i) {

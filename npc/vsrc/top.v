@@ -12,7 +12,7 @@ wire [4:0] addr_rd;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
-wire [1:0] imm_type;
+wire [2:0] imm_type;
 wire [6:0] opcode;
 wire [31:0] rs1, rs2, rd, npc;
 wire jump, branch, reg_write, mem_read, mem_write, alu_src;

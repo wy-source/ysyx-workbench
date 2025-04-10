@@ -1,6 +1,6 @@
 module idu(
     input [31:0] inst,
-    input [1:0] imm_type,
+    input [2:0] imm_type,
     output reg [6:0] opcode,
     output reg [4:0] addr_rs1,
     output reg [4:0] addr_rs2,
@@ -35,10 +35,11 @@ end
 // 立即数扩展
 always @(*) begin
     case (imm_type)
-        2'b00: imm = {{20{inst[31]}}, inst[31:20]};  // I-Type（addi, lw, jalr）
-        2'b01: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
-        2'b10: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
-        2'b11: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc） & J-Type（jal）
+        3'b000: imm = {{20{inst[31]}}, inst[31:20]};  // I-Type（addi, lw, jalr）
+        3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
+        3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
+        3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）
+        3'b100: imm = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};  // J-Type（jal）
         default: imm = 32'b0;
     endcase
 end

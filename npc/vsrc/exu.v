@@ -26,8 +26,8 @@ wire [31:0] add_rlt;
 //assign add_src2 = (opcode == 7'b0010011 || opcode == 7'b1100111) ? imm : rs2;
 
 adder my_adder (
-    .a((opcode == 7'b0010111)? pc:rs1),
-    .b((opcode == 7'b0010111)? imm:rs2),
+    .a((opcode == 7'b0010111 || opcode == 7'b1101111)? pc:rs1),
+    .b((opcode == 7'b0010111 || opcode == 7'b1101111)? imm:rs2),
     .sum(add_rlt)
 );
 

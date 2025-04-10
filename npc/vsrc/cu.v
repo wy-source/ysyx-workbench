@@ -6,7 +6,7 @@ module cu (
     output reg       mem_read,   // 是否读取内存
     output reg       branch,    // 是否是分支指令
     output reg       jump,      // 是否是 JAL/JALR 跳转
-    output reg [1:0] imm_type    // 立即数类型: 00=I, 01=S, 10=B, 11=U/J
+    output reg [2:0] imm_type    // 立即数类型: 00=I, 01=S, 10=B, 11=U/J
 );
 
     always @(*) begin
@@ -18,7 +18,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 0;
-                imm_type  = 2'b00; // 无立即数
+                imm_type  = 3'b000; // 无立即数
             end
             7'b0010011, 7'b0000011, 7'b1100111: begin // I-Type (addi, lw, jalr)
                 reg_write = 1;
@@ -27,7 +27,7 @@ module cu (
                 mem_read  = (opcode == 7'b0000011); // lw 需要读取内存
                 branch   = 0;
                 jump     = (opcode == 7'b1100111); // jalr
-                imm_type  = 2'b00; // I-Type 立即数
+                imm_type  = 3'b000; // I-Type 立即数
             end
             7'b0100011: begin // S-Type (sw)
                 reg_write = 0;
@@ -36,7 +36,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 0;
-                imm_type  = 2'b01; // S-Type 立即数
+                imm_type  = 3'b001; // S-Type 立即数
             end
             7'b1100011: begin // B-Type (beq, bne)
                 reg_write = 0;
@@ -45,7 +45,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 1;
                 jump     = 0;
-                imm_type  = 2'b10; // B-Type 立即数
+                imm_type  = 3'b010; // B-Type 立即数
             end
             7'b0110111, 7'b0010111: begin // U-Type (lui, auipc)
                 reg_write = 1;
@@ -54,7 +54,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 0;
-                imm_type  = 2'b11; // U-Type 立即数
+                imm_type  = 3'b011; // U-Type 立即数
             end
             7'b1101111: begin // J-Type (jal)
                 reg_write = 1;
@@ -63,7 +63,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 1;
-                imm_type  = 2'b11; // J-Type 立即数
+                imm_type  = 3'b100; // J-Type 立即数
             end
             default: begin // 无效指令
                 reg_write = 0;
@@ -72,7 +72,7 @@ module cu (
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 0;
-                imm_type  = 2'b00;
+                imm_type  = 3'b000;
             end
         endcase
     end

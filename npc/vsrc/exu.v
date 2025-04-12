@@ -1,7 +1,7 @@
 module adder (
-    input  wire [31:0] a,    // 操作数1
-    input  wire [31:0] b,    // 操作数2
-    output wire [31:0] sum   // 结果
+    input  wire [31:0] a,    // operator 1
+    input  wire [31:0] b,    // operator 2
+    output wire [31:0] sum   // result
 );
     assign sum = a + b;
 endmodule
@@ -21,9 +21,6 @@ module exu(
 wire [31:0] add_rlt;
 //reg [31:0] add_src1;
 //reg [31:0] add_src2;
-
-// 判断 add 的第二个输入是立即数还是 rs2
-//assign add_src2 = (opcode == 7'b0010011 || opcode == 7'b1100111) ? imm : rs2;
 
 adder my_adder (
     .a((opcode == 7'b0010111 || opcode == 7'b1101111)? pc:rs1),

@@ -6,15 +6,13 @@ module top(
 );
 
 wire [6:0] opcode;
-wire [4:0] addr_rs1;
-wire [4:0] addr_rs2;
-wire [4:0] addr_rd;
+wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] imm_type;
 wire [6:0] opcode;
-wire [31:0] rs1, rs2, rd, npc;
+wire [31:0] rs1, rs2, reg_x, rd, npc;
 wire jump, branch, reg_write, mem_read, mem_write, alu_src;
 
 ifu my_ifu(
@@ -33,8 +31,10 @@ RegisterFile #(5, 32) regfile(
     .wen(reg_write),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
+    .raddr_x(addr_reg_x),
     .rdata1(rs1),
-    .rdata2(rs2)
+    .rdata2(rs2),
+    .rdata_x(reg_x)
 );
 
 cu my_cu(
@@ -53,9 +53,11 @@ cu my_cu(
 idu my_idu(
     .inst(inst),
     .imm_type(imm_type),
+    .rdata_x(reg_x),
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
+    .addr_x(addr_reg_x),
     .addr_rd(addr_rd),
     .func3(func3),
     .func7(func7),

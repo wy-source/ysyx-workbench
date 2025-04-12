@@ -16,8 +16,8 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input [ADDR_WIDTH-1:0] waddr,
   input [DATA_WIDTH-1:0] wdata,
   input wen,
-  input [ADDR_WIDTH-1:0] raddr1, raddr2,
-  output [DATA_WIDTH-1:0] rdata1, rdata2
+  input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
+  output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x
 );
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
   // write
@@ -27,4 +27,5 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // read
   assign rdata1 = (raddr1 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr1];
   assign rdata2 = (raddr2 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr2];
+  assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
 endmodule

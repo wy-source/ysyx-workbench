@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-void ebreak_catch();
+void ebreak_catch(int rdata_x);
 
 #ifdef __cplusplus
 }

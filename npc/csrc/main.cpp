@@ -13,25 +13,13 @@
 
 void init_monitor(int, char *[]);
 
-#define BASE 0x80000000
-
-uint32_t pmem_read(int pc)
-{
-    int index = (pc - BASE) / 4;
-
-    if (index < 0 || index >= sizeof(mem) / sizeof(mem[0])) {
-        std::cerr << "Error: pc out of range" << std::endl;
-        return mem[0];
-    }
-    return mem[index];
-}
-
 int main(int argc, char** argv) {
 
     init_monitor(argc, argv);
-    //parse_args(argc, argv);
-    //load_img();
+
     init_verilator_env(); 
+
+    engine_start();
 
     VerilatedContext* contextp = new VerilatedContext;
     contextp->commandArgs(argc, argv);

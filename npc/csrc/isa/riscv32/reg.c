@@ -23,15 +23,16 @@ const char *regs[] = {
   "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
 };
 
+extern "C" int get_rf_value(int index);
+
 void isa_reg_display() {
-  int i;
+  int i, value;
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %-4s value 0x%08x\t", regs[i], gpr(i));
+    printf("reg %-4s value 0x%08x\t", regs[i], get_rf_value(i));
     if (i % 4 == 0)
       printf("\n");
   }
-
-  printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
+  //printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {

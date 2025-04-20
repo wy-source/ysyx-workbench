@@ -17,57 +17,7 @@ int main(int argc, char** argv) {
 
     init_monitor(argc, argv);
 
-    init_verilator_env(); 
-
     engine_start();
 
-    VerilatedContext* contextp = new VerilatedContext;
-    contextp->commandArgs(argc, argv);
-    contextp->traceEverOn(true);
-
-    Vtop* top = new Vtop{contextp};
-    VerilatedVcdC* tfp = new VerilatedVcdC;
-    top->trace(tfp, 99);
-    tfp->open("build/obj_dir/riscv.vcd");
-
-    // initial clock and reset
-    top->clk = 0;
-    top->reset = 1;
-    top->inst = 0;
-    top->pc = BASE;
-
-    // reset the system
-    for (int i = 0; i < 2; ++i) {
-        top->clk = !top->clk;
-        top->eval();
-        tfp->dump(contextp->time());
-        contextp->timeInc(1);
-    }
-
-    // reset done
-    top->reset = 0;
-
-    while (!contextp->gotFinish()) {
-
-        // read new pc mem
-        top->inst = pmem_read(top->pc);
-
-        // update circuit
-        top->clk = !top->clk;
-        top->eval();
-        tfp->dump(contextp->time());
-
-        contextp->timeInc(1);
-        //printf("time %lu\n", contextp->time());
-        if (contextp->time() >= 1000) {
-            break;
-        }
-    }
-
-    tfp->close();
-
-    delete tfp;
-    delete top;
-    delete contextp;
     return 0;
 }

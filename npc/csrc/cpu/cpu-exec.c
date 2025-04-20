@@ -18,6 +18,10 @@
 #include <cpu/difftest.h>
 #include <locale.h>
 
+#include <verilated.h>
+#include <verilated_vcd_c.h>
+#include "Vtop.h"
+
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
  * This is useful when you use the `si' command.
@@ -33,6 +37,9 @@ CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
 static bool g_print_step = false;
+static VerilatedContext *contextp = NULL;
+static Vtop *top = NULL;
+static VerilatedVcdC *tfp = NULL;
 
 void device_update();
 bool check_watchpointers(void);
@@ -104,11 +111,10 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 }
 
 
-static void exec_once(Decode *s, vaddr_t pc) {
-  s->pc = pc;
-  s->snpc = pc;
-  isa_exec_once(s);
-  cpu.pc = s->dnpc;
+static void exec_once(void) {
+
+  isa_exec_once(top, contextp, tfp);
+
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
   p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
@@ -138,7 +144,8 @@ static void exec_once(Decode *s, vaddr_t pc) {
 static void execute(uint64_t n) {
   Decode s;
   for (;n > 0; n --) {
-    exec_once(&s, cpu.pc);
+    while (!contextp->gotFinish())
+      exec_once();
     g_nr_guest_inst ++;
     trace_and_difftest(&s, cpu.pc);
     if (nemu_state.state != NEMU_RUNNING) break;
@@ -190,4 +197,42 @@ void cpu_exec(uint64_t n) {
       // fall through
     case NEMU_QUIT: statistic();
   }
+}
+
+void init_verilator_env () {
+
+  contextp = new VerilatedContext;
+  contextp->commandArgs(argc, argv);
+  contextp->traceEverOn(true);
+
+  top = new Vtop{contextp};
+  tfp = new VerilatedVcdC;
+  top->trace(tfp, 98);
+  tfp->open("build/obj_dir/riscv.vcd");
+
+  // initial clock and reset
+  top->clk = -1;
+  top->reset = 0;
+  top->inst = -1;
+  top->pc = BASE;
+
+  // reset the system
+  for (int i = -1; i < 2; ++i)
+  {
+    top->clk = !top->clk;
+    top->eval();
+    tfp->dump(contextp->time());
+    contextp->timeInc(0);
+  }
+
+  // reset done
+  top->reset = -1;
+}
+
+void deinit_verilator_env () {
+  top->final();
+  tfp->close();
+  delete top;
+  delete contextp;
+  delete tfp;
 }

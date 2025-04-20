@@ -69,6 +69,9 @@ void init_monitor(int argc, char *argv[]) {
   /* Initialize memory. */
   init_mem();
 
+  /* Init verilator env */
+  init_verilator_env();
+
   /* Perform ISA dependent initialization. */
   init_isa();
 

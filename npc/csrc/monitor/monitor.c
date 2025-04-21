@@ -1,5 +1,6 @@
 #include <getopt.h>
 
+static char *log_file = NULL;
 static uint32_t mem[4096] = {0};
 static char *img_file = NULL;
 

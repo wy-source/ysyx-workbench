@@ -146,6 +146,8 @@ static void execute(uint64_t n) {
   for (;n > 0; n --) {
     while (!contextp->gotFinish())
       exec_once();
+    if (contextp->time() >= 1000)
+      return;
     g_nr_guest_inst ++;
     trace_and_difftest(&s, cpu.pc);
     if (nemu_state.state != NEMU_RUNNING) break;

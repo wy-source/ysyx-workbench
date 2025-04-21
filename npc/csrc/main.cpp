@@ -13,6 +13,8 @@
 
 void init_monitor(int, char *[]);
 
+void engine_start();
+
 int main(int argc, char** argv) {
 
     init_monitor(argc, argv);

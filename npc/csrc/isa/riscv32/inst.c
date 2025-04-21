@@ -13,11 +13,6 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "local-include/reg.h"
-#include <cpu/cpu.h>
-#include <cpu/ifetch.h>
-#include <cpu/decode.h>
-
 #include <verilated.h>
 #include <verilated_vcd_c.h>
 #include "Vtop.h"
@@ -33,6 +28,5 @@ int isa_exec_once(Vtop *top, VerilatedContext* contextp, VerilatedVcdC *tfp) {
 
   contextp->timeInc(1);
   // printf("time %lu\n", contextp->time());
-  if (contextp->time() >= 1000)
-    return;
+
 }

@@ -13,5 +13,5 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-INC_PATH += $(NPC_HOME)/src/isa/$(GUEST_ISA)/include
-DIRS-y += src/isa/$(GUEST_ISA)
+INC_PATH += $(NPC_HOME)/csrc/isa/$(GUEST_ISA)/include
+DIRS-y += csrc/isa/$(GUEST_ISA)

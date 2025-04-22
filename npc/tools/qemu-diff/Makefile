@@ -17,7 +17,7 @@ NAME  = $(GUEST_ISA)-qemu
 SRCS  = $(shell find src/ -name "*.c")
 
 SHARE = 1
-CFLAGS += -DNEMU_HOME=\"$(NEMU_HOME)\" -DCONFIG_ISA_$(GUEST_ISA)
-INC_PATH += $(NEMU_HOME)/include
+CFLAGS += -DNPC_HOME=\"$(NPC_HOME)\" -DCONFIG_ISA_$(GUEST_ISA)
+INC_PATH += $(NPC_HOME)/include
 
-include $(NEMU_HOME)/scripts/build.mk
+include $(NPC_HOME)/scripts/build.mk

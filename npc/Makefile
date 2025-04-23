@@ -31,6 +31,9 @@ NAME    = $(GUEST_ISA)-npc-$(ENGINE)
 
 # Include all filelist.mk to merge file lists
 FILELIST_MK = $(shell find -L ./csrc -name "filelist.mk")
+# Include filelist.mk for RTL code
+FILELIST_MK += $(shell find -L ./vsrc -name "filelist.mk")
+
 include $(FILELIST_MK)
 
 # Filter out directories and files in blacklist to obtain the final set of source files

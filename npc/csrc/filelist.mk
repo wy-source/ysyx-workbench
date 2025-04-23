@@ -13,7 +13,7 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
-#CXXSRC += csrc/main.cpp
+CPPSRC += csrc/main.cpp
 DIRS-y += csrc/cpu csrc/monitor csrc/utils
 DIRS-$(CONFIG_MODE_SYSTEM) += csrc/memory
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += csrc/monitor/sdb

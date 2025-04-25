@@ -31,17 +31,17 @@ override ARGS += $(ARGS_DIFF)
 
 # Command to execute NPC
 IMG ?=
-NEMU_EXEC := $(BINARY) $(ARGS) $(IMG)
+NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
 
 run-env: $(BINARY) $(DIFF_REF_SO)
 
 run: run-env
 	$(call git_commit, "run NPC")
-	$(NEMU_EXEC)
+	$(NPC_EXEC)
 
 gdb: run-env
 	$(call git_commit, "gdb NPC")
-	cgdb -s $(BINARY) --args $(NEMU_EXEC)
+	cgdb -s $(BINARY) --args $(NPC_EXEC)
 
 clean-tools = $(dir $(shell find ./tools -maxdepth 2 -mindepth 2 -name "Makefile"))
 $(clean-tools):

@@ -30,7 +30,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
 
   // DPI-C function to access rf
-  import "DPI-C" function void get_rf_value(input int index);
+  export "DPI-C" function get_rf_value;
 
   // Task to provide rf value to C++
   function int get_rf_value(input int index);

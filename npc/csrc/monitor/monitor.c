@@ -1,9 +1,19 @@
 #include <getopt.h>
 #include <common.h>
+#include <isa.h>
 
 static char *log_file = NULL;
 static uint32_t mem[4096] = {0};
 static char *img_file = NULL;
+static int difftest_port = 1234;
+static char *diff_so_file = NULL;
+
+void init_rand();
+void init_log(const char *log_file);
+void init_mem();
+void init_sdb();
+void init_difftest(char *ref_so_file, long img_size, int port);
+void init_verilator_env();
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN), ANSI_FMT("OFF", ANSI_FG_RED)));
@@ -80,6 +90,8 @@ void init_monitor(int argc, char *argv[]) {
   /* Load the image to memory. This will overwrite the built-in image. */
   long img_size = load_img();
 
+  /* Initialize differential testing. */
+  init_difftest(diff_so_file, img_size, difftest_port);
 
   /* Initialize the simple debugger. */
   init_sdb();

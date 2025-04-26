@@ -59,7 +59,7 @@ void deinit_verilator_env () {
   delete tfp;
 }
 
-int isa_exec_once(void) {
+int isa_exec_once(Decode *s) {
   // read new pc mem
   top->inst = pmem_read(top->pc);
 

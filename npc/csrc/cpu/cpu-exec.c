@@ -37,6 +37,8 @@ void device_update();
 bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
 
+#ifdef CONFIG_ITRACE_COND
+#ifdef CONFIG_FTRACE
 static bool decode_jal_jalr_func(Decode *_this) {
     vaddr_t call_addr, ret_addr;
     char *sym_name;
@@ -80,6 +82,8 @@ static bool decode_jal_jalr_func(Decode *_this) {
     }
     return false;
 }
+#endif
+#endif
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
@@ -103,9 +107,9 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 }
 
 
-static void exec_once(void) {
+static void exec_once(Decode *s, vaddr_t pc) {
 
-  isa_exec_once();
+  isa_exec_once(s);
 
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
@@ -136,7 +140,7 @@ static void exec_once(void) {
 static void execute(uint64_t n) {
   Decode s;
   for (;n > 0; n --) {
-    exec_once();
+    exec_once(&s, cpu.pc);
     g_nr_guest_inst ++;
     trace_and_difftest(&s, cpu.pc);
     if (nemu_state.state != NEMU_RUNNING) break;

@@ -82,8 +82,8 @@ $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a: $(VSRCS)
 app: $(BINARY)
 
 # Link all files to generate the final binary
-$(BINARY):: $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS)
-	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS)
+$(BINARY):: $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(CXX_OBJS) $(C_OBJS) 
+	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(CXX_OBJS) $(C_OBJS) 
 
 clean:
 	-rm -rf $(BUILD_DIR)

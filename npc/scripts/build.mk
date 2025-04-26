@@ -25,7 +25,7 @@ LD := $(CXX)
 VERILATOR_FLAGS = -MMD --cc --trace -O0 --x-initial fast --x-assign fast
 TOP_MODULE = top
 
-INCLUDES = $(addprefix -I, $(INC_PATH))
+INCLUDES = $(addprefix -I, $(INC_PATH)) -I/usr/local/share/verilator/include
 #CFLAGS  := -O2 -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 LDFLAGS := -O2 $(LDFLAGS)

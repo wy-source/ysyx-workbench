@@ -1,4 +1,5 @@
 #include <getopt.h>
+#include <common.h>
 
 static char *log_file = NULL;
 static uint32_t mem[4096] = {0};

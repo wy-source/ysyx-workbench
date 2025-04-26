@@ -1,13 +1,8 @@
-#include "dpi_functions.h"
-#include <iostream>
-#include <getopt.h>
-
 // no rst/clk for top module, so
 // remove rst and clk update here
 
 // use x0 to test as it is always 0 which make it
 // easy for testing
-
 void init_monitor(int, char *[]);
 
 void engine_start();

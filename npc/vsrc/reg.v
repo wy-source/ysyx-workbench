@@ -28,4 +28,16 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   assign rdata1 = (raddr1 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr1];
   assign rdata2 = (raddr2 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr2];
   assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
+
+  // DPI-C function to access rf
+  export "DPI-C" function get_rf_value;
+
+  // Task to provide rf value to C++
+  function int get_rf_value(input int index);
+    if (index >= 0 && index < 2**ADDR_WIDTH) begin
+      return rf[index];
+    end else begin
+      return 0; // Return 0 for invalid index
+    end
+  endfunction
 endmodule

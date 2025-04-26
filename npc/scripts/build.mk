@@ -70,6 +70,7 @@ $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a: $(VSRCS)
 	$(addprefix -CFLAGS , $(CXXFLAGS)) \
 	--Mdir $(OBJ_DIR) \
 	--top-module $(TOP_MODULE) $(VSRCS)
+	@make -C $(OBJ_DIR) -f V$(TOP_MODULE).mk
 
 # Depencies
 -include $(OBJS:.o=.d)

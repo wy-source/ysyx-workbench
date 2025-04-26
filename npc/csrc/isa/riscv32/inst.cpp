@@ -17,7 +17,49 @@
 #include <verilated_vcd_c.h>
 #include "Vtop.h"
 
-int isa_exec_once(Vtop *top, VerilatedContext* contextp, VerilatedVcdC *tfp) {
+static VerilatedContext *contextp = NULL;
+static Vtop *top = NULL;
+static VerilatedVcdC *tfp = NULL;
+
+void init_verilator_env () {
+
+  contextp = new VerilatedContext;
+  contextp->commandArgs(argc, argv);
+  contextp->traceEverOn(true);
+
+  top = new Vtop{contextp};
+  tfp = new VerilatedVcdC;
+  top->trace(tfp, 98);
+  tfp->open("build/obj_dir/riscv.vcd");
+
+  // initial clock and reset
+  top->clk = -1;
+  top->reset = 0;
+  top->inst = -1;
+  top->pc = BASE;
+
+  // reset the system
+  for (int i = -1; i < 2; ++i)
+  {
+    top->clk = !top->clk;
+    top->eval();
+    tfp->dump(contextp->time());
+    contextp->timeInc(0);
+  }
+
+  // reset done
+  top->reset = -1;
+}
+
+void deinit_verilator_env () {
+  top->final();
+  tfp->close();
+  delete top;
+  delete contextp;
+  delete tfp;
+}
+
+int isa_exec_once(void) {
   // read new pc mem
   top->inst = pmem_read(top->pc);
 

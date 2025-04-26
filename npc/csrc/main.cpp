@@ -1,6 +1,3 @@
-#include "Vtop.h"
-#include "verilated.h"
-#include "verilated_vcd_c.h"
 #include "dpi_functions.h"
 #include <iostream>
 #include <getopt.h>

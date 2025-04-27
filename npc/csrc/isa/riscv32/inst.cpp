@@ -21,7 +21,7 @@ static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
 static VerilatedVcdC *tfp = NULL;
 
-void init_verilator_env () {
+extern "C" void init_verilator_env () {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
@@ -51,7 +51,7 @@ void init_verilator_env () {
   top->reset = -1;
 }
 
-void deinit_verilator_env () {
+extern "C" void deinit_verilator_env () {
   top->final();
   tfp->close();
   delete top;
@@ -59,7 +59,7 @@ void deinit_verilator_env () {
   delete tfp;
 }
 
-int isa_exec_once(Decode *s) {
+extern "C" int isa_exec_once(Decode *s) {
   // read new pc mem
   top->inst = pmem_read(top->pc);
 

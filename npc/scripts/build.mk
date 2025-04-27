@@ -34,12 +34,12 @@ C_OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
 CPP_OBJS = $(CPPSRC:%.cpp=$(OBJ_DIR)/%.o)
 CXX_OBJS = $(CXXSRC:%.cc=$(OBJ_DIR)/%.o)
 
-$(info SRCS=$(SRCS))
-$(info CXXSRC=$(CXXSRC))
-$(info CPPSRC=$(CPPSRC))
-$(info C_OBJS=$(C_OBJS))
-$(info CPP_OBJS=$(CPP_OBJS))
-$(info OBJ_DIR=$(OBJ_DIR))
+#$(info SRCS=$(SRCS))
+#$(info CXXSRC=$(CXXSRC))
+#$(info CPPSRC=$(CPPSRC))
+#$(info C_OBJS=$(C_OBJS))
+#$(info CPP_OBJS=$(CPP_OBJS))
+#$(info OBJ_DIR=$(OBJ_DIR))
 
 # Compilation patterns
 $(OBJ_DIR)/%.o: %.c
@@ -83,7 +83,7 @@ app: $(BINARY)
 
 # Link all files to generate the final binary
 $(BINARY):: $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS)
-	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS)
+	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS) $(LIBS)
 
 clean:
 	-rm -rf $(BUILD_DIR)

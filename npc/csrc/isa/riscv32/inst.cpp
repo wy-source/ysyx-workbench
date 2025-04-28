@@ -16,12 +16,14 @@
 #include <verilated.h>
 #include <verilated_vcd_c.h>
 #include "Vtop.h"
+#include <cpu/decode.h>
+#include <memory/paddr.h>
 
 static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
 static VerilatedVcdC *tfp = NULL;
 
-extern "C" void init_verilator_env () {
+extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
@@ -36,7 +38,7 @@ extern "C" void init_verilator_env () {
   top->clk = -1;
   top->reset = 0;
   top->inst = -1;
-  top->pc = BASE;
+  top->pc = CONFIG_MBASE;
 
   // reset the system
   for (int i = -1; i < 2; ++i)
@@ -61,7 +63,7 @@ extern "C" void deinit_verilator_env () {
 
 extern "C" int isa_exec_once(Decode *s) {
   // read new pc mem
-  top->inst = pmem_read(top->pc);
+  top->inst = paddr_read(top->pc, 4);
 
   // update circuit
   top->clk = !top->clk;
@@ -70,5 +72,6 @@ extern "C" int isa_exec_once(Decode *s) {
 
   contextp->timeInc(1);
   // printf("time %lu\n", contextp->time());
+  return 1;
 
 }

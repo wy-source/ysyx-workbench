@@ -35,7 +35,16 @@ word_t isa_reg_str2val(const char *name, bool *success);
 
 // exec
 struct Decode;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int isa_exec_once(struct Decode *s);
+
+#ifdef __cplusplus
+}
+#endif
 
 // memory
 enum { MMU_DIRECT, MMU_TRANSLATE, MMU_FAIL };

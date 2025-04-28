@@ -25,9 +25,10 @@ LD := $(CXX)
 VERILATOR_FLAGS = -MMD --cc --trace -O0 --x-initial fast --x-assign fast
 TOP_MODULE = top
 
-INCLUDES = $(addprefix -I, $(INC_PATH)) -I/usr/local/share/verilator/include
-#CFLAGS  := -O2 -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
+INCLUDES = $(addprefix -I, $(INC_PATH)) -I/usr/local/share/verilator/include \
+		-I/usr/local/share/verilator/include/vltstd
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
+CXXFLAGS  := -O2 -g -MMD -Wall $(INCLUDES) $(CFLAGS)
 LDFLAGS := -O2 $(LDFLAGS)
 
 C_OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
@@ -35,11 +36,12 @@ CPP_OBJS = $(CPPSRC:%.cpp=$(OBJ_DIR)/%.o)
 CXX_OBJS = $(CXXSRC:%.cc=$(OBJ_DIR)/%.o)
 
 #$(info SRCS=$(SRCS))
-#$(info CXXSRC=$(CXXSRC))
+$(info CXXSRC=$(CXXSRC))
 #$(info CPPSRC=$(CPPSRC))
 #$(info C_OBJS=$(C_OBJS))
 #$(info CPP_OBJS=$(CPP_OBJS))
-#$(info OBJ_DIR=$(OBJ_DIR))
+$(info CXX_OBJS=$(CXX_OBJS))
+$(info OBJ_DIR=$(OBJ_DIR))
 
 # Compilation patterns
 $(OBJ_DIR)/%.o: %.c
@@ -51,13 +53,13 @@ $(OBJ_DIR)/%.o: %.c
 $(OBJ_DIR)/%.o: %.cc
 	@echo + CXX $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -I$(OBJ_DIR) -c -o $@ $<
+	@$(CXX) $(CXXFLAGS) -I$(OBJ_DIR) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 $(OBJ_DIR)/%.o: %.cpp
-	@echo + CXX $<
+	@echo + CPP $<
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) -I$(OBJ_DIR) -c -o $@ $<
+	@$(CXX) $(CXXFLAGS) -I$(OBJ_DIR) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
 INCFLAGS = $(addprefix -I, $(INC_PATH))
@@ -82,8 +84,8 @@ $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a: $(VSRCS)
 app: $(BINARY)
 
 # Link all files to generate the final binary
-$(BINARY):: $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS)
-	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(CPP_OBJS) $(C_OBJS) $(CXX_OBJS) $(LIBS)
+$(BINARY):: $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(C_OBJS) $(CPP_OBJS)  $(CXX_OBJS)
+	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(C_OBJS) $(CPP_OBJS) $(CXX_OBJS) $(LIBS)
 
 clean:
 	-rm -rf $(BUILD_DIR)

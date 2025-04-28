@@ -13,7 +13,7 @@ void init_log(const char *log_file);
 void init_mem();
 void init_sdb();
 void init_difftest(char *ref_so_file, long img_size, int port);
-void init_verilator_env();
+void init_verilator_env(int argc, char *argv[]);
 
 static void welcome() {
   Log("Trace: %s", MUXDEF(CONFIG_TRACE, ANSI_FMT("ON", ANSI_FG_GREEN), ANSI_FMT("OFF", ANSI_FG_RED)));
@@ -82,7 +82,7 @@ void init_monitor(int argc, char *argv[]) {
   init_mem();
 
   /* Init verilator env */
-  init_verilator_env();
+  init_verilator_env(argc, argv);
 
   /* Perform ISA dependent initialization. */
   init_isa();

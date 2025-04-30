@@ -40,6 +40,8 @@ struct Decode;
 extern "C" {
 #endif
 
+void init_verilator_env (int argc, char *argv[]);
+void deinit_verilator_env ();
 int isa_exec_once(struct Decode *s);
 
 #ifdef __cplusplus

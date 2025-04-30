@@ -18,36 +18,36 @@ BINARY = $(BUILD_DIR)/$(TOP_MODULE)
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace -O0 --x-initial fast --x-assign fast --output-split 1
+VERILATOR_FLAGS = -MMD --cc --trace -O0 --x-initial fast --x-assign fast
 
 INCLUDES = $(addprefix -I, $(INC_PATH))
-CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
+CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(LIBS) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS)
 LDFLAGS := -O0 $(LDFLAGS) $(LIBS)
 
 CPPSRC := $(abspath $(CPPSRC))
 CXXSRC := $(abspath $(CXXSRC))
-SRCS := $(abspath $(SRCS))
-VSRCS := $(abspath $(VSRCS))
+#SRCS := $(abspath $(SRCS))
+#VSRCS := $(abspath $(VSRCS))
 
-#C_OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
+C_OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
 #CPP_OBJS = $(CPPSRC:%.cpp=$(OBJ_DIR)/%.o)
 #CXX_OBJS = $(CXXSRC:%.cc=$(OBJ_DIR)/%.o)
 
-#$(info SRCS=$(SRCS))
+$(info SRCS=$(SRCS))
 #$(info CXXSRC=$(CXXSRC))
 #$(info CPPSRC=$(CPPSRC))
-#$(info C_OBJS=$(C_OBJS))
+$(info C_OBJS=$(C_OBJS))
 #$(info CPP_OBJS=$(CPP_OBJS))
 #$(info CXX_OBJS=$(CXX_OBJS))
 #$(info OBJ_DIR=$(OBJ_DIR))
 
 # Compilation patterns
-#$(OBJ_DIR)/%.o: %.c
-#	@echo + CC $<
-#	@mkdir -p $(dir $@)
-#	@$(CC) $(CFLAGS) -I$(OBJ_DIR) -c -o $@ $<
-#	$(call call_fixdep, $(@:.o=.d), $@)
+$(OBJ_DIR)/%.o: %.c
+	@echo + CC $<
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(OBJ_DIR) -c -o $@ $<
+	$(call call_fixdep, $(@:.o=.d), $@)
 #
 #$(OBJ_DIR)/%.o: %.cc
 #	@echo + CXX $<
@@ -85,18 +85,18 @@ app: $(BINARY)
 $(info includes = $(INCLUDES))
 
 # Link all files to generate the final binary
-$(BINARY):: $(SRCS) $(CPPSRC)  $(CXXSRC) $(VSRCS)
+$(BINARY):: $(C_OBJS)
 #	$(CXX) -o $(BINARY) $(OBJ_DIR)/V$(TOP_MODULE)__ALL.a $(C_OBJS) $(CPP_OBJS) $(CXX_OBJS) $(LIBS)
 	@ echo + VERILATOR working
 	@ mkdir -p $(dir $@)
 	$(VERILATOR) --build --exe $(VSRCS) \
-	$(addprefix -CFLAGS , $(CXXFLAGS)) \
-	$(addprefix -LDFLAGS , $(LDFLAGS)) \
 	-Mdir $(OBJ_DIR) \
 	$(VERILATOR_FLAGS) \
 	$(INCLUDES) \
 	--top-module $(TOP_MODULE) \
-	$(SRCS) $(CPPSRC) $(CXXSRC)
+	$(addprefix -CFLAGS , $(CXXFLAGS)) \
+	$(C_OBJS) $(CPPSRC) $(CXXSRC) \
+	$(addprefix -LDFLAGS , $(LDFLAGS))
 
 clean:
 	-rm -rf $(BUILD_DIR)

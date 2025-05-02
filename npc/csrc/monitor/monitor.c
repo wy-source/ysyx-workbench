@@ -3,6 +3,8 @@
 #include <isa.h>
 
 static char *log_file = NULL;
+static char *log_file_m = NULL;
+static char *log_file_f = NULL;
 static uint32_t mem[4096] = {0};
 static char *img_file = NULL;
 static int difftest_port = 1234;
@@ -49,6 +51,8 @@ static long load_img() {
 static int parse_args(int argc, char *argv[]) {
   const struct option table[] = {
     {"log"      , required_argument, NULL, 'l'},
+    {"log_m"    , required_argument, NULL, 'm'},
+    {"log_f"    , required_argument, NULL, 'f'},
     {"help"     , no_argument      , NULL, 'h'},
     {0          , 0                , NULL,  0 },
   };
@@ -56,6 +60,8 @@ static int parse_args(int argc, char *argv[]) {
   while ( (o = getopt_long(argc, argv, "-l:", table, NULL)) != -1) {
     switch (o) {
       case 'l': log_file = optarg; break;
+      case 'm': log_file_m = optarg; break;
+      case 'f': log_file_f = optarg; break;
       case 1: img_file = optarg; return 0;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);

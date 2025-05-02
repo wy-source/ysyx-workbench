@@ -36,9 +36,9 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   // initial clock and reset
   top->clk = -1;
-  top->reset = 0;
+  top->reset = 1;
   top->inst = -1;
-  top->pc = CONFIG_MBASE;
+  //top->pc = CONFIG_MBASE;
 
   // reset the system
   for (int i = -1; i < 2; ++i)
@@ -62,15 +62,17 @@ extern "C" void deinit_verilator_env () {
 }
 
 extern "C" int isa_exec_once(Decode *s) {
-  // read new pc mem
-  top->inst = paddr_read(top->pc, 4);
+  while (!contextp->gotFinish()) {
+    // read new pc mem
+    top->inst = paddr_read(top->pc, 4);
 
-  // update circuit
-  top->clk = !top->clk;
-  top->eval();
-  tfp->dump(contextp->time());
+    // update circuit
+    top->clk = !top->clk;
+    top->eval();
+    tfp->dump(contextp->time());
 
-  contextp->timeInc(1);
+    contextp->timeInc(1);
+  }
   // printf("time %lu\n", contextp->time());
   return 1;
 

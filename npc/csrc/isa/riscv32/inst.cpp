@@ -62,7 +62,7 @@ extern "C" void deinit_verilator_env () {
 }
 
 extern "C" int isa_exec_once(Decode *s) {
-  while (!contextp->gotFinish()) {
+  if(!contextp->gotFinish()) {
     // read new pc mem
     top->inst = paddr_read(top->pc, 4);
 
@@ -72,8 +72,7 @@ extern "C" int isa_exec_once(Decode *s) {
     tfp->dump(contextp->time());
 
     contextp->timeInc(1);
+    return 1;
   }
-  // printf("time %lu\n", contextp->time());
-  return 1;
-
+  return 0;
 }

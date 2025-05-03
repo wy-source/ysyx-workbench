@@ -50,7 +50,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   }
 
   // reset done
-  top->reset = -1;
+  top->reset = 0;
 }
 
 extern "C" void deinit_verilator_env () {

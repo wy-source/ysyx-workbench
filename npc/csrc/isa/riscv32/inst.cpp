@@ -46,7 +46,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
     top->clk = !top->clk;
     top->eval();
     tfp->dump(contextp->time());
-    contextp->timeInc(0);
+    contextp->timeInc(1);
   }
 
   // reset done

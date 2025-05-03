@@ -1,11 +1,10 @@
-#include <getopt.h>
-#include <common.h>
 #include <isa.h>
+#include <getopt.h>
+#include <memory/paddr.h>
 
 static char *log_file = NULL;
 static char *log_file_m = NULL;
 static char *log_file_f = NULL;
-static uint32_t mem[4096] = {0};
 static char *img_file = NULL;
 static int difftest_port = 1234;
 static char *diff_so_file = NULL;
@@ -41,7 +40,7 @@ static long load_img() {
   printf("The image is %s, size = %ld\n", img_file, size);
 
   fseek(fp, 0, SEEK_SET);
-  int ret = fread(mem, size, 1, fp);
+  int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
   assert(ret == 1);
 
   fclose(fp);

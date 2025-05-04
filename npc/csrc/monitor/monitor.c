@@ -5,12 +5,16 @@
 static char *log_file = NULL;
 static char *log_file_m = NULL;
 static char *log_file_f = NULL;
+static char *elf_file = NULL;
 static char *img_file = NULL;
 static int difftest_port = 1234;
 static char *diff_so_file = NULL;
 
 void init_rand();
 void init_log(const char *log_file);
+void init_log_mem(const char *log_file);
+void init_log_func(const char *log_file);
+void init_elf(const char* elf_file);
 void init_mem();
 void init_sdb();
 void init_difftest(char *ref_so_file, long img_size, int port);
@@ -53,19 +57,24 @@ static int parse_args(int argc, char *argv[]) {
     {"log"      , required_argument, NULL, 'l'},
     {"log_m"    , required_argument, NULL, 'm'},
     {"log_f"    , required_argument, NULL, 'f'},
+    {"ld_elf"   , required_argument, NULL, 'e'},
     {"help"     , no_argument      , NULL, 'h'},
     {0          , 0                , NULL,  0 },
   };
   int o;
-  while ( (o = getopt_long(argc, argv, "-l:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-l:m:e:f:", table, NULL)) != -1) {
     switch (o) {
       case 'l': log_file = optarg; break;
       case 'm': log_file_m = optarg; break;
       case 'f': log_file_f = optarg; break;
+      case 'e': elf_file = optarg; break;
       case 1: img_file = optarg; return 0;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
         printf("\t-l,--log=FILE           output log to FILE\n");
+        printf("\t-m,--log_m=FILE         output mtrace log to FILE\n");
+        printf("\t-f,--log_f=FILE         output ftrace log to FILE\n");
+        printf("\t-e,--ld_elf=FILE        load elf FILE\n");
         printf("\n");
         exit(0);
     }
@@ -84,6 +93,11 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Open the log file. */
   init_log(log_file);
+  init_log_mem(log_file_m);
+  init_log_func(log_file_f);
+
+  /* Load elf symbols. */
+  init_elf(elf_file);
 
   /* Initialize memory. */
   init_mem();

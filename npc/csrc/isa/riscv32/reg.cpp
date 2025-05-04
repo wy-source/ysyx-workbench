@@ -15,6 +15,7 @@
 
 #include <isa.h>
 #include "local-include/reg.h"
+#include "svdpi.h"
 
 const char *regs[] = {
   "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
@@ -23,10 +24,21 @@ const char *regs[] = {
   "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
 };
 
-int get_rf_value(int index);
+static void setup_scope() {
+  svScope scope = svGetScopeFromName("TOP.top.regfile");
+  if (scope == NULL) {
+    printf("Error: Failed to find scope 'TOP.top.regfile'\n");
+    return;
+  }
+  svSetScope(scope);
+}
 
-void isa_reg_display() {
+extern "C" int get_rf_value(int index);
+
+extern "C" void isa_reg_display() {
   int i;
+
+  setup_scope();
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
     printf("reg %-4s value 0x%08x\t", regs[i], get_rf_value(i));
     if (i % 4 == 0)
@@ -35,7 +47,7 @@ void isa_reg_display() {
   //printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
 }
 
-word_t isa_reg_str2val(const char *s, bool *success) {
+extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   int i;
 
   *success = false;

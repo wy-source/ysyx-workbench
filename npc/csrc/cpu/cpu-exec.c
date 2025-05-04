@@ -109,8 +109,10 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 
 static void exec_once(Decode *s, vaddr_t pc) {
 
-  if (!isa_exec_once(s))
+  if (!isa_exec_once(s)) {
     nemu_state.state = NEMU_END;
+    return;
+  }
 
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;

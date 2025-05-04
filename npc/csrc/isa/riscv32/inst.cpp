@@ -62,15 +62,21 @@ extern "C" void deinit_verilator_env () {
 }
 
 extern "C" int isa_exec_once(Decode *s) {
+
   if(!contextp->gotFinish()) {
     // read new pc mem
     top->inst = paddr_read(top->pc, 4);
 
+    s->pc = top->pc;
+    s->snpc = top->pc + 4;
+    s->isa.inst.val = top->inst;
     // update circuit
     top->clk = !top->clk;
     top->eval();
-    tfp->dump(contextp->time());
 
+    s->dnpc = top->pc;
+
+    tfp->dump(contextp->time());
     contextp->timeInc(1);
     return 1;
   }

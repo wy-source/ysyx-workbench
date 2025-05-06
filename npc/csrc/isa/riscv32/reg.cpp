@@ -33,14 +33,14 @@ static void setup_scope() {
   svSetScope(scope);
 }
 
-extern "C" int get_rf_value(int index);
+extern "C" int gpr_npc(int index);
 
 extern "C" void isa_reg_display() {
   int i;
 
   setup_scope();
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %-4s value 0x%08x\t", regs[i], get_rf_value(i));
+    printf("reg %-4s value 0x%08x\t", regs[i], gpr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }
@@ -50,12 +50,12 @@ extern "C" void isa_reg_display() {
 extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   int i;
 
+  setup_scope();
   *success = false;
-
   // the 1st reg is $0, we handle it here
   if (!strcmp(s, "0")) {
     *success = true;
-    return gpr(0);
+    return gpr_npc(0);
   }
 
   if (!strcmp(s, "pc")) {
@@ -67,7 +67,7 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
    if (!strcmp(regs[i], s)) {
       *success = true;
-      return gpr(i);
+      return gpr_npc(i);
     }
   }
 

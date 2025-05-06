@@ -34,6 +34,21 @@ static void setup_scope() {
 }
 
 extern "C" int gpr_npc(int index);
+extern "C" void set_gpr_npc(int index, int value);
+
+extern "C" void get_npc_gpr_regs(CPU_state *npc) {
+  setup_scope();
+  for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
+    npc->gpr[i] = gpr_npc(i);
+  }
+}
+
+extern "C" void set_npc_gpr_regs(CPU_state *npc) {
+  setup_scope();
+  for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
+    set_gpr_npc(i, npc->gpr[i]);
+  }
+}
 
 extern "C" void isa_reg_display() {
   int i;

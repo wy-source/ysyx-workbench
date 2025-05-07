@@ -2,7 +2,7 @@ module top(
     input [31:0] inst,
     input clk,
     input reset,
-    output reg [31:0] pc
+    output wire [31:0] pc
 );
 
 wire [6:0] opcode;

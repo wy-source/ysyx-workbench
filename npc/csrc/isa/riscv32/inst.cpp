@@ -16,17 +16,69 @@
 #include <verilated.h>
 #include <verilated_vcd_c.h>
 #include "Vtop.h"
+#include <cpu/decode.h>
+#include <memory/paddr.h>
 
-int isa_exec_once(Vtop *top, VerilatedContext* contextp, VerilatedVcdC *tfp) {
-  // read new pc mem
-  top->inst = pmem_read(top->pc);
+static VerilatedContext *contextp = NULL;
+static Vtop *top = NULL;
+static VerilatedVcdC *tfp = NULL;
 
-  // update circuit
-  top->clk = !top->clk;
-  top->eval();
-  tfp->dump(contextp->time());
+extern "C" void init_verilator_env (int argc, char *argv[]) {
 
-  contextp->timeInc(1);
-  // printf("time %lu\n", contextp->time());
+  contextp = new VerilatedContext;
+  contextp->commandArgs(argc, argv);
+  contextp->traceEverOn(true);
 
+  top = new Vtop{contextp};
+  tfp = new VerilatedVcdC;
+  top->trace(tfp, 98);
+  tfp->open("build/obj_dir/riscv.vcd");
+
+  // initial clock and reset
+  top->clk = -1;
+  top->reset = 1;
+  top->inst = -1;
+  //top->pc = CONFIG_MBASE;
+
+  // reset the system
+  for (int i = -1; i < 2; ++i)
+  {
+    top->clk = !top->clk;
+    top->eval();
+    tfp->dump(contextp->time());
+    contextp->timeInc(1);
+  }
+
+  // reset done
+  top->reset = 0;
+}
+
+extern "C" void deinit_verilator_env () {
+  top->final();
+  tfp->close();
+  delete top;
+  delete contextp;
+  delete tfp;
+}
+
+extern "C" int isa_exec_once(Decode *s) {
+
+  if(!contextp->gotFinish()) {
+    // read new pc mem
+    top->inst = paddr_read(top->pc, 4);
+
+    s->pc = top->pc;
+    s->snpc = top->pc + 4;
+    s->isa.inst.val = top->inst;
+    // update circuit
+    top->clk = !top->clk;
+    top->eval();
+
+    s->dnpc = top->pc;
+
+    tfp->dump(contextp->time());
+    contextp->timeInc(1);
+    return 1;
+  }
+  return 0;
 }

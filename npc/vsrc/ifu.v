@@ -18,4 +18,11 @@ always @(posedge clk or posedge reset) begin
         end
     end
 end
+
+// Function to get PC value from C++
+export "DPI-C" function get_pc_npc;
+function int get_pc_npc();
+    return pc;
+endfunction
+
 endmodule

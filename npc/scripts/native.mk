@@ -20,20 +20,19 @@ include $(NPC_HOME)/tools/difftest.mk
 
 compile_git:
 	$(call git_commit, "compile NPC")
-$(BINARY):: compile_git
 
 # Some convenient rules
 
-override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt \
-                 --log_m=$(BUILD_DIR)/nemu-log-mem.txt \
-                 --log_f=$(BUILD_DIR)/nemu-log-func.txt
+override ARGS ?= --log=$(BUILD_DIR)/npc-log.txt \
+                 --log_m=$(BUILD_DIR)/npc-log-mem.txt \
+                 --log_f=$(BUILD_DIR)/npc-log-func.txt
 override ARGS += $(ARGS_DIFF)
 
 # Command to execute NPC
 IMG ?=
 NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
 
-run-env: $(BINARY) $(DIFF_REF_SO)
+run-env: $(BINARY) $(DIFF_REF_SO) compile_git
 
 run: run-env
 	$(call git_commit, "run NPC")
@@ -49,4 +48,4 @@ $(clean-tools):
 clean-tools: $(clean-tools)
 clean-all: clean distclean clean-tools
 
-.PHONY: run gdb run-env clean-tools clean-all $(clean-tools)
+.PHONY: run gdb run-env clean-tools clean-all $(clean-tools) __compile_git

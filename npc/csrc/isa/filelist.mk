@@ -15,3 +15,4 @@
 
 INC_PATH += $(NPC_HOME)/csrc/isa/$(GUEST_ISA)/include
 DIRS-y += csrc/isa/$(GUEST_ISA)
+CPPSRC += csrc/isa/$(GUEST_ISA)/inst.cpp csrc/isa/$(GUEST_ISA)/reg.cpp

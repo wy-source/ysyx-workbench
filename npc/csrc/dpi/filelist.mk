@@ -14,4 +14,4 @@
 #**************************************************************************************/
 
 INC_PATH += $(NPC_HOME)/csrc/dpi
-DIRS-y += csrc/dpi
+CPPSRC += csrc/dpi/dpi_functions.cpp

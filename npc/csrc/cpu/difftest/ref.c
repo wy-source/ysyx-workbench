@@ -42,7 +42,6 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
       r_npc->gpr[i] = r_nemu->gpr[i];
     }
     r_npc->pc = r_nemu->pc;
-    set_npc_gpr_regs(r_npc);
   }
 }
 

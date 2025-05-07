@@ -41,17 +41,4 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     end
   endfunction
 
-  // DPI-C function to access rf
-  export "DPI-C" function set_gpr_npc;
-
-  // Task to configure rf value from C++
-  function int set_gpr_npc(input int index, input int value);
-    if (index >= 0 && index < 2**ADDR_WIDTH) begin
-      rf[index] = value;
-      return 1; // Return 1 for success
-    end else begin
-      return 0; // Return 0 for invalid index
-    end
-  endfunction
-
 endmodule

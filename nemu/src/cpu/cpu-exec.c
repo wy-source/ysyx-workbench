@@ -37,7 +37,7 @@ static bool g_print_step = false;
 void device_update();
 bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
-
+#ifdef CONFIG_FTRACE
 static bool decode_jal_jalr_func(Decode *_this) {
     vaddr_t call_addr, ret_addr;
     char *sym_name;
@@ -81,6 +81,7 @@ static bool decode_jal_jalr_func(Decode *_this) {
     }
     return false;
 }
+#endif
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND

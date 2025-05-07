@@ -33,13 +33,13 @@ static void setup_scope() {
   svSetScope(scope);
 }
 
-extern "C" int gpr_npc(int index);
+extern "C" int get_gpr_npc(int index);
 extern "C" void set_gpr_npc(int index, int value);
 
 extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   setup_scope();
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
-    npc->gpr[i] = gpr_npc(i);
+    npc->gpr[i] = get_gpr_npc(i);
   }
 }
 
@@ -55,7 +55,7 @@ extern "C" void isa_reg_display() {
 
   setup_scope();
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %-4s value 0x%08x\t", regs[i], gpr_npc(i));
+    printf("reg %-4s value 0x%08x\t", regs[i], get_gpr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }
@@ -70,7 +70,7 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   // the 1st reg is $0, we handle it here
   if (!strcmp(s, "0")) {
     *success = true;
-    return gpr_npc(0);
+    return get_gpr_npc(0);
   }
 
   if (!strcmp(s, "pc")) {
@@ -82,7 +82,7 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
    if (!strcmp(regs[i], s)) {
       *success = true;
-      return gpr_npc(i);
+      return get_gpr_npc(i);
     }
   }
 

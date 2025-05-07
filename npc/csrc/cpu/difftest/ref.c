@@ -35,13 +35,13 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
     for (i = 0; i < sizeof(r_nemu->gpr)/sizeof(r_nemu->gpr[0]); i++) {
       r_nemu->gpr[i] = r_npc->gpr[i];
     }
-    r_nemu->pc = r_npc->gpr[i];
+    r_nemu->pc = r_npc->pc;
   } else {
     // Set the value of the registers to the DUT
     for (i = 0; i < sizeof(r_nemu->gpr)/sizeof(r_nemu->gpr[0]); i++) {
       r_npc->gpr[i] = r_nemu->gpr[i];
     }
-    r_npc->gpr[i] = r_nemu->pc;
+    r_npc->pc = r_nemu->pc;
     set_npc_gpr_regs(r_npc);
   }
 }

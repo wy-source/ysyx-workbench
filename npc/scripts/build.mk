@@ -16,7 +16,7 @@ VERILATOR_FLAGS = -MMD --cc --trace -O0 --x-initial fast --x-assign fast
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(LIBS) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
-LDFLAGS := -O0 $(LDFLAGS) $(LIBS)
+LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
 
 CPPSRC := $(abspath $(CPPSRC))
 CXXSRC := $(abspath $(CXXSRC))

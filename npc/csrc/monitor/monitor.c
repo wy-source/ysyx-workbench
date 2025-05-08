@@ -58,16 +58,18 @@ static int parse_args(int argc, char *argv[]) {
     {"log_m"    , required_argument, NULL, 'm'},
     {"log_f"    , required_argument, NULL, 'f'},
     {"ld_elf"   , required_argument, NULL, 'e'},
+    {"diff"     , required_argument, NULL, 'd'},
     {"help"     , no_argument      , NULL, 'h'},
     {0          , 0                , NULL,  0 },
   };
   int o;
-  while ( (o = getopt_long(argc, argv, "-l:m:e:f:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-l:m:e:f:d:", table, NULL)) != -1) {
     switch (o) {
       case 'l': log_file = optarg; break;
       case 'm': log_file_m = optarg; break;
       case 'f': log_file_f = optarg; break;
       case 'e': elf_file = optarg; break;
+      case 'd': diff_so_file = optarg; break;
       case 1: img_file = optarg; return 0;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
@@ -75,6 +77,7 @@ static int parse_args(int argc, char *argv[]) {
         printf("\t-m,--log_m=FILE         output mtrace log to FILE\n");
         printf("\t-f,--log_f=FILE         output ftrace log to FILE\n");
         printf("\t-e,--ld_elf=FILE        load elf FILE\n");
+        printf("\t-d,--diff=REF_SO        run DiffTest with reference REF_SO\n");
         printf("\n");
         exit(0);
     }

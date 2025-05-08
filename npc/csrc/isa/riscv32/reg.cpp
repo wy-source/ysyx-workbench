@@ -41,7 +41,7 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
     npc->gpr[i] = get_gpr_npc(i);
   }
-  //npc->pc = get_pc_npc();
+  npc->pc = 0;//get_pc_npc();
 }
 
 extern "C" void isa_reg_display() {

@@ -42,7 +42,6 @@ void isa_reg_display();
 word_t isa_reg_str2val(const char *name, bool *success);
 
 void get_npc_gpr_regs(CPU_state *npc);
-void set_npc_gpr_regs(CPU_state *npc);
 void init_verilator_env (int argc, char *argv[]);
 void deinit_verilator_env ();
 int isa_exec_once(struct Decode *s);

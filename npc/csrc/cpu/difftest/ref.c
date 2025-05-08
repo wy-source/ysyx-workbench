@@ -19,8 +19,8 @@
 #include <memory/paddr.h>
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction) {
-  if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
-  else memcpy(buf, guest_to_host(addr), n);
+//  if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
+//  else memcpy(buf, guest_to_host(addr), n);
   assert(0);
 }
 
@@ -46,7 +46,8 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
 }
 
 __EXPORT void difftest_exec(uint64_t n) {
-  cpu_exec(n);
+//  cpu_exec(n);
+  assert(0);
 }
 
 __EXPORT void difftest_raise_intr(word_t NO) {

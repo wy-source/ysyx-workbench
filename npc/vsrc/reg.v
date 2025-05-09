@@ -35,7 +35,6 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // Task to provide rf value to C++
   function int get_gpr_npc(input int index);
     if (index >= 0 && index < 2**ADDR_WIDTH) begin
-      $display("rf[%d] = %x", index, rf[index]);
       return rf[index];
     end else begin
       return 0; // Return 0 for invalid index

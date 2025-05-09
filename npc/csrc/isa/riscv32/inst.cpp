@@ -73,11 +73,10 @@ extern "C" int isa_exec_once(Decode *s) {
     // update circuit
     top->clk = !top->clk;
     top->eval();
-
-    s->dnpc = top->pc;
-
     tfp->dump(contextp->time());
     contextp->timeInc(1);
+
+    s->dnpc = top->pc;
     return 1;
   }
   return 0;

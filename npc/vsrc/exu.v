@@ -33,7 +33,7 @@ always @(*) begin
         7'b0010111: begin // AUIPC
             rd = add_rlt;
             npc = pc + 4;
-            $display("rd for auipc %d",rd);
+            $display("rd for auipc %x",rd);
         end
         7'b0110111: begin // LUI
             rd = imm << 12;

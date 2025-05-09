@@ -76,11 +76,6 @@ extern "C" int isa_exec_once(Decode *s) {
     tfp->dump(contextp->time());
     contextp->timeInc(1);
 
-    top->clk = !top->clk;
-    top->eval();
-    tfp->dump(contextp->time());
-    contextp->timeInc(1);
-
     s->dnpc = top->pc;
     return 1;
   }

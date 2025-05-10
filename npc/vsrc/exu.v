@@ -19,12 +19,13 @@ module exu(
 );
 
 wire [31:0] add_rlt;
-//reg [31:0] add_src1;
-//reg [31:0] add_src2;
+wire [31:0] add_src1 = (opcode == 7'b0010111 || opcode == 7'b1101111) ? pc : rs1;
+wire [31:0] add_src2 = (opcode == 7'b0010111 || opcode == 7'b1101111 ||
+                        (opcode == 7'b0010011 && func3 == 3'b000) ) ? imm : rs2;
 
 adder my_adder (
-    .a((opcode == 7'b0010111 || opcode == 7'b1101111)? pc:rs1),
-    .b((opcode == 7'b0010111 || opcode == 7'b1101111)? imm:rs2),
+    .a(add_src1),
+    .b(add_src2),
     .sum(add_rlt)
 );
 

@@ -9,7 +9,7 @@
 
 void ebreak_catch(int rdata_x) {
     if (!rdata_x)
-      printf(ANSI_FMT("HIT GOOD TRAP", ANSI_FG_GREEN));
+      printf(ANSI_FMT("npc ebreak HIT GOOD TRAP", ANSI_FG_GREEN));
     else
       printf(ANSI_FMT("ABORT", ANSI_FG_RED));
     Verilated::gotFinish(true);

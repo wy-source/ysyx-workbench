@@ -71,11 +71,12 @@ extern "C" int isa_exec_once(Decode *s) {
     s->snpc = top->pc + 4;
     s->isa.inst.val = top->inst;
     // update circuit
-    top->clk = !top->clk;
-    top->eval();
-    tfp->dump(contextp->time());
-    contextp->timeInc(1);
-
+    for (uint8_t i = 0; i < 2; i++) {
+      top->clk = !top->clk;
+      top->eval();
+      tfp->dump(contextp->time());
+      contextp->timeInc(1);
+    }
     s->dnpc = top->pc;
     return 1;
   }

@@ -36,6 +36,12 @@ static void setup_scope(const char *name) {
 extern "C" int get_gpr_npc(int index);
 extern "C" int get_pc_npc();
 
+int ext_get_gpr_npc(int index) {
+  setup_scope("TOP.top.regfile");
+  int value = get_gpr_npc(index);
+  return value;
+}
+
 extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   setup_scope("TOP.top.regfile");
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {

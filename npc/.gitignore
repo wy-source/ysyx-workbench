@@ -11,5 +11,5 @@
 !README.md
 !Kconfig
 build/
-include/generated
-include/config
+include/generated/
+include/config/

@@ -17,8 +17,6 @@
 #include <cpu/difftest.h>
 #include "../local-include/reg.h"
 
-int get_gpr_npc(int index);
-
 bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
 // Debug purpose
 #if 0
@@ -34,9 +32,10 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
   int i;
   bool same = true;
   for (i = 0; i < sizeof(ref_r->gpr)/sizeof(ref_r->gpr[0]); i++) {
-    if (ref_r->gpr[i] != get_gpr_npc(i)) {
+    if (ref_r->gpr[i] != ext_get_gpr_npc(i)) {
       printf("different regs found at index %d, \
-              ref reg:%x dut reg:%x\n", i, ref_r->gpr[i], get_gpr_npc(i));
+        ref regs: %x, dut regs: %x\n", \
+        i, ref_r->gpr[i], ext_get_gpr_npc(i));
       same = false;
     }
   }

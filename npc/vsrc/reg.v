@@ -22,7 +22,9 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
   // write
   always @(posedge clk) begin
-    if (wen) rf[waddr] <= wdata;
+    if (wen && waddr != 0) begin
+        rf[waddr] <= wdata; // only allowed when index != 0
+    end
   end
   // read
   assign rdata1 = (raddr1 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr1];
@@ -34,7 +36,9 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 
   // Task to provide rf value to C++
   function int get_gpr_npc(input int index);
-    if (index >= 0 && index < 2**ADDR_WIDTH) begin
+    if (index == 0) begin
+      return 0; // return 0 for x0
+    end else if (index >= 0 && index < 2**ADDR_WIDTH) begin
       return rf[index];
     end else begin
       return 0; // Return 0 for invalid index

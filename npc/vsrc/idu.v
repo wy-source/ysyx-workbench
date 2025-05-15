@@ -2,6 +2,7 @@ module idu(
     input [31:0] inst,
     input [2:0] imm_type,
     input [31:0] rdata_x,
+    input [31:0] pc,
     output reg [6:0] opcode,
     output reg [4:0] addr_rs1,
     output reg [4:0] addr_rs2,
@@ -12,7 +13,7 @@ module idu(
     output reg [31:0] imm
 );
 
-import "DPI-C" function void ebreak_catch(input int rdata_x);
+import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
 
 always @(*) begin
     opcode   = inst[6:0];
@@ -30,7 +31,7 @@ end
 always @(*) begin
     if (inst == 32'h00100073) begin
         // catch ebreak
-        ebreak_catch(rdata_x);
+        ebreak_catch(pc, rdata_x);
     end
     // others handled by 1st always block
 end

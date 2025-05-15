@@ -54,6 +54,7 @@ idu my_idu(
     .inst(inst),
     .imm_type(imm_type),
     .rdata_x(reg_x),
+    .pc(pc),
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),

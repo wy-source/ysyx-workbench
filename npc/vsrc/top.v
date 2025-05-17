@@ -38,7 +38,7 @@ RegisterFile #(5, 32) regfile(
 );
 
 cu my_cu(
-    .opcode(inst[6:0]),
+    .opcode(opcode),
     .reg_write(reg_write),
     .alu_src(alu_src),
     .mem_write(mem_write),

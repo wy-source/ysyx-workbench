@@ -12,7 +12,8 @@ wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] imm_type;
 wire [6:0] opcode;
-wire [31:0] rs1, rs2, reg_x, rd, npc;
+wire [31:0] rs1, rs2, reg_x, rd, npc, mem_addr;
+wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, alu_src;
 
 ifu my_ifu(
@@ -27,7 +28,8 @@ ifu my_ifu(
 RegisterFile #(5, 32) regfile(
     .clk(clk),
     .waddr(addr_rd),
-    .wdata(rd),
+    .w_from_reg(rd),
+    .w_from_mem(mem_rdata),
     .wen(reg_write),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
@@ -39,10 +41,12 @@ RegisterFile #(5, 32) regfile(
 
 cu my_cu(
     .opcode(opcode),
+    .func3(func3),
     .reg_write(reg_write),
     .alu_src(alu_src),
     .mem_write(mem_write),
     .mem_read(mem_read),
+    .mem_mask(mem_mask),
     .branch(branch),
     .jump(jump),
     .imm_type(imm_type)
@@ -73,9 +77,19 @@ exu my_exu(
     .pc(pc),
     .func3(func3),
     .func7(func7),
+    .mem_addr(mem_addr),
+    .mem_wdata(mem_wdata),
     .rd(rd),
     .npc(npc)
 );
 
-endmodule
+mem my_mem(
+    .mem_addr(mem_addr),
+    .mem_wdata(mem_wdata),
+    .mem_read(mem_read),
+    .mem_write(mem_write),
+    .mem_mask(mem_mask),
+    .mem_rdata(mem_rdata)
+);
 
+endmodule

@@ -64,3 +64,18 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
 }
+
+int npc_pmem_read(int raddr){
+  IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, 4, 0));
+  if (likely(in_pmem(raddr))) return pmem_read(raddr&~0x3u, 4);
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, 4));
+  out_of_bound(raddr);
+  return 0;
+}
+
+void npc_pmem_write(int waddr, int wdata, char wmask) {
+  IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, 4, 1));
+  if (likely(in_pmem(waddr))) { pmem_write(waddr&~0x3u, 4, wdata&wmask); return; }
+  IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, 4, wdata&wmask); return);
+  out_of_bound(waddr);
+}

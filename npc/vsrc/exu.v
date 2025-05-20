@@ -14,6 +14,8 @@ module exu(
     input [31:0] pc,
     input [2:0] func3,
     input [6:0] func7,
+    output reg [31:0] mem_addr,
+    output reg [31:0] mem_wdata,
     output reg [31:0] rd,
     output reg [31:0] npc
 );
@@ -21,7 +23,7 @@ module exu(
 wire [31:0] add_rlt;
 wire [31:0] add_src1 = (opcode == 7'b0010111 || opcode == 7'b1101111) ? pc : rs1;
 wire [31:0] add_src2 = (opcode == 7'b0010111 || opcode == 7'b1101111 ||
-                        (opcode == 7'b0010011 && func3 == 3'b000) ) ? imm : rs2;
+                        (opcode == 7'b0010011 && func3 == 3'b000) || (opcode == 7'b0100011)) ? imm : rs2;
 
 adder my_adder (
     .a(add_src1),
@@ -58,6 +60,17 @@ always @(*) begin
                     npc = pc + 4;
                 end
             endcase
+        end
+        7'b0100011: begin // S-type
+            rd = 0;
+            mem_wdata = rs2;
+            npc = pc + 4;
+            mem_addr = add_rlt;
+        end
+        7'b0000011: begin // Load-type
+            rd = 0;
+            npc = pc + 4;
+            mem_addr = add_rlt;
         end
         default: begin
             rd = 0;

@@ -1,12 +1,15 @@
 module cu (
     input  wire [6:0] opcode,   // opcode
-    output reg       reg_write,  // whether write reg
-    output reg       alu_src,    // whether the 2nd src of ALU from imm
-    output reg       mem_write,  // whether write mem
-    output reg       mem_read,   // whether read mem
+    input  wire [2:0] func3,    // func3
+    output reg       reg_write, // whether write reg
+    output reg       alu_src,   // whether the 2nd src of ALU from imm
+    output reg       mem_write, // whether write mem
+    output reg       mem_read,  // whether read mem
+    output reg [2:0] mem_mask,  // mem width for read/write
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
-    output reg [2:0] imm_type    // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
+    output wire      wb_sel,    // 1 for mem, 0 for ALU
+    output reg [2:0] imm_type   // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
 );
 
     always @(*) begin
@@ -19,12 +22,25 @@ module cu (
                 branch   = 0;
                 jump     = 0;
                 imm_type  = 3'b000; // no imm
+                wb_sel   = 0; // ALU result
             end
             7'b0010011, 7'b0000011, 7'b1100111: begin // I-Type (addi, lw, jalr)
                 reg_write = 1;
                 alu_src   = 1; // the 2nd op from reg
                 mem_write = 0;
+                wb_sel   = 0; // ALU result
                 mem_read  = (opcode == 7'b0000011);
+                if (mem_read) begin
+                case (func3)
+                    3'b000: mem_mask = 3'b001; // lb
+                    3'b001: mem_mask = 3'b011; // lh
+                    3'b010: mem_mask = 3'b111; // lw
+                    3'b100: mem_mask = 3'b001; // lbu
+                    3'b101: mem_mask = 3'b011; // lhu
+                    default: mem_mask =3'b000; // default to lb
+                endcase
+                wb_sel   = 1; // mem result
+                end
                 branch   = 0;
                 jump     = (opcode == 7'b1100111); // jalr
                 imm_type  = 3'b000; // I-Type
@@ -33,6 +49,12 @@ module cu (
                 reg_write = 0;
                 alu_src   = 1;
                 mem_write = 1;
+                case (func3)
+                    3'b000: mem_mask =3'b001; // sb
+                    3'b001: mem_mask =3'b011; // sh
+                    3'b010: mem_mask =3'b111; // sw
+                    default: mem_mask = 3'b000; // default to sb
+                endcase
                 mem_read  = 0;
                 branch   = 0;
                 jump     = 0;
@@ -46,6 +68,7 @@ module cu (
                 branch   = 1;
                 jump     = 0;
                 imm_type  = 3'b010; // B-Type
+                wb_sel   = 0; // ALU result
             end
             7'b0110111, 7'b0010111: begin // U-Type (lui, auipc)
                 reg_write = 1;
@@ -55,6 +78,7 @@ module cu (
                 branch   = 0;
                 jump     = 0;
                 imm_type  = 3'b011; // U-Type
+                wb_sel   = 0; // ALU result
             end
             7'b1101111: begin // J-Type (jal)
                 reg_write = 1;
@@ -64,6 +88,7 @@ module cu (
                 branch   = 0;
                 jump     = 1;
                 imm_type  = 3'b100; // J-Type
+                wb_sel   = 0; // ALU result
             end
             default: begin // invalid instruction
                 reg_write = 0;
@@ -73,6 +98,7 @@ module cu (
                 branch   = 0;
                 jump     = 0;
                 imm_type  = 3'b000;
+                wb_sel   = 0; // ALU result
             end
         endcase
     end

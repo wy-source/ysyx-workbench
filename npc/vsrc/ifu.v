@@ -1,4 +1,12 @@
-module ifu(
+import "DPI-C" function int npc_pmem_read(input int raddr);
+module instr_mem(
+    input wire [31:0] addr,
+    output wire [31:0] instr
+);
+    assign instr = npc_pmem_read(addr);
+endmodule
+
+module pc_update(
     input wire clk,
     input wire reset,
     input wire jump,
@@ -24,5 +32,31 @@ export "DPI-C" function get_pc_npc;
 function int get_pc_npc();
     return pc;
 endfunction
+
+endmodule
+
+module ifu(
+    input wire clk,
+    input wire reset,
+    input wire jump,
+    input wire branch,
+    input wire [31:0] npc,
+    output reg [31:0] pc,
+    output wire [31:0] instr
+);
+
+pc_update u_pc_update(
+    .clk(clk),
+    .reset(reset),
+    .jump(jump),
+    .branch(branch),
+    .npc(npc),
+    .pc(pc)
+);
+
+instr_mem u_instr_mem(
+    .addr  	(pc),
+    .instr 	(instr)
+);
 
 endmodule

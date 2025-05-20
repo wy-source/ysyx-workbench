@@ -12,13 +12,12 @@ import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
 always @(*) begin
-  if (mem_read) begin // read 
-    rdata = npc_pmem_read(mem_addr);
-    if (mem_write) begin // write
-      npc_pmem_write(mem_addr, mem_wdata, mem_mask);
-    end
+  if (mem_write) begin
+    npc_pmem_write(mem_addr, mem_wdata, {5'b0, mem_mask});
   end
-  else begin
+  if (mem_read) begin
+    mem_rdata = npc_pmem_read(mem_addr);
+  end else begin
     mem_rdata = 0;
   end
 end

@@ -1,5 +1,5 @@
 module top(
-    input [31:0] inst,
+    output [31:0] inst,
     input clk,
     input reset,
     output wire [31:0] pc
@@ -10,11 +10,11 @@ wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
-wire [2:0] imm_type;
+wire [2:0] imm_type, mem_mask;
 wire [6:0] opcode;
-wire [31:0] rs1, rs2, reg_x, rd, npc, mem_addr;
+wire [31:0] rs1, rs2, reg_x, rd, npc, mem_addr, mem_rdata, mem_wdata;
 wire [1:0] mem_width;
-wire jump, branch, reg_write, mem_read, mem_write, alu_src;
+wire jump, branch, reg_write, mem_read, mem_write, alu_src, wb_sel;
 
 ifu my_ifu(
     .clk(clk),
@@ -22,7 +22,8 @@ ifu my_ifu(
     .jump(jump),
     .branch(branch),
     .npc(npc),
-    .pc(pc)
+    .pc(pc),
+    .instr(inst)
 );
 
 RegisterFile #(5, 32) regfile(
@@ -31,6 +32,7 @@ RegisterFile #(5, 32) regfile(
     .w_from_reg(rd),
     .w_from_mem(mem_rdata),
     .wen(reg_write),
+    .wb_sel(wb_sel),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
@@ -49,6 +51,7 @@ cu my_cu(
     .mem_mask(mem_mask),
     .branch(branch),
     .jump(jump),
+    .wb_sel(),
     .imm_type(imm_type)
 );
 

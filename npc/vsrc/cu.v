@@ -8,7 +8,7 @@ module cu (
     output reg [2:0] mem_mask,  // mem width for read/write
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
-    output wire      wb_sel;    // 1 for mem, 0 for ALU
+    output wire      wb_sel,    // 1 for mem, 0 for ALU
     output reg [2:0] imm_type   // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
 );
 

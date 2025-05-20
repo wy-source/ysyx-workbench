@@ -14,8 +14,8 @@ module exu(
     input [31:0] pc,
     input [2:0] func3,
     input [6:0] func7,
-    output [31:0] mem_addr,
-    output [31:0] mem_wdata,
+    output reg [31:0] mem_addr,
+    output reg [31:0] mem_wdata,
     output reg [31:0] rd,
     output reg [31:0] npc
 );

@@ -10,7 +10,7 @@ module instr_mem(
             instr <= 32'h00000000;
         else
             instr <= npc_pmem_read(addr);
-        $display("instr_mem addr = %h", addr);
+        $display("instr_mem addr = %h, instr = %x", addr, instr);
     end
 endmodule
 

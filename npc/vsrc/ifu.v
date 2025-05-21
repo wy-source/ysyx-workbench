@@ -1,9 +1,10 @@
 import "DPI-C" function int npc_pmem_read(input int raddr);
 module instr_mem(
     input wire [31:0] addr,
+    input wire reset,
     output wire [31:0] instr
 );
-    assign instr = npc_pmem_read(addr);
+    assign instr = reset ? 32'h00000000 : npc_pmem_read(addr);
 endmodule
 
 module pc_update(
@@ -56,6 +57,7 @@ pc_update u_pc_update(
 
 instr_mem u_instr_mem(
     .addr  	(pc),
+    .reset 	(reset),
     .instr 	(instr)
 );
 

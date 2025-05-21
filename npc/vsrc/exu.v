@@ -32,6 +32,12 @@ adder my_adder (
 );
 
 always @(*) begin
+    // default values
+    rd = 0;
+    npc = pc + 4;
+    mem_addr = 0;
+    mem_wdata = 0;
+
     case (opcode)
         7'b0010111: begin // AUIPC
             rd = add_rlt;

@@ -5,11 +5,11 @@ module instr_mem(
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    always @(posedge clk or posedge reset) begin
+    always @(*) begin
         if (reset)
-            instr <= 32'h00000000;
+            instr = 32'h00000000;
         else
-            instr <= npc_pmem_read(addr);
+            instr = npc_pmem_read(addr);
         $display("instr_mem addr = %h, instr = %x", addr, instr);
     end
 endmodule

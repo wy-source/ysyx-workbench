@@ -65,11 +65,10 @@ extern "C" int isa_exec_once(Decode *s) {
 
   if(!contextp->gotFinish()) {
     // read new pc mem
-    top->inst = paddr_read(top->pc, 4);
+    //top->inst = paddr_read(top->pc, 4);
 
     s->pc = top->pc;
     s->snpc = top->pc + 4;
-    s->isa.inst.val = top->inst;
     // update circuit
     for (uint8_t i = 0; i < 2; i++) {
       top->clk = !top->clk;
@@ -77,6 +76,7 @@ extern "C" int isa_exec_once(Decode *s) {
       tfp->dump(contextp->time());
       contextp->timeInc(1);
     }
+    s->isa.inst.val = top->inst;
     s->dnpc = top->pc;
     return 1;
   }

@@ -34,7 +34,6 @@ adder my_adder (
 always @(*) begin
     // default values
     rd = 0;
-    npc = pc + 4;
     mem_addr = 0;
     mem_wdata = 0;
 

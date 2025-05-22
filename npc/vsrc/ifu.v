@@ -1,9 +1,17 @@
 import "DPI-C" function int npc_pmem_read(input int raddr);
 module instr_mem(
+    input wire clk,
+    input wire reset,
     input wire [31:0] addr,
-    output wire [31:0] instr
+    output reg [31:0] instr
 );
-    assign instr = npc_pmem_read(addr);
+    always @(*) begin
+        if (reset)
+            instr = 32'h00000000;
+        else
+            instr = npc_pmem_read(addr);
+        $display("instr_mem addr = %h, instr = %x", addr, instr);
+    end
 endmodule
 
 module pc_update(
@@ -55,8 +63,10 @@ pc_update u_pc_update(
 );
 
 instr_mem u_instr_mem(
-    .addr  	(pc),
-    .instr 	(instr)
+    .clk(clk),
+    .addr(pc),
+    .reset(reset),
+    .instr(instr)
 );
 
 endmodule

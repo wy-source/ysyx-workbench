@@ -50,6 +50,8 @@ verify_nemu:
 	$(MAKE) -C am-kernels/tests/klib-tests ARCH=riscv32-nemu run
 
 verify_npc:
+	$(MAKE) -C npc clean
+	$(MAKE) -C npc
 	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy run
 
 .PHONY: .git_commit .clean_index _default verify

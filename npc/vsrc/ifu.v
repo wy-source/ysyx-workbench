@@ -5,7 +5,7 @@ module instr_mem(
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    always @(posedge clk) begin
+    always @(*) begin
         if (reset)
             instr = 32'h00000000;
         else

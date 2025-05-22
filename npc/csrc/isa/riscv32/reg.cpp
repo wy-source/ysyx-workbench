@@ -27,7 +27,7 @@ const char *regs[] = {
 static void setup_scope(const char *name) {
   svScope scope = svGetScopeFromName(name);
   if (scope == NULL) {
-    printf("Error: Failed to find scope 'TOP.top.regfile'\n");
+    printf("Error: Failed to find scope '%s'\n", name);
     return;
   }
   svSetScope(scope);
@@ -47,7 +47,7 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
     npc->gpr[i] = get_gpr_npc(i);
   }
-  setup_scope("TOP.top.my_ifu");
+  setup_scope("TOP.top.my_ifu.u_pc_update");
   npc->pc = get_pc_npc();
 }
 

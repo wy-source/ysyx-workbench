@@ -88,6 +88,7 @@ exu my_exu(
 );
 
 mem my_mem(
+    .clk(clk),
     .mem_addr(mem_addr),
     .mem_wdata(mem_wdata),
     .mem_read(mem_read),

@@ -64,20 +64,20 @@ extern "C" void deinit_verilator_env () {
 extern "C" int isa_exec_once(Decode *s) {
 
   if(!contextp->gotFinish()) {
-    // read new pc mem
-    //top->inst = paddr_read(top->pc, 4);
 
+    /* for single-cycle cpu, the pc is got from
+    the last cycle and executed in this cycle */
     s->pc = top->pc;
     s->snpc = top->pc + 4;
-    // update circuit
+    top->inst = paddr_read(top->pc, 4);
+    s->isa.inst.val = top->inst;
     for (uint8_t i = 0; i < 2; i++) {
       top->clk = !top->clk;
       top->eval();
       tfp->dump(contextp->time());
       contextp->timeInc(1);
     }
-    s->isa.inst.val = top->inst;
-    s->dnpc = top->pc;
+    s->dnpc = top->npc;
     return 1;
   }
   return 0;

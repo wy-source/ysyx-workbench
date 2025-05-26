@@ -2,7 +2,8 @@ module top(
     output [31:0] inst,
     input clk,
     input reset,
-    output wire [31:0] pc
+    output wire [31:0] pc,
+    output wire [31:0] npc
 );
 
 wire [6:0] opcode;
@@ -12,7 +13,7 @@ wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] imm_type, mem_mask;
 wire [6:0] opcode;
-wire [31:0] rs1, rs2, reg_x, rd, npc, mem_addr, mem_rdata, mem_wdata;
+wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata;
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, alu_src, wb_sel;
 
@@ -87,6 +88,7 @@ exu my_exu(
 );
 
 mem my_mem(
+    .clk(clk),
     .mem_addr(mem_addr),
     .mem_wdata(mem_wdata),
     .mem_read(mem_read),

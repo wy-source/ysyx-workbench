@@ -32,16 +32,10 @@ adder my_adder (
 );
 
 always @(*) begin
-    // default values
-    rd = 0;
-    mem_addr = 0;
-    mem_wdata = 0;
-
     case (opcode)
         7'b0010111: begin // AUIPC
             rd = add_rlt;
             npc = pc + 4;
-            $display("AUIPC: %h, pc %h", rd, pc);
         end
         7'b0110111: begin // LUI
             rd = imm << 12;

@@ -21,6 +21,7 @@
 #define CONFIG_FTRACE 1
 #define CONFIG_ENGINE_INTERPRETER 1
 #define CONFIG_CC_OPT "-O0"
+#define CONFIG_MTRACE 1
 #define CONFIG_RT_CHECK 1
 #define CONFIG_ITRACE_COND "true"
 #define CONFIG_CC "gcc"

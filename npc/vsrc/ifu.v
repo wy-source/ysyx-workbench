@@ -22,7 +22,7 @@ module pc_update(
     output reg [31:0] pc
 );
 
-always @(posedge clk or posedge reset) begin
+always @(posedge clk) begin
     if (reset) begin
         pc <= 32'h80000000;
     end else begin

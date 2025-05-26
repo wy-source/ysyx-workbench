@@ -1,3 +1,38 @@
+//lui
+`define OPT_U_LUI 7'b0110111
+
+//auipc
+`define OPT_U_AUIPC 7'b0010111
+
+//jal
+`define OPT_J_JAL 7'b1101111
+
+//jalr
+`define OPT_I_JALR 7'b1100111
+
+//beq, bne, blt, bge, bltu, bgeu
+`define OPT_B 7'b1100011
+
+//lb, lh, lw, lbu, lhu
+`define OPT_I_LOAD 7'b0000011
+
+//sb, sh, sw
+`define OPT_S_STORE 7'b0100011
+
+//addi, slti, sltiu, xori, ori, andi, slli，srli, srai
+`define OPT_I_LOGIC 7'b0010011 
+
+//add, sub, sll, slt, sltu, xor, srl, sra, or, and
+`define OPT_R_LOGIC 7'b0110011
+
+//fence, fence.i
+`define OPT_I_FENCE 7'b0001111
+
+//ecall, ebreak, csrrw, csrrs, csrrc, csrrwi, csrrsi, csrrci
+`define OPT_I_EC 7'b1110011
+
+
+
 module adder (
     input  wire [31:0] a,    // operator 1
     input  wire [31:0] b,    // operator 2
@@ -21,9 +56,9 @@ module exu(
 );
 
 wire [31:0] add_rlt;
-wire [31:0] add_src1 = (opcode == 7'b0010111 || opcode == 7'b1101111) ? pc : rs1;
-wire [31:0] add_src2 = (opcode == 7'b0010111 || opcode == 7'b1101111 ||
-                        (opcode == 7'b0010011 && func3 == 3'b000) || (opcode == 7'b0100011)) ? imm : rs2;
+wire [31:0] add_src1 = (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL) ? pc : rs1;
+wire [31:0] add_src2 = (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
+                        (opcode == `OPT_I_LOGIC && func3 == 3'b000) || (opcode == `OPT_S_STORE)) ? imm : rs2;
 
 adder my_adder (
     .a(add_src1),
@@ -33,23 +68,23 @@ adder my_adder (
 
 always @(*) begin
     case (opcode)
-        7'b0010111: begin // AUIPC
+        `OPT_U_AUIPC: begin // AUIPC
             rd = add_rlt;
             npc = pc + 4;
         end
-        7'b0110111: begin // LUI
+        `OPT_U_LUI: begin // LUI
             rd = imm << 12;
             npc = pc + 4;
         end
-        7'b1101111: begin // JAL
+        `OPT_J_JAL: begin // JAL
             rd = pc + 4;
             npc = add_rlt;
         end
-        7'b1100111: begin // JALR
+        `OPT_I_JALR: begin // JALR
             rd = pc + 4;
             npc = (add_rlt & ~1);
         end
-        7'b0010011: begin // I-type
+        `OPT_I_LOGIC: begin // I-type
             case (func3)
                 3'b000: begin // ADDI
                     rd = add_rlt;
@@ -61,13 +96,13 @@ always @(*) begin
                 end
             endcase
         end
-        7'b0100011: begin // S-type
+        `OPT_S_STORE: begin // S-type
             rd = 0;
             mem_wdata = rs2;
             npc = pc + 4;
             mem_addr = add_rlt;
         end
-        7'b0000011: begin // Load-type
+        `OPT_I_LOAD: begin // Load-type
             rd = 0;
             npc = pc + 4;
             mem_addr = add_rlt;

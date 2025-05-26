@@ -4,7 +4,7 @@ TOP_MODULE = top
 WORK_DIR  = $(shell pwd)
 BUILD_DIR = $(WORK_DIR)/build
 
-INC_PATH := $(WORK_DIR)/include $(INC_PATH)
+INC_PATH := $(WORK_DIR)/include $(INC_PATH) $(WORK_DIR)/vsrc
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY = $(OBJ_DIR)/V$(TOP_MODULE)
 

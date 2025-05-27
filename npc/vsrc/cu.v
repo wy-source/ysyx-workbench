@@ -1,3 +1,4 @@
+`include "opcode_defines.v"
 module cu (
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
@@ -14,7 +15,7 @@ module cu (
 
     always @(*) begin
         case (opcode)
-            7'b0110011: begin // R-Type
+            `OPT_R_LOGIC: begin // R-Type
                 reg_write = 1;
                 alu_src   = 0; // the 2nd op from reg
                 mem_write = 0;
@@ -24,12 +25,12 @@ module cu (
                 imm_type  = 3'b000; // no imm
                 wb_sel   = 0; // ALU result
             end
-            7'b0010011, 7'b0000011, 7'b1100111: begin // I-Type (addi, lw, jalr)
+            `OPT_I_LOGIC, `OPT_I_LOAD, `OPT_I_JALR: begin // I-Type (addi, lw, jalr)
                 reg_write = 1;
                 alu_src   = 1; // the 2nd op from reg
                 mem_write = 0;
                 wb_sel   = 0; // ALU result
-                mem_read  = (opcode == 7'b0000011);
+                mem_read  = (opcode == `OPT_I_LOAD);
                 if (mem_read) begin
                 case (func3)
                     3'b000: mem_mask = 3'b001; // lb
@@ -42,10 +43,10 @@ module cu (
                 wb_sel   = 1; // mem result
                 end
                 branch   = 0;
-                jump     = (opcode == 7'b1100111); // jalr
+                jump     = (opcode == `OPT_I_JALR); // jalr
                 imm_type  = 3'b000; // I-Type
             end
-            7'b0100011: begin // S-Type (sw)
+            `OPT_S_STORE: begin // S-Type (sw)
                 reg_write = 0;
                 alu_src   = 1;
                 mem_write = 1;
@@ -60,7 +61,7 @@ module cu (
                 jump     = 0;
                 imm_type  = 3'b001; // S-Type
             end
-            7'b1100011: begin // B-Type (beq, bne)
+            `OPT_B: begin // B-Type (beq, bne)
                 reg_write = 0;
                 alu_src   = 0;
                 mem_write = 0;
@@ -70,7 +71,7 @@ module cu (
                 imm_type  = 3'b010; // B-Type
                 wb_sel   = 0; // ALU result
             end
-            7'b0110111, 7'b0010111: begin // U-Type (lui, auipc)
+            `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
                 reg_write = 1;
                 alu_src   = 1;
                 mem_write = 0;
@@ -80,7 +81,7 @@ module cu (
                 imm_type  = 3'b011; // U-Type
                 wb_sel   = 0; // ALU result
             end
-            7'b1101111: begin // J-Type (jal)
+            `OPT_J_JAL: begin // J-Type (jal)
                 reg_write = 1;
                 alu_src   = 1;
                 mem_write = 0;

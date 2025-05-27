@@ -9,7 +9,7 @@ module adder (
 endmodule
 
 module shifter (
-    input wire shift_type,
+    input wire shift_type,  // 0 means shift left, 1 means shift right
     input wire [31:0] shift_input,
     input wire [31:0] shift_count,
     output wire [31:0] shift_output
@@ -72,7 +72,9 @@ end
 
 always @(*) begin
     if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
-        (opcode == `OPT_I_LOGIC && func3 == 3'b000) || opcode == `OPT_S_STORE) begin
+        (opcode == `OPT_I_LOGIC && func3 == 3'b000) ||
+        opcode == `OPT_S_STORE ||
+        opcode ==`OPT_I_LOAD ) begin
         add_src2 = imm;
     end else begin
         add_src2 = rs2;

@@ -65,7 +65,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-#define GENERATE_MASK(mask) ((1 << (mask * 4)) - 1)
+#define GENERATE_MASK(mask) ((1 << (mask * 8)) - 1)
 
 int npc_pmem_read(int raddr, char rmask) {
   IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0));

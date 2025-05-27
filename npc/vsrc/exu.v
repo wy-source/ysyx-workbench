@@ -9,7 +9,7 @@ module adder (
 endmodule
 
 module shifter (
-    input wire shift_type,
+    input wire shift_type,  // 0 means shift left, 1 means shift right
     input wire [31:0] shift_input,
     input wire [31:0] shift_count,
     output wire [31:0] shift_output

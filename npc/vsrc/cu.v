@@ -30,16 +30,16 @@ module cu (
                 alu_src   = 1; // the 2nd op from reg
                 mem_write = 0;
                 wb_sel   = 0; // ALU result
-                mem_read  = (opcode == `OPT_I_LOAD);
-                if (mem_read) begin
-                case (func3)
-                    3'b000: mem_mask = 3'b001; // lb
-                    3'b001: mem_mask = 3'b011; // lh
-                    3'b010: mem_mask = 3'b111; // lw
-                    3'b100: mem_mask = 3'b001; // lbu
-                    3'b101: mem_mask = 3'b011; // lhu
-                    default: mem_mask =3'b000; // default to lb
-                endcase
+                if (opcode == `OPT_I_LOAD) begin
+                    mem_read = 1; // read result from memory
+                    case (func3)
+                        3'b000: mem_mask = 3'b001; // lb
+                        3'b001: mem_mask = 3'b011; // lh
+                        3'b010: mem_mask = 3'b111; // lw
+                        3'b100: mem_mask = 3'b001; // lbu
+                        3'b101: mem_mask = 3'b011; // lhu
+                        default: mem_mask =3'b000; // default to lb
+                    endcase
                 wb_sel   = 1; // mem result
                 end
                 branch   = 0;

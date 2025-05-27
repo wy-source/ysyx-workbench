@@ -92,13 +92,14 @@ extern struct inst_ringbuf iringbuf;
     extern bool log_enable(); \
     if (log_enable()) { \
       while (index != RING_SIZE - 1) { \
+        if (iringbuf.ringbuf[index][0] != '\0')   \
+          break;  \
         if (index == iringbuf.tail - 1) { \
           printf("--> "); \
         } else { \
           printf("    "); \
         } \
-        if (iringbuf.ringbuf[index][0] != '\0')   \
-          printf("%s\n", iringbuf.ringbuf[index]); \
+        printf("%s\n", iringbuf.ringbuf[index]); \
         index++; \
       } \
     } \

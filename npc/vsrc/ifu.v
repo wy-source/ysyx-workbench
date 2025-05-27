@@ -1,5 +1,4 @@
-import "DPI-C" function int npc_pmem_read(
-    input int raddr, input byte rmask);
+import "DPI-C" function int npc_pmem_read(input int raddr);
 module instr_mem(
     input wire reset,
     input wire [31:0] addr,
@@ -9,7 +8,7 @@ module instr_mem(
         if (reset)
             instr = 32'h00000000;
         else
-            instr = npc_pmem_read(addr, {5'b0, 3'b100}); // Read 4 bytes (32 bits)
+            instr = npc_pmem_read(addr);
         //$display("instr_mem addr = %h, instr = %x", addr, instr);
     end
 endmodule

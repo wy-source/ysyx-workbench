@@ -65,17 +65,23 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-int npc_pmem_read(int raddr){
-  IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, 4, 0));
-  if (likely(in_pmem(raddr))) return pmem_read(raddr&~0x3u, 4);
+#define GENERATE_MASK(mask) ((1 << (mask * 4)) - 1)
+
+int npc_pmem_read(int raddr, char rmask) {
+  IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0));
+  if (likely(in_pmem(raddr)))
+    return (pmem_read(raddr&~0x3u, 4)&GENERATE_MASK(rmask));
   IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, 4));
   out_of_bound(raddr);
   return 0;
 }
 
 void npc_pmem_write(int waddr, int wdata, char wmask) {
-  IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, 4, 1));
-  if (likely(in_pmem(waddr))) { pmem_write(waddr&~0x3u, 4, wdata&wmask); return; }
+  IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, wmask, 1));
+  if (likely(in_pmem(waddr))) {
+    pmem_write(waddr&~0x3u, 4, wdata&GENERATE_MASK(wmask));
+    return;
+  }
   IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, 4, wdata&wmask); return);
   out_of_bound(waddr);
 }

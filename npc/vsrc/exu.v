@@ -23,9 +23,25 @@ module exu(
 );
 
 wire [31:0] add_rlt;
-wire [31:0] add_src1 = (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL) ? pc : rs1;
-wire [31:0] add_src2 = (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
-                        (opcode == `OPT_I_LOGIC && func3 == 3'b000) || (opcode == `OPT_S_STORE)) ? imm : rs2;
+reg [31:0] add_src1;
+reg [31:0] add_src2;
+
+always @(*) begin
+    if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL) begin
+        add_src1 = pc;
+    end else begin
+        add_src1 = rs1;
+    end
+end
+
+always @(*) begin
+    if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
+        (opcode == `OPT_I_LOGIC && func3 == 3'b000) || opcode == `OPT_S_STORE) begin
+        add_src2 = imm;
+    end else begin
+        add_src2 = rs2;
+    end
+end
 
 adder my_adder (
     .a(add_src1),

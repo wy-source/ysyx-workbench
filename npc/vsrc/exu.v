@@ -8,6 +8,42 @@ module adder (
     assign sum = a + b;
 endmodule
 
+module shifter (
+    input wire shift_type,
+    input wire [31:0] shift_input,
+    input wire [31:0] shift_count,
+    output wire [31:0] shift_output
+);
+    assign shift_output = (shift_type == 1'b0) ? (shift_input << shift_count) : 
+                          (shift_input >> shift_count);
+endmodule
+
+module logicer(
+    input [1:0] logic_type,
+    input [31:0] a,
+    input [31:0] b,
+    output reg [31:0] logic_out
+);
+
+    parameter TYPE_AND = 2'b00;
+    parameter TYPE_OR  = 2'b01;
+    parameter TYPE_XOR = 2'b10;
+    parameter TYPE_NOR = 2'b11;
+
+always @(*) begin
+    logic_out = 32'b0; // Default output
+    if (logic_type == TYPE_AND) begin // AND
+        logic_out = a & b;
+    end else if (logic_type == TYPE_OR) begin // OR
+        logic_out = a | b;
+    end else if (logic_type == TYPE_XOR) begin // XOR
+        logic_out = a ^ b;
+    end else if (logic_type == TYPE_NOR) begin // NOR
+        logic_out = ~(a | b);
+    end
+end
+endmodule
+
 module exu(
     input [31:0] imm,
     input [31:0] rs1,

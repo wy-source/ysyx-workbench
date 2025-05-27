@@ -72,7 +72,9 @@ end
 
 always @(*) begin
     if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
-        (opcode == `OPT_I_LOGIC && func3 == 3'b000) || opcode == `OPT_S_STORE) begin
+        (opcode == `OPT_I_LOGIC && func3 == 3'b000) ||
+        opcode == `OPT_S_STORE ||
+        opcode ==`OPT_I_LOAD ) begin
         add_src2 = imm;
     end else begin
         add_src2 = rs2;

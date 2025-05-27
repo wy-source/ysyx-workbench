@@ -97,7 +97,8 @@ extern struct inst_ringbuf iringbuf;
         } else { \
           printf("    "); \
         } \
-        printf("%s\n", iringbuf.ringbuf[index]); \
+        if (iringbuf.ringbuf[index][0] != '\0')   \
+          printf("%s\n", iringbuf.ringbuf[index]); \
         index++; \
       } \
     } \

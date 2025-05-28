@@ -52,7 +52,7 @@ cu my_cu(
     .mem_mask(mem_mask),
     .branch(branch),
     .jump(jump),
-    .wb_sel(),
+    .wb_sel(wb_sel),
     .imm_type(imm_type)
 );
 

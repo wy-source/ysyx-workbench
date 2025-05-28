@@ -101,6 +101,16 @@ always @(*) begin
         opcode == `OPT_S_STORE ||
         opcode ==`OPT_I_LOAD || opcode == `OPT_B) begin
         add_src2 = imm;
+    end else if (opcode == `OPT_R_LOGIC) begin
+        if (func3 == 3'b000) begin
+            if (func7 == 7'b0100000) begin // SUB
+                add_src2 = ~rs2 + 1;
+            end else begin // ADD
+                add_src2 = rs2;
+            end
+        end else begin
+            add_src2 = rs2;
+        end
     end else begin
         add_src2 = rs2;
     end
@@ -168,9 +178,16 @@ always @(*) begin
             mem_addr = add_rlt;
         end
         `OPT_R_LOGIC: begin
-            rd = add_rlt;
+            case (func3)
+            3'b000: begin
+                    rd = add_rlt;
+            end
+            default: begin
+                rd = 0;
+            end
+            endcase
         end
-        `OPT_B: begin
+        `OPT_B: begin   // B-type
             if (comp_result) begin
                 npc = add_rlt;
             end else begin

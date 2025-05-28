@@ -63,7 +63,8 @@ reg [31:0] add_src1;
 reg [31:0] add_src2;
 
 always @(*) begin
-    if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL) begin
+    if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
+        opcode == `OPT_B) begin
         add_src1 = pc;
     end else begin
         add_src1 = rs1;
@@ -74,7 +75,7 @@ always @(*) begin
     if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
         (opcode == `OPT_I_LOGIC && func3 == 3'b000) ||
         opcode == `OPT_S_STORE ||
-        opcode ==`OPT_I_LOAD ) begin
+        opcode ==`OPT_I_LOAD || opcode == `OPT_B) begin
         add_src2 = imm;
     end else begin
         add_src2 = rs2;
@@ -111,6 +112,13 @@ always @(*) begin
                     rd = add_rlt;
                     npc = pc + 4;
                 end
+                3'b011: begin // SLTIU
+                    if (add_rlt[31] == 1'b1)
+                        rd = 32'b1;
+                    else
+                        rd = 32'b0;
+                    npc = pc + 4;
+                end
                 default: begin
                     rd = 0;
                     npc = pc + 4;
@@ -127,6 +135,59 @@ always @(*) begin
             rd = 0;
             npc = pc + 4;
             mem_addr = add_rlt;
+        end
+        `OPT_R_LOGIC: begin
+            rd = add_rlt;
+        end
+        `OPT_B: begin
+           case (func3) 
+                3'b000: begin // BEQ
+                    if (rs1 == rs2) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                3'b001: begin // BNE
+                    if (rs1 != rs2) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                3'b100: begin // BLT
+                    if ($signed(rs1) < $signed(rs2)) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                3'b101: begin // BGE
+                    if ($signed(rs1) >= $signed(rs2)) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                3'b110: begin // BLTU
+                    if (rs1 < rs2) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                3'b111: begin // BGEU
+                    if (rs1 >= rs2) begin
+                        npc = add_rlt;
+                    end else begin
+                        npc = pc + 4;
+                    end
+                end
+                default: begin // Default case, should not happen.
+                    rd = 0;
+                    npc = pc + 4;
+                end
+           endcase
         end
         default: begin
             rd = 0;

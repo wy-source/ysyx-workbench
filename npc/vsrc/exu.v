@@ -44,6 +44,29 @@ always @(*) begin
 end
 endmodule
 
+module comparator (
+    input wire [2:0] func3,       // compare type
+    input wire [31:0] rs1,        // op1
+    input wire [31:0] rs2,        // op2
+    output reg result             // result of comparison
+);
+
+    reg signed [31:0] diff; // compare value
+
+    always @(*) begin
+        diff = $signed(rs1) - $signed(rs2);
+        case (func3)
+            3'b000: result = (diff == 0);      // BEQ: rs1 == rs2
+            3'b001: result = (diff != 0);      // BNE: rs1 != rs2
+            3'b100: result = (diff < 0);       // BLT: rs1 < rs2 (signed)
+            3'b101: result = (diff >= 0);      // BGE: rs1 >= rs2 (signed)
+            3'b110: result = (rs1 < rs2);      // BLTU: rs1 < rs2 (unsigned)
+            3'b111: result = (rs1 >= rs2);     // BGEU: rs1 >= rs2 (unsigned)
+            default: result = 1'b0;            // Default case
+        endcase
+    end
+endmodule
+
 module exu(
     input [31:0] imm,
     input [31:0] rs1,
@@ -61,6 +84,7 @@ module exu(
 wire [31:0] add_rlt;
 reg [31:0] add_src1;
 reg [31:0] add_src2;
+wire comp_result;
 
 always @(*) begin
     if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
@@ -86,6 +110,13 @@ adder my_adder (
     .a(add_src1),
     .b(add_src2),
     .sum(add_rlt)
+);
+
+comparator u_comparator (
+    .func3(func3),
+    .rs1(rs1),
+    .rs2(rs2),
+    .result(comp_result)
 );
 
 always @(*) begin
@@ -140,54 +171,11 @@ always @(*) begin
             rd = add_rlt;
         end
         `OPT_B: begin
-           case (func3)
-                3'b000: begin // BEQ
-                    if (rs1 == rs2) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                3'b001: begin // BNE
-                    if (rs1 != rs2) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                3'b100: begin // BLT
-                    if ($signed(rs1) < $signed(rs2)) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                3'b101: begin // BGE
-                    if ($signed(rs1) >= $signed(rs2)) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                3'b110: begin // BLTU
-                    if (rs1 < rs2) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                3'b111: begin // BGEU
-                    if (rs1 >= rs2) begin
-                        npc = add_rlt;
-                    end else begin
-                        npc = pc + 4;
-                    end
-                end
-                default: begin // Default case, should not happen.
-                    rd = 0;
-                    npc = pc + 4;
-                end
-           endcase
+            if (comp_result) begin
+                npc = add_rlt;
+            end else begin
+                npc = pc + 4;
+            end
         end
         default: begin
             rd = 0;

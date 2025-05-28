@@ -103,7 +103,7 @@ always @(*) begin
         end
         `OPT_I_JALR: begin // JALR
             rd = pc + 4;
-            npc = (add_rlt & ~1);
+            npc = rs2;
         end
         `OPT_I_LOGIC: begin // I-type
             case (func3)

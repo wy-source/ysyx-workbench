@@ -16,6 +16,7 @@ wire [6:0] opcode;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata;
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, alu_src, wb_sel;
+wire mem_sign_ext;
 
 ifu my_ifu(
     .clk(clk),
@@ -49,6 +50,7 @@ cu my_cu(
     .alu_src(alu_src),
     .mem_write(mem_write),
     .mem_read(mem_read),
+    .mem_sign_ext(mem_sign_ext),
     .mem_mask(mem_mask),
     .branch(branch),
     .jump(jump),
@@ -94,6 +96,7 @@ mem my_mem(
     .mem_read(mem_read),
     .mem_write(mem_write),
     .mem_mask(mem_mask),
+    .mem_sign_ext(mem_sign_ext),
     .mem_rdata(mem_rdata)
 );
 

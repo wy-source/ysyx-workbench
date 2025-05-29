@@ -6,6 +6,7 @@ module cu (
     output reg       alu_src,   // whether the 2nd src of ALU from imm
     output reg       mem_write, // whether write mem
     output reg       mem_read,  // whether read mem
+    output reg       mem_sign_ext, // whether sign extend for mem read
     output reg [2:0] mem_mask,  // mem width for read/write
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
@@ -32,13 +33,14 @@ module cu (
                 wb_sel   = 0; // ALU result
                 if (opcode == `OPT_I_LOAD) begin
                     mem_read = 1; // read result from memory
+                    mem_sign_ext = 1'b0; // default to zero extend
                     case (func3)
-                        3'b000: mem_mask = 3'b001; // lb
-                        3'b001: mem_mask = 3'b011; // lh
-                        3'b010: mem_mask = 3'b111; // lw
+                        3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
+                        3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
+                        3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
                         3'b100: mem_mask = 3'b001; // lbu
                         3'b101: mem_mask = 3'b011; // lhu
-                        default: mem_mask =3'b000; // default to lb
+                        default: begin mem_mask =3'b000; mem_sign_ext = 1'b0; end // default to lb
                     endcase
                 wb_sel   = 1; // mem result
                 end

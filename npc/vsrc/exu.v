@@ -10,12 +10,14 @@ endmodule
 
 module shifter (
     input wire shift_type,  // 0 means shift left, 1 means shift right
+    input wire shift_signed,  // 0 means unsigned shift, 1 means signed shift
     input wire [31:0] shift_input,
     input wire [31:0] shift_count,
     output wire [31:0] shift_output
 );
     assign shift_output = (shift_type == 1'b0) ? (shift_input << shift_count) : 
-                          (shift_input >> shift_count);
+                          (shift_signed ? ($signed(shift_input) >>> shift_count) :
+                          (shift_input >> shift_count));
 endmodule
 
 module logicer(
@@ -89,6 +91,7 @@ reg [31:0] logic_src1;
 reg [31:0] logic_src2;
 reg [31:0] logic_out;
 
+reg shift_signed;
 reg [31:0] shift_src;
 reg [31:0] shift_cnt;
 reg [31:0] shift_out;
@@ -162,6 +165,12 @@ logicer u_logicer (
 // parser for shift operations
 always @(*) begin
     shift_src = rs1;
+
+    if (func7 == 7'b0100000)
+        shift_signed = 1'b1;
+    else
+        shift_signed = 1'b0;
+
     if (func3[1:0] == 2'b01)
         shift_cnt = imm; // srli, slli, srai
     else
@@ -170,6 +179,7 @@ end
 
 shifter u_shifter(
     .shift_type(func3[2]),
+    .shift_signed(shift_signed),
     .shift_input(shift_src),
     .shift_count(shift_cnt),
     .shift_output(shift_out)
@@ -209,7 +219,7 @@ always @(*) begin
                 3'b100, 3'b110, 3'b111: begin // xori, ori, andi
                 rd = logic_out;
                 end
-                3'b101, 3'b001:begin
+                3'b101, 3'b001:begin  // srai, srli
                 rd = shift_out;
                 end
                 default: begin

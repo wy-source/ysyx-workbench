@@ -192,7 +192,7 @@ always @(*) begin
             npc = pc + 4;
         end
         `OPT_U_LUI: begin // LUI
-            rd = imm << 12;
+            rd = imm;
             npc = pc + 4;
         end
         `OPT_J_JAL: begin // JAL
@@ -203,7 +203,7 @@ always @(*) begin
             rd = pc + 4;
             npc = rs1;
         end
-        `OPT_I_LOGIC: begin // I-type
+        `OPT_I_LOGIC: begin // I-LOGIC-type
             case (func3)
                 3'b000: begin // ADDI
                     rd = add_out;

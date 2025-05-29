@@ -25,10 +25,10 @@ module logicer(
     output reg [31:0] logic_out
 );
 
-    parameter TYPE_AND = 2'b00;
-    parameter TYPE_OR  = 2'b01;
-    parameter TYPE_XOR = 2'b10;
-    parameter TYPE_NOR = 2'b11;
+    parameter TYPE_AND = 2'b11;
+    parameter TYPE_OR  = 2'b10;
+    parameter TYPE_XOR = 2'b00;
+    parameter TYPE_NOR = 2'b01;
 
 always @(*) begin
     logic_out = 32'b0; // Default output
@@ -84,6 +84,9 @@ module exu(
 wire [31:0] add_rlt;
 reg [31:0] add_src1;
 reg [31:0] add_src2;
+reg [31:0] logic_src1;
+reg [31:0] logic_src2;
+reg [31:0] logic_out;
 wire comp_result;
 
 always @(*) begin
@@ -108,6 +111,8 @@ always @(*) begin
             end else begin // ADD
                 add_src2 = rs2;
             end
+        end else if (func3 == 3'b011) begin // SLL
+            add_src2 = ~rs2 + 1;
         end else begin
             add_src2 = rs2;
         end
@@ -127,6 +132,24 @@ comparator u_comparator (
     .rs1(rs1),
     .rs2(rs2),
     .result(comp_result)
+);
+
+always @(*) begin
+    logic_src1 = rs1;
+    if (opcode == `OPT_I_LOGIC) begin
+        logic_src2 = imm;
+    end else if (opcode == `OPT_R_LOGIC) begin
+        logic_src2 = rs2;
+    end else begin
+        logic_src2 = 0; // Default value for other opcodes
+    end
+end
+
+logicer u_logicer (
+    .logic_type(func3[1:0]),
+    .a(logic_src1),
+    .b(logic_src2),
+    .logic_out(logic_out) // output to rd
 );
 
 always @(*) begin
@@ -160,6 +183,9 @@ always @(*) begin
                         rd = 32'b0;
                     npc = pc + 4;
                 end
+                3'b100, 3'b110, 3'b111: begin // xori, ori, andi
+                rd = logic_out;
+                end
                 default: begin
                     rd = 0;
                     npc = pc + 4;
@@ -177,10 +203,19 @@ always @(*) begin
             npc = pc + 4;
             mem_addr = add_rlt;
         end
-        `OPT_R_LOGIC: begin
+        `OPT_R_LOGIC: begin  // R-type
             case (func3)
-            3'b000: begin
+            3'b000: begin  // add, sub
                 rd = add_rlt;
+            end
+            3'b011: begin // sltu
+                if (add_rlt[31] == 1'b1)
+                    rd = 32'b1;
+                else
+                    rd = 32'b0;
+            end
+            3'b100, 3'b110, 3'b111: begin // xor, or, and
+                rd = logic_out;
             end
             default: begin
                 rd = 0;

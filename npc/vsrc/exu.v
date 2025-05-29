@@ -83,7 +83,7 @@ module exu(
     output reg [31:0] npc
 );
 
-wire [31:0] add_rlt;
+wire [31:0] add_out;
 reg [31:0] add_src1;
 reg [31:0] add_src2;
 
@@ -133,7 +133,7 @@ end
 adder my_adder (
     .a(add_src1),
     .b(add_src2),
-    .sum(add_rlt)
+    .sum(add_out)
 );
 
 comparator u_comparator (
@@ -188,7 +188,7 @@ shifter u_shifter(
 always @(*) begin
     case (opcode)
         `OPT_U_AUIPC: begin // AUIPC
-            rd = add_rlt;
+            rd = add_out;
             npc = pc + 4;
         end
         `OPT_U_LUI: begin // LUI
@@ -197,7 +197,7 @@ always @(*) begin
         end
         `OPT_J_JAL: begin // JAL
             rd = pc + 4;
-            npc = add_rlt;
+            npc = add_out;
         end
         `OPT_I_JALR: begin // JALR
             rd = pc + 4;
@@ -206,11 +206,11 @@ always @(*) begin
         `OPT_I_LOGIC: begin // I-type
             case (func3)
                 3'b000: begin // ADDI
-                    rd = add_rlt;
+                    rd = add_out;
                     npc = pc + 4;
                 end
                 3'b011: begin // SLTIU
-                    if (add_rlt[31] == 1'b1)
+                    if (add_out[31] == 1'b1)
                         rd = 32'b1;
                     else
                         rd = 32'b0;
@@ -232,20 +232,20 @@ always @(*) begin
             rd = 0;
             mem_wdata = rs2;
             npc = pc + 4;
-            mem_addr = add_rlt;
+            mem_addr = add_out;
         end
         `OPT_I_LOAD: begin // Load-type
             rd = 0;
             npc = pc + 4;
-            mem_addr = add_rlt;
+            mem_addr = add_out;
         end
         `OPT_R_LOGIC: begin  // R-type
             case (func3)
             3'b000: begin  // add, sub
-                rd = add_rlt;
+                rd = add_out;
             end
             3'b011: begin // sltu
-                if (add_rlt[31] == 1'b1)
+                if (add_out[31] == 1'b1)
                     rd = 32'b1;
                 else
                     rd = 32'b0;
@@ -263,7 +263,7 @@ always @(*) begin
         end
         `OPT_B: begin   // B-type
             if (comp_result) begin
-                npc = add_rlt;
+                npc = add_out;
             end else begin
                 npc = pc + 4;
             end

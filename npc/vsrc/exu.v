@@ -84,9 +84,15 @@ module exu(
 wire [31:0] add_rlt;
 reg [31:0] add_src1;
 reg [31:0] add_src2;
+
 reg [31:0] logic_src1;
 reg [31:0] logic_src2;
 reg [31:0] logic_out;
+
+reg [31:0] shift_src;
+reg [31:0] shift_cnt;
+reg [31:0] shift_out;
+
 wire comp_result;
 
 always @(*) begin
@@ -134,6 +140,7 @@ comparator u_comparator (
     .result(comp_result)
 );
 
+// parser for shift operation
 always @(*) begin
     logic_src1 = rs1;
     if (opcode == `OPT_I_LOGIC) begin
@@ -150,6 +157,22 @@ logicer u_logicer (
     .a(logic_src1),
     .b(logic_src2),
     .logic_out(logic_out) // output to rd
+);
+
+// parser for shift operations
+always @(*) begin
+    shift_src = rs1;
+    if (func3[1:0] == 2'b01)
+        shift_cnt = imm; // srli, slli, srai
+    else
+        shift_cnt = rs2;
+end
+
+shifter u_shifter(
+    .shift_type(func3[2]),
+    .shift_input(shift_src),
+    .shift_count(shift_cnt),
+    .shift_output(shift_out)
 );
 
 always @(*) begin
@@ -186,6 +209,9 @@ always @(*) begin
                 3'b100, 3'b110, 3'b111: begin // xori, ori, andi
                 rd = logic_out;
                 end
+                3'b101, 3'b001:begin
+                rd = shift_out;
+                end
                 default: begin
                     rd = 0;
                     npc = pc + 4;
@@ -216,6 +242,9 @@ always @(*) begin
             end
             3'b100, 3'b110, 3'b111: begin // xor, or, and
                 rd = logic_out;
+            end
+            3'b101, 3'b001:begin // sll, sra, srl
+                rd = shift_out;
             end
             default: begin
                 rd = 0;

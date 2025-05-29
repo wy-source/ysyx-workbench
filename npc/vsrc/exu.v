@@ -245,13 +245,12 @@ always @(*) begin
                 rd = add_out;
             end
             3'b011: begin // sltu
-                if ($signed(add_out) >= 32'sb0)
+                if ($signed(add_out) < 32'sb0)
                     rd = 32'b1;
                 else
                     rd = 32'b0;
             end
-            
-            3'b010: begin // sl
+            3'b010: begin // slt
                 if (add_out[31] == 1'b1)
                     rd = 32'b1;
                 else

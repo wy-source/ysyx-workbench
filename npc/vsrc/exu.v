@@ -120,7 +120,7 @@ always @(*) begin
             end else begin // ADD
                 add_src2 = rs2;
             end
-        end else if (func3 == 3'b011) begin // SLL
+        end else if (func3 == 3'b011 || func3 == 3'b010) begin // sll, slt
             add_src2 = ~rs2 + 1;
         end else begin
             add_src2 = rs2;
@@ -244,7 +244,7 @@ always @(*) begin
             3'b000: begin  // add, sub
                 rd = add_out;
             end
-            3'b011: begin // sltu
+            3'b011, 3'b010: begin // sltu
                 if (add_out[31] == 1'b1)
                     rd = 32'b1;
                 else

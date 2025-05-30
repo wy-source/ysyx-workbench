@@ -56,7 +56,7 @@ extern "C" void isa_reg_display() {
 
   setup_scope("TOP.top.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %-4s value 0x%08x\t", regs[i], get_gpr_npc(i));
+    printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], get_gpr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }

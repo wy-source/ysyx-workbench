@@ -15,9 +15,13 @@ module shifter (
     input wire [4:0] shift_count,
     output wire [31:0] shift_output
 );
+    wire sign_bit = shift_input[31];
+    wire [31:0] sign_extension = {32{sign_bit}};
+    wire [31:0] right_shift = shift_input >> shift_count;
+    wire [31:0] sign_padded = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
+
     assign shift_output = (shift_type == 1'b0) ? (shift_input << shift_count) : 
-                          (shift_signed ? ($signed(shift_input) >>> shift_count) :
-                          (shift_input >> shift_count));
+                         (shift_signed ? sign_padded : right_shift);
 endmodule
 
 module logicer(

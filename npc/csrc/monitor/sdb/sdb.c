@@ -80,7 +80,7 @@ static struct {
   { "info", "Show information of regs or monitors", cmd_info },
   { "x", "Show the information of specified memory, like x 10 0x80000000", cmd_x },
   { "p", "Calculate the value of expressions", cmd_p },
-  { "w", "Set watchers of specifed value", cmd_w },
+  { "w", "Set watchers of specifed value, w 0x80000058 or w $a1", cmd_w },
   { "d", "Delete Nth watcher", cmd_d },
 
   /* TODO: Add more commands */

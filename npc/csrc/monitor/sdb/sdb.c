@@ -78,7 +78,7 @@ static struct {
   { "q", "Exit NPC", cmd_q },
   { "si", "Step in N steps", cmd_si },
   { "info", "Show information of regs or monitors", cmd_info },
-  { "x", "Show the information of specified memory", cmd_x },
+  { "x", "Show the information of specified memory, like x 10 0x80000000", cmd_x },
   { "p", "Calculate the value of expressions", cmd_p },
   { "w", "Set watchers of specifed value", cmd_w },
   { "d", "Delete Nth watcher", cmd_d },
@@ -135,8 +135,8 @@ static int cmd_info(char *args) {
 
   if (arg == NULL) {
     /* no argument given */
-    Log("Needs 1 more arg, e.g. r or w");
-    return -1;
+    Log("Needs 1 more arg, e.g. info r or info w");
+    return 0;
   }
 
   if (strcmp(arg, "r") == 0)
@@ -183,7 +183,7 @@ static int cmd_x(char *args) {
 
   if (addr < 0x80000000) {
     Log("Incorrect addr 0x%x and len 0x%x", addr, len);
-    return -1;
+    return 0;
   }
  
   Log("memory dump: start addr 0x%x, len 0x%x",
@@ -210,7 +210,7 @@ static int cmd_p(char *args) {
   if (arg == NULL) {
     /* no argument given */
     Log("Needs 1 arg as an expression, e.g. 5 + 3 * 2");
-    return -1;
+    return 0;
   }
 
   res = expr(arg, &status);
@@ -250,7 +250,7 @@ static int cmd_d(char *args) {
   if (arg == NULL) {
     /* no argument given */
     Log("Needs 1 arg as an arg, e.g. 1");
-    return -1;
+    return 0;
   }
   num = atoi(args);
 

@@ -12,7 +12,7 @@ module shifter (
     input wire shift_type,  // 0 means shift left, 1 means shift right
     input wire shift_signed,  // 0 means unsigned shift, 1 means signed shift
     input wire [31:0] shift_input,
-    input wire [31:0] shift_count,
+    input wire [4:0] shift_count,
     output wire [31:0] shift_output
 );
     assign shift_output = (shift_type == 1'b0) ? (shift_input << shift_count) : 
@@ -47,6 +47,7 @@ end
 endmodule
 
 module comparator (
+    input wire [6:0] opcode,       // compare type
     input wire [2:0] func3,       // compare type
     input wire [31:0] rs1,        // op1
     input wire [31:0] rs2,        // op2
@@ -57,6 +58,7 @@ module comparator (
 
     always @(*) begin
         diff = $signed(rs1) - $signed(rs2);
+        if (opcode == `OPT_B) begin
         case (func3)
             3'b000: result = (diff == 0);      // BEQ: rs1 == rs2
             3'b001: result = (diff != 0);      // BNE: rs1 != rs2
@@ -66,6 +68,13 @@ module comparator (
             3'b111: result = (rs1 >= rs2);     // BGEU: rs1 >= rs2 (unsigned)
             default: result = 1'b0;            // Default case
         endcase
+        end else if (opcode == `OPT_R_LOGIC) begin
+        case (func3)
+            3'b011: result = (rs1 < rs2);      //sltu
+            3'b010: result = (diff < 0);       //slt
+            default: result = 1'b0;            // Default case
+        endcase
+        end
     end
 endmodule
 
@@ -92,8 +101,8 @@ reg [31:0] logic_src2;
 reg [31:0] logic_out;
 
 reg shift_signed;
+reg [4:0] shift_cnt;
 reg [31:0] shift_src;
-reg [31:0] shift_cnt;
 reg [31:0] shift_out;
 
 wire comp_result;
@@ -137,6 +146,7 @@ adder my_adder (
 );
 
 comparator u_comparator (
+    .opcode(opcode),
     .func3(func3),
     .rs1(rs1),
     .rs2(rs2),
@@ -171,10 +181,12 @@ always @(*) begin
     else
         shift_signed = 1'b0;
 
-    if (func3[1:0] == 2'b01)
-        shift_cnt = imm; // srli, slli, srai
+    if (opcode == `OPT_I_LOGIC)
+        shift_cnt = imm[4:0]; // srli, slli, srai
+    else if (opcode == `OPT_R_LOGIC)
+        shift_cnt = rs2[4:0];
     else
-        shift_cnt = rs2;
+        shift_cnt = 5'b0;
 end
 
 shifter u_shifter(
@@ -245,7 +257,7 @@ always @(*) begin
                 rd = add_out;
             end
             3'b011, 3'b010: begin // sltu
-                if (add_out[31] == 1'b1)
+                if (comp_result)
                     rd = 32'b1;
                 else
                     rd = 32'b0;

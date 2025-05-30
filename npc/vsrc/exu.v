@@ -134,6 +134,8 @@ always @(*) begin
         end else begin
             add_src2 = rs2;
         end
+    end else if (opcode == `OPT_I_LOGIC && func3 == 3'b011) begin
+        add_src2 = ~imm + 1; // SLTIU
     end else begin
         add_src2 = rs2;
     end

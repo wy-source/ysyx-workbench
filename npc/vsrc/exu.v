@@ -57,8 +57,10 @@ module comparator (
     input wire [31:0] rs2,        // op2
     output reg result             // result of comparison
 );
-
-    reg signed [31:0] diff; // compare value
+    // use extra bit [32] for overflow handling
+    // this will happen when rs1 is 0x0, and rs2 is 0x80000000
+    // in this case, the result will overflow to 0x80000000, which is negative
+    reg signed [32:0] diff;
 
     always @(*) begin
         diff = $signed(rs1) - $signed(rs2);

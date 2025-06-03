@@ -3,9 +3,10 @@
 module adder (
     input  wire [31:0] a,    // operator 1
     input  wire [31:0] b,    // operator 2
-    output wire [31:0] sum   // result
+    output wire [31:0] sum,   // result
+    output wire carry // carry out
 );
-    assign sum = a + b;
+    assign {carry, sum} = {1'b0, a} + {1'b0, b};
 endmodule
 
 module shifter (
@@ -112,6 +113,7 @@ reg [31:0] shift_src;
 reg [31:0] shift_out;
 
 wire comp_result;
+wire add_carry;
 
 always @(*) begin
     if (opcode == `OPT_U_AUIPC || opcode == `OPT_J_JAL ||
@@ -150,7 +152,8 @@ end
 adder my_adder (
     .a(add_src1),
     .b(add_src2),
-    .sum(add_out)
+    .sum(add_out),
+    .carry(add_carry)
 );
 
 comparator u_comparator (
@@ -230,10 +233,10 @@ always @(*) begin
                     npc = pc + 4;
                 end
                 3'b011: begin // SLTIU
-                    if (add_out[31] == 1'b1)
-                        rd = 32'b1;
-                    else
+                    if (add_carry)
                         rd = 32'b0;
+                    else
+                        rd = 32'b1;
                     npc = pc + 4;
                 end
                 3'b100, 3'b110, 3'b111: begin // xori, ori, andi

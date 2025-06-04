@@ -43,21 +43,6 @@ RegisterFile #(5, 32) regfile(
     .rdata_x(reg_x)
 );
 
-cu my_cu(
-    .opcode(opcode),
-    .func3(func3),
-    .reg_write(reg_write),
-    .alu_src(alu_src),
-    .mem_write(mem_write),
-    .mem_read(mem_read),
-    .mem_sign_ext(mem_sign_ext),
-    .mem_mask(mem_mask),
-    .branch(branch),
-    .jump(jump),
-    .wb_sel(wb_sel),
-    .imm_type(imm_type)
-);
-
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 idu my_idu(
@@ -73,6 +58,21 @@ idu my_idu(
     .func3(func3),
     .func7(func7),
     .imm(imm)
+);
+
+cu my_cu(
+    .opcode(opcode),
+    .func3(func3),
+    .reg_write(reg_write),
+    .alu_src(alu_src),
+    .mem_write(mem_write),
+    .mem_read(mem_read),
+    .mem_sign_ext(mem_sign_ext),
+    .mem_mask(mem_mask),
+    .branch(branch),
+    .jump(jump),
+    .wb_sel(wb_sel),
+    .imm_type(imm_type)
 );
 
 exu my_exu(

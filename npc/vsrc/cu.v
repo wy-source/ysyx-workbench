@@ -28,25 +28,38 @@ always @(*) begin
             imm_type  = 3'b000; // no imm
             wb_sel   = 0; // ALU result
         end
-        `OPT_I_LOGIC, `OPT_I_LOAD, `OPT_I_JALR: begin // I-Type (addi, lw, jalr)
+        `OPT_I_LOGIC: begin // I-Type (addi)
             reg_write = 1;
             mem_write = 0;
             wb_sel   = 0; // ALU result
-            if (opcode == `OPT_I_LOAD) begin
-                mem_read = 1; // read result from memory
-                mem_sign_ext = 1'b0; // default to zero extend
-                case (func3)
-                    3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
-                    3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
-                    3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
-                    3'b100: mem_mask = 3'b001; // lbu
-                    3'b101: mem_mask = 3'b011; // lhu
-                    default: begin mem_mask =3'b000; mem_sign_ext = 1'b0; end // default to lb
-                endcase
-            wb_sel   = 1; // mem result
-            end
             branch   = 0;
-            jump     = (opcode == `OPT_I_JALR); // jalr
+            jump     = 0;
+            imm_type  = 3'b000; // I-Type
+        end
+        `OPT_I_LOAD: begin // I-Type (lw)
+            reg_write = 1;
+            mem_write = 0;
+            mem_read = 1; // read result from memory
+            mem_sign_ext = 1'b0; // default to zero extend
+            case (func3)
+                3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
+                3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
+                3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
+                3'b100: mem_mask = 3'b001; // lbu
+                3'b101: mem_mask = 3'b011; // lhu
+                default: begin mem_mask =3'b000; mem_sign_ext = 1'b0; end // default to lb
+            endcase
+            wb_sel   = 1; // mem result
+            branch   = 0;
+            jump     = 0;
+            imm_type  = 3'b000; // I-Type
+        end
+        `OPT_I_JALR: begin // I-Type (jalr)
+            reg_write = 1;
+            mem_write = 0;
+            wb_sel   = 0; // ALU result
+            branch   = 0;
+            jump     = 1; // jalr
             imm_type  = 3'b000; // I-Type
         end
         `OPT_S_STORE: begin // S-Type (sw)

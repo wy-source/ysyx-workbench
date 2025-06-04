@@ -43,6 +43,23 @@ RegisterFile #(5, 32) regfile(
     .rdata_x(reg_x)
 );
 
+/* generate addr for rs1 rs2 rd and
+ * func imm values */
+idu my_idu(
+    .inst(inst),
+    .imm_type(imm_type),
+    .rdata_x(reg_x),
+    .pc(pc),
+    .opcode(opcode),
+    .addr_rs1(addr_rs1),
+    .addr_rs2(addr_rs2),
+    .addr_x(addr_reg_x),
+    .addr_rd(addr_rd),
+    .func3(func3),
+    .func7(func7),
+    .imm(imm)
+);
+
 cu my_cu(
     .opcode(opcode),
     .func3(func3),

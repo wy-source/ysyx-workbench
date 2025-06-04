@@ -1,5 +1,6 @@
 `include "opcode_defines.v"
 module cu (
+    input  wire [31:0] inst,
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
     output reg       reg_write, // whether write reg
@@ -10,8 +11,11 @@ module cu (
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
     output wire      wb_sel,    // 1 for mem, 0 for ALU
-    output reg [2:0] imm_type   // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
+    output reg [31:0] imm // immediate value
 );
+
+// imm type for 000=I, 001=S, 010=B, 011=U, 100=J
+reg [2:0] imm_type;
 
     always @(*) begin
         case (opcode)
@@ -97,4 +101,17 @@ module cu (
             end
         endcase
     end
+
+// imm generation
+always @(*) begin
+    case (imm_type)
+        3'b000: imm = {{20{inst[31]}}, inst[31:20]};  // I-Type（addi, lw, jalr）
+        3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
+        3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
+        3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）
+        3'b100: imm = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};  // J-Type（jal）
+        default: imm = 32'b0;
+    endcase
+end
+
 endmodule

@@ -53,5 +53,6 @@ verify_npc:
 	$(MAKE) -C npc clean
 	$(MAKE) -C npc
 	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy run
+	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=max run
 
 .PHONY: .git_commit .clean_index _default verify

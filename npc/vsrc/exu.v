@@ -209,14 +209,13 @@ shifter u_shifter(
 );
 
 always @(*) begin
+    npc = pc + 4;
     case (opcode)
         `OPT_U_AUIPC: begin // AUIPC
             rd = add_out;
-            npc = pc + 4;
         end
         `OPT_U_LUI: begin // LUI
             rd = imm;
-            npc = pc + 4;
         end
         `OPT_J_JAL: begin // JAL
             rd = pc + 4;
@@ -230,14 +229,12 @@ always @(*) begin
             case (func3)
                 3'b000: begin // ADDI
                     rd = add_out;
-                    npc = pc + 4;
                 end
                 3'b011: begin // SLTIU
                     if (add_carry)
                         rd = 32'b0;
                     else
                         rd = 32'b1;
-                    npc = pc + 4;
                 end
                 3'b100, 3'b110, 3'b111: begin // xori, ori, andi
                 rd = logic_out;
@@ -247,14 +244,12 @@ always @(*) begin
                 end
                 default: begin
                     rd = 0;
-                    npc = pc + 4;
                 end
             endcase
         end
         `OPT_S_STORE: begin // S-type
             rd = 0;
             mem_wdata = rs2;
-            npc = pc + 4;
             mem_addr = add_out;
         end
         `OPT_I_LOAD: begin // Load-type
@@ -287,13 +282,10 @@ always @(*) begin
         `OPT_B: begin   // B-type
             if (comp_result) begin
                 npc = add_out;
-            end else begin
-                npc = pc + 4;
             end
         end
         default: begin
             rd = 0;
-            npc = pc + 4;
         end
     endcase
 end

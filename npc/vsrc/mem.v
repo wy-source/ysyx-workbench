@@ -14,26 +14,80 @@ import "DPI-C" function int npc_pmem_read(
 import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
+// mem write operation
 always @(posedge clk) begin
   if (mem_write) begin
-    npc_pmem_write(mem_addr, mem_wdata, {5'b0, mem_mask});
+    reg [1:0] byte_offset;
+    byte_offset = mem_addr[1:0];
+
+    case (mem_mask)
+      3'b001: begin // sb
+        npc_pmem_write(mem_addr, mem_wdata << (byte_offset * 8), 8'h1 << byte_offset);
+      end
+      3'b011: begin // sh
+        if (byte_offset <= 2'b10) begin
+          npc_pmem_write(mem_addr, mem_wdata << (byte_offset * 8), 8'h3 << byte_offset);
+        end else begin
+          // cross boundary
+          npc_pmem_write(mem_addr, mem_wdata << 24, 8'h1 << 3);
+          npc_pmem_write(mem_addr + 4, mem_wdata >> 8, 8'h1);
+        end
+      end
+      3'b111: begin // sw
+        if (byte_offset == 2'b00) begin
+          npc_pmem_write(mem_addr, mem_wdata, 8'hf);
+        end else begin
+          // cross boundary
+          npc_pmem_write(mem_addr, mem_wdata << (byte_offset * 8),
+                        (8'hf << byte_offset) & 8'hf);
+          npc_pmem_write(mem_addr + 4, mem_wdata >> ((4'h4 - {2'b0, byte_offset}) * 8),
+                        (8'hf >> (4'h4 - {2'b0, byte_offset})) & 8'hf);
+        end
+      end
+      default: begin
+        npc_pmem_write(mem_addr, 0, 0);
+      end
+    endcase
   end
 end
 
+// mem read operation
 always @(*) begin
   if (mem_read) begin
-    int raw_data;
-    raw_data = npc_pmem_read(mem_addr, {5'b0, mem_mask});
+    reg [31:0] raw_data1, raw_data2;
+    reg [1:0] byte_offset;
+    byte_offset = mem_addr[1:0];
+    raw_data1 = npc_pmem_read(mem_addr, {5'b0, mem_mask});
 
     case (mem_mask)
-      3'b001: // 1 byte
-        mem_rdata = mem_sign_ext ? {{24{raw_data[7]}}, raw_data[7:0]} : {24'b0, raw_data[7:0]};
-      3'b011: // 2 byte
-        mem_rdata = mem_sign_ext ? {{16{raw_data[15]}}, raw_data[15:0]} : {16'b0, raw_data[15:0]};
-      3'b111: // 4 byte
-        mem_rdata = raw_data; // no need to ext
-      default:
-        mem_rdata = 0; //default
+      3'b001: begin // lb
+        mem_rdata = mem_sign_ext ?
+          {{24{raw_data1[byte_offset*8+7]}}, raw_data1[byte_offset*8 +: 8]} :
+          {24'b0, raw_data1[byte_offset*8 +: 8]};
+      end
+      3'b011: begin // lh
+        if (byte_offset <= 2'b10) begin
+          // not cross boundary
+          mem_rdata = mem_sign_ext ?
+            {{16{raw_data1[byte_offset*8+15]}}, raw_data1[byte_offset*8 +: 16]} :
+            {16'b0, raw_data1[byte_offset*8 +: 16]};
+        end else begin
+          // cross boundary
+          raw_data2 = npc_pmem_read(mem_addr + 4, {5'b0, mem_mask});
+          mem_rdata = mem_sign_ext ?
+            {{16{raw_data2[7]}}, raw_data2[7:0], raw_data1[31:24]} :
+            {16'b0, raw_data2[7:0], raw_data1[31:24]};
+        end
+      end
+      3'b111: begin // lw
+        if (byte_offset == 2'b00) begin
+          mem_rdata = raw_data1;
+        end else begin
+          raw_data2 = npc_pmem_read(mem_addr + 4, {5'b0, mem_mask});
+          mem_rdata = (raw_data2 << (32-byte_offset*8)) | (raw_data1 >> (byte_offset*8));
+        end
+      end
+      default: mem_rdata = 0;
     endcase
   end else begin
     mem_rdata = 0;

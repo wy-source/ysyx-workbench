@@ -56,11 +56,12 @@ extern "C" void isa_reg_display() {
 
   setup_scope("TOP.top.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
-    printf("reg %-4s value 0x%08x\t", regs[i], get_gpr_npc(i));
+    printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], get_gpr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }
-  //printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
+  setup_scope("TOP.top.my_ifu.u_pc_update");
+  printf("reg %-4s value 0x%08x\n", "pc", get_pc_npc());
 }
 
 extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
@@ -74,12 +75,14 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
     return get_gpr_npc(0);
   }
 
+  setup_scope("TOP.top.my_ifu.u_pc_update");
   if (!strcmp(s, "pc")) {
     *success = true;
-    return cpu.pc;
+    return get_pc_npc();
   }
 
 
+  setup_scope("TOP.top.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
    if (!strcmp(regs[i], s)) {
       *success = true;

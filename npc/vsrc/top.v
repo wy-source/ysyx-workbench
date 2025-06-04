@@ -11,7 +11,7 @@ wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
-wire [2:0] imm_type, mem_mask;
+wire [2:0] mem_mask;
 wire [6:0] opcode;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata;
 wire [1:0] mem_width;
@@ -47,7 +47,6 @@ RegisterFile #(5, 32) regfile(
  * func imm values */
 idu my_idu(
     .inst(inst),
-    .imm_type(imm_type),
     .rdata_x(reg_x),
     .pc(pc),
     .opcode(opcode),
@@ -56,11 +55,11 @@ idu my_idu(
     .addr_x(addr_reg_x),
     .addr_rd(addr_rd),
     .func3(func3),
-    .func7(func7),
-    .imm(imm)
+    .func7(func7)
 );
 
 cu my_cu(
+    .inst(inst),
     .opcode(opcode),
     .func3(func3),
     .reg_write(reg_write),
@@ -71,7 +70,7 @@ cu my_cu(
     .branch(branch),
     .jump(jump),
     .wb_sel(wb_sel),
-    .imm_type(imm_type)
+    .imm(imm)
 );
 
 exu my_exu(

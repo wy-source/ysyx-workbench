@@ -1,8 +1,15 @@
 `include "opcode_defines.v"
 module cu (
+    // input
     input  wire [31:0] inst,
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
+
+    // output
+//    output wire [3:0] alu_type,  // alu type
+//    output wire [31:0] alu_p1,  // alu parameter 1
+//    output wire [31:0] alu_p2,  // alu parameter 2
+//    output wire [31:0] alu_out, // alu output
     output reg       reg_write, // whether write reg
     output reg       mem_write, // whether write mem
     output reg       mem_read,  // whether read mem
@@ -18,6 +25,16 @@ module cu (
 reg [2:0] imm_type;
 
 always @(*) begin
+
+    // provide default value
+    reg_write = 1'b0;
+    mem_write = 1'b0;
+    mem_read  = 1'b0;
+    branch   = 1'b0;
+    jump     = 1'b0;
+    imm_type  = 3'b000;
+    wb_sel   = 1'b0;
+
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type
             reg_write = 1;

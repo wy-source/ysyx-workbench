@@ -18,6 +18,16 @@ module cu (
 reg [2:0] imm_type;
 
 always @(*) begin
+
+    // provide default value
+    reg_write = 1'b0;
+    mem_write = 1'b0;
+    mem_read  = 1'b0;
+    branch   = 1'b0;
+    jump     = 1'b0;
+    imm_type  = 3'b000;
+    wb_sel   = 1'b0;
+
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type
             reg_write = 1;

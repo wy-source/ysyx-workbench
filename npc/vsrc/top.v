@@ -60,6 +60,7 @@ idu my_idu(
 
 cu my_cu(
     .inst(inst),
+    .pc(pc),
     .opcode(opcode),
     .func3(func3),
     .reg_write(reg_write),
@@ -70,7 +71,6 @@ cu my_cu(
     .branch(branch),
     .jump(jump),
     .wb_sel(wb_sel),
-    .imm(imm)
 );
 
 exu my_exu(

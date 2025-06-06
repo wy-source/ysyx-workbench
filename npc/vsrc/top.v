@@ -13,7 +13,7 @@ wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] mem_mask;
 wire [6:0] opcode;
-wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata;
+wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, cu_out;
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, wb_sel;
 wire mem_sign_ext;
@@ -31,7 +31,7 @@ ifu my_ifu(
 RegisterFile #(5, 32) regfile(
     .clk(clk),
     .waddr(addr_rd),
-    .w_from_reg(rd),
+    .w_from_exu(cu_out),
     .w_from_mem(mem_rdata),
     .wen(reg_write),
     .wb_sel(wb_sel),
@@ -60,8 +60,11 @@ idu my_idu(
 
 cu my_cu(
     .inst(inst),
+    .pc(pc),
     .opcode(opcode),
     .func3(func3),
+    .rs1(rs1),
+    .rs2(rs2),
     .reg_write(reg_write),
     .mem_write(mem_write),
     .mem_read(mem_read),
@@ -70,27 +73,14 @@ cu my_cu(
     .branch(branch),
     .jump(jump),
     .wb_sel(wb_sel),
-    .imm(imm)
-);
-
-exu my_exu(
-    .imm(imm),
-    .rs1(rs1),
-    .rs2(rs2),
-    .opcode(opcode),
-    .pc(pc),
-    .func3(func3),
-    .func7(func7),
-    .mem_addr(mem_addr),
-    .mem_wdata(mem_wdata),
-    .rd(rd),
+    .cu_out(cu_out),
     .npc(npc)
 );
 
 mem my_mem(
     .clk(clk),
-    .mem_addr(mem_addr),
-    .mem_wdata(mem_wdata),
+    .mem_addr(cu_out),
+    .mem_wdata(rs2),
     .mem_read(mem_read),
     .mem_write(mem_write),
     .mem_mask(mem_mask),

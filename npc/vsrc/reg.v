@@ -14,7 +14,7 @@ endmodule
 module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
   input [ADDR_WIDTH-1:0] waddr,
-  input [DATA_WIDTH-1:0] w_from_reg,
+  input [DATA_WIDTH-1:0] w_from_exu,
   input [DATA_WIDTH-1:0] w_from_mem,
   input wen,
   input wb_sel,
@@ -25,7 +25,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // write
   always @(posedge clk) begin
     if (wen && waddr != 0) begin
-        rf[waddr] <= (wb_sel == 1'b1) ? w_from_mem:w_from_reg; // only allowed when index != 0
+        rf[waddr] <= (wb_sel == 1'b1) ? w_from_mem:w_from_exu; // only allowed when index != 0
     end
   end
   // read

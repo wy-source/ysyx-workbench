@@ -9,10 +9,6 @@ module cu (
     input [31:0] rs2,
 
     // output
-    output wire [3:0] alu_type,  // alu type
-    output wire [31:0] alu_p1,  // alu parameter 1
-    output wire [31:0] alu_p2,  // alu parameter 2
-    output wire [31:0] alu_out, // alu output
     output reg       reg_write, // whether write reg
     output reg       mem_write, // whether write mem
     output reg       mem_read,  // whether read mem
@@ -21,10 +17,17 @@ module cu (
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
     output wire      wb_sel,    // 1 for mem, 0 for ALU
+    output reg [31:0] cu_out,
+    output reg [31:0] npc
 );
 
 // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
 reg [2:0] imm_type;
+reg [3:0] alu_type;  // alu type
+reg [31:0] alu_p1;  // alu parameter 1
+reg [31:0] alu_p2;  // alu parameter 2
+reg [31:0] alu_out; // alu output
+reg [31:0] imm;
 
 always @(*) begin
     imm_type  = 3'b000;
@@ -59,7 +62,7 @@ always @(*) begin
     reg_write = 1'b0;
     mem_write = 1'b0;
     mem_read  = 1'b0;
-    mem_mask = 1'b0;
+    mem_mask = 3'b000;
     mem_sign_ext = 1'b0;
     branch   = 1'b0;
     jump     = 1'b0;
@@ -99,7 +102,7 @@ always @(*) begin
             endcase
         end
         `OPT_B: begin // B-Type (beq, bne)
-            branch   = 1;
+            // let it be decided later with alu result
         end
         `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
             reg_write = 1;
@@ -108,6 +111,16 @@ always @(*) begin
             reg_write = 1;
             jump     = 1;
         end
+        default: begin
+            reg_write = 1'b0;
+            mem_write = 1'b0;
+            mem_read  = 1'b0;
+            mem_mask = 3'b000;
+            mem_sign_ext = 1'b0;
+            branch   = 1'b0;
+            jump     = 1'b0;
+            wb_sel   = 1'b0;
+        end
     endcase
 end
 
@@ -115,7 +128,7 @@ end
 always @(*) begin
 
     // provide default value
-    alu_type = 3'b000;
+    alu_type = 4'b0000;
     alu_p1 = 32'b0;
     alu_p2 = 32'b0;
     alu_out = 32'b0;
@@ -151,13 +164,20 @@ always @(*) begin
         `OPT_I_LOGIC: begin // I-Type
             alu_p1 = rs1;
             alu_p2 = imm;
-            if (func3 == 3'b001)
-                alu_type = `FUNC_SH_L; // slli
-            else if (func3 == 3'b101) begin
-                alu_type = `FUNC_SH_R; // slri
+            case (func3)
+            3'b000: alu_type = `FUNC_ADD; // addi
+            3'b010: alu_type = `FUNC_LESS_SIGN; // slti
+            3'b011: alu_type = `FUNC_LESS; // sltiu
+            3'b100: alu_type = `FUNC_XOR; // xori
+            3'b110: alu_type = `FUNC_OR; // ori
+            3'b111: alu_type = `FUNC_AND; // andi
+            3'b001: alu_type = `FUNC_SH_L; // slli
+            3'b101: begin
+                alu_type = `FUNC_SH_R; // srli
                 if (inst[30] == 1'b1) // srai
                     alu_type = `FUNC_SH_AR;
             end
+            endcase
         end
         `OPT_I_LOAD: begin // I-load Type
             alu_p1 = rs1;
@@ -177,20 +197,77 @@ always @(*) begin
         `OPT_B: begin // B-Type
             alu_p1 = rs1;
             alu_p2 = rs2;
+            case (func3)
+            3'b000: alu_type = `FUNC_EQ; // beq
+            3'b001: alu_type = `FUNC_NEQ; // bne
+            3'b100: alu_type = `FUNC_LESS_SIGN; // blt
+            3'b101: begin // bge, reuse less than signed
+                alu_type = `FUNC_LESS_SIGN;
+                alu_p1 = rs2;
+                alu_p2 = rs1;
+            end
+            3'b110: alu_type = `FUNC_LESS; // bltu
+            3'b111: begin // bgeu, reuse less than
+                alu_type = `FUNC_LESS;
+                alu_p1 = rs2;
+                alu_p2 = rs1;
+            end
+            default: begin
+                alu_p1 = rs1;
+                alu_p2 = rs2;
+                alu_type = `FUNC_EQ;
+            end
+            endcase
         end
-        `OPT_U_LUI: begin // U-Type
-            // Nothing to do here, imm is already set
+        `OPT_U_LUI: begin // U-Type, use add to implement lui
+            alu_p1 = imm;
+            alu_p2 = 32'b0;
+            alu_type = `FUNC_ADD;
         end
         `OPT_U_AUIPC: begin // U-Type
-            alu_p1 = pc
-            alu_p2 = imm;
+            alu_p1 = pc;
+            alu_p2 = 32'h4;
             alu_type = `FUNC_ADD;
         end
         `OPT_J_JAL: begin // J-Type
-            alu_p1 = pc
-            alu_p2 = imm;
+            alu_p1 = pc;
+            alu_p2 = 32'h4;
             alu_type = `FUNC_ADD;
         end
+        default: begin
+            alu_type = 4'b0000;
+            alu_p1 = 32'b0;
+            alu_p2 = 32'b0;
+        end
+    endcase
+end
+
+exu u_exu (
+    .alu_type(alu_type),
+    .alu_p1(alu_p1),
+    .alu_p2(alu_p2),
+    .alu_out(alu_out)
+);
+
+assign cu_out = alu_out;
+
+// update dynamic next pc
+always @(*) begin
+    case (opcode)
+    `OPT_B: begin // B-Type
+        if (alu_out == 32'b1)
+            branch = 1; // branch taken
+        else
+            branch = 0; // branch not taken
+        npc = pc + imm;
+    end
+    `OPT_I_JALR: begin
+        npc = (rs1 + imm) & ~32'h1; // jalr, align to 2-byte boundary
+    end
+    default: begin
+        branch = 0; // not a branch instruction
+        npc = pc + 32'h4; // default next pc is pc + 4
+    end
     endcase
 end
 

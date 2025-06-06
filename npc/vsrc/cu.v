@@ -228,6 +228,7 @@ always @(*) begin
             alu_p1 = pc;
             alu_p2 = imm;
             alu_type = `FUNC_ADD;
+            $display("auipc: pc=%h, imm=%h", pc, imm);
         end
         `OPT_J_JAL: begin // J-Type
             alu_p1 = pc;

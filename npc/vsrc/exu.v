@@ -115,8 +115,10 @@ shifter u_shifter(
 always @(*) begin
     alu_out = 32'b0;
     case (alu_type)
-    `FUNC_ADD:
+    `FUNC_ADD: begin
         alu_out = add_out;
+        $display("ALU ADD: %h + %h = %h", alu_p1, alu_p2, add_out);
+    end
     `FUNC_SUB:
         alu_out = add_out;
     `FUNC_AND,

@@ -226,7 +226,7 @@ always @(*) begin
         end
         `OPT_U_AUIPC: begin // U-Type
             alu_p1 = pc;
-            alu_p2 = 32'h4;
+            alu_p2 = imm;
             alu_type = `FUNC_ADD;
         end
         `OPT_J_JAL: begin // J-Type

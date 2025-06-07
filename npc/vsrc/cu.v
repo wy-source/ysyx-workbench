@@ -46,7 +46,15 @@ end
 // imm generation
 always @(*) begin
     case (imm_type)
-        3'b000: imm = {{20{inst[31]}}, inst[31:20]};  // I-Type（addi, lw, jalr）
+        3'b000: begin  // I-Type
+            if (opcode == `OPT_I_LOGIC && (func3 == 3'b001 || func3 == 3'b101)) begin
+                // For shift instructions (slli, srli, srai)
+                imm = {27'b0, inst[24:20]};  // only use shamt field
+            end else begin
+                // For other I-Type instructions
+                imm = {{20{inst[31]}}, inst[31:20]};
+            end
+        end
         3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
         3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
         3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）

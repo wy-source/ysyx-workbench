@@ -1,5 +1,5 @@
 `include "opcode_defines.v"
-module cu (
+module exu (
     // input
     input  wire [31:0] inst,
     input  wire [31:0] pc,      // program counter
@@ -17,7 +17,7 @@ module cu (
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
     output wire      wb_sel,    // 1 for mem, 0 for ALU
-    output reg [31:0] cu_out,
+    output reg [31:0] exu_out,
     output reg [31:0] npc
 );
 
@@ -243,14 +243,14 @@ always @(*) begin
     endcase
 end
 
-exu u_exu (
+alu u_alu (
     .alu_type(alu_type),
     .alu_p1(alu_p1),
     .alu_p2(alu_p2),
     .alu_out(alu_out)
 );
 
-assign cu_out = alu_out;
+assign exu_out = alu_out;
 
 // update dynamic next pc
 always @(*) begin

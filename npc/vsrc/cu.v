@@ -194,8 +194,8 @@ always @(*) begin
             alu_type = `FUNC_ADD;
         end
         `OPT_I_JALR: begin // I-jalr Type
-            alu_p1 = rs1;
-            alu_p2 = imm;
+            alu_p1 = pc;
+            alu_p2 = 32'h4;
             alu_type = `FUNC_ADD;
         end
         `OPT_S_STORE: begin // S-Type

@@ -202,17 +202,9 @@ always @(*) begin
             3'b000: alu_type = `FUNC_EQ; // beq
             3'b001: alu_type = `FUNC_NEQ; // bne
             3'b100: alu_type = `FUNC_LESS_SIGN; // blt
-            3'b101: begin // bge, reuse less than signed
-                alu_type = `FUNC_LESS_SIGN;
-                alu_p1 = rs2;
-                alu_p2 = rs1;
-            end
+            3'b101: alu_type = `FUNC_BGE_SIGN; //bge
             3'b110: alu_type = `FUNC_LESS; // bltu
-            3'b111: begin // bgeu, reuse less than
-                alu_type = `FUNC_LESS;
-                alu_p1 = rs2;
-                alu_p2 = rs1;
-            end
+            3'b111: alu_type = `FUNC_BGE;  //bgeu
             default: begin
                 alu_p1 = rs1;
                 alu_p2 = rs2;

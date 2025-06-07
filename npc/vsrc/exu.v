@@ -64,6 +64,8 @@ module comparator (
             `FUNC_NEQ: cmp_imter = (diff != 0);      // BNE: rs1 != rs2
             `FUNC_LESS_SIGN: cmp_imter = (diff < 0);       // BLT: rs1 < rs2 (signed)
             `FUNC_LESS: cmp_imter = (a < b);      // BLTU: rs1 < rs2 (unsigned)
+            `FUNC_BGE_SIGN: cmp_imter = (diff >= 0);       // BGE: rs1 >= rs2 (signed)
+            `FUNC_BGE: cmp_imter = (a >= b);      // BGEU: rs1 >= rs2 (unsigned)
             default: cmp_imter = 1'b0;            // Default case
         endcase
         cmp_out = {31'b0, cmp_imter}; // Set the output to 32 bits
@@ -127,7 +129,9 @@ always @(*) begin
     `FUNC_EQ,
     `FUNC_NEQ,
     `FUNC_LESS,
-    `FUNC_LESS_SIGN:
+    `FUNC_LESS_SIGN,
+    `FUNC_BGE,
+    `FUNC_BGE_SIGN:
         alu_out = cmp_out;
     `FUNC_SH_L,
     `FUNC_SH_R,

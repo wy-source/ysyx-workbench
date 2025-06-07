@@ -265,6 +265,9 @@ always @(*) begin
     `OPT_I_JALR: begin
         npc = (rs1 + imm) & ~32'h1; // jalr, align to 2-byte boundary
     end
+    `OPT_J_JAL: begin
+        npc = pc + imm; // jal, jump to target address
+    end
     default: begin
         branch = 0; // not a branch instruction
         npc = pc + 32'h4; // default next pc is pc + 4

@@ -36,7 +36,8 @@ always @(*) begin
         `OPT_I_LOGIC: imm_type = 3'b000; // I-Type
         `OPT_S_STORE: imm_type = 3'b001; // S-Type
         `OPT_B:       imm_type = 3'b010; // B-Type
-        `OPT_U_LUI:   imm_type = 3'b011; // U-Type
+        `OPT_U_LUI,
+        `OPT_U_AUIPC:   imm_type = 3'b011; // U-Type
         `OPT_J_JAL:   imm_type = 3'b100; // J-Type
         default:      imm_type = 3'b000; // Default value
     endcase

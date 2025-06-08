@@ -39,8 +39,10 @@
 `define FUNC_NOR 4'b0101
 `define FUNC_LESS 4'b0110
 `define FUNC_LESS_SIGN 4'b0111
-`define FUNC_EQ 4'b1000
-`define FUNC_NEQ 4'b1001
-`define FUNC_SH_L 4'b1010
-`define FUNC_SH_R 4'b1011
-`define FUNC_SH_AR 4'b1100
+`define FUNC_BGE 4'b1000
+`define FUNC_BGE_SIGN 4'b1001
+`define FUNC_EQ 4'b1010
+`define FUNC_NEQ 4'b1011
+`define FUNC_SH_L 4'b1100
+`define FUNC_SH_R 4'b1101
+`define FUNC_SH_AR 4'b1110

@@ -1,139 +1,278 @@
 `include "opcode_defines.v"
+module exu (
+    // input
+    input  wire [31:0] inst,
+    input  wire [31:0] pc,      // program counter
+    input  wire [6:0] opcode,   // opcode
+    input  wire [2:0] func3,    // func3
+    input [31:0] rs1,
+    input [31:0] rs2,
 
-module adder (
-    input  wire [31:0] a,    // operator 1
-    input  wire [31:0] b,    // operator 2
-    output wire [31:0] sum,   // result
-    output wire carry // carry out
+    // output
+    output reg       reg_write, // whether write reg
+    output reg       mem_write, // whether write mem
+    output reg       mem_read,  // whether read mem
+    output reg       mem_sign_ext, // whether sign extend for mem read
+    output reg [2:0] mem_mask,  // mem width for read/write
+    output reg       branch,    // whether branch instruction
+    output reg       jump,      // whether JAL/JALR 
+    output wire      wb_sel,    // 1 for mem, 0 for ALU
+    output reg [31:0] exu_out,
+    output reg [31:0] npc
 );
-    assign {carry, sum} = {1'b0, a} + {1'b0, b};
-endmodule
 
-module shifter (
-    input [3:0] shift_type,
-    input wire [31:0] shift_input,
-    input wire [31:0] shift_count,
-    output wire [31:0] shift_output
-);
-    wire sign_bit              = shift_input[31];
-    wire [31:0] sign_extension = {32{sign_bit}};
-    wire [31:0] right_shift    = shift_input >> shift_count;
-    wire [31:0] sign_padded    = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
-
-    assign shift_output = (shift_type == `FUNC_SH_L) ? (shift_input << shift_count) :
-                         (shift_type == `FUNC_SH_AR ? sign_padded : right_shift);
-endmodule
-
-module logicer(
-    input [3:0] logic_type,
-    input [31:0] a,
-    input [31:0] b,
-    output reg [31:0] logic_out
-);
+// imm type for 000=I, 001=S, 010=B, 011=U, 100=J
+reg [2:0] imm_type;
+reg [3:0] alu_type;  // alu type
+reg [31:0] alu_p1;  // alu parameter 1
+reg [31:0] alu_p2;  // alu parameter 2
+reg [31:0] alu_out; // alu output
+reg [31:0] imm;
 
 always @(*) begin
-    logic_out = 32'b0; // Default output
-    if (logic_type == `FUNC_AND) begin // AND
-        logic_out = a & b;
-    end else if (logic_type == `FUNC_OR) begin // OR
-        logic_out = a | b;
-    end else if (logic_type == `FUNC_XOR) begin // XOR
-        logic_out = a ^ b;
-    end else if (logic_type == `FUNC_NOR) begin // NOR
-        logic_out = ~(a | b);
-    end
-end
-endmodule
-
-module comparator (
-    input  [3:0] cmp_type,      // compare type
-    input wire [31:0] a,        // op1
-    input wire [31:0] b,        // op2
-    output reg [31:0] cmp_out   // result of comparison
-);
-    // use extra bit [32] for overflow handling
-    // this will happen when rs1 is 0x0, and rs2 is 0x80000000
-    // in this case, the cmp_out will overflow to 0x80000000, which is negative
-    reg signed [32:0] diff;
-    reg cmp_imter;
-
-    always @(*) begin
-        diff = $signed(a) - $signed(b);
-        case (cmp_type)
-            `FUNC_EQ: cmp_imter = (diff == 0);      // BEQ: rs1 == rs2
-            `FUNC_NEQ: cmp_imter = (diff != 0);      // BNE: rs1 != rs2
-            `FUNC_LESS_SIGN: cmp_imter = (diff < 0);       // BLT: rs1 < rs2 (signed)
-            `FUNC_LESS: cmp_imter = (a < b);      // BLTU: rs1 < rs2 (unsigned)
-            default: cmp_imter = 1'b0;            // Default case
-        endcase
-        cmp_out = {31'b0, cmp_imter}; // Set the output to 32 bits
-    end
-endmodule
-
-module exu(
-    input  [3:0] alu_type,
-    input  [31:0] alu_p1,
-    input  [31:0] alu_p2,
-    output reg [31:0] alu_out
-);
-
-wire [31:0] add_out;
-reg [31:0] logic_out;
-reg shift_signed;
-reg [31:0] shift_out;
-wire [31:0] cmp_out;
-wire add_carry;
-
-adder my_adder (
-    .a(alu_p1),
-    .b(alu_p2),
-    .sum(add_out),
-    .carry(add_carry)
-);
-
-comparator u_comparator (
-    .cmp_type(alu_type),
-    .a(alu_p1),
-    .b(alu_p2),
-    .cmp_out(cmp_out)
-);
-
-logicer u_logicer (
-    .logic_type(alu_type),
-    .a(alu_p1),
-    .b(alu_p2),
-    .logic_out(logic_out)
-);
-
-shifter u_shifter(
-    .shift_type(alu_type),
-    .shift_input(alu_p1),
-    .shift_count(alu_p2),
-    .shift_output(shift_out)
-);
-
-always @(*) begin
-    alu_out = 32'b0;
-    case (alu_type)
-    `FUNC_ADD:
-        alu_out = add_out;
-    `FUNC_SUB:
-        alu_out = add_out;
-    `FUNC_AND,
-    `FUNC_OR,
-    `FUNC_XOR,
-    `FUNC_NOR:
-        alu_out = logic_out;
-    `FUNC_EQ,
-    `FUNC_NEQ,
-    `FUNC_LESS,
-    `FUNC_LESS_SIGN:
-        alu_out = cmp_out;
-    `FUNC_SH_L,
-    `FUNC_SH_R,
-    `FUNC_SH_AR:
-        alu_out = shift_out;
-    default: alu_out = 32'b0;
+    imm_type  = 3'b000;
+    case (opcode)
+        `OPT_R_LOGIC: imm_type = 3'b000; // R-Type
+        `OPT_I_LOGIC: imm_type = 3'b000; // I-Type
+        `OPT_S_STORE: imm_type = 3'b001; // S-Type
+        `OPT_B:       imm_type = 3'b010; // B-Type
+        `OPT_U_LUI,
+        `OPT_U_AUIPC:   imm_type = 3'b011; // U-Type
+        `OPT_J_JAL:   imm_type = 3'b100; // J-Type
+        default:      imm_type = 3'b000; // Default value
     endcase
 end
+
+// imm generation
+always @(*) begin
+    case (imm_type)
+        3'b000: begin  // I-Type
+            if (opcode == `OPT_I_LOGIC && (func3 == 3'b001 || func3 == 3'b101)) begin
+                // For shift instructions (slli, srli, srai)
+                imm = {27'b0, inst[24:20]};  // only use shamt field
+            end else begin
+                // For other I-Type instructions
+                imm = {{20{inst[31]}}, inst[31:20]};
+            end
+        end
+        3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
+        3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
+        3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）
+        3'b100: imm = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};  // J-Type（jal）
+        default: imm = 32'b0;
+    endcase
+end
+
+
+// parse control logic
+always @(*) begin
+
+    // provide default value
+    reg_write = 1'b0;
+    mem_write = 1'b0;
+    mem_read  = 1'b0;
+    mem_mask = 3'b000;
+    mem_sign_ext = 1'b0;
+    branch   = 1'b0;
+    jump     = 1'b0;
+    wb_sel   = 1'b0;
+
+    case (opcode)
+        `OPT_R_LOGIC: begin // R-Type
+            reg_write = 1;
+        end
+        `OPT_I_LOGIC: begin // I-Type (addi)
+            reg_write = 1;
+        end
+        `OPT_I_LOAD: begin // I-Type (lw)
+            reg_write = 1;
+            mem_read = 1; // read result from memory
+            case (func3)
+                3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
+                3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
+                3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
+                3'b100: mem_mask = 3'b001; // lbu
+                3'b101: mem_mask = 3'b011; // lhu
+                default: begin mem_mask =3'b000; mem_sign_ext = 1'b0; end // default to lb
+            endcase
+            wb_sel   = 1; // mem result
+        end
+        `OPT_I_JALR: begin // I-Type (jalr)
+            reg_write = 1;
+            jump     = 1; // jalr
+        end
+        `OPT_S_STORE: begin // S-Type (sw)
+            mem_write = 1;
+            case (func3)
+                3'b000: mem_mask =3'b001; // sb
+                3'b001: mem_mask =3'b011; // sh
+                3'b010: mem_mask =3'b111; // sw
+                default: mem_mask = 3'b000; // default to sb
+            endcase
+        end
+        `OPT_B: begin // B-Type (beq, bne)
+            // let it be decided later with alu result
+        end
+        `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
+            reg_write = 1;
+        end
+        `OPT_J_JAL: begin // J-Type (jal)
+            reg_write = 1;
+            jump     = 1;
+        end
+        default: begin
+            reg_write = 1'b0;
+            mem_write = 1'b0;
+            mem_read  = 1'b0;
+            mem_mask = 3'b000;
+            mem_sign_ext = 1'b0;
+            branch   = 1'b0;
+            jump     = 1'b0;
+            wb_sel   = 1'b0;
+        end
+    endcase
+end
+
+// parse alu parameters and type
+always @(*) begin
+
+    // provide default value
+    alu_type = 4'b0000;
+    alu_p1 = 32'b0;
+    alu_p2 = 32'b0;
+    alu_out = 32'b0;
+
+    case (opcode)
+        `OPT_R_LOGIC: begin // R-Type
+            alu_p1 = rs1;
+            alu_p2 = rs2;
+            if (func3 == 3'b000) begin
+                alu_type = `FUNC_ADD; // add
+                if (inst[30]) begin // sub
+                    alu_p2 = ~rs2 + 1;
+                end
+            end else if (func3 == 3'b001) begin
+                alu_type = `FUNC_SH_L; // sll
+            end else if (func3 == 3'b010) begin
+                alu_type = `FUNC_LESS_SIGN; // slt
+            end else if (func3 == 3'b011) begin
+                alu_type = `FUNC_LESS; // sltu
+            end else if (func3 == 3'b100) begin
+                alu_type = `FUNC_XOR; // xor
+            end else if (func3 == 3'b101) begin
+                alu_type = `FUNC_SH_R; // srl/sra
+                if (inst[30]) begin // sra
+                    alu_type = `FUNC_SH_AR;
+                end
+            end else if (func3 == 3'b110) begin
+                alu_type = `FUNC_OR; // or
+            end else if (func3 == 3'b111) begin
+                alu_type = `FUNC_AND; // and
+            end
+        end
+        `OPT_I_LOGIC: begin // I-Type
+            alu_p1 = rs1;
+            alu_p2 = imm;
+            case (func3)
+            3'b000: alu_type = `FUNC_ADD; // addi
+            3'b010: alu_type = `FUNC_LESS_SIGN; // slti
+            3'b011: alu_type = `FUNC_LESS; // sltiu
+            3'b100: alu_type = `FUNC_XOR; // xori
+            3'b110: alu_type = `FUNC_OR; // ori
+            3'b111: alu_type = `FUNC_AND; // andi
+            3'b001: alu_type = `FUNC_SH_L; // slli
+            3'b101: begin
+                alu_type = `FUNC_SH_R; // srli
+                if (inst[30] == 1'b1) // srai
+                    alu_type = `FUNC_SH_AR;
+            end
+            endcase
+        end
+        `OPT_I_LOAD: begin // I-load Type
+            alu_p1 = rs1;
+            alu_p2 = imm;
+            alu_type = `FUNC_ADD;
+        end
+        `OPT_I_JALR: begin // I-jalr Type
+            alu_p1 = pc;
+            alu_p2 = 32'h4;
+            alu_type = `FUNC_ADD;
+        end
+        `OPT_S_STORE: begin // S-Type
+            alu_p1 = rs1;
+            alu_p2 = imm;
+            alu_type = `FUNC_ADD;
+        end
+        `OPT_B: begin // B-Type
+            alu_p1 = rs1;
+            alu_p2 = rs2;
+            case (func3)
+            3'b000: alu_type = `FUNC_EQ; // beq
+            3'b001: alu_type = `FUNC_NEQ; // bne
+            3'b100: alu_type = `FUNC_LESS_SIGN; // blt
+            3'b101: alu_type = `FUNC_BGE_SIGN; //bge
+            3'b110: alu_type = `FUNC_LESS; // bltu
+            3'b111: alu_type = `FUNC_BGE;  //bgeu
+            default: begin
+                alu_p1 = rs1;
+                alu_p2 = rs2;
+                alu_type = `FUNC_EQ;
+            end
+            endcase
+        end
+        `OPT_U_LUI: begin // U-Type, use add to implement lui
+            alu_p1 = imm;
+            alu_p2 = 32'b0;
+            alu_type = `FUNC_ADD;
+        end
+        `OPT_U_AUIPC: begin // U-Type
+            alu_p1 = pc;
+            alu_p2 = imm;
+            alu_type = `FUNC_ADD;
+        end
+        `OPT_J_JAL: begin // J-Type
+            alu_p1 = pc;
+            alu_p2 = 32'h4;
+            alu_type = `FUNC_ADD;
+        end
+        default: begin
+            alu_type = 4'b0000;
+            alu_p1 = 32'b0;
+            alu_p2 = 32'b0;
+        end
+    endcase
+end
+
+alu u_alu (
+    .alu_type(alu_type),
+    .alu_p1(alu_p1),
+    .alu_p2(alu_p2),
+    .alu_out(alu_out)
+);
+
+assign exu_out = alu_out;
+
+// update dynamic next pc
+always @(*) begin
+    case (opcode)
+    `OPT_B: begin // B-Type
+        if (alu_out == 32'b1)
+            branch = 1; // branch taken
+        else
+            branch = 0; // branch not taken
+        npc = pc + imm;
+    end
+    `OPT_I_JALR: begin
+        npc = (rs1 + imm) & ~32'h1; // jalr, align to 2-byte boundary
+    end
+    `OPT_J_JAL: begin
+        npc = pc + imm; // jal, jump to target address
+    end
+    default: begin
+        branch = 0; // not a branch instruction
+        npc = pc + 32'h4; // default next pc is pc + 4
+    end
+    endcase
+end
+
 endmodule

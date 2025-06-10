@@ -18,14 +18,20 @@
 #include <difftest-def.h>
 #include <memory/paddr.h>
 
+#ifdef SHARE
 void get_npc_gpr_regs(CPU_state *npc);
+#endif
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction) {
+#ifdef SHARE
   if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
   else memcpy(buf, guest_to_host(addr), n);
+#endif
 }
 
 __EXPORT void difftest_regcpy(void *dut, bool direction) {
+
+#ifdef SHARE
   CPU_state* r_nemu = &cpu;
   CPU_state* r_npc = dut;
 
@@ -44,18 +50,23 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
     }
     r_npc->pc = r_nemu->pc;
   }
+#endif
 }
 
 __EXPORT void difftest_exec(uint64_t n) {
+#ifdef SHARE
   cpu_exec(n);
+#endif
 }
 
 __EXPORT void difftest_raise_intr(word_t NO) {
 }
 
 __EXPORT void difftest_init(int port) {
+#ifdef SHARE
   void init_mem();
   init_mem();
   /* Perform ISA dependent initialization. */
   init_isa();
+#endif
 }

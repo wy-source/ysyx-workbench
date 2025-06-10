@@ -19,9 +19,11 @@ void itoa(int value, char *buffer, int base) {
 
     if (value < 0 && base == 10) {
         is_negative = 1;
-        if (value == INT_MIN) {  // 特殊处理 INT_MIN
-            value = INT_MAX;    // 将其转换为 INT_MAX
-            temp[i++] = '8';    // 手动添加最后一位
+        // special handle for INT_MIN as INT_MIN is -2147483648
+        // and INT_MAX is 2147483647 to avoid overflow.
+        if (value == INT_MIN) {
+            value = INT_MAX;
+            temp[i++] = '8';
         } else {
             value = -value;
         }

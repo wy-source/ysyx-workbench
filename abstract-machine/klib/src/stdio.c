@@ -3,6 +3,7 @@
 #include <klib-macros.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include <limits.h>
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
@@ -18,7 +19,12 @@ void itoa(int value, char *buffer, int base) {
 
     if (value < 0 && base == 10) {
         is_negative = 1;
-        value = -value;
+        if (value == INT_MIN) {  // 特殊处理 INT_MIN
+            value = INT_MAX;    // 将其转换为 INT_MAX
+            temp[i++] = '8';    // 手动添加最后一位
+        } else {
+            value = -value;
+        }
     }
 
     while (value) {

@@ -53,10 +53,31 @@ static int vformat(void (*output)(char, char **), char **buf, const char *fmt, v
         if (*fmt_ptr == '%' && *(fmt_ptr + 1)) {
             fmt_ptr++;  // skip '%'
 
+            char pad_char = ' '; // default is blank
+            int width = 0;       // default width
+
+            if (*fmt_ptr == '0') {
+                pad_char = '0';
+                fmt_ptr++;
+            }
+
+            while (*fmt_ptr >= '0' && *fmt_ptr <= '9') {
+                width = width * 10 + (*fmt_ptr - '0');
+                fmt_ptr++;
+            }
+
             switch (*fmt_ptr) {
                 case 'd': {  // int
                     int value = va_arg(args, int);
                     itoa(value, num_buffer, 10);
+                    int num_len = strlen(num_buffer);
+
+                    while (num_len < width) {
+                        output(pad_char, buf);
+                        count++;
+                        num_len++;
+                    }
+
                     char *num_str = num_buffer;
                     while (*num_str) {
                         output(*num_str++, buf);

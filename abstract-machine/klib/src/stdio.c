@@ -35,7 +35,7 @@ void itoa(int value, char *buffer, int base) {
     buffer[j] = '\0';
 }
 
-static int vformat(void (*output)(char, char **), char *buf, const char *fmt, va_list args) {
+static int vformat(void (*output)(char, char **), char **buf, const char *fmt, va_list args) {
     const char *fmt_ptr = fmt;
     char num_buffer[32];
 
@@ -106,7 +106,7 @@ int printf(const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
 
-    int count = vformat(putch_output, NULL, fmt, args);
+    int count = vformat((void (*)(char, char **))putch_output, NULL, fmt, args);
 
     va_end(args);
     return count;
@@ -117,7 +117,7 @@ int sprintf(char *out, const char *fmt, ...) {
     va_start(args, fmt);
 
     char *buf_ptr = out;
-    int count = vformat((void (*)(char))buffer_output, buf_ptr, fmt, args);
+    int count = vformat((void (*)(char, char **))buffer_output, buf_ptr, fmt, args);
 
     *buf_ptr = '\0';  // add tail for string buffer
 
@@ -127,7 +127,7 @@ int sprintf(char *out, const char *fmt, ...) {
 
 int vsprintf(char *out, const char *fmt, va_list ap) {
     char *buf_ptr = out;
-    int count = vformat((void (*)(char))buffer_output, buf_ptr, fmt, ap);
+    int count = vformat((void (*)(char, char **))buffer_output, buf_ptr, fmt, ap);
 
     *buf_ptr = '\0';  // add the tail to string buffer
 

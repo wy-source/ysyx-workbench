@@ -35,7 +35,7 @@ void itoa(int value, char *buffer, int base) {
     buffer[j] = '\0';
 }
 
-static int vformat(void (*output)(char), char *buf, const char *fmt, va_list args) {
+static int vformat(void (*output)(char, char **), char *buf, const char *fmt, va_list args) {
     const char *fmt_ptr = fmt;
     char num_buffer[32];
 

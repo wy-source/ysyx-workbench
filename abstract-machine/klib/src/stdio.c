@@ -117,7 +117,7 @@ int sprintf(char *out, const char *fmt, ...) {
     va_start(args, fmt);
 
     char *buf_ptr = out;
-    int count = vformat((void (*)(char, char **))buffer_output, buf_ptr, fmt, args);
+    int count = vformat((void (*)(char, char **))buffer_output, &buf_ptr, fmt, args);
 
     *buf_ptr = '\0';  // add tail for string buffer
 
@@ -127,7 +127,7 @@ int sprintf(char *out, const char *fmt, ...) {
 
 int vsprintf(char *out, const char *fmt, va_list ap) {
     char *buf_ptr = out;
-    int count = vformat((void (*)(char, char **))buffer_output, buf_ptr, fmt, ap);
+    int count = vformat((void (*)(char, char **))buffer_output, &buf_ptr, fmt, ap);
 
     *buf_ptr = '\0';  // add the tail to string buffer
 

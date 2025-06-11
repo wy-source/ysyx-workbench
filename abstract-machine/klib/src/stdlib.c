@@ -45,7 +45,7 @@ void *malloc(size_t size) {
   if (addr + size > (uint32_t)heap.end) {
     return NULL; // out of memory
   }
-  return_addr = addr; 
+  return_addr = addr;
   addr = addr + size;
   return (void *)return_addr;
 #endif

@@ -20,6 +20,7 @@
 
 #if defined(__ARCH_X86_NEMU)
 # define DEVICE_BASE 0x0
+asdfasfd
 #else
 # define DEVICE_BASE 0xa0000000
 #endif

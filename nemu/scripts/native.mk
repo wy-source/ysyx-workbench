@@ -26,8 +26,7 @@ $(BINARY):: compile_git
 
 override ARGS ?= --log=$(BUILD_DIR)/nemu-log.txt \
                  --log_m=$(BUILD_DIR)/nemu-log-mem.txt \
-                 --log_f=$(BUILD_DIR)/nemu-log-func.txt \
-                 --log_d=$(BUILD_DIR)/nemu-log-dev.txt
+                 --log_f=$(BUILD_DIR)/nemu-log-func.txt
 override ARGS += $(ARGS_DIFF)
 
 # Command to execute NEMU

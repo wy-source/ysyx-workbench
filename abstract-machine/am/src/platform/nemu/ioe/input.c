@@ -7,7 +7,8 @@
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   int code = inb(KBD_ADDR);
 
-  printf("am got code %x\n", code);
+  if(code)
+    printf("am got code %d\n", code);
   if (code & KEYDOWN_MASK) {
     kbd->keydown = true;
     kbd->keycode = code & ~KEYDOWN_MASK;

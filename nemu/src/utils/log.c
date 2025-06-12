@@ -21,6 +21,7 @@ extern uint64_t g_nr_guest_inst;
 FILE *log_fp = NULL;
 FILE *log_fp_mem = NULL;
 FILE *log_fp_func = NULL;
+FILE *log_fp_dev = NULL;
 
 struct inst_ringbuf iringbuf;
 
@@ -50,6 +51,15 @@ void init_log_func(const char *log_file) {
     FILE *fp = fopen(log_file, "w");
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_func = fp;
+  }
+  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+}
+
+void init_log_dev(const char *log_file) {
+  if (log_file != NULL) {
+    FILE *fp = fopen(log_file, "w");
+    Assert(fp, "Can not open '%s'", log_file);
+    log_fp_dev = fp;
   }
   Log("Mem Log is written to %s", log_file? log_file : "stdout");
 }

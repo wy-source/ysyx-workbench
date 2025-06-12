@@ -12,7 +12,7 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
     kbd->keycode = code & ~KEYDOWN_MASK;
   } else {
     kbd->keydown = false;
-    kbd->keycode = AM_KEY_NONE;
+    kbd->keycode = code & ~KEYDOWN_MASK;
   }
 
 }

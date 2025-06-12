@@ -22,20 +22,19 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
-  int32_t i;
-  static int32_t pos = 0;
   uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
+  uint32_t *pixels = (uint32_t *)(ctl->pixels);
 
-  fb += pos;
-  uint32_t *pixels = (uint32_t *)(ctl->pixels); 
-  for (i = 0; i< ctl->w * ctl->h; i++) {
-      fb[i] = pixels[i];
+  int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
+  int screen_width = inw(VGACTL_ADDR + 2);
+
+  for (int j = 0; j < h; j++) {
+    for (int i = 0; i < w; i++) {
+      fb[(y + j) * screen_width + (x + i)] = pixels[j * w + i];
+    }
   }
-  pos += ctl->w * ctl->h;
-
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
-    pos = 0;
   }
 }
 

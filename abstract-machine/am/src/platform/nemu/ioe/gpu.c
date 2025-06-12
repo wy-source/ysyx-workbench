@@ -21,8 +21,17 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
+  int i;
+  static int32_t pos = 0;
+  uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
+
+  memcpy((int32_t *)(fb + pos), ctl->pixels,
+          ctl->w * ctl->h * sizeof(uint32_t));
+  pos += ctl->w * ctl->h;
+
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
+    pos = 0;
   }
 }
 

@@ -33,7 +33,8 @@ bool isa_difftest_checkregs(CPU_state *ref_r, vaddr_t pc) {
   bool same = true;
   for (i = 0; i < sizeof(ref_r->gpr)/sizeof(ref_r->gpr[0]); i++) {
     if (ref_r->gpr[i] != gpr(i)) {
-      printf("different regs found at index %d\n", i);
+      printf("different regs found at index %d, dut 0x%x, ref 0x%x\n",
+              i, gpr(i), ref_r->gpr[i]);
       same = false;
     }
   }

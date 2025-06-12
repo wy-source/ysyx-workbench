@@ -1,11 +1,11 @@
 #include <am.h>
 #include <nemu.h>
-#include <string.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
 int screen_width;
 
 void __am_gpu_init() {
+  // this will be used in draw function
   screen_width = inw(VGACTL_ADDR + 2);
 }
 

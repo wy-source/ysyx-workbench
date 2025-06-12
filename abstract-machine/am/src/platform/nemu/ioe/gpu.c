@@ -3,14 +3,10 @@
 #include <string.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
+int screen_width;
 
 void __am_gpu_init() {
-  // int i;
-  // int w = inw(VGACTL_ADDR + 2);  // TODO: get the correct width
-  // int h = inw(VGACTL_ADDR);  // TODO: get the correct height
-  // uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
-  // for (i = 0; i < w * h; i ++) fb[i] = i;
-  // outl(SYNC_ADDR, 1);
+  screen_width = inw(VGACTL_ADDR + 2);
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
@@ -26,7 +22,6 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   uint32_t *pixels = (uint32_t *)(ctl->pixels);
 
   int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
-  int screen_width = inw(VGACTL_ADDR + 2);
 
   for (int j = 0; j < h; j++) {
     for (int i = 0; i < w; i++) {

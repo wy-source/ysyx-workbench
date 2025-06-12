@@ -5,7 +5,7 @@
 #define KEYDOWN_MASK 0x8000
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
-  int code = inb(KBD_ADDR);
+  int code = inw(KBD_ADDR);
 
   if(code)
     printf("am got code %d\n", code);

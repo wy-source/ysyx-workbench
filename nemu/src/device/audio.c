@@ -115,6 +115,8 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
     default:
       panic("Unknown audio register access at offset 0x%x", offset);
   }
+  printf("audio_io_handler: offset=0x%x, len=%d, is_write=%d, index=%d\n", 
+         offset, len, is_write, index);
 }
 
 static void audio_play_handler(uint32_t offset, int len, bool is_write) {

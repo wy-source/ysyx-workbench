@@ -52,6 +52,8 @@ static void audio_play(void *userdata, Uint8 *stream, int len) {
     int n = read(rfd, stream, nread);
     if (n > 0) b += n;
   }
+  printf("audio play %d bytes, count = %d, len %d\n",
+          nread, count, len);
 
   count -= nread;
   if (len > nread) {
@@ -87,19 +89,19 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
   switch (index) {
     case reg_freq:
       if (is_write)
-        wav_spec.freq = audio_base[offset];
+        wav_spec.freq = audio_base[index];
       break;
     case reg_channels:
       if (is_write)
-        wav_spec.channels = audio_base[offset];
+        wav_spec.channels = audio_base[index];
       break;
     case reg_samples:
       if (is_write)
-        wav_spec.samples = audio_base[offset];
+        wav_spec.samples = audio_base[index];
       break;
     case reg_sbuf_size:
       if (is_write)
-        audio_base[offset] = fcntl(rfd, F_GETPIPE_SZ);
+        audio_base[index] = fcntl(rfd, F_GETPIPE_SZ);
       break;
     case reg_init:
       if (is_write) {
@@ -109,7 +111,8 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
       break;
     case reg_count:
       if (!is_write) {
-        audio_base[offset] = count;
+        audio_base[index] = count;
+        printf("reg count = %d\n", count);
       }
       break;
     default:

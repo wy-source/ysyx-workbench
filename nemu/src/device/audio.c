@@ -71,10 +71,8 @@ static void audio_write(uint8_t *buf, int len) {
 
 void audio_init() {
   int ret;
-  ret = pipe(fds);
+  ret = pipe2(fds, O_NONBLOCK);
   assert(ret == 0);
-  fcntl(fds[0], F_SETFL, O_NONBLOCK);
-  fcntl(fds[1], F_SETFL, O_NONBLOCK);
   rfd = fds[0];
   wfd = fds[1];
   ret = SDL_InitSubSystem(SDL_INIT_AUDIO);

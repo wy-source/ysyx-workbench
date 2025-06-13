@@ -114,6 +114,7 @@ static void audio_io_handler(uint32_t offset, int len, bool is_write) {
     case reg_count:
       if (!is_write) {
         audio_base[offset] = count;
+        printf("reg count = %d\n", count);
       }
       break;
     default:

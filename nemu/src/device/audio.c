@@ -69,6 +69,8 @@ static void audio_write(uint8_t *buf, int len) {
     count += n;
     nwrite += n;
   }
+  printf("audio write %d bytes, count = %d, len %d\n",
+          nwrite, count, len);
 }
 
 void audio_init() {

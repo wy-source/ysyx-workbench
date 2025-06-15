@@ -19,6 +19,7 @@ void init_mem();
 void init_sdb();
 void init_difftest(char *ref_so_file, long img_size, int port);
 void init_verilator_env(int argc, char *argv[]);
+void init_device();
 void init_disasm(const char *triple);
 void sdb_set_batch_mode();
 
@@ -107,6 +108,9 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Initialize memory. */
   init_mem();
+
+  /* Initialize devices. */
+  IFDEF(CONFIG_DEVICE, init_device());
 
   /* Init verilator env */
   init_verilator_env(argc, argv);

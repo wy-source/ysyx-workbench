@@ -217,6 +217,7 @@ endmenu
 
 if MODE_SYSTEM
 source "csrc/memory/Kconfig"
+source "csrc/device/Kconfig"
 endif
 
 

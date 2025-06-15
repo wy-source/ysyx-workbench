@@ -14,7 +14,7 @@
 #**************************************************************************************/
 
 SRCS-y += csrc/main.c
-DIRS-y += csrc/cpu csrc/monitor csrc/utils
+DIRS-y += csrc/cpu csrc/monitor csrc/utils csrc/device
 DIRS-$(CONFIG_MODE_SYSTEM) += csrc/memory
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += csrc/monitor/sdb
 

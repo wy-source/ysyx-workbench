@@ -24,7 +24,7 @@ typedef struct Decode {
   vaddr_t dnpc; // dynamic next pc
   ISADecodeInfo isa;
   IFDEF(CONFIG_ITRACE, char logbuf[128]);
-  IFDEF(CONFIG_FTRACE, char ftracebuf[256]);
+  IFDEF(CONFIG_FTRACE, char ftracebuf[2048]);
 } Decode;
 
 // --- pattern matching mechanism ---

@@ -72,13 +72,13 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   (mask == 0b1111) ? 4 : 0;  \
 })
 
-// mask not really work for mem read
+// mask not really work for mem read which said in ysyx webpage
 int npc_pmem_read(int raddr, char rmask) {
   if (likely(in_pmem(raddr))) {
     IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0, 0));
     return pmem_read(raddr&~0x3u, 4);
   }
-  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, BYTES(rmask)));
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, 4));
   out_of_bound(raddr);
   return 0;
 }

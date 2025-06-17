@@ -79,15 +79,16 @@ int npc_pmem_read(int raddr, char rmask) {
     return pmem_read(raddr&~0x3u, 4);
   }
   // for dev mem read, it looks different..
-  IFDEF(CONFIG_DEVICE, 
-    paddr_t base_addr = raddr & ~0x3u;
-    uint32_t val = 0;
-    if (rmask & 0x1u) val = mmio_read(base_addr + 0, 1);
-    if (rmask & 0x2u) val |= ((mmio_read(base_addr + 1, 1)) << 8 & 0xFFu);
-    if (rmask & 0x4u) val |= ((mmio_read(base_addr + 2, 1)) << 16 & 0xFFu);
-    if (rmask & 0x8u) val |= ((mmio_read(base_addr + 3, 1)) << 24 & 0xFFu);
-    return val;
-  );
+  // IFDEF(CONFIG_DEVICE, 
+  //   paddr_t base_addr = raddr & ~0x3u;
+  //   uint32_t val = 0;
+  //   if (rmask & 0x1u) val = mmio_read(base_addr + 0, 1);
+  //   if (rmask & 0x2u) val |= ((mmio_read(base_addr + 1, 1)) << 8 & 0xFFu);
+  //   if (rmask & 0x4u) val |= ((mmio_read(base_addr + 2, 1)) << 16 & 0xFFu);
+  //   if (rmask & 0x8u) val |= ((mmio_read(base_addr + 3, 1)) << 24 & 0xFFu);
+  //   return val;
+  // );
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr, 4));
   out_of_bound(raddr);
   return 0;
 }

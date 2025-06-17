@@ -90,6 +90,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     if (wmask & 0x8u) pmem_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
     return;
   }
-  IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, BYTES(wmask), wdata); return);
+  IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, BYTES(wmask), wdata); printf("mmio w waddr %x len %d wdata %d\n", waddr, BYTES(wmask), wdata); return);
   out_of_bound(waddr);
 }

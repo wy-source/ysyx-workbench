@@ -79,7 +79,7 @@ int npc_pmem_read(int raddr, char rmask) {
     return pmem_read(raddr&~0x3u, 4);
   }
   // directly read from device with 4 bytes as well
-  IFDEF(CONFIG_DEVICE, return mmio_read(raddr, 4));
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr, BYTES(rmask)));
   out_of_bound(raddr);
   return 0;
 }
@@ -99,7 +99,7 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     // if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
     // if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);
     // if (wmask & 0x8u) mmio_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
-    mmio_write(waddr, 4, wdata);
+    mmio_write(waddr, BYTES(wmask), wdata);
     return;
   );
   out_of_bound(waddr);

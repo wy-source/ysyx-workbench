@@ -78,7 +78,16 @@ int npc_pmem_read(int raddr, char rmask) {
     IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0, 0));
     return pmem_read(raddr&~0x3u, 4);
   }
-  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, 4));
+  // for dev mem read, it looks different..
+  IFDEF(CONFIG_DEVICE, 
+    paddr_t base_addr = raddr & ~0x3u;
+    uint32_t val = 0;
+    if (rmask & 0x1u) val = mmio_read(base_addr + 0, 1);
+    if (rmask & 0x2u) val |= ((mmio_read(base_addr + 1, 1)) << 8 & 0xFFu);
+    if (rmask & 0x4u) val |= ((mmio_read(base_addr + 2, 1)) << 16 & 0xFFu);
+    if (rmask & 0x8u) val |= ((mmio_read(base_addr + 3, 1)) << 24 & 0xFFu);
+    return val;
+  );
   out_of_bound(raddr);
   return 0;
 }
@@ -93,6 +102,13 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     if (wmask & 0x8u) pmem_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
     return;
   }
-  IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, BYTES(wmask), wdata); return);
+  IFDEF(CONFIG_DEVICE, 
+    paddr_t base_addr = waddr & ~0x3u;
+    if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
+    if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
+    if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);
+    if (wmask & 0x8u) mmio_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
+    return;
+  );
   out_of_bound(waddr);
 }

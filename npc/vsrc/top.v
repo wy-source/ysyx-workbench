@@ -12,7 +12,6 @@ wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] mem_mask;
-wire [6:0] opcode;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out;
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, wb_sel;

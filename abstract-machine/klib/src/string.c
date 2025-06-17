@@ -5,24 +5,11 @@
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
 size_t strlen(const char *s) {
-   const char *start = s;
+    const char *start = s;
 
-    // 逐字节检查，直到 `s` 按 `uintptr_t` 对齐
-    while ((uintptr_t)s % sizeof(uintptr_t) && *s) s++;
-
-    // 按 `uintptr_t` 大块读取，加速
-    const uintptr_t *word_ptr = (const uintptr_t *)s;
-    while (1) {
-        uintptr_t word = *word_ptr++;
-        if ((word - 0x0101010101010101ULL) & ~word & 0x8080808080808080ULL) {
-            break;  // 发现 `\0`
-        }
-    }
-
-    // 继续逐字节检查
-    s = (const char *)(word_ptr - 1);
-    while (*s) s++;
-
+    // check it one by one
+    while (*s)
+        s++;
     return s - start;
 }
 

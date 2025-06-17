@@ -18,6 +18,8 @@ NPCFLAGS += -m $(shell dirname $(IMAGE).elf)/npc-log-mem.txt
 NPCFLAGS += -f $(shell dirname $(IMAGE).elf)/npc-log-func.txt
 NPCFLAGS += -e $(IMAGE).elf
 
+NPCFLAGS += -b
+
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
 .PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c

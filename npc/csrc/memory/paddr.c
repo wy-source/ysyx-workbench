@@ -65,10 +65,11 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-#define BYTES(rmask) ({      \
-  (rmask == 0b001) ? 1 :     \
-  (rmask == 0b011) ? 2 :     \
-  (rmask == 0b111) ? 4 : 0;  \
+#define BYTES(rmask) ({       \
+  (rmask == 0b0001) ? 1 :     \
+  (rmask == 0b0011) ? 2 :     \
+  (rmask == 0b0111) ? 3 :     \
+  (rmask == 0b1111) ? 4 : 0;  \
 })
 
 // rmask not really work for mem read

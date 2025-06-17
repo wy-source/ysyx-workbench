@@ -136,7 +136,6 @@ extern struct inst_ringbuf iringbuf;
           fprintf(log_fp_dev, "read dev %s mem 0x%x len %d\n", dev, addr, len); \
       else  \
           fprintf(log_fp_dev, "write dev %s mem 0x%x len %d\n", dev, addr, len); \
-      fflush(log_fp_dev); \
     } \
   } while (0) \
 )

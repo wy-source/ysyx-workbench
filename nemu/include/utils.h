@@ -130,14 +130,11 @@ extern struct inst_ringbuf iringbuf;
 #define log_dtrace(dev, addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp_dev; \
-    extern bool log_dev_enable(); \
-    if (log_dev_enable()) { \
       if (! type)  \
           fprintf(log_fp_dev, "read dev %s mem 0x%x len %d\n", dev, addr, len); \
       else  \
           fprintf(log_fp_dev, "write dev %s mem 0x%x len %d\n", dev, addr, len); \
       fflush(log_fp_dev); \
-    } \
   } while (0) \
 )
 

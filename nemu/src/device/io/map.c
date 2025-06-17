@@ -54,7 +54,6 @@ void init_map() {
 
 word_t map_read(paddr_t addr, int len, IOMap *map) {
   IFDEF(CONFIG_DTRACE, log_dtrace(map->name, addr, len, 0));
-  printf("map read addr 0x%x, len %d\n", addr, len);
   assert(len >= 1 && len <= 8);
   check_bound(map, addr);
   paddr_t offset = addr - map->low;

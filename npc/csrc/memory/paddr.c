@@ -65,25 +65,27 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-#define BYTES(rmask) ({       \
-  (rmask == 0b0001) ? 1 :     \
-  (rmask == 0b0011) ? 2 :     \
-  (rmask == 0b0111) ? 3 :     \
-  (rmask == 0b1111) ? 4 : 0;  \
+#define BYTES(mask) ({       \
+  (mask == 0b0001) ? 1 :     \
+  (mask == 0b0011) ? 2 :     \
+  (mask == 0b0111) ? 3 :     \
+  (mask == 0b1111) ? 4 : 0;  \
 })
 
-// rmask not really work for mem read
+// mask not really work for mem read
 int npc_pmem_read(int raddr, char rmask) {
-  IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0, 0));
-  if (likely(in_pmem(raddr))) return pmem_read(raddr&~0x3u, 4);
+  if (likely(in_pmem(raddr))) {
+    IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0, 0));
+    return pmem_read(raddr&~0x3u, 4);
+  }
   IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, BYTES(rmask)));
   out_of_bound(raddr);
   return 0;
 }
 
 void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
-  IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, wmask, 1, wdata));
   if (likely(in_pmem(waddr))) {
+    IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, wmask, 1, wdata));
     paddr_t base_addr = waddr & ~0x3u;
     if (wmask & 0x1u) pmem_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
     if (wmask & 0x2u) pmem_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
@@ -91,6 +93,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     if (wmask & 0x8u) pmem_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
     return;
   }
-  IFDEF(CONFIG_DEVICE, printf("mmio w waddr %x len %d wdata %d\n", waddr, wmask, wdata); mmio_write(waddr&~0x3u, BYTES(wmask), wdata);  return);
+  IFDEF(CONFIG_DEVICE, mmio_write(waddr&~0x3u, BYTES(wmask), wdata); return);
   out_of_bound(waddr);
 }

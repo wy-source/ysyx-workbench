@@ -5,6 +5,7 @@
 static char *log_file = NULL;
 static char *log_file_m = NULL;
 static char *log_file_f = NULL;
+static char *log_file_d = NULL;
 static char *elf_file = NULL;
 static char *img_file = NULL;
 static int difftest_port = 1234;
@@ -14,6 +15,7 @@ void init_rand();
 void init_log(const char *log_file);
 void init_log_mem(const char *log_file);
 void init_log_func(const char *log_file);
+void init_log_dev(const char *log_file);
 void init_elf(const char* elf_file);
 void init_mem();
 void init_sdb();
@@ -59,18 +61,20 @@ static int parse_args(int argc, char *argv[]) {
     {"log"      , required_argument, NULL, 'l'},
     {"log_m"    , required_argument, NULL, 'm'},
     {"log_f"    , required_argument, NULL, 'f'},
+    {"log_d"    , required_argument, NULL, 'x'},
     {"ld_elf"   , required_argument, NULL, 'e'},
     {"diff"     , required_argument, NULL, 'd'},
     {"help"     , no_argument      , NULL, 'h'},
     {0          , 0                , NULL,  0 },
   };
   int o;
-  while ( (o = getopt_long(argc, argv, "-bl:m:e:f:d:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-bl:m:e:f:d:x:", table, NULL)) != -1) {
     switch (o) {
       case 'b': sdb_set_batch_mode(); break;
       case 'l': log_file = optarg; break;
       case 'm': log_file_m = optarg; break;
       case 'f': log_file_f = optarg; break;
+      case 'x': log_file_d = optarg; break;
       case 'e': elf_file = optarg; break;
       case 'd': diff_so_file = optarg; break;
       case 1: img_file = optarg; return 0;
@@ -80,6 +84,7 @@ static int parse_args(int argc, char *argv[]) {
         printf("\t-l,--log=FILE           output log to FILE\n");
         printf("\t-m,--log_m=FILE         output mtrace log to FILE\n");
         printf("\t-f,--log_f=FILE         output ftrace log to FILE\n");
+        printf("\t-x,--log_d=FILE         output dtrace log to FILE\n");
         printf("\t-e,--ld_elf=FILE        load elf FILE\n");
         printf("\t-d,--diff=REF_SO        run DiffTest with reference REF_SO\n");
         printf("\n");
@@ -102,6 +107,7 @@ void init_monitor(int argc, char *argv[]) {
   init_log(log_file);
   init_log_mem(log_file_m);
   init_log_func(log_file_f);
+  init_log_dev(log_file_d);
 
   /* Load elf symbols. */
   init_elf(elf_file);

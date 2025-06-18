@@ -68,8 +68,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
 #define BYTES(mask) ({       \
   (mask == 0b0001) ? 1 :     \
   (mask == 0b0011) ? 2 :     \
-  (mask == 0b0111) ? 3 :     \
-  (mask == 0b1111) ? 4 : 0;  \
+  (mask == 0b0111) ? 4 : 0;  \
 })
 
 // mask not really work for mem read which said in ysyx webpage

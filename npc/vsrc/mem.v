@@ -66,7 +66,7 @@ always @(*) begin
           {24'b0, raw_data1[byte_offset*8 +: 8]};
       end
       3'b011: begin // lh
-        if (byte_offset < 2'b10) begin
+        if (byte_offset <= 2'b10) begin
           // not cross boundary
           mem_rdata = mem_sign_ext ?
             {{16{raw_data1[byte_offset*8+15]}}, raw_data1[byte_offset*8 +: 16]} :

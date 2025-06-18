@@ -78,7 +78,7 @@ int npc_pmem_read(int raddr, char rmask) {
     return pmem_read(raddr&~0x3u, 4);
   }
   // 4bytes align is also needed for mmio_read()
-  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, RBYTES(rmask)));
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, 4));
   out_of_bound(raddr);
   return 0;
 }

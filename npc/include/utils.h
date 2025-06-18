@@ -129,13 +129,13 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
-#define log_dtrace(dev, addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+#define log_dtrace(dev, addr, len, type, val) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp_dev; \
     if (! type)  \
-        fprintf(log_fp_dev, "read dev %s mem 0x%x len %d\n", dev, addr, len); \
+        fprintf(log_fp_dev, "read dev %s mem 0x%x len %d val %d\n", dev, addr, len, val); \
     else  \
-        fprintf(log_fp_dev, "write dev %s mem 0x%x len %d\n", dev, addr, len); \
+        fprintf(log_fp_dev, "write dev %s mem 0x%x len %d val %d\n", dev, addr, len, val); \
     fflush(log_fp_dev); \
   } while (0) \
 )

@@ -84,8 +84,6 @@ int npc_pmem_read(int raddr, char rmask) {
 }
 
 void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
-
-  if(waddr >= CONFIG_SERIAL_MMIO) printf("prepare write to serial\n");
   if (likely(in_pmem(waddr))) {
     IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, wmask, 1, wdata));
     paddr_t base_addr = waddr & ~0x3u;
@@ -97,7 +95,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
   }
   IFDEF(CONFIG_DEVICE, 
     paddr_t base_addr = waddr & ~0x3u;
-    if(base_addr >= CONFIG_FB_ADDR) printf("write to fbdraw\n");
     if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
     if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
     if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);

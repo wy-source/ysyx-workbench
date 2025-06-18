@@ -95,6 +95,7 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
   }
   IFDEF(CONFIG_DEVICE, 
     paddr_t base_addr = waddr & ~0x3u;
+    if(base_addr >= CONFIG_FB_ADDR) printf("write to fbdraw\n");
     if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
     if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
     if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);

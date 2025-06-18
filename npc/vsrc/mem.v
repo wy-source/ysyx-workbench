@@ -46,7 +46,6 @@ always @(posedge clk) begin
       end
       default: begin
         npc_pmem_write(mem_addr, 0, 0);
-        $display("in default npc_pmem_write\n");
       end
     endcase
   end

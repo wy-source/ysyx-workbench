@@ -23,7 +23,6 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   uint32_t *pixels = (uint32_t *)(ctl->pixels);
 
   int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
-  printf("fbdraw in am\n");
 
   for (int j = 0; j < h; j++) {
     for (int i = 0; i < w; i++) {

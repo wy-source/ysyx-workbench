@@ -9,7 +9,7 @@ module instr_mem(
         if (reset)
             instr = 32'h00000000;
         else
-            instr = npc_pmem_read(addr, {4'b0, 4'b1111}); // Read 4 bytes (32 bits)
+            instr = npc_pmem_read(addr, {5'b0, 3'b111}); // Read 4 bytes (32 bits)
         //$display("instr_mem addr = %h, instr = %x", addr, instr);
     end
 endmodule

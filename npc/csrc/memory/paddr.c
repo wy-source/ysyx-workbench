@@ -65,10 +65,17 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-#define BYTES(mask) ({       \
-  (mask == 0b0001) ? 1 :     \
-  (mask == 0b0011) ? 2 :     \
-  (mask == 0b0111) ? 4 : 0;  \
+#define RBYTES(rmask) ({       \
+  (rmask == 0b0001) ? 1 :     \
+  (rmask == 0b0011) ? 2 :     \
+  (rmask == 0b0111) ? 4 : 0;  \
+})
+
+#define WBYTES(wmask) ({      \
+  (wmask == 0b0001) ? 1 :     \
+  (wmask == 0b0011) ? 2 :     \
+  (wmask == 0b0111) ? 3 :     \
+  (wmask == 0b1111) ? 4 : 0;  \
 })
 
 // mask not really work for mem read which said in ysyx webpage
@@ -77,8 +84,7 @@ int npc_pmem_read(int raddr, char rmask) {
     IFDEF(CONFIG_MTRACE, log_mtrace(raddr&~0x3u, rmask, 0, 0));
     return pmem_read(raddr&~0x3u, 4);
   }
-  // directly read from device with 4 bytes as well
-  IFDEF(CONFIG_DEVICE, return mmio_read(raddr, BYTES(rmask)));
+  IFDEF(CONFIG_DEVICE, return mmio_read(raddr&~0x3u, RBYTES(rmask)));
   out_of_bound(raddr);
   return 0;
 }
@@ -94,11 +100,12 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     return;
   }
   IFDEF(CONFIG_DEVICE, 
-    // if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
-    // if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
-    // if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);
-    // if (wmask & 0x8u) mmio_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
-    mmio_write(waddr, BYTES(wmask), wdata);
+    paddr_t base_addr = waddr & ~0x3u;
+    if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);
+    if (wmask & 0x2u) mmio_write(base_addr + 1, 1, (wdata >> 8) & 0xFFu);
+    if (wmask & 0x4u) mmio_write(base_addr + 2, 1, (wdata >> 16) & 0xFFu);
+    if (wmask & 0x8u) mmio_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
+    //mmio_write(waddr, WBYTES(wmask), wdata);
     return;
   );
   out_of_bound(waddr);

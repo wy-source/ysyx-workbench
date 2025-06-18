@@ -84,6 +84,8 @@ int npc_pmem_read(int raddr, char rmask) {
 }
 
 void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
+
+  if(waddr >= CONFIG_FB_ADDR) printf("prepare write to fbdraw\n");
   if (likely(in_pmem(waddr))) {
     IFDEF(CONFIG_MTRACE, log_mtrace(waddr&~0x3u, wmask, 1, wdata));
     paddr_t base_addr = waddr & ~0x3u;

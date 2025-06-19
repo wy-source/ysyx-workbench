@@ -45,7 +45,7 @@ void isa_reg_display() {
   }
   printf("\n");
 
-  printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
+  printf("%-4s value 0x%08x\n", "PC", cpu.pc);
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {

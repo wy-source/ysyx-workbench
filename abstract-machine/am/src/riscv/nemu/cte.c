@@ -10,13 +10,12 @@ Context* __am_irq_handle(Context *c) {
     switch (c->mcause) {
       default: ev.event = EVENT_ERROR; break;
     }
+  printf("pdir 0x%x, mcause 0x%x, mstatus 0x%x, mepc 0x%x",
+    c->pdir, c->mcause, c->mstatus, c->mepc);
 
     c = user_handler(ev, c);
     assert(c != NULL);
   }
-  printf("pdir 0x%x, mcause 0x%x, mstatus 0x%x, mepc 0x%x",
-    c->pdir, c->mcause, c->mstatus, c->mepc);
-
   return c;
 }
 

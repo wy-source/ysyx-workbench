@@ -12,3 +12,4 @@
 !Kconfig
 build/
 include/config/
+include/generated

@@ -38,10 +38,12 @@ void isa_reg_display() {
     if (i % 4 == 0)
       printf("\n");
   }
+  printf("\n");
 
   for (i = 0; i < sizeof(csrs)/sizeof(csrs[0]); i++) {
-    printf("CSR %-6s value 0x%08x\n", csr_names[i], sr(csrs[i]));
+    printf("CSR %-6s value 0x%08x", csr_names[i], sr(csrs[i]));
   }
+  printf("\n");
 
   printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);
 }

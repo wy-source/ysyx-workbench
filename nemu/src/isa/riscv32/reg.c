@@ -23,12 +23,24 @@ const char *regs[] = {
   "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
 };
 
+const int csrs[] = {
+  MSTATUS, MTVEC, MEPC, MCAUSE
+};
+
+const char *csr_names[] = {
+  "MSTATUS", "MTVEC", "MEPC", "MCAUSE"
+};
+
 void isa_reg_display() {
   int i;
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], gpr(i));
     if (i % 4 == 0)
       printf("\n");
+  }
+
+  for (i = 0; i < sizeof(csrs)/sizeof(csrs[0]); i++) {
+    printf("CSR %-6s value 0x%08x\n", csr_names[i], sr(csrs[i]));
   }
 
   printf("reg %-4s value 0x%08x\n", "pc", cpu.pc);

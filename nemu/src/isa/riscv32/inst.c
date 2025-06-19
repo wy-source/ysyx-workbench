@@ -19,6 +19,7 @@
 #include <cpu/decode.h>
 
 #define R(i) gpr(i)
+#define SR(i) sr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
 
@@ -35,10 +36,11 @@ enum {
 #define immJ() do { *imm = ((SEXT(BITS(i, 31, 31), 1) << 20) |BITS(i, 30, 21) << 1 | BITS(i, 20, 20) << 11 | BITS(i, 19, 12) << 12); } while(0)
 #define immB() do { *imm = (SEXT(BITS(i, 31, 31), 1) << 12) | BITS(i, 30, 25) << 5 | BITS(i, 11, 8) << 1 | BITS(i, 7, 7) << 11; } while(0)
 
-static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_t *imm, int type) {
+static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, int *csr, word_t *imm, int type) {
   uint32_t i = s->isa.inst.val;
   int rs1 = BITS(i, 19, 15);
   int rs2 = BITS(i, 24, 20);
+  *csr    = BITS(i, 31, 20);
   *rd     = BITS(i, 11, 7);
   switch (type) {
     case TYPE_I: src1R();          immI(); break;
@@ -51,13 +53,13 @@ static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_
 }
 
 static int decode_exec(Decode *s) {
-  int rd = 0;
+  int rd = 0, csr = 0;
   word_t src1 = 0, src2 = 0, imm = 0;
   s->dnpc = s->snpc;
 
 #define INSTPAT_INST(s) ((s)->isa.inst.val)
 #define INSTPAT_MATCH(s, name, type, ... /* execute body */ ) { \
-  decode_operand(s, &rd, &src1, &src2, &imm, concat(TYPE_, type)); \
+  decode_operand(s, &rd, &src1, &src2, &csr, &imm, concat(TYPE_, type)); \
   __VA_ARGS__ ; \
 }
 
@@ -109,6 +111,10 @@ static int decode_exec(Decode *s) {
   INSTPAT("??????? ????? ????? 110 ????? 11000 11", bltu   , B, s->dnpc = (src1 < src2 ? s->pc + imm : s->pc + 4));
   INSTPAT("0000000 ????? ????? 101 ????? 01100 11", srl    , R, R(rd) = src1 >> src2);
 
+  INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrw  , R, R(rd) = SR(csr); SR(csr) = src1;);
+  INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrs  , R, R(rd) = SR(csr); SR(csr) = src1|SR(csr););
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall  , I, s->dnpc = (YIELD == -1 ? isa_raise_intr(0, s->pc):s->pc + 4));
+  INSTPAT("0011000 00010 00000 000 00000 11100 11", mret   , R, s->dnpc = SR(MEPC););
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak , N, NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv    , N, INV(s->pc));
   INSTPAT_END();

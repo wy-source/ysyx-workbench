@@ -37,7 +37,7 @@ static inline int check_sr_idx(int idx) {
 
 #define sr(idx) (cpu.sr[check_sr_idx(idx)])
 
-#define YIELD gpr(MUXDEF(CONFIG_RVE, 15, 17))// a5 or a7
+#define YIELD gpr(MUXDEF(CONFIG_RVE, 15, 15))  // a5 or a7
 
 static inline const char* reg_name(int idx) {
   extern const char* regs[];

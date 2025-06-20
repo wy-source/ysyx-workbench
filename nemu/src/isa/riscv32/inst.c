@@ -62,6 +62,7 @@ static int decode_exec(Decode *s) {
   decode_operand(s, &rd, &src1, &src2, &csr, &imm, concat(TYPE_, type)); \
   __VA_ARGS__ ; \
 }
+  printf("csr %x SR[csr] %x, src1 %x\n", 0x300, SR(0x300), src1);
 
   INSTPAT_START();
   INSTPAT("??????? ????? ????? ??? ????? 00101 11", auipc  , U, R(rd) = s->pc + imm);

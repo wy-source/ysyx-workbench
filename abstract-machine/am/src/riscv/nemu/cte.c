@@ -8,9 +8,10 @@ Context* __am_irq_handle(Context *c) {
   if (user_handler) {
     Event ev = {0};
     switch (c->mcause) {
-      default: ev.event = EVENT_ERROR; break;
+      case MCAUSE_ECFM:    ev.event = EVENT_YIELD; break;
+      default:             ev.event = EVENT_ERROR; break;
     }
-    printf("pdir %x, mcause %x, mstatus %x, mepc %d\n",
+    printf("pdir %x, mcause %x, mstatus %x, mepc %x\n",
             c->pdir, c->mcause, c->mstatus, c->mepc);
 
     c = user_handler(ev, c);

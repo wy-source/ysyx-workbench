@@ -31,4 +31,7 @@ enum { MODE_U, MODE_S, MODE_M = 3 };
 #define MSTATUS_UXL  0
 #endif
 
+// Environment call from M-mode
+#define MCAUSE_ECFM  0xb
+
 #endif

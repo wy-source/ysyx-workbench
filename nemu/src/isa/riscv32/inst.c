@@ -122,6 +122,9 @@ static int decode_exec(Decode *s) {
   if (src1 == 0)
       printf("src1 is 0\n");
 
+  if (!csr)
+      printf("csr %x SR[csr] %x, src1 %x\n", csr, SR(csr), src1);
+
   R(0) = 0; // reset $zero to 0
 
   return 0;

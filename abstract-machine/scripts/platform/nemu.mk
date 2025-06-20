@@ -15,6 +15,7 @@ NEMUFLAGS += -l $(shell dirname $(IMAGE).elf)/nemu-log.txt
 NEMUFLAGS += -m $(shell dirname $(IMAGE).elf)/nemu-log-mem.txt
 NEMUFLAGS += -f $(shell dirname $(IMAGE).elf)/nemu-log-func.txt
 NEMUFLAGS += -x $(shell dirname $(IMAGE).elf)/nemu-log-devmem.txt
+NEMUFLAGS += -v $(shell dirname $(IMAGE).elf)/nemu-log-exception.txt
 NEMUFLAGS += -e $(IMAGE).elf
 
 # batch mode for nemu

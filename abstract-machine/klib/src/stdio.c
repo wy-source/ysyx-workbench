@@ -10,6 +10,7 @@
 void itoa(int value, char *buffer, int base) {
     char temp[32];
     int i = 0, is_negative = 0;
+    unsigned abs = value;
 
     if (value == 0) {
         buffer[i++] = '0';
@@ -29,10 +30,10 @@ void itoa(int value, char *buffer, int base) {
         }
     }
 
-    while (value) {
-        int digit = value % base;
+    while (abs) {
+        int digit = abs % base;
         temp[i++] = (digit < 10) ? (digit + '0') : (digit - 10 + 'a');
-        value /= base;
+        abs /= base;
     }
 
     if (is_negative) temp[i++] = '-';

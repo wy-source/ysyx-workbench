@@ -22,6 +22,7 @@ word_t isa_raise_intr(word_t NO, vaddr_t epc) {
    */
   sr(MEPC) = epc;
   sr(MCAUSE) = NO;
+  IFDEF(CONFIG_ETRACE, log_etrace(NO, epc, sr(MTVEC)));
   return sr(MTVEC);
 }
 

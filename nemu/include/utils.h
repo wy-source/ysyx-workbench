@@ -138,6 +138,14 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
+#define log_etrace(no, mepc, mtvec) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_except; \
+          fprintf(log_fp_except, "except: NO 0x%x mepc 0x%x mtvec 0x%x\n", no, mepc, mtvec); \
+      fflush(log_fp_except); \
+  } while (0) \
+)
+
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \

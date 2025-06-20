@@ -85,6 +85,24 @@ static int vformat(void (*output)(char, char **), char **buf, const char *fmt, v
                     }
                     break;
                 }
+                case 'x': {  // int
+                    int value = va_arg(args, int);
+                    itoa(value, num_buffer, 16);
+                    int num_len = strlen(num_buffer);
+
+                    while (num_len < width) {
+                        output(pad_char, buf);
+                        count++;
+                        num_len++;
+                    }
+
+                    char *num_str = num_buffer;
+                    while (*num_str) {
+                        output(*num_str++, buf);
+                        count++;
+                    }
+                    break;
+                }
                 case 's': {  // string
                     char *str = va_arg(args, char *);
                     while (*str) {

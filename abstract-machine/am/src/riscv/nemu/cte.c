@@ -11,8 +11,8 @@ Context* __am_irq_handle(Context *c) {
       case MCAUSE_ECFM:    ev.event = EVENT_YIELD; break;
       default:             ev.event = EVENT_ERROR; break;
     }
-    // printf("pdir %x, mcause %x, mstatus %x, mepc %x\n",
-    //         c->pdir, c->mcause, c->mstatus, c->mepc);
+    printf("pdir %x, mcause %x, mstatus %x, mepc %x\n",
+             c->pdir, c->mcause, c->mstatus, c->mepc);
 
     c = user_handler(ev, c);
     assert(c != NULL);

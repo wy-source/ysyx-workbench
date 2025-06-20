@@ -62,7 +62,6 @@ static int decode_exec(Decode *s) {
   decode_operand(s, &rd, &src1, &src2, &csr, &imm, concat(TYPE_, type)); \
   __VA_ARGS__ ; \
 }
-  printf("csr %x SR[csr] %x, src1 %x\n", 0x300, SR(0x300), src1);
 
   INSTPAT_START();
   INSTPAT("??????? ????? ????? ??? ????? 00101 11", auipc  , U, R(rd) = s->pc + imm);
@@ -119,12 +118,6 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak , N, NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv    , N, INV(s->pc));
   INSTPAT_END();
-
-  if (src1 == 0)
-      printf("src1 is 0\n");
-
-  if (csr != 0)
-      printf("csr %x SR[csr] %x, src1 %x\n", csr, SR(csr), src1);
 
   R(0) = 0; // reset $zero to 0
 

@@ -11,7 +11,7 @@ struct Context {
   // TODO: fix the order of these members to match trap.S
   union {
     uintptr_t gpr[NR_REGS];
-    void *pdir;
+    uintptr_t *pdir;
   };
   uintptr_t mcause, mstatus, mepc;
 };

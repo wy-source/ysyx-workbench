@@ -37,7 +37,7 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 
   ctx->pdir = NULL; // no page directory in RISC-V
   ctx->mepc = (uintptr_t)entry;
-  ctx->mcause = 0; // no exception cause
+  ctx->mcause = 0x1800; // no exception cause
   ctx->mstatus = 0;
   //ctx->gpr[0] = (uintptr_t)arg; // a0
 

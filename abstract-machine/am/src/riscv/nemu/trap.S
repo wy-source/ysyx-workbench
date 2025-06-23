@@ -44,6 +44,8 @@ __am_asm_trap:
 
   MAP(REGS, PUSH)
 
+  STORE sp, OFFSET_SP(sp)
+
   csrr t0, mcause
   csrr t1, mstatus
   csrr t2, mepc
@@ -62,6 +64,7 @@ __am_asm_trap:
   # kcontext restore
   mv sp, a0
 
+  LOAD sp, OFFSET_SP(sp)
   LOAD t1, OFFSET_STATUS(sp)
   LOAD t2, OFFSET_EPC(sp)
   addi t2, t2, 4

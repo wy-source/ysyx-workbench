@@ -9,8 +9,11 @@
 
 struct Context {
   // TODO: fix the order of these members to match trap.S
-  void *pdir;
-  uintptr_t gpr[NR_REGS-1], mcause, mstatus, mepc;
+  union {
+    uintptr_t gpr[NR_REGS];
+    void *pdir;
+  };
+  uintptr_t mcause, mstatus, mepc;
 };
 
 #ifdef __riscv_e

@@ -39,7 +39,7 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
   ctx->mepc = (uintptr_t)entry;
   ctx->mcause = 0x0; // no exception cause
   ctx->mstatus = 0x1800;
-  //ctx->gpr[0] = (uintptr_t)arg; // a0
+  ctx->gpr[10] = (uintptr_t)arg; // a0
 
   return ctx;
 }

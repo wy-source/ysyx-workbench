@@ -78,28 +78,22 @@ extern struct inst_ringbuf iringbuf;
 
 #define log_wr_iringbuf(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
-    extern bool log_enable(); \
-    if (log_enable()) { \
       snprintf(iringbuf.ringbuf[iringbuf.tail], BUF_SIZE, __VA_ARGS__); \
       iringbuf.tail = (iringbuf.tail + 1) % RING_SIZE; \
-    } \
   } while (0) \
 )
 
 #define log_show_iringbuf(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     uint32_t index = 0; \
-    extern bool log_enable(); \
-    if (log_enable()) { \
-      while (index != RING_SIZE - 1) { \
-        if (index == iringbuf.tail - 1) { \
-          printf("--> "); \
-        } else { \
-          printf("    "); \
-        } \
-        printf("%s\n", iringbuf.ringbuf[index]); \
-        index++; \
+    while (index != RING_SIZE - 1) { \
+      if (index == iringbuf.tail - 1) { \
+        printf("--> "); \
+      } else { \
+        printf("    "); \
       } \
+      printf("%s\n", iringbuf.ringbuf[index]); \
+      index++; \
     } \
   } while (0) \
 )

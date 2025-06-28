@@ -59,11 +59,8 @@ uint64_t get_time();
 #define log_write(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp; \
-    extern bool log_enable(); \
-    if (log_enable()) { \
       fprintf(log_fp, __VA_ARGS__); \
       fflush(log_fp); \
-    } \
   } while (0) \
 )
 
@@ -101,23 +98,17 @@ extern struct inst_ringbuf iringbuf;
 #define log_mtrace(addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp_mem; \
-    extern bool log_enable(); \
-    if (log_enable()) { \
-      if (! type) fprintf(log_fp_mem, "read mem 0x%x len %d\n", addr, len); \
-      else fprintf(log_fp_mem, "write mem 0x%x len %d\n", addr, len); \
-      fflush(log_fp_mem); \
-    } \
+    if (! type) fprintf(log_fp_mem, "read mem 0x%x len %d\n", addr, len); \
+    else fprintf(log_fp_mem, "write mem 0x%x len %d\n", addr, len); \
+    fflush(log_fp_mem); \
   } while (0) \
 )
 
 #define log_ftrace(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp_func; \
-    extern bool log_enable(); \
-    if (log_enable()) { \
-      fprintf(log_fp_func, __VA_ARGS__); \
-      fflush(log_fp_func); \
-    } \
+    fprintf(log_fp_func, __VA_ARGS__); \
+    fflush(log_fp_func); \
   } while (0) \
 )
 

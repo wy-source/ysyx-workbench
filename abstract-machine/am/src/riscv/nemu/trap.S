@@ -40,6 +40,7 @@ f(30) f(31)
 .align 3
 .globl __am_asm_trap
 __am_asm_trap:
+  mv s0, sp
   addi sp, sp, -CONTEXT_SIZE
 
   MAP(REGS, PUSH)
@@ -51,6 +52,7 @@ __am_asm_trap:
   STORE t0, OFFSET_CAUSE(sp)
   STORE t1, OFFSET_STATUS(sp)
   STORE t2, OFFSET_EPC(sp)
+  STORE s0, OFFSET_SP(sp)
 
   # set mstatus.MPRV to pass difftest
   li a0, (1 << 17)
@@ -70,5 +72,6 @@ __am_asm_trap:
 
   MAP(REGS, POP)
 
+  LOAD sp, OFFSET_SP(sp)
   #addi sp, sp, CONTEXT_SIZE
   mret

@@ -40,9 +40,6 @@ static inline int check_sr_idx(int idx) {
 
 #define sr(idx) (cpu.sr[check_sr_idx(idx)])
 
-// default to a5 as the gcc is defined as embedded for am
-#define YIELD gpr(MUXDEF(CONFIG_RVE, 15, 15))
-
 static inline const char* reg_name(int idx) {
   extern const char* regs[];
   return regs[check_reg_idx(idx)];

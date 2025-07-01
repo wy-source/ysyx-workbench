@@ -20,19 +20,25 @@ module pc_update(
     input wire jump,
     input wire branch,
     input wire ecall,
+    input wire mret,
     input wire [31:0] npc,
     input wire [31:0] mtvec,
+    input wire [31:0] mepc,
     output reg [31:0] pc
 );
 
+parameter RESET_PC = 32'h80000000; // Initial PC value
+
 always @(posedge clk) begin
     if (reset) begin
-        pc <= 32'h80000000;
+        pc <= RESET_PC;
     end else begin
-        if (jump || branch) begin
-            pc <= npc;
-        end else if (ecall) begin
+        if (ecall) begin
             pc <= mtvec;
+        end else if (mret) begin
+            pc <= mepc;
+        end else if (jump || branch) begin
+            pc <= npc;
         end else begin
             pc <= pc + 4;
         end
@@ -53,8 +59,10 @@ module ifu(
     input wire jump,
     input wire branch,
     input wire ecall,
+    input wire mret,
     input wire [31:0] mtvec,
     input wire [31:0] npc,
+    input wire [31:0] mepc,
     output reg [31:0] pc,
     output wire [31:0] instr
 );
@@ -65,8 +73,10 @@ pc_update u_pc_update(
     .jump(jump),
     .branch(branch),
     .ecall(ecall),
+    .mret(mret),
     .npc(npc),
     .mtvec(mtvec),
+    .mepc(mepc),
     .pc(pc)
 );
 

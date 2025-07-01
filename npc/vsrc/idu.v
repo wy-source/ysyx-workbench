@@ -10,30 +10,39 @@ module idu(
     output reg [2:0] func3,
     output reg [6:0] func7,
     output reg [11:0] csr_addr,
-    output reg ecall
+    output reg ecall,
+    output reg mret
 );
 
 import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
 
+parameter MRET   = 32'h30200073;
+parameter EBREAK = 32'h00100073;
+parameter ECALL  = 32'h00000073;
+parameter MEPC   = 12'h341;
+
 always @(*) begin
     opcode   = inst[6:0];
-    addr_rs1 = inst[19:15];   // rs1 index
-    addr_rs2 = inst[24:20];   // rs2 index（only R/S/B type）
-    addr_rd  = inst[11:7];    // rd index（R/I/U/J type）
-    func3    = inst[14:12];   // func3 for R/I/S/B
-    func7    = inst[31:25];   // func7 for I type
-    csr_addr = inst[31:20];   // CSR address for CSR instructions
-    addr_x   = 5'b01010;      // x10 regitser aka a0
+    addr_rs1 = inst[19:15];                           // rs1 index
+    addr_rs2 = inst[24:20];                           // rs2 index（only R/S/B type）
+    addr_rd  = inst[11:7];                            // rd index（R/I/U/J type）
+    func3    = inst[14:12];                           // func3 for R/I/S/B
+    func7    = inst[31:25];                           // func7 for I type
+    csr_addr = (inst == MRET) ? MEPC : inst[31:20];   // CSR address for CSR instructions
+    addr_x   = 5'b01010;                              // x10 regitser aka a0
 end
 
 // handle ebreak
 always @(*) begin
     ecall = 1'b0; // default no ecall
-    if (inst == 32'h00100073) begin
+    mret  = 1'b0;
+    if (inst == EBREAK) begin
         // catch ebreak
         ebreak_catch(pc, rdata_x);
-    end else if (inst == 32'h00000073) begin
+    end else if (inst == ECALL) begin
         ecall = 1'b1; // ecall instruction flag
+    end else if (inst == MRET) begin
+        mret = 1'b1; // mret instruction flag
     end
     // others handled by 1st always block
 end

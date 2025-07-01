@@ -15,8 +15,10 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
   input [ADDR_WIDTH-1:0] csr_addr,
   input [DATA_WIDTH-1:0] csr_wdata,
+  input [DATA_WIDTH-1:0] epc,
   input [2:0] func3,
   input csr_wen,
+  input ecall,
   output reg [DATA_WIDTH-1:0] csr_rdata
 );
   parameter CSR_MSTATUS = 12'h300;
@@ -33,7 +35,10 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   assign or_op = (func3 == 3'b010);
 
   always @(posedge clk) begin
-  if (csr_wen) begin
+    if (ecall) begin
+      csr_mepc <= epc;                // set mepc to current pc on ecall
+      csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
+    end else if (csr_wen) begin
     case (csr_addr)
       CSR_MSTATUS:
         csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);

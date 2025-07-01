@@ -15,7 +15,7 @@ wire [31:0] imm;
 wire [2:0] mem_mask;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 wire [1:0] mem_width;
-wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen;
+wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall;
 wire mem_sign_ext;
 
 ifu my_ifu(
@@ -23,6 +23,8 @@ ifu my_ifu(
     .reset(reset),
     .jump(jump),
     .branch(branch),
+    .ecall(ecall),
+    .mtvec(csr_rdata),
     .npc(npc),
     .pc(pc),
     .instr(inst)
@@ -32,8 +34,10 @@ CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),
     .csr_addr  	(addr_csr   ),
     .csr_wdata 	(rs1        ),
-    .func3      (func3     ),
+    .epc        (pc         ),
+    .func3      (func3      ),
     .csr_wen   	(csr_wen    ),
+    .ecall      (ecall      ),
     .csr_rdata 	(csr_rdata  )
 );
 
@@ -67,7 +71,8 @@ idu my_idu(
     .addr_rd(addr_rd),
     .func3(func3),
     .func7(func7),
-    .csr_addr(addr_csr)
+    .csr_addr(addr_csr),
+    .ecall(ecall)
 );
 
 exu my_exu(

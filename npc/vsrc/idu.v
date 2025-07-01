@@ -9,7 +9,8 @@ module idu(
     output reg [4:0] addr_rd,
     output reg [2:0] func3,
     output reg [6:0] func7,
-    output reg [11:0] csr_addr
+    output reg [11:0] csr_addr,
+    output reg ecall
 );
 
 import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
@@ -27,9 +28,12 @@ end
 
 // handle ebreak
 always @(*) begin
+    ecall = 1'b0; // default no ecall
     if (inst == 32'h00100073) begin
         // catch ebreak
         ebreak_catch(pc, rdata_x);
+    end else if (inst == 32'h00000073) begin
+        ecall = 1'b1; // ecall instruction flag
     end
     // others handled by 1st always block
 end

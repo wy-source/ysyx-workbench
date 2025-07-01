@@ -8,7 +8,8 @@ module idu(
     output reg [4:0] addr_x,
     output reg [4:0] addr_rd,
     output reg [2:0] func3,
-    output reg [6:0] func7
+    output reg [6:0] func7,
+    output reg [11:0] csr_addr
 );
 
 import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
@@ -20,6 +21,7 @@ always @(*) begin
     addr_rd  = inst[11:7];    // rd index（R/I/U/J type）
     func3    = inst[14:12];   // func3 for R/I/S/B
     func7    = inst[31:25];   // func7 for I type
+    csr_addr = inst[31:20];   // CSR address for CSR instructions
     addr_x   = 5'b01010;      // x10 regitser aka a0
 end
 

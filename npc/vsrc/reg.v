@@ -11,13 +11,64 @@ module Reg #(WIDTH = 1, RESET_VAL = 0) (
   end
 endmodule
 
+module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
+  input clk,
+  input [ADDR_WIDTH-1:0] csr_addr,
+  input [DATA_WIDTH-1:0] csr_wdata,
+  input [2:0] func3,
+  input csr_wen,
+  output reg [DATA_WIDTH-1:0] csr_rdata
+);
+  parameter CSR_MSTATUS = 12'h300;
+  parameter CSR_MTVEC   = 12'h305;
+  parameter CSR_MEPC    = 12'h341;
+  parameter CSR_MCAUSE  = 12'h342;
+
+  reg [DATA_WIDTH-1:0] csr_mstatus;
+  reg [DATA_WIDTH-1:0] csr_mtvec;
+  reg [DATA_WIDTH-1:0] csr_mepc;
+  reg [DATA_WIDTH-1:0] csr_mcause;
+
+  wire or_op;
+  assign or_op = (func3 == 3'b010);
+
+  always @(posedge clk) begin
+  if (csr_wen) begin
+    case (csr_addr)
+      CSR_MSTATUS:
+        csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
+      CSR_MTVEC  :
+        csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
+      CSR_MEPC   :
+        csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
+      CSR_MCAUSE :
+        csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
+      default    : ;
+    endcase
+  end
+  end
+
+  always @(*) begin
+    case (csr_addr)
+      CSR_MSTATUS: csr_rdata = csr_mstatus;
+      CSR_MTVEC  : csr_rdata = csr_mtvec;
+      CSR_MEPC   : csr_rdata = csr_mepc;
+      CSR_MCAUSE : csr_rdata = csr_mcause;
+      default    : csr_rdata = {DATA_WIDTH{1'b0}};
+    endcase
+  end
+
+endmodule
+
 module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
   input [ADDR_WIDTH-1:0] waddr,
   input [DATA_WIDTH-1:0] w_from_exu,
   input [DATA_WIDTH-1:0] w_from_mem,
+  input [DATA_WIDTH-1:0] w_from_csr,
   input wen,
   input wb_sel,
+  input csr_wen,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x
 );
@@ -25,7 +76,13 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // write
   always @(posedge clk) begin
     if (wen && waddr != 0) begin
-        rf[waddr] <= (wb_sel == 1'b1) ? w_from_mem:w_from_exu; // only allowed when index != 0
+      if (wb_sel == 1'b1) begin
+        rf[waddr] <= w_from_mem;
+      end else if (csr_wen == 1'b1) begin
+        rf[waddr] <= w_from_csr;
+      end else begin
+      rf[waddr] <= w_from_exu;
+      end
     end
   end
   // read

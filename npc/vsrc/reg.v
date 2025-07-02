@@ -13,6 +13,7 @@ endmodule
 
 module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
+  input reset,
   input [ADDR_WIDTH-1:0] csr_addr,
   input [DATA_WIDTH-1:0] csr_wdata,
   input [DATA_WIDTH-1:0] epc,
@@ -25,6 +26,7 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   parameter CSR_MTVEC   = 12'h305;
   parameter CSR_MEPC    = 12'h341;
   parameter CSR_MCAUSE  = 12'h342;
+  parameter CSR_MSTATUS_DIFF = 32'h00001800;
 
   reg [DATA_WIDTH-1:0] csr_mstatus;
   reg [DATA_WIDTH-1:0] csr_mtvec;
@@ -35,27 +37,33 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   assign or_op = (func3 == 3'b010);
 
   always @(posedge clk) begin
-    if (ecall) begin
-      csr_mepc <= epc;                // set mepc to current pc on ecall
-      csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
-    end else if (csr_wen) begin
-    case (csr_addr)
-      CSR_MSTATUS:
-        csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
-      CSR_MTVEC  :
-        csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
-      CSR_MEPC   :
-        csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
-      CSR_MCAUSE :
-        csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
-      default    : ;
-    endcase
-  end
+    if (reset) begin
+    csr_mstatus <= CSR_MSTATUS_DIFF;
+    end else begin
+      if (ecall) begin
+        csr_mepc <= epc;                // set mepc to current pc on ecall
+        csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
+      end else if (csr_wen) begin
+      case (csr_addr)
+        CSR_MSTATUS: begin
+          csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
+        end
+        CSR_MTVEC  :
+          csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
+        CSR_MEPC   :
+          csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
+        CSR_MCAUSE : begin
+          csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
+        end
+        default    : ;
+      endcase
+      end
+    end
   end
 
   always @(*) begin
     case (csr_addr)
-      CSR_MSTATUS: csr_rdata = csr_mstatus;
+      CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;
       CSR_MCAUSE : csr_rdata = csr_mcause;

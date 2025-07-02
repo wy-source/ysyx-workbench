@@ -34,6 +34,7 @@ ifu my_ifu(
 
 CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),
+    .reset      (reset      ),
     .csr_addr  	(addr_csr   ),
     .csr_wdata 	(rs1        ),
     .epc        (pc         ),

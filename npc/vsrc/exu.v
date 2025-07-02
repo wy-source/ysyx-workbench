@@ -103,7 +103,7 @@ always @(*) begin
             reg_write = 1;
             jump     = 1; // jalr
         end
-        `OPT_I_EC: begin // I-Type (jalr)
+        `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
             if (func3 != 3'b000)
               csr_wen = 1'b1;
         end

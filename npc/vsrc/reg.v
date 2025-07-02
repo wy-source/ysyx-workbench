@@ -109,11 +109,11 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     if (wen && waddr != 0) begin
       if (wb_sel == 1'b1) begin
         rf[waddr] <= w_from_mem;
-      end else if (csr_wen == 1'b1) begin
-        rf[waddr] <= w_from_csr;
       end else begin
-      rf[waddr] <= w_from_exu;
+        rf[waddr] <= w_from_exu;
       end
+    end else if (csr_wen == 1'b1) begin
+        rf[waddr] <= w_from_csr;
     end
   end
   // read

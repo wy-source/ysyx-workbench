@@ -62,6 +62,9 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   end
 
   always @(*) begin
+    if (ecall) begin
+      csr_rdata = csr_mtvec;
+    end else begin
     case (csr_addr)
       CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
       CSR_MTVEC  : csr_rdata = csr_mtvec;
@@ -69,6 +72,7 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       CSR_MCAUSE : csr_rdata = csr_mcause;
       default    : csr_rdata = {DATA_WIDTH{1'b0}};
     endcase
+    end
   end
 
   // DPI-C function to access csr

@@ -39,6 +39,7 @@ extern "C" {
 #endif
 
 int get_gpr_npc(int index);
+int get_csr_npc(int index);
 int get_pc_npc();
 void get_npc_gpr_regs(CPU_state *npc);
 int ext_get_gpr_npc(int index);

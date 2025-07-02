@@ -24,6 +24,10 @@ const char *regs[] = {
   "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
 };
 
+const char *csr_names[] = {
+  "mstatus", "mtvec", "mepc", "mcause"
+};
+
 static void setup_scope(const char *name) {
   svScope scope = svGetScopeFromName(name);
   if (scope == NULL) {
@@ -57,6 +61,12 @@ extern "C" void isa_reg_display() {
   setup_scope("TOP.top.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], get_gpr_npc(i));
+    if (i % 4 == 0)
+      printf("\n");
+  }
+  setup_scope("TOP.top.csrfile");
+  for (i = 0; i < sizeof(csr_names)/sizeof(csr_names[0]); i++) {
+    printf("Index.%d reg %-4s value 0x%08x\t", i, csr_names[i], get_csr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }

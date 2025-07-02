@@ -63,6 +63,20 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     endcase
   end
 
+  // DPI-C function to access csr
+  export "DPI-C" function get_csr_npc;
+
+  // Task to provide csr value to C++
+  function int get_csr_npc(input int index);
+    case (index)
+      0: return csr_mstatus;
+      1: return csr_mtvec;
+      2: return csr_mepc;
+      3: return csr_mcause;
+      default: return 0;
+    endcase
+  endfunction
+
 endmodule
 
 module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (

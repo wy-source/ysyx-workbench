@@ -8,6 +8,7 @@ Context* __am_irq_handle(Context *c) {
   if (user_handler) {
     Event ev = {0};
     switch (c->mcause) {
+      case MCAUSE_ECFM:    ev.event = EVENT_YIELD; break;
       default: ev.event = EVENT_ERROR; break;
     }
 
@@ -31,7 +32,16 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
 }
 
 Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
-  return NULL;
+  Context *ctx = kstack.end - sizeof(Context);
+  *ctx = (Context) { 0 };
+
+  ctx->pdir = NULL; // no page directory in RISC-V
+  ctx->mepc = (uintptr_t)entry - 4;  // epc will be added 4 in trap.S for exception
+  ctx->mcause = 0x0; // no exception cause
+  ctx->mstatus = 0x1800;
+  ctx->gpr[10] = (uintptr_t)arg; // a0
+
+  return ctx;
 }
 
 void yield() {

@@ -17,6 +17,7 @@ module exu (
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
     output wire      wb_sel,    // 1 for mem, 0 for ALU
+    output reg       csr_wen,   // CSR write enable
     output reg [31:0] exu_out,
     output reg [31:0] npc
 );
@@ -76,6 +77,7 @@ always @(*) begin
     branch   = 1'b0;
     jump     = 1'b0;
     wb_sel   = 1'b0;
+    csr_wen  = 1'b0;
 
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type
@@ -100,6 +102,10 @@ always @(*) begin
         `OPT_I_JALR: begin // I-Type (jalr)
             reg_write = 1;
             jump     = 1; // jalr
+        end
+        `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
+            if (func3 != 3'b000)
+              csr_wen = 1'b1;
         end
         `OPT_S_STORE: begin // S-Type (sw)
             mem_write = 1;

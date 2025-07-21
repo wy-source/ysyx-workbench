@@ -8,13 +8,14 @@ module top(
 
 wire [6:0] opcode;
 wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
+wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
 wire [2:0] mem_mask;
-wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out;
+wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 wire [1:0] mem_width;
-wire jump, branch, reg_write, mem_read, mem_write, wb_sel;
+wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret;
 wire mem_sign_ext;
 
 ifu my_ifu(
@@ -22,9 +23,25 @@ ifu my_ifu(
     .reset(reset),
     .jump(jump),
     .branch(branch),
+    .ecall(ecall),
+    .mret(mret),
+    .mtvec(csr_rdata),
+    .mepc(csr_rdata),
     .npc(npc),
     .pc(pc),
     .instr(inst)
+);
+
+CSRFile #(12, 32) csrfile(
+    .clk       	(clk        ),
+    .reset      (reset      ),
+    .csr_addr  	(addr_csr   ),
+    .csr_wdata 	(rs1        ),
+    .epc        (pc         ),
+    .func3      (func3      ),
+    .csr_wen   	(csr_wen    ),
+    .ecall      (ecall      ),
+    .csr_rdata 	(csr_rdata  )
 );
 
 RegisterFile #(5, 32) regfile(
@@ -32,8 +49,10 @@ RegisterFile #(5, 32) regfile(
     .waddr(addr_rd),
     .w_from_exu(exu_out),
     .w_from_mem(mem_rdata),
+    .w_from_csr(csr_rdata),
     .wen(reg_write),
     .wb_sel(wb_sel),
+    .csr_wen(csr_wen),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
@@ -54,7 +73,10 @@ idu my_idu(
     .addr_x(addr_reg_x),
     .addr_rd(addr_rd),
     .func3(func3),
-    .func7(func7)
+    .func7(func7),
+    .csr_addr(addr_csr),
+    .ecall(ecall),
+    .mret(mret)
 );
 
 exu my_exu(
@@ -72,6 +94,7 @@ exu my_exu(
     .branch(branch),
     .jump(jump),
     .wb_sel(wb_sel),
+    .csr_wen(csr_wen),
     .exu_out(exu_out),
     .npc(npc)
 );

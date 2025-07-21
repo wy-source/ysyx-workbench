@@ -139,6 +139,8 @@ bool check_watchpointers(void)
     cur_value = expr(cur->wp_expr, &status);
     if (cur->last_value != cur_value) {
       cur->last_value = cur_value;
+      printf("expr %s, last 0x%x, cur 0x%x\n",
+         cur->wp_expr, cur->last_value, cur_value);
       return true;
     }
     cur = cur->next;

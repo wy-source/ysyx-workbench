@@ -7,7 +7,7 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
-void itoa(int value, char *buffer, int base) {
+static void itoa(int value, char *buffer, int base) {
     char temp[32];
     int i = 0, is_negative = 0;
     unsigned abs = value;

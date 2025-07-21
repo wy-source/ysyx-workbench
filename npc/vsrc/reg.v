@@ -11,13 +11,95 @@ module Reg #(WIDTH = 1, RESET_VAL = 0) (
   end
 endmodule
 
+module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
+  input clk,
+  input reset,
+  input [ADDR_WIDTH-1:0] csr_addr,
+  input [DATA_WIDTH-1:0] csr_wdata,
+  input [DATA_WIDTH-1:0] epc,
+  input [2:0] func3,
+  input csr_wen,
+  input ecall,
+  output reg [DATA_WIDTH-1:0] csr_rdata
+);
+  parameter CSR_MSTATUS = 12'h300;
+  parameter CSR_MTVEC   = 12'h305;
+  parameter CSR_MEPC    = 12'h341;
+  parameter CSR_MCAUSE  = 12'h342;
+  parameter CSR_MSTATUS_DIFF = 32'h00001800;
+
+  reg [DATA_WIDTH-1:0] csr_mstatus;
+  reg [DATA_WIDTH-1:0] csr_mtvec;
+  reg [DATA_WIDTH-1:0] csr_mepc;
+  reg [DATA_WIDTH-1:0] csr_mcause;
+
+  wire or_op;
+  assign or_op = (func3 == 3'b010);
+
+  always @(posedge clk) begin
+    if (reset) begin
+    csr_mstatus <= CSR_MSTATUS_DIFF;
+    end else begin
+      if (ecall) begin
+        csr_mepc <= epc;                // set mepc to current pc on ecall
+        csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
+      end else if (csr_wen) begin
+      case (csr_addr)
+        CSR_MSTATUS: begin
+          csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
+        end
+        CSR_MTVEC  :
+          csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
+        CSR_MEPC   :
+          csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
+        CSR_MCAUSE : begin
+          csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
+        end
+        default    : ;
+      endcase
+      end
+    end
+  end
+
+  always @(*) begin
+    if (ecall) begin
+      csr_rdata = csr_mtvec;
+    end else begin
+    case (csr_addr)
+      CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
+      CSR_MTVEC  : csr_rdata = csr_mtvec;
+      CSR_MEPC   : csr_rdata = csr_mepc;
+      CSR_MCAUSE : csr_rdata = csr_mcause;
+      default    : csr_rdata = {DATA_WIDTH{1'b0}};
+    endcase
+    end
+  end
+
+  // DPI-C function to access csr
+  export "DPI-C" function get_csr_npc;
+
+  // Task to provide csr value to C++
+  function int get_csr_npc(input int index);
+    case (index)
+      0: return csr_mstatus;
+      1: return csr_mtvec;
+      2: return csr_mepc;
+      3: return csr_mcause;
+      default: return 0;
+    endcase
+  endfunction
+
+endmodule
+
 module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
   input [ADDR_WIDTH-1:0] waddr,
   input [DATA_WIDTH-1:0] w_from_exu,
   input [DATA_WIDTH-1:0] w_from_mem,
+  input [DATA_WIDTH-1:0] w_from_csr,
   input wen,
   input wb_sel,
+  input csr_wen,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x
 );
@@ -25,7 +107,13 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // write
   always @(posedge clk) begin
     if (wen && waddr != 0) begin
-        rf[waddr] <= (wb_sel == 1'b1) ? w_from_mem:w_from_exu; // only allowed when index != 0
+      if (wb_sel == 1'b1) begin
+        rf[waddr] <= w_from_mem;
+      end else begin
+        rf[waddr] <= w_from_exu;
+      end
+    end else if (csr_wen == 1'b1) begin
+        rf[waddr] <= w_from_csr;
     end
   end
   // read

@@ -192,6 +192,7 @@ void cpu_exec(uint64_t n) {
             ANSI_FMT("HIT BAD TRAP", ANSI_FG_RED))),
           nemu_state.halt_pc);
       log_show_iringbuf();
+      isa_reg_display();
       // fall through
     case NEMU_QUIT: statistic();
   }

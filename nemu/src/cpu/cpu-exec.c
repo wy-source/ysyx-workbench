@@ -133,8 +133,8 @@ static void exec_once(Decode *s, vaddr_t pc) {
 #else
   p[0] = '\0'; // the upstream llvm does not support loongarch32r
 #endif
-  printf("executed %s\n", s->logbuf);
 #endif
+  printf("nemu executed 0x%x\n", s->isa.inst.val);
 }
 
 static void execute(uint64_t n) {

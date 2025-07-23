@@ -321,7 +321,6 @@ word_t expr(char *e, bool *success) {
   /* TODO: Insert codes to evaluate the expression. */
   res = eval(0, nr_token - 1);
 
-  Log("res: 0x%x %u\n", res, res);
   *success = true;
 
   return res;

@@ -122,9 +122,6 @@ static int decode_exec(Decode *s) {
 
   R(0) = 0; // reset $zero to 0
 
-  if (INSTPAT_INST(s) == 0xe7d7b3)
-    printf("rd 0x%x src1 0x%x src2 0x%x\n", R(rd), src1, src2);
-
   return 0;
 }
 

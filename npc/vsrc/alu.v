@@ -20,7 +20,7 @@ module shifter (
     wire [31:0] right_shift    = shift_input >> (shift_count % 32);
     wire [31:0] sign_padded    = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
 
-    assign shift_output = (shift_type == `FUNC_SH_L) ? (shift_input << shift_count) :
+    assign shift_output = (shift_type == `FUNC_SH_L) ? (shift_input << (shift_count % 32)) :
                          (shift_type == `FUNC_SH_AR ? sign_padded : right_shift);
 endmodule
 

@@ -33,8 +33,6 @@ const char *csr_names[] = {
 
 void isa_reg_display() {
   int i;
-  
-  printf("nemu regs\n");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], gpr(i));
     if (i % 4 == 0)

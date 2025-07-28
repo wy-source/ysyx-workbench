@@ -1,15 +1,39 @@
-import "DPI-C" function int npc_pmem_read(
-    input int raddr, input byte rmask);
+//import "DPI-C" function int npc_pmem_read(
+//    input int raddr, input byte rmask);
 module instr_mem(
+    input wire clk,
     input wire reset,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
+
+    localparam ADDR_WIDTH = 8;
+    localparam DATA_WIDTH = 32;
+    wire [31:0] unused_signal;
+    wire [31:0] mem;
+
+    RegisterFile #(ADDR_WIDTH, DATA_WIDTH) imem(
+        .clk(clk),
+        .waddr({ADDR_WIDTH{1'b0}}),
+        .w_from_exu({DATA_WIDTH{1'b0}}),
+        .w_from_mem({DATA_WIDTH{1'b0}}),
+        .w_from_csr({DATA_WIDTH{1'b0}}),
+        .wen(1'b0),
+        .wb_sel(1'b0),
+        .csr_wen(1'b0),
+        .raddr1(addr[ADDR_WIDTH-1:0]),
+        .raddr2({ADDR_WIDTH{1'b0}}),
+        .raddr_x({ADDR_WIDTH{1'b0}}),
+        .rdata1(mem),
+        .rdata2(unused_signal),
+        .rdata_x(unused_signal)
+    );
+
     always @(*) begin
         if (reset)
             instr = 32'h00000000;
         else
-            instr = npc_pmem_read(addr, {5'b0, 3'b111}); // Read 4 bytes (32 bits)
+            instr = mem; // Read 4 bytes (32 bits)
         //$display("instr_mem addr = %h, instr = %x", addr, instr);
     end
 endmodule
@@ -81,6 +105,7 @@ pc_update u_pc_update(
 );
 
 instr_mem u_instr_mem(
+    .clk(clk),
     .addr(pc),
     .reset(reset),
     .instr(instr)

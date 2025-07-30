@@ -1,17 +1,27 @@
 import "DPI-C" function int npc_pmem_read(
     input int raddr, input byte rmask);
-module instr_mem(
+
+module instr_sram(
+    input wire clk,
     input wire reset,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    always @(*) begin
-        if (reset)
-            instr = 32'h00000000;
-        else
-            instr = npc_pmem_read(addr, {5'b0, 3'b111}); // Read 4 bytes (32 bits)
-        //$display("instr_mem addr = %h, instr = %x", addr, instr);
+    reg [31:0] data_reg;
+    reg [31:0] data_temp;
+
+    always @(posedge clk) begin
+        if (reset) begin
+            data_temp <= 32'b0;
+            data_reg  <= 32'b0;
+        end else begin
+            data_temp <= npc_pmem_read(addr, {5'b0, 3'b111});
+            data_reg  <= data_temp;     // Delay the output by one cycle
+        end
     end
+
+    assign instr = data_reg; // Assign the delayed data to output
+
 endmodule
 
 module pc_update(
@@ -80,9 +90,10 @@ pc_update u_pc_update(
     .pc(pc)
 );
 
-instr_mem u_instr_mem(
-    .addr(pc),
+instr_sram u_instr_sram(
+    .clk(clk),
     .reset(reset),
+    .addr(pc),
     .instr(instr)
 );
 

@@ -19,6 +19,7 @@ module instr_sram(
             //data_reg  <= data_temp;     // Delay the output by one cycle
             data_reg <= npc_pmem_read(addr, {5'b0, 3'b111});
         end
+        $display("instr_mem addr = %h, data_reg = %x", addr, data_reg);
     end
 
     assign instr = data_reg; // Assign the delayed data to output

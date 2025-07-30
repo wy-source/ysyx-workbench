@@ -14,12 +14,14 @@ module instr_sram(
         if (reset) begin
             //data_temp <= 32'b0;
             data_reg  <= 32'b0;
+        $display("if instr_mem addr = %h, data_reg = %x", addr, data_reg);
         end else begin
             //data_temp <= npc_pmem_read(addr, {5'b0, 3'b111});
             //data_reg  <= data_temp;     // Delay the output by one cycle
             data_reg <= npc_pmem_read(addr, {5'b0, 3'b111});
+        $display("else instr_mem addr = %h, data_reg = %x", addr, data_reg);
         end
-        $display("instr_mem addr = %h, data_reg = %x", addr, data_reg);
+        //$display("instr_mem addr = %h, data_reg = %x", addr, data_reg);
     end
 
     assign instr = data_reg; // Assign the delayed data to output

@@ -44,13 +44,12 @@ module pc_update(
 parameter RESET_PC = 32'h80000000; // Initial PC value
 
 reg n_jump, n_branch, n_ecall, n_mret;
-reg [31:0] n_npc, n_mtvec, n_mepc, n_pc;
+reg [31:0] n_npc, n_mtvec, n_mepc;
 
 // advance the pipeline state
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-        n_pc <= RESET_PC;
     end else begin
         n_jump <= jump;
         n_branch <= branch;
@@ -59,14 +58,12 @@ always @(posedge clk) begin
         n_npc <= npc;
         n_mtvec <= mtvec;
         n_mepc <= mepc;
-        n_pc <= pc;
     end
 end
 
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-        n_pc <= RESET_PC;
     end else begin
         if (n_ecall) begin
             pc <= n_mtvec;
@@ -75,7 +72,7 @@ always @(posedge clk) begin
         end else if (n_jump || n_branch) begin
             pc <= n_npc;
         end else begin
-            pc <= n_pc + 4;
+            pc <= pc + 4;
         end
     end
 end

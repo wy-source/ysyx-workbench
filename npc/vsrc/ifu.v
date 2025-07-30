@@ -8,15 +8,16 @@ module instr_sram(
     output reg [31:0] instr
 );
     reg [31:0] data_reg;
-    reg [31:0] data_temp;
+    //reg [31:0] data_temp;
 
     always @(posedge clk) begin
         if (reset) begin
-            data_temp <= 32'b0;
+            //data_temp <= 32'b0;
             data_reg  <= 32'b0;
         end else begin
-            data_temp <= npc_pmem_read(addr, {5'b0, 3'b111});
-            data_reg  <= data_temp;     // Delay the output by one cycle
+            //data_temp <= npc_pmem_read(addr, {5'b0, 3'b111});
+            //data_reg  <= data_temp;     // Delay the output by one cycle
+            data_reg <= npc_pmem_read(addr, {5'b0, 3'b111});
         end
     end
 

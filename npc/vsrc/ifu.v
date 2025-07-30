@@ -59,6 +59,7 @@ end
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
+        n_pc <= RESET_PC;
     end else begin
         if (n_ecall) begin
             pc <= n_mtvec;

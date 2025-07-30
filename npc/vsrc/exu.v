@@ -146,7 +146,6 @@ always @(*) begin
     alu_type = 4'b0000;
     alu_p1 = 32'b0;
     alu_p2 = 32'b0;
-    alu_out = 32'b0;
 
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type

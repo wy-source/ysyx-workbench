@@ -75,19 +75,19 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     end
   end
 
-  // DPI-C function to access csr
-  export "DPI-C" function get_csr_npc;
+  // // DPI-C function to access csr
+  // export "DPI-C" function get_csr_npc;
 
-  // Task to provide csr value to C++
-  function int get_csr_npc(input int index);
-    case (index)
-      0: return csr_mstatus;
-      1: return csr_mtvec;
-      2: return csr_mepc;
-      3: return csr_mcause;
-      default: return 0;
-    endcase
-  endfunction
+  // // Task to provide csr value to C++
+  // function int get_csr_npc(input int index);
+  //   case (index)
+  //     0: return csr_mstatus;
+  //     1: return csr_mtvec;
+  //     2: return csr_mepc;
+  //     3: return csr_mcause;
+  //     default: return 0;
+  //   endcase
+  // endfunction
 
 endmodule
 
@@ -122,17 +122,17 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
 
   // DPI-C function to access rf
-  export "DPI-C" function get_gpr_npc;
+  // export "DPI-C" function get_gpr_npc;
 
-  // Task to provide rf value to C++
-  function int get_gpr_npc(input int index);
-    if (index == 0) begin
-      return 0; // return 0 for x0
-    end else if (index >= 0 && index < 2**ADDR_WIDTH) begin
-      return rf[index];
-    end else begin
-      return 0; // Return 0 for invalid index
-    end
-  endfunction
+  // // Task to provide rf value to C++
+  // function int get_gpr_npc(input int index);
+  //   if (index == 0) begin
+  //     return 0; // return 0 for x0
+  //   end else if (index >= 0 && index < 2**ADDR_WIDTH) begin
+  //     return rf[index];
+  //   end else begin
+  //     return 0; // Return 0 for invalid index
+  //   end
+  // endfunction
 
 endmodule

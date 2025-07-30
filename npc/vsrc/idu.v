@@ -14,7 +14,7 @@ module idu(
     output reg mret
 );
 
-import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
+//import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
 
 parameter MRET   = 32'h30200073;
 parameter EBREAK = 32'h00100073;
@@ -38,7 +38,7 @@ always @(*) begin
     mret  = 1'b0;
     if (inst == EBREAK) begin
         // catch ebreak
-        ebreak_catch(pc, rdata_x);
+ //       ebreak_catch(pc, rdata_x);
     end else if (inst == ECALL) begin
         ecall = 1'b1; // ecall instruction flag
     end else if (inst == MRET) begin

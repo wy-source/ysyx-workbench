@@ -70,10 +70,10 @@ always @(posedge clk) begin
 end
 
 // Function to get PC value from C++
-export "DPI-C" function get_pc_npc;
-function int get_pc_npc();
-    return pc;
-endfunction
+// export "DPI-C" function get_pc_npc;
+// function int get_pc_npc();
+//     return pc;
+// endfunction
 
 endmodule
 

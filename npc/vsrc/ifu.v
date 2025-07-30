@@ -48,14 +48,19 @@ reg [31:0] n_npc, n_mtvec, n_mepc, n_pc;
 
 // advance the pipeline state
 always @(posedge clk) begin
-    n_jump <= jump;
-    n_branch <= branch;
-    n_ecall <= ecall;
-    n_mret <= mret;
-    n_npc <= npc;
-    n_mtvec <= mtvec;
-    n_mepc <= mepc;
-    n_pc <= pc;
+    if (reset) begin
+        pc <= RESET_PC;
+        n_pc <= RESET_PC;
+    end else begin
+        n_jump <= jump;
+        n_branch <= branch;
+        n_ecall <= ecall;
+        n_mret <= mret;
+        n_npc <= npc;
+        n_mtvec <= mtvec;
+        n_mepc <= mepc;
+        n_pc <= pc;
+    end
 end
 
 always @(posedge clk) begin

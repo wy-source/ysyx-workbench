@@ -79,17 +79,23 @@ module ifu(
     output wire [31:0] instr
 );
 
-parameter IDLE = 1'b0;
-parameter WAIT_RDY = 1'b1;
-
-reg [31:0] instr_data;
+reg [31:0] instr_n;
+reg jump_n, branch_n, ecall_n, mret_n;
+reg [31:0] mtvec_n, mepc_n, npc_n;
 
 always@(posedge clk) begin
     if (reset) begin
         valid_o <= 1'b0;
     end else begin
         if (rdy_i) begin
-            instr <= instr_data;
+            instr <= instr_n;
+            jump_n <= jump;
+            branch_n <= branch;
+            ecall_n <= ecall;
+            mret_n <= mret;
+            mtvec_n <= mtvec;
+            mepc_n <= mepc;
+            npc_n <= npc;
             valid_o <= 1'b1;
         end else begin
             valid_o <= 1'b0;
@@ -100,13 +106,13 @@ end
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),
-    .jump(jump),
-    .branch(branch),
-    .ecall(ecall),
-    .mret(mret),
-    .npc(npc),
-    .mtvec(mtvec),
-    .mepc(mepc),
+    .jump(jump_n),
+    .branch(branch_n),
+    .ecall(ecall_n),
+    .mret(mret_n),
+    .npc(npc_n),
+    .mtvec(mtvec_n),
+    .mepc(mepc_n),
     .pc(pc)
 );
 
@@ -114,7 +120,7 @@ instr_sram u_instr_sram(
     .clk(clk),
     .reset(reset),
     .addr(pc),
-    .instr(instr_data)
+    .instr(instr_n)
 );
 
 endmodule

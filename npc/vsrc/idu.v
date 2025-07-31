@@ -25,9 +25,6 @@ parameter EBREAK = 32'h00100073;
 parameter ECALL  = 32'h00000073;
 parameter MEPC   = 12'h341;
 
-parameter IDLE = 1'b0;
-parameter WAIT_RDY = 1'b1;
-
 reg [31:0] inst_data;
 
 always@(posedge clk) begin

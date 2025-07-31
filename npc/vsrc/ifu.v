@@ -4,6 +4,7 @@ import "DPI-C" function int npc_pmem_read(
 module instr_sram(
     input wire clk,
     input wire reset,
+    input wire rdy_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
@@ -27,6 +28,7 @@ endmodule
 module pc_update(
     input wire clk,
     input wire reset,
+    input wire rdy_i,
     input wire jump,
     input wire branch,
     input wire ecall,
@@ -42,7 +44,7 @@ parameter RESET_PC = 32'h80000000; // Initial PC value
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-    end else begin
+    end else if (rdy_i) begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -53,6 +55,7 @@ always @(posedge clk) begin
             pc <= pc + 4;
         end
     end
+    $display("jump: %b, branch: %b, ecall: %b, mret: %b, npc: 0x%h, pc: 0x%h", jump, branch, ecall, mret, npc, pc);
 end
 
 // Function to get PC value from C++
@@ -79,48 +82,26 @@ module ifu(
     output wire [31:0] instr
 );
 
-reg [31:0] instr_n;
-reg jump_n, branch_n, ecall_n, mret_n;
-reg [31:0] mtvec_n, mepc_n, npc_n;
-
-always@(posedge clk) begin
-    if (reset) begin
-        valid_o <= 1'b0;
-    end else begin
-        if (rdy_i) begin
-            instr <= instr_n;
-            jump_n <= jump;
-            branch_n <= branch;
-            ecall_n <= ecall;
-            mret_n <= mret;
-            mtvec_n <= mtvec;
-            mepc_n <= mepc;
-            npc_n <= npc;
-            valid_o <= 1'b1;
-        end else begin
-            valid_o <= 1'b0;
-        end
-    end
-end
-
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),
-    .jump(jump_n),
-    .branch(branch_n),
-    .ecall(ecall_n),
-    .mret(mret_n),
-    .npc(npc_n),
-    .mtvec(mtvec_n),
-    .mepc(mepc_n),
+    .rdy_i(rdy_i),
+    .jump(jump),
+    .branch(branch),
+    .ecall(ecall),
+    .mret(mret),
+    .npc(npc),
+    .mtvec(mtvec),
+    .mepc(mepc),
     .pc(pc)
 );
 
 instr_sram u_instr_sram(
     .clk(clk),
     .reset(reset),
+    .rdy_i(rdy_i),
     .addr(pc),
-    .instr(instr_n)
+    .instr(instr)
 );
 
 endmodule

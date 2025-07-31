@@ -41,6 +41,7 @@ always@(posedge clk) begin
 end
 
 always @(*) begin
+    if (valid_i && rdy_o) begin
     opcode   = inst_data[6:0];
     addr_rs1 = inst_data[19:15];                           // rs1 index
     addr_rs2 = inst_data[24:20];                           // rs2 index（only R/S/B type）
@@ -49,12 +50,23 @@ always @(*) begin
     func7    = inst_data[31:25];                           // func7 for I type
     csr_addr = (inst_data == MRET) ? MEPC : inst[31:20];   // CSR address for CSR instructions
     addr_x   = 5'b01010;                              // x10 regitser aka a0
+    end else begin
+        opcode   = 7'b0;
+        addr_rs1 = 5'b0;
+        addr_rs2 = 5'b0;
+        addr_rd  = 5'b0;
+        func3    = 3'b0;
+        func7    = 7'b0;
+        csr_addr = 12'b0;
+        addr_x   = 5'b0; // x10 register aka a0
+    end
 end
 
 // handle ebreak
 always @(*) begin
     ecall = 1'b0; // default no ecall
     mret  = 1'b0;
+    if (valid_i && rdy_o) begin
     if (inst_data == EBREAK) begin
         // catch ebreak
         ebreak_catch(pc, rdata_x);
@@ -62,6 +74,7 @@ always @(*) begin
         ecall = 1'b1; // ecall inst_dataruction flag
     end else if (inst_data == MRET) begin
         mret = 1'b1; // mret inst_dataruction flag
+    end
     end
     // others handled by 1st always block
 end

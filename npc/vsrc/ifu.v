@@ -82,6 +82,18 @@ module ifu(
     output wire [31:0] instr
 );
 
+always@(posedge clk) begin
+    if (reset) begin
+        valid_o <= 1'b1;
+    end else begin
+        if (rdy_i) begin
+            valid_o <= 1'b1;
+        end else begin
+            valid_o <= 1'b0;
+        end
+    end
+end
+
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),

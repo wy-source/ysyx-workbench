@@ -10,11 +10,11 @@ module instr_sram(
 );
     reg [31:0] instr_interm;
 
-    always @(posedge clk) begin
+    always @(*) begin
         if (reset) begin
-            instr_interm  <= 32'b0;
+            instr_interm  = 32'b0;
         end else begin
-            instr_interm <= npc_pmem_read(addr, {5'b0, 3'b111});
+            instr_interm = npc_pmem_read(addr, {5'b0, 3'b111});
         end
     end
 

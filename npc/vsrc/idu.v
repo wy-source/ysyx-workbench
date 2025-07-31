@@ -41,7 +41,7 @@ always@(posedge clk) begin
 end
 
 always @(*) begin
-    if (valid_i && rdy_o) begin
+    if (valid_i) begin
     opcode   = inst_data[6:0];
     addr_rs1 = inst_data[19:15];                           // rs1 index
     addr_rs2 = inst_data[24:20];                           // rs2 index（only R/S/B type）
@@ -66,7 +66,7 @@ end
 always @(*) begin
     ecall = 1'b0; // default no ecall
     mret  = 1'b0;
-    if (valid_i && rdy_o) begin
+    if (valid_i) begin
     if (inst_data == EBREAK) begin
         // catch ebreak
         ebreak_catch(pc, rdata_x);

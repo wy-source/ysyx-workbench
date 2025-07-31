@@ -7,24 +7,20 @@ module instr_sram(
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    reg [31:0] data_reg;
-    //reg [31:0] data_temp;
+    reg [31:0] instr_interm;
 
     always @(posedge clk) begin
         if (reset) begin
-            //data_temp <= 32'b0;
-            data_reg  <= 32'b0;
-        $display("if instr_mem addr = %h, data_reg = %x", addr, data_reg);
+            instr_interm  <= 32'b0;
         end else begin
-            //data_temp <= npc_pmem_read(addr, {5'b0, 3'b111});
-            //data_reg  <= data_temp;     // Delay the output by one cycle
-            data_reg <= npc_pmem_read(addr, {5'b0, 3'b111});
-        $display("else instr_mem addr = %h, data_reg = %x", addr, data_reg);
+            instr_interm <= npc_pmem_read(addr, {5'b0, 3'b111});
         end
-        //$display("instr_mem addr = %h, data_reg = %x", addr, data_reg);
     end
 
-    assign instr = data_reg; // Assign the delayed data to output
+    assign instr = instr_interm; // Output the instruction
+    // always @(posedge clk) begin
+    //     instr <= instr_interm;      // Assign the delayed data to output
+    // end
 
 endmodule
 
@@ -43,34 +39,16 @@ module pc_update(
 
 parameter RESET_PC = 32'h80000000; // Initial PC value
 
-reg n_jump, n_branch, n_ecall, n_mret;
-reg [31:0] n_npc, n_mtvec, n_mepc;
-
-// advance the pipeline state
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
     end else begin
-        n_jump <= jump;
-        n_branch <= branch;
-        n_ecall <= ecall;
-        n_mret <= mret;
-        n_npc <= npc;
-        n_mtvec <= mtvec;
-        n_mepc <= mepc;
-    end
-end
-
-always @(posedge clk) begin
-    if (reset) begin
-        pc <= RESET_PC;
-    end else begin
-        if (n_ecall) begin
-            pc <= n_mtvec;
-        end else if (n_mret) begin
-            pc <= n_mepc;
-        end else if (n_jump || n_branch) begin
-            pc <= n_npc;
+        if (ecall) begin
+            pc <= mtvec;
+        end else if (mret) begin
+            pc <= mepc;
+        end else if (jump || branch) begin
+            pc <= npc;
         end else begin
             pc <= pc + 4;
         end
@@ -88,6 +66,7 @@ endmodule
 module ifu(
     input wire clk,
     input wire reset,
+    input wire rdy_i,
     input wire jump,
     input wire branch,
     input wire ecall,
@@ -95,9 +74,28 @@ module ifu(
     input wire [31:0] mtvec,
     input wire [31:0] npc,
     input wire [31:0] mepc,
+    output reg valid_o,
     output reg [31:0] pc,
     output wire [31:0] instr
 );
+
+parameter IDLE = 1'b0;
+parameter WAIT_RDY = 1'b1;
+
+reg [31:0] instr_data;
+
+always@(posedge clk) begin
+    if (reset) begin
+        valid_o <= 1'b0;
+    end else begin
+        if (rdy_i) begin
+            instr <= instr_data;
+            valid_o <= 1'b1;
+        end else begin
+            valid_o <= 1'b0;
+        end
+    end
+end
 
 pc_update u_pc_update(
     .clk(clk),
@@ -116,7 +114,7 @@ instr_sram u_instr_sram(
     .clk(clk),
     .reset(reset),
     .addr(pc),
-    .instr(instr)
+    .instr(instr_data)
 );
 
 endmodule

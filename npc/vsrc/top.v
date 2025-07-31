@@ -17,10 +17,12 @@ wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rd
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret;
 wire mem_sign_ext;
+wire vaild_fd, rdy_fd;
 
 ifu my_ifu(
     .clk(clk),
     .reset(reset),
+    .rdy_i(rdy_fd),
     .jump(jump),
     .branch(branch),
     .ecall(ecall),
@@ -28,6 +30,7 @@ ifu my_ifu(
     .mtvec(csr_rdata),
     .mepc(csr_rdata),
     .npc(npc),
+    .valid_o(vaild_fd),
     .pc(pc),
     .instr(inst)
 );
@@ -64,6 +67,10 @@ RegisterFile #(5, 32) regfile(
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 idu my_idu(
+    .clk(clk),
+    .reset(reset),
+    .rdy_o(rdy_fd),
+    .valid_i(vaild_fd),
     .inst(inst),
     .rdata_x(reg_x),
     .pc(pc),

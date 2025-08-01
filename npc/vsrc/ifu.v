@@ -117,6 +117,7 @@ always@(*) begin
         end
         default: state_n = state;
     endcase
+    $display("ifu state: %b, valid_o: %b, rdy_i: %b", state, valid_o, rdy_i);
 end
 
 always@(posedge clk) begin

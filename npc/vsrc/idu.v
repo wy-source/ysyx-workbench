@@ -61,6 +61,7 @@ always@(*) begin
         end
         default: state_n = state;
     endcase
+    $display("idu state: %b, valid_i: %b, rdy_o: %b", state, valid_i, rdy_o);
 end
 
 

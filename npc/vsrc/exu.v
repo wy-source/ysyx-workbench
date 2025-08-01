@@ -276,7 +276,7 @@ always @(*) begin
     end
     default: begin
         branch = 0; // not a branch instruction
-        npc = pc + 32'h4; // default next pc is pc + 4
+        npc = pc; // default next pc is pc without changes for multi cycle CPU
     end
     endcase
 end

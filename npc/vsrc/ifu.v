@@ -4,24 +4,23 @@ import "DPI-C" function int npc_pmem_read(
 module instr_sram(
     input wire clk,
     input wire reset,
-    input wire rdy_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    reg [31:0] instr_interm;
+    reg [31:0] instr_itrm;
 
     always @(*) begin
-        instr_interm  = 32'b0;
+        instr_itrm  = 32'b0;
         if (reset) begin
-            instr_interm  = 32'b0;
-        end else if (rdy_i) begin
-            instr_interm = npc_pmem_read(addr, {5'b0, 3'b111});
+            instr_itrm  = 32'b0;
+        end else begin
+            instr_itrm = npc_pmem_read(addr, {5'b0, 3'b111});
         end
     end
 
-    assign instr = instr_interm; // Output the instruction
+    assign instr = instr_itrm; // Output the instruction
     // always @(posedge clk) begin
-    //     instr <= instr_interm;      // Assign the delayed data to output
+    //     instr <= instr_itrm;      // Assign the delayed data to output
     // end
 
 endmodule
@@ -29,7 +28,6 @@ endmodule
 module pc_update(
     input wire clk,
     input wire reset,
-    input wire rdy_i,
     input wire jump,
     input wire branch,
     input wire ecall,
@@ -45,7 +43,7 @@ parameter RESET_PC = 32'h80000000; // Initial PC value
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-    end else if (rdy_i) begin
+    end else begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -83,12 +81,51 @@ module ifu(
     output wire [31:0] instr
 );
 
+parameter IDLE  = 2'b00;
+parameter W_RDY = 2'b01;
+
+reg [1:0] state;
+reg [1:0] state_n;
+
+wire [31:0] pc_i;
+wire [31:0] instr_i;
+
+always@(posedge clk) begin
+    if (reset) begin
+        state <= IDLE;
+    end else begin
+        state <= state_n;
+    end
+end
+
+always@(*) begin
+    case (state)
+        IDLE: begin
+            if (valid_o) begin
+                state_n = W_RDY;
+            end else begin
+                state_n = IDLE;
+            end
+        end
+        W_RDY: begin
+            if (rdy_i) begin
+                state_n = IDLE;
+            end else begin
+                state_n = W_RDY;
+            end
+        end
+        default: state_n = state;
+    endcase
+end
+
 always@(posedge clk) begin
     if (reset) begin
         valid_o <= 1'b1;
     end else begin
-        if (rdy_i) begin
+        if (state == IDLE) begin
             valid_o <= 1'b1;
+            pc <= pc_i;
+            instr <= instr_i;
         end else begin
             valid_o <= 1'b0;
         end
@@ -98,7 +135,6 @@ end
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),
-    .rdy_i(rdy_i),
     .jump(jump),
     .branch(branch),
     .ecall(ecall),
@@ -106,15 +142,14 @@ pc_update u_pc_update(
     .npc(npc),
     .mtvec(mtvec),
     .mepc(mepc),
-    .pc(pc)
+    .pc(pc_i)
 );
 
 instr_sram u_instr_sram(
     .clk(clk),
     .reset(reset),
-    .rdy_i(rdy_i),
-    .addr(pc),
-    .instr(instr)
+    .addr(pc_i),
+    .instr(instr_i)
 );
 
 endmodule

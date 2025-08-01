@@ -121,6 +121,8 @@ end
 always@(posedge clk) begin
     if (reset) begin
         valid_o <= 1'b1;
+        pc <= pc_i;
+        instr <= instr_i;
     end else begin
         if (state == IDLE) begin
             valid_o <= 1'b1;

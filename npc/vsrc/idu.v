@@ -41,6 +41,7 @@ always@(posedge clk) begin;
     end else begin
         state <= state_n;
     end
+    $display("idu state: %b, valid_i: %b, rdy_o: %b", state, valid_i, rdy_o);
 end
 
 always@(*) begin
@@ -61,7 +62,6 @@ always@(*) begin
         end
         default: state_n = state;
     endcase
-    $display("idu state: %b, valid_i: %b, rdy_o: %b", state, valid_i, rdy_o);
 end
 
 
@@ -71,14 +71,16 @@ always@(posedge clk) begin
         inst_itrm <= 32'b0;
         pc_itrm <= 32'b0;
         rdata_x_itrm <= 32'b0;
-    end else if (state == IDLE) begin
-        if (valid_i) begin
-            inst_itrm <= inst;
-            pc_itrm   <= pc;
-            rdata_x_itrm <= rdata_x;
-            rdy_o <= 1'b1;
-        end else begin
-            rdy_o <= 1'b0;
+    end else begin 
+        if (state == IDLE) begin
+            if (valid_i) begin
+                inst_itrm <= inst;
+                pc_itrm   <= pc;
+                rdata_x_itrm <= rdata_x;
+                rdy_o <= 1'b1;
+            end else begin
+                rdy_o <= 1'b0;
+            end
         end
     end
 end

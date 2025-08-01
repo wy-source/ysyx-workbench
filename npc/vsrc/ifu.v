@@ -97,6 +97,7 @@ always@(posedge clk) begin
     end else begin
         state <= state_n;
     end
+    $display("ifu state: %b, valid_o: %b, rdy_i: %b", state, valid_o, rdy_i);
 end
 
 always@(*) begin
@@ -117,7 +118,6 @@ always@(*) begin
         end
         default: state_n = state;
     endcase
-    $display("ifu state: %b, valid_o: %b, rdy_i: %b", state, valid_o, rdy_i);
 end
 
 always@(posedge clk) begin

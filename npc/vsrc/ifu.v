@@ -129,7 +129,7 @@ always@(posedge clk) begin
             valid_o <= 1'b1;
             pc <= pc_i;
             instr <= instr_i;
-        end else begin
+        end else if (state == W_RDY && rdy_i) begin
             valid_o <= 1'b0;
         end
     end

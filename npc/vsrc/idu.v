@@ -72,10 +72,10 @@ always@(posedge clk) begin
         rdata_x_itrm <= 32'b0;
     end else if (state == IDLE) begin
         if (valid_i) begin
-            rdy_o <= 1'b1;
             inst_itrm <= inst;
             pc_itrm   <= pc;
             rdata_x_itrm <= rdata_x;
+            rdy_o <= 1'b1;
         end else begin
             rdy_o <= 1'b0;
         end

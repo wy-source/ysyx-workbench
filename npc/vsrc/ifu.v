@@ -83,6 +83,7 @@ module ifu(
 
 parameter IDLE  = 2'b00;
 parameter W_RDY = 2'b01;
+parameter RESET_PC = 32'h80000000; // Initial PC value
 
 reg [1:0] state;
 reg [1:0] state_n;
@@ -121,7 +122,7 @@ end
 always@(posedge clk) begin
     if (reset) begin
         valid_o <= 1'b1;
-        pc <= pc_i;
+        pc <= RESET_PC;
         instr <= instr_i;
     end else begin
         if (state == IDLE) begin

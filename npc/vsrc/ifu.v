@@ -48,6 +48,7 @@ module pc_update(
     input wire branch,
     input wire ecall,
     input wire mret,
+    input wire valid,
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
@@ -59,7 +60,7 @@ parameter RESET_PC = 32'h80000000; // Initial PC value
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-    end else begin
+    end else if (valid) begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -102,12 +103,13 @@ pc_update u_pc_update(
     .ecall(ecall),
     .mret(mret),
     .npc(npc),
+    .valid(pc_valid), 
     .mtvec(mtvec),
     .mepc(mepc),
     .pc(pc)
 );
 
-reg valid, ready;
+reg valid, ready, pc_valid;
 reg [31:0] instr_next;
 
 instr_mem u_instr_mem(
@@ -126,6 +128,9 @@ always@(posedge clk) begin
     end else begin
         if (valid && ready) begin
            instr <= instr_next;
+           pc_valid <= 1'b1;
+        end else begin
+           pc_valid <= 1'b0;
         end
     end 
 end

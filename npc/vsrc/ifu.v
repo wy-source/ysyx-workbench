@@ -1,28 +1,44 @@
 import "DPI-C" function int npc_pmem_read(
     input int raddr, input byte rmask);
-
-module instr_sram(
+module instr_mem # (
+    parameter LATENCY = 2
+)(
     input wire clk,
     input wire reset,
+    output reg valid_o,
+    input wire ready_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
-    reg [31:0] instr_itrm;
 
-    always @(*) begin
-        instr_itrm  = 32'b0;
+// used to simulate with delay of LATENCY cycles
+reg [31:0] addr_p [0:LATENCY-1];
+reg        valid_p [0:LATENCY-1];
+integer i;
+
+    always @(posedge clk) begin
         if (reset) begin
-            instr_itrm  = 32'b0;
+            for (i = 0; i < LATENCY; i = i + 1) begin
+                addr_p[i] <= 32'h0; 
+                valid_p[i] <= 1'b0;
+            end
+            instr <= 32'h00000000;
         end else begin
-            instr_itrm = npc_pmem_read(addr, {5'b0, 3'b111});
+            addr_p[0] <= addr;
+            valid_p[0] <= ~valid_p[0];
+            for (i = 1; i < LATENCY; i = i + 1) begin
+                addr_p[i] <= addr_p[i-1];
+                valid_p[i] <= valid_p[i-1];
+            end
+            if (valid_p[LATENCY-1] && ready_i) begin
+                instr <= npc_pmem_read(addr_p[LATENCY-1], {5'b0, 3'b111});
+                valid_o <= 1'b1;
+            end else begin
+                instr <= 32'h00000000;
+                valid_o <= 1'b0;
+            end
         end
     end
-
-    assign instr = instr_itrm; // Output the instruction
-    // always @(posedge clk) begin
-    //     instr <= instr_itrm;      // Assign the delayed data to output
-    // end
-
 endmodule
 
 module pc_update(
@@ -54,7 +70,6 @@ always @(posedge clk) begin
             pc <= pc + 4;
         end
     end
-    $display("jump: %b, branch: %b, ecall: %b, mret: %b, npc: 0x%h, pc: 0x%h", jump, branch, ecall, mret, npc, pc);
 end
 
 // Function to get PC value from C++
@@ -68,7 +83,6 @@ endmodule
 module ifu(
     input wire clk,
     input wire reset,
-    input wire rdy_i,
     input wire jump,
     input wire branch,
     input wire ecall,
@@ -76,65 +90,9 @@ module ifu(
     input wire [31:0] mtvec,
     input wire [31:0] npc,
     input wire [31:0] mepc,
-    output reg valid_o,
     output reg [31:0] pc,
     output wire [31:0] instr
 );
-
-parameter IDLE  = 2'b00;
-parameter W_RDY = 2'b01;
-parameter RESET_PC = 32'h80000000; // Initial PC value
-
-reg [1:0] state;
-reg [1:0] state_n;
-
-wire [31:0] pc_i;
-wire [31:0] instr_i;
-
-always@(posedge clk) begin
-    if (reset) begin
-        state <= IDLE;
-    end else begin
-        state <= state_n;
-    end
-    $display("ifu state: %b, valid_o: %b, rdy_i: %b", state, valid_o, rdy_i);
-end
-
-always@(*) begin
-    case (state)
-        IDLE: begin
-            if (valid_o) begin
-                state_n = W_RDY;
-            end else begin
-                state_n = IDLE;
-            end
-        end
-        W_RDY: begin
-            if (rdy_i) begin
-                state_n = IDLE;
-            end else begin
-                state_n = W_RDY;
-            end
-        end
-        default: state_n = state;
-    endcase
-end
-
-always@(posedge clk) begin
-    if (reset) begin
-        valid_o <= 1'b1;
-        pc <= RESET_PC;
-        instr <= instr_i;
-    end else begin
-        if (state == IDLE) begin
-            valid_o <= 1'b1;
-            pc <= pc_i;
-            instr <= instr_i;
-        end else if (state == W_RDY && rdy_i) begin
-            valid_o <= 1'b0;
-        end
-    end
-end
 
 pc_update u_pc_update(
     .clk(clk),
@@ -146,14 +104,30 @@ pc_update u_pc_update(
     .npc(npc),
     .mtvec(mtvec),
     .mepc(mepc),
-    .pc(pc_i)
+    .pc(pc)
 );
 
-instr_sram u_instr_sram(
+reg valid, ready;
+reg [31:0] instr_next;
+
+instr_mem u_instr_mem(
     .clk(clk),
+    .addr(pc),
     .reset(reset),
-    .addr(pc_i),
-    .instr(instr_i)
+    .valid_o(valid),
+    .ready_i(ready),
+    .instr(instr_next)
 );
+
+assign ready = 1'b1;  // always ready
+always@(posedge clk) begin
+    if (reset) begin
+        instr <= 32'h00000000;
+    end else begin
+        if (valid && ready) begin
+           instr <= instr_next;
+        end
+    end 
+end
 
 endmodule

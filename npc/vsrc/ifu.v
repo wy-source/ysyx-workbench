@@ -115,15 +115,17 @@ instr_mem u_instr_mem(
     .instr(instr_next)
 );
 
-assign ready = 1'b1;  // always ready
+//assign ready = 1'b1;  // always ready
 always@(*) begin
     instr = 32'h0;
     pc_valid = 1'b0;
-    if (valid && ready) begin
+    if (valid) begin
         instr = instr_next;
         pc_valid = 1'b1;
+        ready = 1'b1;
     end else begin
         pc_valid = 1'b0;
+        ready = 1'b0;
     end
 end
 

@@ -129,7 +129,6 @@ always@(*) begin
         pc_valid = 1'b1;
     end else begin
         pc_valid = 1'b0;
-        instr = 32'h0;
     end
 end
 

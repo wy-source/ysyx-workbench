@@ -34,7 +34,6 @@ always @(posedge clk) begin
             instr <= npc_pmem_read(addr_p[LATENCY-1], {5'b0, 3'b111});
             valid_o <= 1'b1;
         end else begin
-            instr <= 32'h00000000;
             valid_o <= 1'b0;
         end
     end

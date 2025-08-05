@@ -41,7 +41,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   //top->pc = CONFIG_MBASE;
 
   // reset the system
-  for (int i = 0; i < 2; ++i)
+  for (int i = -1; i < 3; ++i)
   {
     top->clk = !top->clk;
     top->eval();

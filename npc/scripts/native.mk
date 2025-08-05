@@ -30,12 +30,13 @@ override ARGS += $(ARGS_DIFF)
 
 # Command to execute NPC
 IMG ?=
-NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
+NPC_EXEC := $(BINARY) $(ARGS) $(IMG) +trace
 
 run-env: $(BINARY) $(DIFF_REF_SO) compile_git
 
 run: run-env
 	$(call git_commit, "run NPC")
+	echo "running $(NPC_EXEC)"
 	$(NPC_EXEC)
 
 gdb: run-env

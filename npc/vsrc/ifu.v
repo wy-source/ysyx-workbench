@@ -122,17 +122,15 @@ instr_mem u_instr_mem(
 );
 
 assign ready = 1'b1;  // always ready
-always@(posedge clk) begin
-    if (reset) begin
-        instr <= 32'h00000000;
+always@(*) begin
+    instr = 32'h0;
+    pc_valid = 1'b0;
+    if (valid && ready) begin
+        instr = instr_next;
+        pc_valid = 1'b1;
     end else begin
-        if (valid && ready) begin
-           instr <= instr_next;
-           pc_valid <= 1'b1;
-        end else begin
-           pc_valid <= 1'b0;
-        end
-    end 
+        pc_valid = 1'b0;
+    end
 end
 
 endmodule

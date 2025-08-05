@@ -25,7 +25,7 @@ always @(posedge clk) begin
         instr <= 32'h00000000;
     end else begin
         addr_p[0] <= addr;
-        valid_p[0] <= valid_p[LATENCY-1];
+        valid_p[0] <= ~valid_p[0];
         for (i = 1; i < LATENCY; i = i + 1) begin
             addr_p[i] <= addr_p[i-1];
             valid_p[i] <= valid_p[i-1];

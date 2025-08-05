@@ -23,10 +23,11 @@ always @(posedge clk) begin
         read_pending <= 1'b0;
     end else begin
         instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
+        instr <= instr_p;
+
         read_pending <= 1'b1;
         valid_o <= 1'b0;
         if (read_pending && ready_i) begin
-            instr <= instr_p;
             valid_o <= 1'b1;
             read_pending <= 1'b0;
         end

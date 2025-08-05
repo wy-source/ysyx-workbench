@@ -44,8 +44,8 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   for (int i = -1; i < 2; ++i)
   {
     top->clk = !top->clk;
-    top->eval();
     tfp->dump(contextp->time());
+    top->eval();
     contextp->timeInc(1);
   }
 

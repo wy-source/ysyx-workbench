@@ -70,6 +70,8 @@ always @(posedge clk) begin
         end else begin
             pc <= pc + 4;
         end
+    end else begin
+        pc <= 32'b0; 
     end
 end
 

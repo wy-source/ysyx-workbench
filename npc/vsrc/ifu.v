@@ -26,7 +26,7 @@ always @(posedge clk) begin
         instr <= instr_p;
 
         read_pending <= 1'b1;
-        valid_o <= 1'b1;
+        valid_o <= 1'b0;
         if (read_pending && ready_i) begin
             valid_o <= 1'b1;
             read_pending <= 1'b0;

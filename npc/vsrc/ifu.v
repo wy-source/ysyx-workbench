@@ -12,29 +12,23 @@ module instr_mem # (
 );
 
 // used to simulate with delay of LATENCY cycles
-reg [31:0] addr_p [0:LATENCY-1];
-reg        valid_p [0:LATENCY-1];
+reg [31:0] instr_p;
+reg read_pending;
 integer i;
 
 always @(posedge clk) begin
     if (reset) begin
-        for (i = 0; i < LATENCY; i = i + 1) begin
-            addr_p[i] <= 32'h0;
-            valid_p[i] <= 1'b0;
-        end
-        instr <= 32'h00000000;
+        instr_p <= 32'h0;
+        instr <= 32'h0;
+        read_pending <= 1'b0;
     end else begin
-        addr_p[0] <= addr;
-        valid_p[0] <= ~valid_p[0];
-        for (i = 1; i < LATENCY; i = i + 1) begin
-            addr_p[i] <= addr_p[i-1];
-            valid_p[i] <= valid_p[i-1];
-        end
-        if (valid_p[LATENCY-1] && ready_i) begin
-            instr <= npc_pmem_read(addr_p[LATENCY-1], {5'b0, 3'b111});
+        instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
+        read_pending <= 1'b1;
+        valid_o <= 1'b0;
+        if (read_pending && ready_i) begin
+            instr <= instr_p;
             valid_o <= 1'b1;
-        end else begin
-            valid_o <= 1'b0;
+            read_pending <= 1'b0;
         end
     end
 end

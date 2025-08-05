@@ -1,7 +1,7 @@
 import "DPI-C" function int npc_pmem_read(
     input int raddr, input byte rmask);
 module instr_mem # (
-    parameter LATENCY = 2
+    parameter LATENCY = 1
 )(
     input wire clk,
     input wire reset,

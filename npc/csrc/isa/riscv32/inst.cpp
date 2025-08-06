@@ -71,6 +71,7 @@ extern "C" int isa_exec_once(Decode *s) {
     s->snpc = top->pc + 4;
     top->inst = paddr_read(top->pc, 4);
     s->isa.inst.val = top->inst;
+    s->exe_done = top->exe_done;
     for (uint8_t i = 0; i < 2; i++) {
       top->clk = !top->clk;
       top->eval();
@@ -78,7 +79,6 @@ extern "C" int isa_exec_once(Decode *s) {
       contextp->timeInc(1);
     }
     s->dnpc = top->npc;
-    s->exe_done = top->exe_done;
     printf("s->exe_done %d\n", s->exe_done);
     return 1;
   }

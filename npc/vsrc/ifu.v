@@ -88,7 +88,8 @@ module ifu(
     input wire [31:0] npc,
     input wire [31:0] mepc,
     output reg [31:0] pc,
-    output wire [31:0] instr
+    output wire [31:0] instr,
+    output wire ifu_cycle_done
 );
 
 wire pc_req;
@@ -131,5 +132,7 @@ always@(*) begin
         cycle_done = 1'b0;
     end
 end
+
+assign ifu_cycle_done = cycle_done;
 
 endmodule

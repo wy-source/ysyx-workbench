@@ -79,6 +79,7 @@ extern "C" int isa_exec_once(Decode *s) {
     }
     s->dnpc = top->npc;
     s->exe_done = top->exe_done;
+    printf("s->exe_done %d\n", s->exe_done);
     return 1;
   }
   return 0;

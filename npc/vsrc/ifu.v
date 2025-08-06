@@ -52,6 +52,7 @@ parameter RESET_PC = 32'h80000000; // Initial PC value
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
+        req_o <= 1'b1;
     end else if (cycle_done) begin
         if (ecall) begin
             pc <= mtvec;

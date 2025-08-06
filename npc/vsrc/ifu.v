@@ -10,22 +10,26 @@ module instr_mem (
     output reg [31:0] instr
 );
 
-reg [31:0] instr_p;
-reg valid_p;
+reg [31:0] instr_p, instr_pp;
+reg valid_p, valid_pp;
 integer i;
 
 always @(posedge clk) begin
     if (reset) begin
+        instr_pp <= 32'h0;
         instr_p <= 32'h0;
         instr <= 32'h0;
     end else begin
         if (req_i) begin
-            instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
-            valid_p <= 1'b1;
+            instr_pp <= npc_pmem_read(addr, {5'b0, 3'b111});
+            valid_pp <= 1'b1;
         end else begin
-            valid_p <= 1'b0;
+            valid_pp <= 1'b0;
         end
 
+        instr_p <= instr_pp;
+        valid_p <= valid_pp;
+ 
         instr <= instr_p;
         valid_o <= valid_p;
     end

@@ -1,36 +1,33 @@
 import "DPI-C" function int npc_pmem_read(
     input int raddr, input byte rmask);
-module instr_mem # (
-    parameter LATENCY = 1
-)(
+module instr_mem (
     input wire clk,
     input wire reset,
     output reg valid_o,
     input wire ready_i,
+    input wire req_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
 
-// used to simulate with delay of LATENCY cycles
 reg [31:0] instr_p;
-reg read_pending;
+reg valid_p;
 integer i;
 
 always @(posedge clk) begin
     if (reset) begin
         instr_p <= 32'h0;
         instr <= 32'h0;
-        read_pending <= 1'b0;
     end else begin
-        instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
-        instr <= instr_p;
-
-        read_pending <= 1'b1;
-        valid_o <= 1'b0;
-        if (read_pending && ready_i) begin
-            valid_o <= 1'b1;
-            read_pending <= 1'b0;
+        if (req_i) begin
+            instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
+            valid_p <= 1'b1;
+        end else begin
+            valid_p <= 1'b0;
         end
+
+        instr <= instr_p;
+        valid_o <= valid_p;
     end
 end
 endmodule
@@ -42,10 +39,11 @@ module pc_update(
     input wire branch,
     input wire ecall,
     input wire mret,
-    input wire valid,
+    input wire cycle_done,
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
+    output reg req_o,
     output reg [31:0] pc
 );
 
@@ -54,7 +52,7 @@ parameter RESET_PC = 32'h80000000; // Initial PC value
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-    end else if (valid) begin
+    end else if (cycle_done) begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -64,6 +62,9 @@ always @(posedge clk) begin
         end else begin
             pc <= pc + 4;
         end
+        req_o <= 1'b1;
+    end else begin
+        req_o <= 1'b0;
     end
 end
 
@@ -89,6 +90,7 @@ module ifu(
     output wire [31:0] instr
 );
 
+wire pc_req;
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),
@@ -97,13 +99,14 @@ pc_update u_pc_update(
     .ecall(ecall),
     .mret(mret),
     .npc(npc),
-    .valid(pc_valid),
+    .cycle_done(cycle_done),
     .mtvec(mtvec),
     .mepc(mepc),
+    .req_o(pc_req),
     .pc(pc)
 );
 
-reg valid, ready, pc_valid;
+reg valid, ready, cycle_done;
 reg [31:0] instr_next;
 
 instr_mem u_instr_mem(
@@ -112,20 +115,19 @@ instr_mem u_instr_mem(
     .reset(reset),
     .valid_o(valid),
     .ready_i(ready),
+    .req_i(pc_req),
     .instr(instr_next)
 );
 
-//assign ready = 1'b1;  // always ready
+assign ready = 1'b1;  // always ready
 always@(*) begin
     instr = 32'h0;
-    pc_valid = 1'b0;
+    cycle_done = 1'b0;
     if (valid) begin
         instr = instr_next;
-        pc_valid = 1'b1;
-        ready = 1'b1;
+        cycle_done = 1'b1;
     end else begin
-        pc_valid = 1'b0;
-        ready = 1'b0;
+        cycle_done = 1'b0;
     end
 end
 

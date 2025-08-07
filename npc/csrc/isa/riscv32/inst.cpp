@@ -27,7 +27,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
-  contextp->traceEverOn(true);
+  contextp->traceEverOn(false);
 
   top = new Vtop{contextp};
   tfp = new VerilatedVcdC;

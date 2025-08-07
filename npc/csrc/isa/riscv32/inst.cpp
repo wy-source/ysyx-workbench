@@ -79,7 +79,6 @@ extern "C" int isa_exec_once(Decode *s) {
       contextp->timeInc(1);
     }
     s->dnpc = top->npc;
-    printf("s->exe_done %d\n", s->exe_done);
     return 1;
   }
   return 0;

@@ -27,12 +27,12 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
-  contextp->traceEverOn(false);
+  contextp->traceEverOn(true);
 
   top = new Vtop{contextp};
   tfp = new VerilatedVcdC;
   top->trace(tfp, 99);
-  tfp->open("build/riscv.vcd");
+  tfp->open("build/tmp/riscv.vcd");
 
   // initial clock and reset
   top->clk = -1;

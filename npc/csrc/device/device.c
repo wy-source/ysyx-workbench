@@ -57,6 +57,8 @@ void device_update() {
         uint8_t k = event.key.keysym.scancode;
         bool is_keydown = (event.key.type == SDL_KEYDOWN);
         send_key(k, is_keydown);
+        printf("get key action %s: %s\n",
+               is_keydown ? "down" : "up", SDL_GetScancodeName(k));
         break;
       }
 #endif

@@ -166,6 +166,11 @@ depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
 bool "Enable device memory access tracer"
 default n
 
+config WTRACE
+  depends on TRACE
+  bool "Enable wave tracer"
+  default n
+
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"

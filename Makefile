@@ -49,9 +49,20 @@ verify_nemu:
 	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32-nemu ALL=fib run
 	$(MAKE) -C am-kernels/tests/klib-tests ARCH=riscv32-nemu run
 
+verify_nemu_dev:
+	$(MAKE) -C am-kernels/kernels/typing-game ARCH=riscv32e-nemu run
+
 verify_npc:
 	$(MAKE) -C npc clean
 	$(MAKE) -C npc
 	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy run
+
+verify_npc_h:
+	$(MAKE) -C am-kernels/benchmarks/dhrystone ARCH=riscv32e-npc run
+	#$(MAKE) -C am-kernels/benchmarks/coremark ARCH=riscv32e-npc run
+	#$(MAKE) -C am-kernels/benchmarks/microbench ARCH=riscv32e-npc run
+
+verify_npc_dev:
+	$(MAKE) -C am-kernels/kernels/typing-game ARCH=riscv32e-npc run
 
 .PHONY: .git_commit .clean_index _default verify

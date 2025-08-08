@@ -3,7 +3,8 @@ module top(
     input clk,
     input reset,
     output wire [31:0] pc,
-    output wire [31:0] npc
+    output wire [31:0] npc,
+    output wire exe_done
 );
 
 wire [6:0] opcode;
@@ -29,7 +30,8 @@ ifu my_ifu(
     .mepc(csr_rdata),
     .npc(npc),
     .pc(pc),
-    .instr(inst)
+    .instr(inst),
+    .ifu_cycle_done(exe_done)
 );
 
 CSRFile #(12, 32) csrfile(

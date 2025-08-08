@@ -27,21 +27,11 @@ always @(posedge clk) begin
       3'b011: begin // sh
         if (byte_offset <= 2'b10) begin
           npc_pmem_write(mem_addr, mem_wdata << (byte_offset * 8), 8'h3 << byte_offset);
-        end else begin
-          // cross boundary
-          npc_pmem_write(mem_addr, mem_wdata << 24, 8'h1 << 3);
-          npc_pmem_write(mem_addr + 4, mem_wdata >> 8, 8'h1);
         end
       end
       3'b111: begin // sw
         if (byte_offset == 2'b00) begin
           npc_pmem_write(mem_addr, mem_wdata, 8'hf);
-        end else begin
-          // cross boundary
-          npc_pmem_write(mem_addr, mem_wdata << (byte_offset * 8),
-                        (8'hf << byte_offset) & 8'hf);
-          npc_pmem_write(mem_addr + 4, mem_wdata >> ((4'h4 - {2'b0, byte_offset}) * 8),
-                        (8'hf >> (4'h4 - {2'b0, byte_offset})) & 8'hf);
         end
       end
       default: begin
@@ -71,20 +61,11 @@ always @(*) begin
           mem_rdata = mem_sign_ext ?
             {{16{raw_data1[byte_offset*8+15]}}, raw_data1[byte_offset*8 +: 16]} :
             {16'b0, raw_data1[byte_offset*8 +: 16]};
-        end else begin
-          // cross boundary
-          raw_data2 = npc_pmem_read(mem_addr + 4, {5'b0, mem_mask});
-          mem_rdata = mem_sign_ext ?
-            {{16{raw_data2[7]}}, raw_data2[7:0], raw_data1[31:24]} :
-            {16'b0, raw_data2[7:0], raw_data1[31:24]};
         end
       end
       3'b111: begin // lw
         if (byte_offset == 2'b00) begin
           mem_rdata = raw_data1;
-        end else begin
-          raw_data2 = npc_pmem_read(mem_addr + 4, {5'b0, mem_mask});
-          mem_rdata = (raw_data2 << (32-byte_offset*8)) | (raw_data1 >> (byte_offset*8));
         end
       end
       default: mem_rdata = 0;

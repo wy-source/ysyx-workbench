@@ -27,12 +27,17 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
+
+#ifdef CONFIG_WTRACE
   contextp->traceEverOn(true);
+#endif
 
   top = new Vtop{contextp};
+#ifdef CONFIG_WTRACE
   tfp = new VerilatedVcdC;
   top->trace(tfp, 99);
   tfp->open("build/riscv.vcd");
+#endif
 
   // initial clock and reset
   top->clk = -1;
@@ -45,7 +50,9 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   {
     top->clk = !top->clk;
     top->eval();
+#ifdef CONFIG_WTRACE
     tfp->dump(contextp->time());
+#endif
     contextp->timeInc(1);
   }
 
@@ -55,10 +62,12 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
 extern "C" void deinit_verilator_env () {
   top->final();
+#ifdef CONFIG_WTRACE
   tfp->close();
+  delete tfp;
+#endif
   delete top;
   delete contextp;
-  delete tfp;
 }
 
 extern "C" int isa_exec_once(Decode *s) {
@@ -75,7 +84,9 @@ extern "C" int isa_exec_once(Decode *s) {
     for (uint8_t i = 0; i < 2; i++) {
       top->clk = !top->clk;
       top->eval();
+#ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
+#endif
       contextp->timeInc(1);
     }
     s->dnpc = top->npc;

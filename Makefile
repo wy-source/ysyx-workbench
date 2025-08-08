@@ -49,6 +49,9 @@ verify_nemu:
 	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32-nemu ALL=fib run
 	$(MAKE) -C am-kernels/tests/klib-tests ARCH=riscv32-nemu run
 
+verify_nemu_dev:
+	$(MAKE) -C am-kernels/kernels/typing-game ARCH=riscv32e-nemu run
+
 verify_npc:
 	$(MAKE) -C npc clean
 	$(MAKE) -C npc

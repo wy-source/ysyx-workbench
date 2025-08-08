@@ -96,7 +96,7 @@ static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
   if (decode_jal_jalr_func(_this)) log_ftrace("%s", _this->ftracebuf);
 #endif
   if (g_print_step) { IFDEF(CONFIG_ITRACE, puts(_this->logbuf)); }
-  IFDEF(CONFIG_DIFFTEST, if (_this->exe_done) difftest_step(_this->pc, dnpc));
+  IFDEF(CONFIG_DIFFTEST, difftest_step(_this->pc, dnpc));
 
 #ifdef CONFIG_WATCHPOINT
   if (check_watchpointers()) {

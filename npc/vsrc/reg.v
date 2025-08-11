@@ -101,19 +101,23 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input wb_sel,
   input csr_wen,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
-  output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x
+  output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
+  output reg reg_done
 );
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
   // write
   always @(posedge clk) begin
+    reg_done <= 1'b0;
     if (wen && waddr != 0) begin
       if (wb_sel == 1'b1) begin
         rf[waddr] <= w_from_mem;
       end else begin
         rf[waddr] <= w_from_exu;
       end
+      reg_done <= 1'b1;
     end else if (csr_wen == 1'b1) begin
         rf[waddr] <= w_from_csr;
+        reg_done <= 1'b1;
     end
   end
   // read

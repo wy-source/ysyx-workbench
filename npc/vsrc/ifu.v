@@ -38,7 +38,7 @@ module pc_update(
     input wire branch,
     input wire ecall,
     input wire mret,
-    input wire wb_done,
+    input wire cycle_done,
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
@@ -52,7 +52,7 @@ always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
         req_o <= 1'b1;
-    end else if (wb_done) begin
+    end else if (cycle_done) begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -88,7 +88,7 @@ module ifu(
     input wire [31:0] mepc,
     output reg [31:0] pc,
     output wire [31:0] instr,
-    input wire wb_done
+    input wire cycle_done
 );
 
 wire pc_req;
@@ -100,14 +100,14 @@ pc_update u_pc_update(
     .ecall(ecall),
     .mret(mret),
     .npc(npc),
-    .wb_done(wb_done),
+    .cycle_done(cycle_done),
     .mtvec(mtvec),
     .mepc(mepc),
     .req_o(pc_req),
     .pc(pc)
 );
 
-reg valid, ready, cycle_done;
+reg valid, ready;
 reg [31:0] instr_next;
 
 assign ready = pc_req;

@@ -18,7 +18,7 @@ module exu (
     output reg       jump,      // whether JAL/JALR 
     output wire      wb_sel,    // 1 for mem, 0 for ALU
     output reg       csr_wen,   // CSR write enable
-    output reg       bj_done,
+    output reg       br_done,
     output reg [31:0] exu_out,
     output reg [31:0] npc
 );
@@ -282,6 +282,6 @@ always @(*) begin
     endcase
 end
 
-assign bj_done = branch || jump;
+assign br_done = branch;
 
 endmodule

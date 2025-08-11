@@ -163,6 +163,7 @@ static void statistic() {
 void assert_fail_msg() {
   isa_reg_display();
   statistic();
+  deinit_verilator_env();
 }
 
 /* Simulate how the CPU works. */

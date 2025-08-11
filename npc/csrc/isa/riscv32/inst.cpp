@@ -14,14 +14,14 @@
 ***************************************************************************************/
 
 #include <verilated.h>
-#include <verilated_vcd_c.h>
+#include <verilated_fst_c.h>
 #include "Vtop.h"
 #include <cpu/decode.h>
 #include <memory/paddr.h>
 
 static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
-static VerilatedVcdC *tfp = NULL;
+static VerilatedFstC *tfp = NULL;
 
 extern "C" void init_verilator_env (int argc, char *argv[]) {
 
@@ -34,7 +34,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   top = new Vtop{contextp};
 #ifdef CONFIG_WTRACE
-  tfp = new VerilatedVcdC;
+  tfp = new VerilatedFstC;
   top->trace(tfp, 99);
   tfp->open("build/riscv.vcd");
 #endif

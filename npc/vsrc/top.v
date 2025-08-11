@@ -104,12 +104,12 @@ exu my_exu(
 mem my_mem(
     .clk(clk),
     .mem_addr(exu_out),
-    .mem_wdata(rs2),
-    .mem_read(mem_read),
-    .mem_write(mem_write),
+    .wdata(rs2),
+    .ren(mem_read),
+    .wen(mem_write),
     .mem_mask(mem_mask),
     .mem_sign_ext(mem_sign_ext),
-    .mem_rdata(mem_rdata)
+    .rdata(mem_rdata)
 );
 
 endmodule

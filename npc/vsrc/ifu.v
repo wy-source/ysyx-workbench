@@ -5,7 +5,6 @@ module instr_mem (
     input wire reset,
     output reg valid_o,
     input wire ready_i,
-    input wire req_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
@@ -19,7 +18,7 @@ always @(posedge clk) begin
         instr_p <= 32'h0;
         instr <= 32'h0;
     end else begin
-        if (req_i) begin
+        if (ready_i) begin
             instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
             valid_p <= 1'b1;
         end else begin
@@ -39,7 +38,7 @@ module pc_update(
     input wire branch,
     input wire ecall,
     input wire mret,
-    input wire cycle_done,
+    input wire wb_done,
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
@@ -53,7 +52,7 @@ always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
         req_o <= 1'b1;
-    end else if (cycle_done) begin
+    end else if (wb_done) begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -89,7 +88,7 @@ module ifu(
     input wire [31:0] mepc,
     output reg [31:0] pc,
     output wire [31:0] instr,
-    output wire ifu_cycle_done
+    input wire wb_done
 );
 
 wire pc_req;
@@ -101,7 +100,7 @@ pc_update u_pc_update(
     .ecall(ecall),
     .mret(mret),
     .npc(npc),
-    .cycle_done(cycle_done),
+    .wb_done(wb_done),
     .mtvec(mtvec),
     .mepc(mepc),
     .req_o(pc_req),
@@ -111,28 +110,22 @@ pc_update u_pc_update(
 reg valid, ready, cycle_done;
 reg [31:0] instr_next;
 
+assign ready = pc_req;
+
 instr_mem u_instr_mem(
     .clk(clk),
     .addr(pc),
     .reset(reset),
     .valid_o(valid),
     .ready_i(ready),
-    .req_i(pc_req),
     .instr(instr_next)
 );
 
-assign ready = 1'b1;  // always ready
 always@(*) begin
     instr = 32'h0;
-    cycle_done = 1'b0;
     if (valid) begin
         instr = instr_next;
-        cycle_done = 1'b1;
-    end else begin
-        cycle_done = 1'b0;
     end
 end
-
-assign ifu_cycle_done = cycle_done;
 
 endmodule

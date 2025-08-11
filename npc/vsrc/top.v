@@ -4,7 +4,7 @@ module top(
     input reset,
     output wire [31:0] pc,
     output wire [31:0] npc,
-    output wire exe_done
+    output wire wb_done
 );
 
 wire [6:0] opcode;
@@ -31,7 +31,7 @@ ifu my_ifu(
     .npc(npc),
     .pc(pc),
     .instr(inst),
-    .ifu_cycle_done(exe_done)
+    .wb_done(wb_done)
 );
 
 CSRFile #(12, 32) csrfile(
@@ -109,7 +109,8 @@ mem my_mem(
     .wen(mem_write),
     .mem_mask(mem_mask),
     .mem_sign_ext(mem_sign_ext),
-    .rdata(mem_rdata)
+    .rdata(mem_rdata),
+    .wb_done(wb_done)
 );
 
 endmodule

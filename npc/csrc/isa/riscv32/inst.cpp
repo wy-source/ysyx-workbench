@@ -80,7 +80,7 @@ extern "C" int isa_exec_once(Decode *s) {
     s->snpc = top->pc + 4;
     top->inst = paddr_read(top->pc, 4);
     s->isa.inst.val = top->inst;
-    s->exe_done = top->exe_done;
+    s->exe_done = top->wb_done;
     for (uint8_t i = 0; i < 2; i++) {
       top->clk = !top->clk;
       top->eval();

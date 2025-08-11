@@ -52,7 +52,7 @@ always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
         req_o <= 1'b1;
-    end else if (cycle_done) begin
+    end else begin
         if (ecall) begin
             pc <= mtvec;
         end else if (mret) begin
@@ -62,6 +62,8 @@ always @(posedge clk) begin
         end else begin
             pc <= pc + 4;
         end
+    end
+    if (cycle_done) begin
         req_o <= 1'b1;
     end else begin
         req_o <= 1'b0;

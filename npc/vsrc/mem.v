@@ -42,7 +42,7 @@ always @(posedge clk) begin
 end
 
 // mem read operation
-always @(*) begin
+always @(posedge clk) begin
   if (ren) begin
     reg [31:0] raw_data1, raw_data2;
     reg [1:0] byte_offset;

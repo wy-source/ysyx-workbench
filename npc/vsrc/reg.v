@@ -108,8 +108,10 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   // write
   always @(posedge clk) begin
     reg_done <= 1'b0;
-    if (wen && waddr != 0) begin
-      if (wb_sel == 1'b1) begin
+    if (wen) begin
+      if (waddr == 5'b0) begin
+        rf[waddr] <= 32'b0;
+      end else if (wb_sel == 1'b1) begin
         rf[waddr] <= w_from_mem;
       end else begin
         rf[waddr] <= w_from_exu;

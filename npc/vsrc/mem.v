@@ -82,6 +82,6 @@ always @(posedge clk) begin
   end
 end
 
-assign wb_done = r_done || w_done;
+assign wb_done = w_done;
 
 endmodule

@@ -100,11 +100,14 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input wen,
   input wb_sel,
   input csr_wen,
+  input mem_r_done,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
   output reg reg_done
 );
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
+  reg wb_sel_p, wen_p;
+  reg [DATA_WIDTH-1:0] w_from_mem_p;
   // write
   always @(posedge clk) begin
     reg_done <= 1'b0;
@@ -112,7 +115,13 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       if (waddr == 5'b0) begin
         rf[waddr] <= 32'b0;
       end else if (wb_sel == 1'b1) begin
-        rf[waddr] <= w_from_mem;
+        if (mem_r_done == 1'b0) begin
+            wen_p <= 1'b1;
+            wb_sel_p <= 1'b1;
+            w_from_mem_p <= w_from_mem;
+        end else begin
+            rf[waddr] <= w_from_mem;
+        end
       end else begin
         rf[waddr] <= w_from_exu;
       end
@@ -120,6 +129,14 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     end else if (csr_wen == 1'b1) begin
         rf[waddr] <= w_from_csr;
         reg_done <= 1'b1;
+    end
+
+    if (wen_p) begin
+      if (mem_r_done && wb_sel_p) begin
+            rf[waddr] <= w_from_mem_p;
+            wen_p <= 1'b0;
+            wb_sel_p <= 1'b0;
+      end
     end
   end
   // read

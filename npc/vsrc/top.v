@@ -16,7 +16,8 @@ wire [31:0] imm;
 wire [2:0] mem_mask;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 wire [1:0] mem_width;
-wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret, wb_done, br_done, reg_done;
+wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret;
+wire mem_w_done, mem_r_done, br_done, reg_done;
 wire mem_sign_ext;
 
 ifu my_ifu(
@@ -34,7 +35,7 @@ ifu my_ifu(
     .cycle_done(cycle_done)
 );
 
-assign cycle_done = wb_done || br_done || reg_done;
+assign cycle_done = mem_w_done || br_done || reg_done;
 
 CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),
@@ -57,6 +58,7 @@ RegisterFile #(5, 32) regfile(
     .wen(reg_write),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
+    .mem_r_done(mem_r_done),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
@@ -114,7 +116,8 @@ mem my_mem(
     .mem_mask(mem_mask),
     .mem_sign_ext(mem_sign_ext),
     .rdata(mem_rdata),
-    .wb_done(wb_done)
+    .mem_w_done(mem_w_done),
+    .mem_r_done(mem_r_done)
 );
 
 endmodule

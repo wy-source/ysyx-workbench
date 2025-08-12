@@ -7,7 +7,8 @@ module mem (
   input [2:0] mem_mask,
   input mem_sign_ext,   // 1 means to ext, 0 means to zero
   output reg [31:0] rdata,
-  output wb_done
+  output mem_w_done,
+  output mem_r_done
 );
 
 import "DPI-C" function int npc_pmem_read(
@@ -82,6 +83,6 @@ always @(posedge clk) begin
   end
 end
 
-assign wb_done = w_done;
+assign mem_w_done = w_done;
 
 endmodule

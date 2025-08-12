@@ -71,10 +71,7 @@ always @(posedge clk) begin
             jump_p <= 1'b1;
             npc_p <= npc;
         end
-        if (branch) begin
-            branch_p <= 1'b1;
-            npc_p <= npc;
-        end
+
         if (cycle_done) begin
             if (ecall_p) begin
                 pc <= mtvec_p;
@@ -82,10 +79,11 @@ always @(posedge clk) begin
             end else if (mret_p) begin
                 pc <= mepc_p;
                 mret_p <= 1'b0;
-            end else if (jump_p || branch_p) begin
+            end else if (jump_p) begin
                 pc <= npc_p;
                 jump_p <= 1'b0;
-                branch_p <= 1'b0;
+            end else if (branch) begin
+                pc <= npc;
             end else begin
                 pc <= pc + 4;
             end
@@ -93,6 +91,7 @@ always @(posedge clk) begin
         end else begin
             req_o <= 1'b0;
         end
+
     end
 end
 

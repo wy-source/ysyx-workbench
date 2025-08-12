@@ -5,7 +5,6 @@ module instr_mem (
     input wire reset,
     output reg valid_o,
     input wire ready_i,
-    input wire req_i,
     input wire [31:0] addr,
     output reg [31:0] instr
 );
@@ -19,7 +18,7 @@ always @(posedge clk) begin
         instr_p <= 32'h0;
         instr <= 32'h0;
     end else begin
-        if (req_i) begin
+        if (ready_i) begin
             instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
             valid_p <= 1'b1;
         end else begin

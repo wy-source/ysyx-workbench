@@ -47,24 +47,44 @@ module pc_update(
 );
 
 parameter RESET_PC = 32'h80000000; // Initial PC value
+reg jump_p, ecall_p;
+reg [31:0] npc_p, mtvec_p;
 
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
         req_o <= 1'b1;
-    end else if (cycle_done) begin
-        if (ecall) begin
-            pc <= mtvec;
-        end else if (mret) begin
-            pc <= mepc;
-        end else if (jump || branch) begin
-            pc <= npc;
-        end else begin
-            pc <= pc + 4;
-        end
-        req_o <= 1'b1;
+        jump_p <= 1'b0;
+        ecall_p <= 1'b0;
     end else begin
-        req_o <= 1'b0;
+        if (ecall) begin
+            ecall_p <= 1'b1;
+            mtvec_p <= mtvec;
+        end
+        if (jump) begin
+            jump_p <= 1'b1;
+            npc_p <= npc;
+        end
+
+        if (cycle_done) begin
+            if (ecall_p) begin
+                pc <= mtvec_p;
+                ecall_p <= 1'b0;
+            end else if (mret) begin
+                pc <= mepc;
+            end else if (jump_p) begin
+                pc <= npc_p;
+                jump_p <= 1'b0;
+            end else if (branch) begin
+                pc <= npc;
+            end else begin
+                pc <= pc + 4;
+            end
+            req_o <= 1'b1;
+        end else begin
+            req_o <= 1'b0;
+        end
+
     end
 end
 

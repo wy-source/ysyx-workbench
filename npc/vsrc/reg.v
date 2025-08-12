@@ -113,17 +113,19 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     if (wen) begin
       if (waddr == 5'b0) begin
         rf[waddr] <= 32'b0;
+        reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
         if (mem_r_done == 1'b0) begin
             wen_p <= 1'b1;
             wb_sel_p <= 1'b1;
         end else begin
             rf[waddr] <= w_from_mem;
+            reg_done <= 1'b1;
         end
       end else begin
         rf[waddr] <= w_from_exu;
+        reg_done <= 1'b1;
       end
-      reg_done <= 1'b1;
     end else if (csr_wen == 1'b1) begin
         rf[waddr] <= w_from_csr;
         reg_done <= 1'b1;
@@ -134,6 +136,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
             rf[waddr] <= w_from_mem;
             wen_p <= 1'b0;
             wb_sel_p <= 1'b0;
+            reg_done <= 1'b1;
       end
     end
   end

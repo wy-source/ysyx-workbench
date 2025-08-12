@@ -107,7 +107,6 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 );
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
   reg wb_sel_p, wen_p;
-  reg [DATA_WIDTH-1:0] w_from_mem_p;
   // write
   always @(posedge clk) begin
     reg_done <= 1'b0;
@@ -118,7 +117,6 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         if (mem_r_done == 1'b0) begin
             wen_p <= 1'b1;
             wb_sel_p <= 1'b1;
-            w_from_mem_p <= w_from_mem;
         end else begin
             rf[waddr] <= w_from_mem;
         end
@@ -133,7 +131,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 
     if (wen_p) begin
       if (mem_r_done && wb_sel_p) begin
-            rf[waddr] <= w_from_mem_p;
+            rf[waddr] <= w_from_mem;
             wen_p <= 1'b0;
             wb_sel_p <= 1'b0;
       end

@@ -261,6 +261,7 @@ assign exu_out = alu_out;
 
 // update dynamic next pc
 always @(*) begin
+    br_done = 1'b0;
     case (opcode)
     `OPT_B: begin // B-Type
         if (alu_out == 32'b1)
@@ -268,6 +269,7 @@ always @(*) begin
         else
             branch = 0; // branch not taken
         npc = pc + imm;
+        br_done = 1'b1;
     end
     `OPT_I_JALR: begin
         npc = (rs1 + imm) & ~32'h1; // jalr, align to 2-byte boundary
@@ -281,7 +283,5 @@ always @(*) begin
     end
     endcase
 end
-
-assign br_done = branch;
 
 endmodule

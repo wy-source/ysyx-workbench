@@ -6,7 +6,9 @@ module mem (
   input wen,
   input [2:0] mem_mask,
   input mem_sign_ext,   // 1 means to ext, 0 means to zero
-  output reg [31:0] rdata
+  output reg [31:0] rdata,
+  output mem_w_done,
+  output mem_r_done
 );
 
 import "DPI-C" function int npc_pmem_read(
@@ -14,8 +16,11 @@ import "DPI-C" function int npc_pmem_read(
 import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
+reg r_done, w_done;
+
 // mem write operation
 always @(posedge clk) begin
+  w_done <= 1'b0; // default not done
   if (wen) begin
     reg [1:0] byte_offset;
     byte_offset = mem_addr[1:0];
@@ -38,11 +43,13 @@ always @(posedge clk) begin
         npc_pmem_write(mem_addr, 0, 0);
       end
     endcase
+    w_done <= 1'b1;
   end
 end
 
 // mem read operation
-always @(*) begin
+always @(posedge clk) begin
+  r_done <= 1'b0; // default not done
   if (ren) begin
     reg [31:0] raw_data1, raw_data2;
     reg [1:0] byte_offset;
@@ -70,9 +77,13 @@ always @(*) begin
       end
       default: rdata = 0;
     endcase
+    r_done <= 1'b1;
   end else begin
     rdata = 0;
   end
 end
+
+assign mem_w_done = w_done;
+assign mem_r_done = r_done;
 
 endmodule

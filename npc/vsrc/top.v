@@ -55,12 +55,14 @@ RegisterFile #(5, 32) regfile(
     .wen(reg_write),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
+    .mem_r_done(mem_r_done),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
     .rdata1(rs1),
     .rdata2(rs2),
-    .rdata_x(reg_x)
+    .rdata_x(reg_x),
+    .reg_done(reg_done)
 );
 
 /* generate addr for rs1 rs2 rd and
@@ -110,7 +112,9 @@ mem my_mem(
     .wen(mem_write),
     .mem_mask(mem_mask),
     .mem_sign_ext(mem_sign_ext),
-    .rdata(mem_rdata)
+    .rdata(mem_rdata),
+    .mem_w_done(mem_w_done),
+    .mem_r_done(mem_r_done)
 );
 
 endmodule

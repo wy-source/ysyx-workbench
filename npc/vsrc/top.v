@@ -97,6 +97,7 @@ exu my_exu(
     .jump(jump),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
+    .br_done(br_done),
     .exu_out(exu_out),
     .npc(npc)
 );

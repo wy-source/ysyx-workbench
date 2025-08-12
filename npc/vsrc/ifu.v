@@ -89,7 +89,7 @@ module ifu(
     input wire [31:0] mepc,
     output reg [31:0] pc,
     output wire [31:0] instr,
-    output wire ifu_cycle_done
+    input wire cycle_done
 );
 
 wire pc_req;
@@ -108,8 +108,10 @@ pc_update u_pc_update(
     .pc(pc)
 );
 
-reg valid, ready, cycle_done;
+reg valid, ready;
 reg [31:0] instr_next;
+
+assign ready = pc_req;
 
 instr_mem u_instr_mem(
     .clk(clk),
@@ -117,22 +119,14 @@ instr_mem u_instr_mem(
     .reset(reset),
     .valid_o(valid),
     .ready_i(ready),
-    .req_i(pc_req),
     .instr(instr_next)
 );
 
-assign ready = 1'b1;  // always ready
 always@(*) begin
     instr = 32'h0;
-    cycle_done = 1'b0;
     if (valid) begin
         instr = instr_next;
-        cycle_done = 1'b1;
-    end else begin
-        cycle_done = 1'b0;
     end
 end
-
-assign ifu_cycle_done = cycle_done;
 
 endmodule

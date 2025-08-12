@@ -4,7 +4,7 @@ module top(
     input reset,
     output wire [31:0] pc,
     output wire [31:0] npc,
-    output wire exe_done
+    output wire cycle_done
 );
 
 wire [6:0] opcode;

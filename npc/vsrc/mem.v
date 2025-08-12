@@ -84,5 +84,6 @@ always @(posedge clk) begin
 end
 
 assign mem_w_done = w_done;
+assign mem_r_done = r_done;
 
 endmodule

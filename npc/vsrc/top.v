@@ -17,7 +17,7 @@ wire [2:0] mem_mask;
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 wire [1:0] mem_width;
 wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret;
-wire mem_w_done, mem_r_done, br_done, reg_done;
+wire mem_w_done, mem_r_done, br_done, reg_done, csr_done;
 wire mem_sign_ext;
 
 ifu my_ifu(
@@ -35,7 +35,7 @@ ifu my_ifu(
     .cycle_done(cycle_done)
 );
 
-assign cycle_done = mem_w_done || br_done || reg_done;
+assign cycle_done = mem_w_done || br_done || reg_done || csr_done;
 
 CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),
@@ -46,7 +46,8 @@ CSRFile #(12, 32) csrfile(
     .func3      (func3      ),
     .csr_wen   	(csr_wen    ),
     .ecall      (ecall      ),
-    .csr_rdata 	(csr_rdata  )
+    .csr_rdata 	(csr_rdata  ),
+    .csr_done   (csr_done   )
 );
 
 RegisterFile #(5, 32) regfile(

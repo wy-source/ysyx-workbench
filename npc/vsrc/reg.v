@@ -20,7 +20,8 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input [2:0] func3,
   input csr_wen,
   input ecall,
-  output reg [DATA_WIDTH-1:0] csr_rdata
+  output reg [DATA_WIDTH-1:0] csr_rdata,
+  output csr_done
 );
   parameter CSR_MSTATUS = 12'h300;
   parameter CSR_MTVEC   = 12'h305;
@@ -39,10 +40,13 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   always @(posedge clk) begin
     if (reset) begin
     csr_mstatus <= CSR_MSTATUS_DIFF;
+    csr_done <= 1'b0;
     end else begin
+      csr_done <= 1'b0;
       if (ecall) begin
         csr_mepc <= epc;                // set mepc to current pc on ecall
         csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
+        csr_done <= 1'b1;
       end else if (csr_wen) begin
       case (csr_addr)
         CSR_MSTATUS: begin
@@ -57,6 +61,7 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         end
         default    : ;
       endcase
+      csr_done <= 1'b1;
       end
     end
   end

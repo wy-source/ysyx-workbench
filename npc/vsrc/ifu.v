@@ -59,6 +59,7 @@ always @(posedge clk) begin
         end
         if (rready && rvalid) begin
             rvalid <= 1'b0;
+            rdata <= 32'b0;
         end
     end
 end

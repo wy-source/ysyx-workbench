@@ -116,13 +116,16 @@ assign wvalid = 1'b0;
 assign bready = 1'b0;
 
 assign araddr = pc;
-assign arvalid = pc_req;
 
 assert property (@(posedge clk) awrready == 1'b0) else $error("AWR should be 0 in PC update module");
 
 always @(posedge clk) begin
+    if (pc_req) begin
+       arvalid <= 1'b1; 
+    end
     if (arvalid && arready) begin
         rready <= 1'b1;
+        arvalid <= 1'b0;
     end else begin
         rready <= 1'b0;
     end

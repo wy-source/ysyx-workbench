@@ -33,8 +33,8 @@ ifu my_ifu(
     .mepc(csr_rdata),
     .npc(npc),
     .pc(pc),
-    .instr(inst),
-    .cycle_done(cycle_done)
+    .cycle_done(cycle_done),
+    .instr(inst)
 );
 
 assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );

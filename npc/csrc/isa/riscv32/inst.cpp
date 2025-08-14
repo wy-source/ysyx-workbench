@@ -36,7 +36,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 #ifdef CONFIG_WTRACE
   tfp = new VerilatedFstC;
   top->trace(tfp, 99);
-  tfp->open("build/riscv.vcd");
+  tfp->open("build/riscv.fst");
 #endif
 
   // initial clock and reset

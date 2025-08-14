@@ -153,6 +153,7 @@ always @(posedge clk) begin
         end
 
         if (cycle_done) begin
+            instr <= 32'b0;
             if (ecall_p) begin
                 pc <= mtvec_p;
                 ecall_p <= 1'b0;

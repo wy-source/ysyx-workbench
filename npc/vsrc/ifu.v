@@ -3,30 +3,63 @@ import "DPI-C" function int npc_pmem_read(
 module instr_mem (
     input wire clk,
     input wire reset,
-    output reg valid_o,
-    input wire ready_i,
-    input wire [31:0] addr,
-    output reg [31:0] instr
+
+    // AR
+    input wire [31:0] araddr,
+    input wire arvalid,
+    output reg arready,
+
+    // R
+    output reg [31:0] rdata,
+    output reg rvalid,
+    input wire rready,
+
+    // AW
+    input wire [31:0] awaddr,
+    input wire awrvalid,
+    output reg awrready,
+
+    // W
+    input reg [31:0] wdata,
+    input wire [3:0] wstrb,
+    input wire wvalid,
+    output reg wready,
+
+    // B
+    output reg [1:0] bresp,
+    output reg bvalid,
+    input wire bready
+
 );
 
-reg [31:0] instr_p;
-reg valid_p;
-integer i;
+reg [31:0] addr_p;
+
+assign awrready = 1'b0;
+assign wready = 1'b0;
+assign bresp = 2'b00;
+assign bvalid = 1'b0;
 
 always @(posedge clk) begin
     if (reset) begin
-        instr_p <= 32'h0;
-        instr <= 32'h0;
+        arready <= 1'b0;
+        rdata <= 32'h0;
+        rvalid <= 1'b0;
+        bvalid <= 1'b0;
     end else begin
-        if (ready_i) begin
-            instr_p <= npc_pmem_read(addr, {5'b0, 3'b111});
-            valid_p <= 1'b1;
+        if (arvalid) begin
+            arready <= 1'b1;
+            addr_p <= araddr;
         end else begin
-            valid_p <= 1'b0;
+            arready <= 1'b0;
         end
-
-        instr <= instr_p;
-        valid_o <= valid_p;
+        if (arvalid && arready) begin
+            rdata <= npc_pmem_read(addr_p, {5'b0, 3'b111});
+            rvalid <= 1'b1;
+            arready <= 1'b0;
+        end
+        if (rready && rvalid) begin
+            rvalid <= 1'b0;
+        end
     end
 end
 endmodule
@@ -42,18 +75,67 @@ module pc_update(
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
-    output reg req_o,
-    output reg [31:0] pc
+    output reg [31:0] instr,
+    // AR
+    output reg [31:0] araddr,
+    output reg arvalid,
+    input wire arready,
+    // R
+    input wire [31:0] rdata,
+    input wire rvalid,
+    output reg rready,
+
+    // AW
+    output reg [31:0] awaddr,
+    output reg awrvalid,
+    input wire awrready,
+
+    // W
+    output reg [31:0] wdata,
+    output reg [3:0] wstrb,
+    output reg wvalid,
+    input wire wready,
+
+    // B	
+    input wire [1:0] bresp,
+    input wire bvalid,
+    output wire bready
 );
 
 parameter RESET_PC = 32'h80000000; // Initial PC value
 reg jump_p, ecall_p;
 reg [31:0] npc_p, mtvec_p;
+reg [31:0] pc;
+reg pc_req;
+
+assign awaddr = 32'b0;
+assign awrvalid = 1'b0;
+assign wdata = 32'b0;
+assign wstrb = 4'b0;
+assign wvalid = 1'b0;
+assign bready = 1'b0;
+
+assign araddr = pc;
+assign arvalid = pc_req;
+
+assert property (@(posedge clk) awrready == 1'b0) else $error("AWR should be 0 in PC update module");
+
+always @(posedge clk) begin
+    if (arvalid && arready) begin
+        rready <= 1'b1;
+    end else begin
+        rready <= 1'b0;
+    end
+    if (rvalid && rready) begin
+        instr <= rdata;
+        rready <= 1'b0;
+    end
+end
 
 always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
-        req_o <= 1'b1;
+        pc_req <= 1'b1;
         jump_p <= 1'b0;
         ecall_p <= 1'b0;
     end else begin
@@ -80,9 +162,9 @@ always @(posedge clk) begin
             end else begin
                 pc <= pc + 4;
             end
-            req_o <= 1'b1;
+            pc_req <= 1'b1;
         end else begin
-            req_o <= 1'b0;
+            pc_req <= 1'b0;
         end
 
     end
@@ -107,11 +189,20 @@ module ifu(
     input wire [31:0] npc,
     input wire [31:0] mepc,
     output reg [31:0] pc,
-    output wire [31:0] instr,
-    input wire cycle_done
+    input wire cycle_done,
+    output wire [31:0] instr
 );
 
-wire pc_req;
+// AR/R
+wire [31:0] araddr, rdata;
+wire arvalid, arready, rvalid, rready;
+
+// AW/W/B
+wire [31:0] awaddr,wdata;
+wire awrvalid, awrready, wvalid, wready, bvalid, bready;
+wire [3:0] wstrb;
+wire [1:0] bresp;
+
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),
@@ -123,29 +214,44 @@ pc_update u_pc_update(
     .cycle_done(cycle_done),
     .mtvec(mtvec),
     .mepc(mepc),
-    .req_o(pc_req),
-    .pc(pc)
+    .instr(instr),
+    .araddr(araddr),
+    .arvalid(arvalid),
+    .arready(arready),
+    .rdata(rdata),
+    .rvalid(rvalid),
+    .rready(rready),
+    .awaddr(awaddr),
+    .awrvalid(awrvalid),
+    .awrready(awrready),
+    .wdata(wdata),
+    .wstrb(wstrb),
+    .wvalid(wvalid),
+    .wready(wready),
+    .bresp(bresp),
+    .bvalid(bvalid),
+    .bready(bready)
 );
-
-reg valid, ready;
-reg [31:0] instr_next;
-
-assign ready = pc_req;
 
 instr_mem u_instr_mem(
     .clk(clk),
-    .addr(pc),
     .reset(reset),
-    .valid_o(valid),
-    .ready_i(ready),
-    .instr(instr_next)
+    .araddr(araddr),
+    .arvalid(arvalid),
+    .arready(arready),
+    .rdata(rdata),
+    .rvalid(rvalid),
+    .rready(rready),
+    .awaddr(awaddr),
+    .awrvalid(awrvalid),
+    .awrready(awrready),
+    .wdata(wdata),
+    .wstrb(wstrb),
+    .wvalid(wvalid),
+    .wready(wready),
+    .bresp(bresp),
+    .bvalid(bvalid),
+    .bready(bready)
 );
-
-always@(*) begin
-    instr = 32'h0;
-    if (valid) begin
-        instr = instr_next;
-    end
-end
 
 endmodule

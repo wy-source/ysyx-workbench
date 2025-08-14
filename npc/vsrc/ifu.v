@@ -121,6 +121,7 @@ assign araddr = pc;
 assert property (@(posedge clk) awrready == 1'b0) else $error("AWR should be 0 in PC update module");
 
 always @(posedge clk) begin
+    instr <= 32'b0;
     if (pc_req) begin
        arvalid <= 1'b1; 
     end
@@ -153,7 +154,6 @@ always @(posedge clk) begin
         end
 
         if (cycle_done) begin
-            instr <= 32'b0;
             if (ecall_p) begin
                 pc <= mtvec_p;
                 ecall_p <= 1'b0;

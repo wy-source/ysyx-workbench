@@ -203,6 +203,8 @@ wire awrvalid, awrready, wvalid, wready, bvalid, bready;
 wire [3:0] wstrb;
 wire [1:0] bresp;
 
+assign pc = araddr;
+
 pc_update u_pc_update(
     .clk(clk),
     .reset(reset),

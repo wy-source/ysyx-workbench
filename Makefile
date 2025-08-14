@@ -55,7 +55,7 @@ verify_nemu_dev:
 verify_npc:
 	$(MAKE) -C npc clean
 	$(MAKE) -C npc
-	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy gdb
+	$(MAKE) -C am-kernels/tests/cpu-tests ARCH=riscv32e-npc ALL=dummy run
 
 verify_npc_h:
 	$(MAKE) -C am-kernels/benchmarks/dhrystone ARCH=riscv32e-npc run

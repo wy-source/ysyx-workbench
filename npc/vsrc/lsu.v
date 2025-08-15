@@ -55,11 +55,12 @@ always(posedge clk) begin
   if (arvalid && arready) begin
     arvalid <= 1'b0;
   end
-  if (rvalid ) begin
+  if (rvalid) begin
     mem_rdata <= rdata_ext;
     rready <= 1'b1;
-    arready <= 1'b0;
-  end else begin
+    arvalid <= 1'b0;
+  end
+  if (rvalid && rready) begin
     rready <= 1'b0;
   end
 end
@@ -67,11 +68,16 @@ end
 always(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
-    wdata <= wdata;
-    // TODO wstrb <= mem_mask;
     awrvalid <= 1'b1;
+  end
+  if (awrready) begin
+    wdata <= mem_wdata;
+    wstrb <= (1 << mem_mask) - 1;
     wvalid <= 1'b1;
-  end else if (awrready && wready) begin
+  end
+  if (bvalid) begin
+    // no handling for bresp now
+    bready <= 1'b1;
     awrvalid <= 1'b0;
     wvalid <= 1'b0;
   end

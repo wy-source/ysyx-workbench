@@ -14,12 +14,13 @@ module exu (
     output reg       mem_read,  // whether read mem
     output reg       mem_sign_ext, // whether sign extend for mem read
     output reg [2:0] mem_mask,  // mem width for read/write
+    output reg [31:0] exu_out,
+
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
+    output reg       br_done,
     output wire      wb_sel,    // 1 for mem, 0 for ALU
     output reg       csr_wen,   // CSR write enable
-    output reg       br_done,
-    output reg [31:0] exu_out,
     output reg [31:0] npc
 );
 

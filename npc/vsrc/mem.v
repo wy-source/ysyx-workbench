@@ -56,19 +56,7 @@ always @(posedge clk) begin
     raw_data1 = npc_pmem_read(mem_addr, {5'b0, mem_mask});
 
     case (mem_mask)
-      3'b001: begin // lb
-        rdata = mem_sign_ext ?
-          {{24{raw_data1[byte_offset*8+7]}}, raw_data1[byte_offset*8 +: 8]} :
-          {24'b0, raw_data1[byte_offset*8 +: 8]};
-      end
-      3'b011: begin // lh
-        if (byte_offset <= 2'b10) begin
-          // not cross boundary
-          rdata = mem_sign_ext ?
-            {{16{raw_data1[byte_offset*8+15]}}, raw_data1[byte_offset*8 +: 16]} :
-            {16'b0, raw_data1[byte_offset*8 +: 16]};
-        end
-      end
+
       3'b111: begin // lw
         if (byte_offset == 2'b00) begin
           rdata = raw_data1;

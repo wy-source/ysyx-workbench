@@ -17,6 +17,7 @@ import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
 reg r_done, w_done;
+
 // mem write operation
 always @(posedge clk) begin
   w_done <= 1'b0; // default not done
@@ -24,6 +25,7 @@ always @(posedge clk) begin
     reg [1:0] byte_offset;
     byte_offset = mem_addr[1:0];
 
+    assert (mem_addr[1:0] == 2'b00) else $error("mem_addr is not 4-byte aligned!");
     case (mem_mask)
       3'b001: begin // sb
         npc_pmem_write(mem_addr, wdata << (byte_offset * 8), 8'h1 << byte_offset);

@@ -31,6 +31,22 @@ module lsu(
   output wire bready
 );
 
+reg [31:0] rdata_ext;
+
+always @(*) begin
+  case (mem_mask)
+    3'b001: begin // byte
+      rdata_ext = mem_sign_ext ? {{24{rdata[7]}}, rdata[7:0]} : {24'b0, rdata[7:0]};
+    end
+    3'b011: begin // half-word
+      rdata_ext = mem_sign_ext ? {{16{rdata[15]}}, rdata[15:0]} : {16'b0, rdata[15:0]};
+    end
+    default: begin // word
+      rdata_ext = rdata;
+    end
+  endcase
+end
+
 always(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
@@ -40,7 +56,7 @@ always(posedge clk) begin
     arvalid <= 1'b0;
   end
   if (rvalid ) begin
-    mem_rdata <= rdata;
+    mem_rdata <= rdata_ext;
     rready <= 1'b1;
     arready <= 1'b0;
   end else begin

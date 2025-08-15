@@ -17,7 +17,6 @@ import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
 reg r_done, w_done;
-
 // mem write operation
 always @(posedge clk) begin
   w_done <= 1'b0; // default not done
@@ -47,6 +46,7 @@ always @(posedge clk) begin
   end
 end
 
+assert property (@(posedge clk) mem_mask == 3'b111) else $error("mem mask should be 3'b111 for read operation");
 // mem read operation
 always @(posedge clk) begin
   r_done <= 1'b0; // default not done

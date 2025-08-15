@@ -35,13 +35,13 @@ reg [31:0] rdata_ext;
 
 always @(*) begin
   case (mem_mask)
-    3'b001: begin // byte
+    3'b001: begin // lb
       rdata_ext = mem_sign_ext ? {{24{rdata[7]}}, rdata[7:0]} : {24'b0, rdata[7:0]};
     end
-    3'b011: begin // half-word
+    3'b011: begin // lu
       rdata_ext = mem_sign_ext ? {{16{rdata[15]}}, rdata[15:0]} : {16'b0, rdata[15:0]};
     end
-    default: begin // word
+    default: begin // lw
       rdata_ext = rdata;
     end
   endcase

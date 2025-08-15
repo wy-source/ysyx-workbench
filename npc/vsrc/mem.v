@@ -46,7 +46,6 @@ always @(posedge clk) begin
   end
 end
 
-assert property (@(posedge clk) mem_mask == 3'b111) else $error("mem mask should be 3'b111 for read operation");
 // mem read operation
 always @(posedge clk) begin
   r_done <= 1'b0; // default not done

@@ -97,7 +97,7 @@ module pc_update(
     output reg wvalid,
     input wire wready,
 
-    // B	
+    // B
     input wire [1:0] bresp,
     input wire bvalid,
     output wire bready
@@ -123,7 +123,7 @@ assert property (@(posedge clk) awrready == 1'b0) else $error("AWR should be 0 i
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
-       arvalid <= 1'b1; 
+       arvalid <= 1'b1;
     end
     if (arvalid && arready) begin
         rready <= 1'b1;

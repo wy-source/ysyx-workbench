@@ -4,7 +4,7 @@ module lsu(
   input [2:0] mem_mask,
   input mem_r,
   input mem_sign_ext,
-  output [31:0] mem_rdata
+  output [31:0] mem_rdata,
   input mem_w,
   input [31:0] mem_wdata,
 
@@ -47,7 +47,7 @@ always @(*) begin
   endcase
 end
 
-always(posedge clk) begin
+always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
     arvalid <= 1'b1;
@@ -65,7 +65,7 @@ always(posedge clk) begin
   end
 end
 
-always(posedge clk) begin
+always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
     awrvalid <= 1'b1;

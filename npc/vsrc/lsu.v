@@ -1,10 +1,10 @@
 module lsu(
   input clk,
-  input mem_addr,
+  input [31:0] mem_addr,
   input [2:0] mem_mask,
   input mem_r,
   input mem_sign_ext,
-  output [31:0] mem_rdata,
+  output reg [31:0] mem_rdata,
   input mem_w,
   input [31:0] mem_wdata,
 

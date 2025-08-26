@@ -50,7 +50,7 @@ always @(posedge clk) begin
   end
 
   if (wvalid) begin
-    npc_pmem_write(awaddr, wdata, wstrb);
+    npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
     wready <= 1'b1;
     w_done <= 1'b1;
   end
@@ -78,7 +78,7 @@ always @(posedge clk) begin
   end
 
   if (arvalid && arready) begin
-    rdata = npc_pmem_read(araddr, {5'b0, 3'b111});
+    rdata <= npc_pmem_read(araddr, {5'b0, 3'b111});
     rvalid <= 1'b1;
     arready <= 1'b0;
     r_done <= 1'b1;

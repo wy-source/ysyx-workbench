@@ -75,6 +75,9 @@ always@(posedge clk) begin
     wstrb <= (1 << mem_mask) - 1;
     wvalid <= 1'b1;
   end
+  if (wready) begin
+    wvalid <= 1'b0;
+  end
   if (bvalid) begin
     // no handling for bresp now
     bready <= 1'b1;

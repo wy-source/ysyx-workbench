@@ -13,12 +13,22 @@ wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
-wire [2:0] mem_mask;
+
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
+
+wire [2:0] mem_mask;
 wire [1:0] mem_width;
-wire jump, branch, reg_write, mem_read, mem_write, wb_sel, csr_wen, ecall, mret;
-wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done;
-wire mem_sign_ext;
+wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
+
+wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
+
+wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
+wire [31:0] lsu_araddr, lsu_rdata;
+wire lsu_awrvalid, lsu_awrready, lsu_wvalid, lsu_wready;
+wire [31:0] lsu_awaddr, lsu_wdata;
+wire [3:0] lsu_wstrb;
+wire [1:0] lsu_bresp;
+wire lsu_bvalid, lsu_bready;
 
 parameter MRET   = 32'h30200073;
 
@@ -59,7 +69,7 @@ RegisterFile #(5, 32) regfile(
     .w_from_exu(exu_out),
     .w_from_mem(mem_rdata),
     .w_from_csr(csr_rdata),
-    .wen(reg_write),
+    .wen(reg_w),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
@@ -97,31 +107,67 @@ exu my_exu(
     .func3(func3),
     .rs1(rs1),
     .rs2(rs2),
-    .reg_write(reg_write),
-    .mem_write(mem_write),
-    .mem_read(mem_read),
+    .reg_w(reg_w),
+    .mem_w(mem_w),
+    .mem_r(mem_r),
     .mem_sign_ext(mem_sign_ext),
     .mem_mask(mem_mask),
+    .exu_out(exu_out),
     .branch(branch),
     .jump(jump),
+    .br_done(br_done),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
-    .br_done(br_done),
-    .exu_out(exu_out),
     .npc(npc)
+);
+
+lsu my_lsu(
+    .clk(clk),
+    .mem_addr(exu_out),
+    .mem_mask(mem_mask),
+    .mem_r(mem_r),
+    .mem_sign_ext(mem_sign_ext),
+    .mem_rdata(mem_rdata),
+    .mem_w(mem_w),
+    .mem_wdata(rs2),
+    .araddr(lsu_araddr),
+    .arvalid(lsu_arvalid),
+    .arready(lsu_arready),
+    .rdata(lsu_rdata),
+    .rvalid(lsu_rvalid),
+    .rready(lsu_rready),
+    .awaddr(lsu_awaddr),
+    .awrvalid(lsu_awrvalid),
+    .awrready(lsu_awrready),
+    .wdata(lsu_wdata),
+    .wstrb(lsu_wstrb),
+    .wvalid(lsu_wvalid),
+    .wready(lsu_wready),
+    .bresp(lsu_bresp),
+    .bvalid(lsu_bvalid),
+    .bready(lsu_bready)
 );
 
 mem my_mem(
     .clk(clk),
-    .mem_addr(exu_out),
-    .wdata(rs2),
-    .ren(mem_read),
-    .wen(mem_write),
-    .mem_mask(mem_mask),
-    .mem_sign_ext(mem_sign_ext),
-    .rdata(mem_rdata),
     .mem_w_done(mem_w_done),
-    .mem_r_done(mem_r_done)
+    .mem_r_done(mem_r_done),
+    .araddr(lsu_araddr),
+    .arvalid(lsu_arvalid),
+    .arready(lsu_arready),
+    .rdata(lsu_rdata),
+    .rvalid(lsu_rvalid),
+    .rready(lsu_rready),
+    .awaddr(lsu_awaddr),
+    .awrvalid(lsu_awrvalid),
+    .awrready(lsu_awrready),
+    .wdata(lsu_wdata),
+    .wstrb(lsu_wstrb),
+    .wvalid(lsu_wvalid),
+    .wready(lsu_wready),
+    .bresp(lsu_bresp),
+    .bvalid(lsu_bvalid),
+    .bready(lsu_bready)
 );
 
 endmodule

@@ -9,17 +9,18 @@ module exu (
     input [31:0] rs2,
 
     // output
-    output reg       reg_write, // whether write reg
-    output reg       mem_write, // whether write mem
-    output reg       mem_read,  // whether read mem
+    output reg       reg_w, // whether write reg
+    output reg       mem_w, // whether write mem
+    output reg       mem_r,  // whether read mem
     output reg       mem_sign_ext, // whether sign extend for mem read
     output reg [2:0] mem_mask,  // mem width for read/write
+    output reg [31:0] exu_out,
+
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
+    output reg       br_done,
     output wire      wb_sel,    // 1 for mem, 0 for ALU
     output reg       csr_wen,   // CSR write enable
-    output reg       br_done,
-    output reg [31:0] exu_out,
     output reg [31:0] npc
 );
 
@@ -70,9 +71,9 @@ end
 always @(*) begin
 
     // provide default value
-    reg_write = 1'b0;
-    mem_write = 1'b0;
-    mem_read  = 1'b0;
+    reg_w = 1'b0;
+    mem_w = 1'b0;
+    mem_r  = 1'b0;
     mem_mask = 3'b000;
     mem_sign_ext = 1'b0;
     branch   = 1'b0;
@@ -82,14 +83,14 @@ always @(*) begin
 
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type
-            reg_write = 1;
+            reg_w = 1;
         end
         `OPT_I_LOGIC: begin // I-Type (addi)
-            reg_write = 1;
+            reg_w = 1;
         end
         `OPT_I_LOAD: begin // I-Type (lw)
-            reg_write = 1;
-            mem_read = 1; // read result from memory
+            reg_w = 1;
+            mem_r = 1; // read result from memory
             case (func3)
                 3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
                 3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
@@ -101,7 +102,7 @@ always @(*) begin
             wb_sel   = 1; // mem result
         end
         `OPT_I_JALR: begin // I-Type (jalr)
-            reg_write = 1;
+            reg_w = 1;
             jump     = 1; // jalr
         end
         `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
@@ -109,7 +110,7 @@ always @(*) begin
               csr_wen = 1'b1;
         end
         `OPT_S_STORE: begin // S-Type (sw)
-            mem_write = 1;
+            mem_w = 1;
             case (func3)
                 3'b000: mem_mask =3'b001; // sb
                 3'b001: mem_mask =3'b011; // sh
@@ -121,16 +122,16 @@ always @(*) begin
             // let it be decided later with alu result
         end
         `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
-            reg_write = 1;
+            reg_w = 1;
         end
         `OPT_J_JAL: begin // J-Type (jal)
-            reg_write = 1;
+            reg_w = 1;
             jump     = 1;
         end
         default: begin
-            reg_write = 1'b0;
-            mem_write = 1'b0;
-            mem_read  = 1'b0;
+            reg_w = 1'b0;
+            mem_w = 1'b0;
+            mem_r  = 1'b0;
             mem_mask = 3'b000;
             mem_sign_ext = 1'b0;
             branch   = 1'b0;

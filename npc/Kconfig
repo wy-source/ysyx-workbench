@@ -1,4 +1,4 @@
-mainmenu "NEMU Configuration Menu"
+mainmenu "NPC Configuration Menu"
 
 choice
   prompt "Base ISA"

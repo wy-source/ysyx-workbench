@@ -1,0 +1,86 @@
+module lsu(
+  input clk,
+  input [31:0] mem_addr,
+  input [2:0] mem_mask,
+  input mem_r,
+  input mem_sign_ext,
+  output reg [31:0] mem_rdata,
+  input mem_w,
+  input [31:0] mem_wdata,
+
+  // AR
+  output reg [31:0] araddr,
+  output reg arvalid,
+  input wire arready,
+  // R
+  input wire [31:0] rdata,
+  input wire rvalid,
+  output reg rready,
+  // AW
+  output reg [31:0] awaddr,
+  output reg awrvalid,
+  input wire awrready,
+  // W
+  output reg [31:0] wdata,
+  output reg [3:0] wstrb,
+  output reg wvalid,
+  input wire wready,
+  // B
+  input wire [1:0] bresp,
+  input wire bvalid,
+  output wire bready
+);
+
+reg [31:0] rdata_ext;
+
+always @(*) begin
+  case (mem_mask)
+    3'b001: begin // lb
+      rdata_ext = mem_sign_ext ? {{24{rdata[7]}}, rdata[7:0]} : {24'b0, rdata[7:0]};
+    end
+    3'b011: begin // lu
+      rdata_ext = mem_sign_ext ? {{16{rdata[15]}}, rdata[15:0]} : {16'b0, rdata[15:0]};
+    end
+    default: begin // lw
+      rdata_ext = rdata;
+    end
+  endcase
+end
+
+always@(posedge clk) begin
+  if (mem_r) begin
+    araddr <= mem_addr;
+    arvalid <= 1'b1;
+  end
+  if (arvalid && arready) begin
+    arvalid <= 1'b0;
+  end
+  if (rvalid) begin
+    mem_rdata <= rdata_ext;
+    rready <= 1'b1;
+    arvalid <= 1'b0;
+  end
+  if (rvalid && rready) begin
+    rready <= 1'b0;
+  end
+end
+
+always@(posedge clk) begin
+  if (mem_w) begin
+    awaddr <= mem_addr;
+    awrvalid <= 1'b1;
+  end
+  if (awrready) begin
+    wdata <= mem_wdata;
+    wstrb <= (1 << mem_mask) - 1;
+    wvalid <= 1'b1;
+  end
+  if (bvalid) begin
+    // no handling for bresp now
+    bready <= 1'b1;
+    awrvalid <= 1'b0;
+    wvalid <= 1'b0;
+  end
+end
+
+endmodule

@@ -61,6 +61,7 @@ always @(posedge clk) begin
     awrready <= 1'b0;
     w_done <= 1'b1;
   end else if (bready) begin
+    wready <= 1'b0;
     bvalid <= 1'b0; // clear bvalid when bready is asserted
   end
 end

@@ -52,7 +52,6 @@ always @(posedge clk) begin
   if (wvalid) begin
     npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
     wready <= 1'b1;
-    w_done <= 1'b1;
   end
 
   if(wready) begin
@@ -60,6 +59,7 @@ always @(posedge clk) begin
     bvalid <= 1'b1; // indicate write response is valid
     wready <= 1'b0;
     awrready <= 1'b0;
+    w_done <= 1'b1;
   end else if (bready) begin
     bvalid <= 1'b0; // clear bvalid when bready is asserted
   end

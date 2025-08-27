@@ -72,7 +72,7 @@ always@(posedge clk) begin
   end
   if (awrready) begin
     wdata <= mem_wdata;
-    wstrb <= (1 << mem_mask) - 1;
+    wstrb <= (mem_mask == 3'b111) ? 4'b1111 : {1'b0, mem_mask};
     wvalid <= 1'b1;
   end
   if (wready) begin

@@ -32,6 +32,8 @@ module lsu(
 );
 
 reg [31:0] rdata_ext;
+reg [2:0] mem_mask_p;
+reg [31:0] mem_wdata_p;
 
 always @(*) begin
   case (mem_mask)
@@ -68,12 +70,19 @@ end
 always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
+    mem_mask_p <= mem_mask;
+    mem_wdata_p <= mem_wdata;
     awrvalid <= 1'b1;
   end
   if (awrready) begin
-    wdata <= mem_wdata;
-    wstrb <= (1 << mem_mask) - 1;
+    wdata <= mem_wdata_p;
+    wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 : {1'b0, mem_mask_p};
     wvalid <= 1'b1;
+  end
+  if (wready) begin
+    wvalid <= 1'b0;
+    mem_mask_p <= 3'b000;
+    mem_wdata_p <= 32'b0;
   end
   if (bvalid) begin
     // no handling for bresp now

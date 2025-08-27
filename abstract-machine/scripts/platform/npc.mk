@@ -18,7 +18,7 @@ NPCFLAGS += -m $(shell dirname $(IMAGE).elf)/npc-log-mem.txt
 NPCFLAGS += -f $(shell dirname $(IMAGE).elf)/npc-log-func.txt
 NPCFLAGS += -x $(shell dirname $(IMAGE).elf)/npc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
-NPCFLAGS += -b
+#NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include

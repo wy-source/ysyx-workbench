@@ -82,12 +82,12 @@ always @(posedge clk) begin
     rdata <= npc_pmem_read(araddr, {5'b0, 3'b111});
     rvalid <= 1'b1;
     arready <= 1'b0;
-    r_done <= 1'b1;
   end
 
   if (rvalid && rready) begin
     rvalid <= 1'b0;
     rdata <= 32'b0;
+    r_done <= 1'b1;
   end
 end
 

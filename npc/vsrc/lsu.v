@@ -36,7 +36,7 @@ reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
 
 always @(*) begin
-  case (mem_mask)
+  case (mem_mask_p)
     3'b001: begin // lb
       rdata_ext = mem_sign_ext ? {{24{rdata[7]}}, rdata[7:0]} : {24'b0, rdata[7:0]};
     end
@@ -53,6 +53,7 @@ always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
     arvalid <= 1'b1;
+    mem_mask_p <= mem_mask;
   end
   if (arvalid && arready) begin
     arvalid <= 1'b0;
@@ -64,6 +65,7 @@ always@(posedge clk) begin
   end
   if (rvalid && rready) begin
     rready <= 1'b0;
+    mem_mask_p <= 3'b000;
   end
 end
 

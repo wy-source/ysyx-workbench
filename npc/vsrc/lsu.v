@@ -84,6 +84,9 @@ always@(posedge clk) begin
     awrvalid <= 1'b0;
     wvalid <= 1'b0;
   end
+  if (bvalid && bready) begin
+    bready <= 1'b0;
+  end
 end
 
 endmodule

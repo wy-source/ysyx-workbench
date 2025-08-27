@@ -34,9 +34,10 @@ module lsu(
 reg [31:0] rdata_ext;
 reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
+reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
-wire [4:0] r_start = {araddr[1:0], 3'b000};
-wire [31:0] rdata_sh = rdata >> r_start;
+wire [4:0] offset = {araddr[1:0], 3'b000};
+wire [31:0] rdata_sh = rdata >> offset;
 
 always @(*) begin
   case (mem_mask_p)
@@ -76,14 +77,16 @@ end
 
 always@(posedge clk) begin
   if (mem_w) begin
-    awaddr <= mem_addr;
+    awaddr <= {mem_addr[31:2], 2'b00};
+    awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
     awrvalid <= 1'b1;
   end
   if (awrready) begin
     wdata <= mem_wdata_p;
-    wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 : {1'b0, mem_mask_p};
+    wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
+      ({1'b0, mem_mask_p} << awaddr_off);
     wvalid <= 1'b1;
   end
   if (wready) begin
@@ -99,6 +102,7 @@ always@(posedge clk) begin
   end
   if (bvalid && bready) begin
     bready <= 1'b0;
+    awaddr_off <= 2'b0;
   end
 end
 

@@ -34,14 +34,16 @@ module lsu(
 reg [31:0] rdata_ext;
 reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
+wire [4:0] r_start = {araddr[1:0], 3'b000};
+wire [31:0] rdata_sh = rdata >> r_start;
 
 always @(*) begin
   case (mem_mask_p)
     3'b001: begin // lb
-      rdata_ext = mem_sign_ext ? {{24{rdata[7]}}, rdata[7:0]} : {24'b0, rdata[7:0]};
+      rdata_ext = mem_sign_ext ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
     end
     3'b011: begin // lu
-      rdata_ext = mem_sign_ext ? {{16{rdata[15]}}, rdata[15:0]} : {16'b0, rdata[15:0]};
+      rdata_ext = mem_sign_ext ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
     end
     default: begin // lw
       rdata_ext = rdata;

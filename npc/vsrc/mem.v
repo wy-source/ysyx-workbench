@@ -59,7 +59,6 @@ always @(posedge clk) begin
     if (w_once == 1'b0) begin
       npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
       lfsr <= {lfsr[3:0], lfsr[4] ^ lfsr[3] ^lfsr[2] ^ lfsr[0]};
-      $display("lfsr = %b", lfsr);
     end
     w_once <= 1'b1;
     if (w_delay_cnt == lfsr) begin

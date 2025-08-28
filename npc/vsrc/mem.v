@@ -99,10 +99,10 @@ always @(posedge clk) begin
 
   if (arvalid && arready) begin
     rdata <= npc_pmem_read(araddr, {5'b0, 3'b111});
-    arready <= 1'b0;
     if (r_delay_cnt == r_lfsr) begin
       r_delay_cnt <= 5'b0;
       rvalid <= 1'b1;
+      arready <= 1'b0;
     end
     r_delay_cnt <= r_delay_cnt + 1;
   end

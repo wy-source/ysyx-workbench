@@ -40,7 +40,7 @@ reg [31:0] awaddr_p;
 
 reg [4:0] w_delay_cnt;
 localparam W_DELAY = 5'b10100; // delay cycles to get wready
-reg [4:0] lfsr;
+reg [4:0] lfsr = 5'b00101; // LFSR for random delay
 
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin

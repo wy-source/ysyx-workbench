@@ -40,8 +40,10 @@ reg [31:0] awaddr_p;
 
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
+  assert (awaddr[1:0] == 2'b00) else
+    $error("awaddr is %h not 4-byte aligned.", awaddr);
+
   w_done <= 1'b0; // default not done
-  assert (awaddr[1:0] == 2'b00) else $error("awaddr is %h not 4-byte aligned.", awaddr);
   if (awrvalid) begin
     awaddr_p <= awaddr;
     awrready <= 1'b1;

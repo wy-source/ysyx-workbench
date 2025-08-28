@@ -118,7 +118,8 @@ assign bready = 1'b0;
 
 assign araddr = pc;
 
-assert property (@(posedge clk) awrready == 1'b0) else $error("AWR should be 0 in PC update module");
+assert property (@(posedge clk) awrready == 1'b0) else
+  $error("AWR should be 0 in PC update module");
 
 always @(posedge clk) begin
     instr <= 32'b0;

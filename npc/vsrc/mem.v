@@ -38,6 +38,9 @@ import "DPI-C" function void npc_pmem_write(
 reg r_done, w_done, w_once;
 reg [31:0] awaddr_p;
 
+reg [4:0] w_delay_cnt;
+localparam W_DELAY = 5'b10100; // delay cycles to get wready
+
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
   assert (awaddr[1:0] == 2'b00) else
@@ -55,8 +58,12 @@ always @(posedge clk) begin
     if (w_once == 1'b0) begin
       npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
     end
-    wready <= 1'b1;
     w_once <= 1'b1;
+    w_delay_cnt <= w_delay_cnt + 1;
+    if (w_delay_cnt == W_DELAY) begin
+      w_delay_cnt <= 5'b0;
+      wready <= 1'b1;
+    end
   end
 
   if(wready) begin

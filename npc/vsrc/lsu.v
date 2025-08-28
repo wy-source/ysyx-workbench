@@ -60,9 +60,6 @@ always@(posedge clk) begin
     mem_mask_p <= mem_mask;
     mem_sign_ext_p <= mem_sign_ext;
   end
-  // if (arvalid && arready) begin
-  //   arvalid <= 1'b0;
-  // end
   if (rvalid) begin
     mem_rdata <= rdata_ext;
     rready <= 1'b1;

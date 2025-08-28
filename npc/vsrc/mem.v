@@ -93,8 +93,6 @@ always @(posedge clk) begin
     araddr_p <= araddr;
     // generate new lfsr here assuming arvalid once high
     r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
-  end else begin
-    arready <= 1'b0;
   end
 
   if (arvalid && arready) begin

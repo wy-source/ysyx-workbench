@@ -83,6 +83,7 @@ end
 reg [31:0] araddr_p;
 reg [4:0] r_delay_cnt;
 reg [4:0] r_lfsr = 5'b00011;
+reg r_once;
 
 // mem read operation only supports 4-byte aligned read
 always @(posedge clk) begin
@@ -93,14 +94,21 @@ always @(posedge clk) begin
     araddr_p <= araddr;
     // generate new lfsr here assuming arvalid once high
     r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
+  end else begin
+    arready <= 1'b0;
   end
 
   if (arvalid && arready) begin
     rdata <= npc_pmem_read(araddr, {5'b0, 3'b111});
+    arready <= 1'b0;
+    r_once <= 1'b1;  // add this for test purpose
+  end
+
+  if (r_once) begin
     if (r_delay_cnt == r_lfsr) begin
       r_delay_cnt <= 5'b0;
       rvalid <= 1'b1;
-      arready <= 1'b0;
+      r_once <= 1'b0;
     end
     r_delay_cnt <= r_delay_cnt + 1;
   end

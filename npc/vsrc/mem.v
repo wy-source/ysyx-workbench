@@ -39,8 +39,7 @@ reg r_done, w_done, w_once;
 reg [31:0] awaddr_p;
 
 reg [4:0] w_delay_cnt;
-localparam W_DELAY = 5'b10100; // delay cycles to get wready
-reg [4:0] lfsr = 5'b00101; // LFSR for random delay
+reg [4:0] w_lfsr = 5'b00101; // w_lfsr for random delay
 
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
@@ -58,10 +57,10 @@ always @(posedge clk) begin
   if (wvalid) begin
     if (w_once == 1'b0) begin
       npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
-      lfsr <= {lfsr[3:0], lfsr[4] ^ lfsr[3] ^lfsr[2] ^ lfsr[0]};
+      w_lfsr <= {w_lfsr[3:0], w_lfsr[4] ^ w_lfsr[3] ^w_lfsr[2] ^ w_lfsr[0]};
     end
     w_once <= 1'b1;
-    if (w_delay_cnt == lfsr) begin
+    if (w_delay_cnt == w_lfsr) begin
       w_delay_cnt <= 5'b0;
       wready <= 1'b1;
     end

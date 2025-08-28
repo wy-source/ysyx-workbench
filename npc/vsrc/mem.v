@@ -35,7 +35,7 @@ import "DPI-C" function int npc_pmem_read(
 import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 
-reg r_done, w_done;
+reg r_done, w_done, w_once;
 reg [31:0] awaddr_p;
 
 // mem write operation which requires all 4 byte aligned
@@ -50,8 +50,11 @@ always @(posedge clk) begin
   end
 
   if (wvalid) begin
-    npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+    if (w_once == 1'b0) begin
+      npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+    end
     wready <= 1'b1;
+    w_once <= 1'b1;
   end
 
   if(wready) begin
@@ -62,6 +65,7 @@ always @(posedge clk) begin
     w_done <= 1'b1;
   end else if (bready) begin
     wready <= 1'b0;
+    w_once <= 1'b0;
     bvalid <= 1'b0; // clear bvalid when bready is asserted
   end
 end

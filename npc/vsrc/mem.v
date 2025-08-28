@@ -39,7 +39,7 @@ reg r_done, w_done, w_once;
 reg [31:0] awaddr_p;
 
 reg [4:0] w_delay_cnt;
-localparam W_DELAY = 5'b1010; // delay 5 cycles to get wready
+localparam W_DELAY = 5'b10100; // delay 5 cycles to get wready
 
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin

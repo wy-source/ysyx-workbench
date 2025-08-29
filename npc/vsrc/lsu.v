@@ -60,11 +60,11 @@ reg arvalid_start;
 always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
+    mem_mask_p <= mem_mask;
+    mem_sign_ext_p <= mem_sign_ext;
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
     arvalid_start <= 1'b1;
     arvalid_delay_cnt <= 5'b0;
-    mem_mask_p <= mem_mask;
-    mem_sign_ext_p <= mem_sign_ext;
   end
 
   if (arvalid_start) begin

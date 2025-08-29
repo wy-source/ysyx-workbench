@@ -15,7 +15,7 @@ module mem (
 
   // AW
   input wire [31:0] awaddr,
-  input wire awrvalid,
+  input wire awvalid,
   output reg awrready,
 
   // W
@@ -47,7 +47,7 @@ always @(posedge clk) begin
     $error("awaddr is %h not 4-byte aligned.", awaddr);
 
   w_done <= 1'b0; // default not done
-  if (awrvalid) begin
+  if (awvalid) begin
     awaddr_p <= awaddr;
     awrready <= 1'b1;
   end else begin

@@ -16,7 +16,7 @@ module instr_mem (
 
     // AW
     input wire [31:0] awaddr,
-    input wire awrvalid,
+    input wire awvalid,
     output reg awrready,
 
     // W
@@ -88,7 +88,7 @@ module pc_update(
 
     // AW
     output reg [31:0] awaddr,
-    output reg awrvalid,
+    output reg awvalid,
     input wire awrready,
 
     // W
@@ -110,7 +110,7 @@ reg [31:0] pc;
 reg pc_req;
 
 assign awaddr = 32'b0;
-assign awrvalid = 1'b0;
+assign awvalid = 1'b0;
 assign wdata = 32'b0;
 assign wstrb = 4'b0;
 assign wvalid = 1'b0;
@@ -205,7 +205,7 @@ wire arvalid, arready, rvalid, rready;
 
 // AW/W/B
 wire [31:0] awaddr,wdata;
-wire awrvalid, awrready, wvalid, wready, bvalid, bready;
+wire awvalid, awrready, wvalid, wready, bvalid, bready;
 wire [3:0] wstrb;
 wire [1:0] bresp;
 
@@ -230,7 +230,7 @@ pc_update u_pc_update(
     .rvalid(rvalid),
     .rready(rready),
     .awaddr(awaddr),
-    .awrvalid(awrvalid),
+    .awvalid(awvalid),
     .awrready(awrready),
     .wdata(wdata),
     .wstrb(wstrb),
@@ -251,7 +251,7 @@ instr_mem u_instr_mem(
     .rvalid(rvalid),
     .rready(rready),
     .awaddr(awaddr),
-    .awrvalid(awrvalid),
+    .awvalid(awvalid),
     .awrready(awrready),
     .wdata(wdata),
     .wstrb(wstrb),

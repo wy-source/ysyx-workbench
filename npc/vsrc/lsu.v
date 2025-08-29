@@ -18,7 +18,7 @@ module lsu(
   output reg rready,
   // AW
   output reg [31:0] awaddr,
-  output reg awrvalid,
+  output reg awvalid,
   input wire awrready,
   // W
   output reg [31:0] wdata,
@@ -98,7 +98,7 @@ always@(posedge clk) begin
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
-    awrvalid <= 1'b1;
+    awvalid <= 1'b1;
   end
   if (awrready) begin
     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
@@ -115,7 +115,7 @@ always@(posedge clk) begin
   if (bvalid) begin
     // no handling for bresp now
     bready <= 1'b1;
-    awrvalid <= 1'b0;
+    awvalid <= 1'b0;
     wvalid <= 1'b0;
   end
   if (bvalid && bready) begin

@@ -19,7 +19,7 @@ module lsu(
   // AW
   output reg [31:0] awaddr,
   output reg awvalid,
-  input wire awrready,
+  input wire awready,
   // W
   output reg [31:0] wdata,
   output reg [3:0] wstrb,
@@ -100,7 +100,7 @@ always@(posedge clk) begin
     mem_wdata_p <= mem_wdata;
     awvalid <= 1'b1;
   end
-  if (awrready) begin
+  if (awready) begin
     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
       (mem_wdata_p << {awaddr_off, 3'b000});
     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :

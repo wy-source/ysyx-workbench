@@ -17,7 +17,7 @@ module instr_mem (
     // AW
     input wire [31:0] awaddr,
     input wire awvalid,
-    output reg awrready,
+    output reg awready,
 
     // W
     input reg [31:0] wdata,
@@ -34,7 +34,7 @@ module instr_mem (
 
 reg [31:0] addr_p;
 
-assign awrready = 1'b0;
+assign awready = 1'b0;
 assign wready = 1'b0;
 assign bresp = 2'b00;
 assign bvalid = 1'b0;
@@ -89,7 +89,7 @@ module pc_update(
     // AW
     output reg [31:0] awaddr,
     output reg awvalid,
-    input wire awrready,
+    input wire awready,
 
     // W
     output reg [31:0] wdata,
@@ -118,7 +118,7 @@ assign bready = 1'b0;
 
 assign araddr = pc;
 
-assert property (@(posedge clk) awrready == 1'b0) else
+assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 
 always @(posedge clk) begin
@@ -205,7 +205,7 @@ wire arvalid, arready, rvalid, rready;
 
 // AW/W/B
 wire [31:0] awaddr,wdata;
-wire awvalid, awrready, wvalid, wready, bvalid, bready;
+wire awvalid, awready, wvalid, wready, bvalid, bready;
 wire [3:0] wstrb;
 wire [1:0] bresp;
 
@@ -231,7 +231,7 @@ pc_update u_pc_update(
     .rready(rready),
     .awaddr(awaddr),
     .awvalid(awvalid),
-    .awrready(awrready),
+    .awready(awready),
     .wdata(wdata),
     .wstrb(wstrb),
     .wvalid(wvalid),
@@ -252,7 +252,7 @@ instr_mem u_instr_mem(
     .rready(rready),
     .awaddr(awaddr),
     .awvalid(awvalid),
-    .awrready(awrready),
+    .awready(awready),
     .wdata(wdata),
     .wstrb(wstrb),
     .wvalid(wvalid),

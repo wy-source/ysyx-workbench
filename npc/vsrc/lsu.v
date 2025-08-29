@@ -125,6 +125,7 @@ always@(posedge clk) begin
       (mem_wdata_p << {awaddr_off, 3'b000});
     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
       ({1'b0, mem_mask_p} << awaddr_off);
+    awvalid <= 1'b0;
     wvalid_start <= 1'b1;
     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_delay_cnt <= 5'b0;
@@ -148,7 +149,6 @@ always@(posedge clk) begin
   if (bvalid) begin
     // no handling for bresp now
     bready <= 1'b1;
-    awvalid <= 1'b0;
     wvalid <= 1'b0;
   end
 

@@ -92,14 +92,30 @@ always@(posedge clk) begin
   end
 end
 
+reg [4:0] awvalid_lfsr = 5'b00110;
+reg [4:0] awvalid_delay_cnt;
+reg awvalid_start;
+
 always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= {mem_addr[31:2], 2'b00};
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
-    awvalid <= 1'b1;
+    awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
+    awvalid_start <= 1'b1;
+    awvalid_delay_cnt <= 5'b0;
   end
+
+  if (awvalid_start) begin
+    awvalid_delay_cnt <= awvalid_delay_cnt + 1'b1;
+    if (awvalid_delay_cnt == awvalid_lfsr) begin
+      awvalid <= 1'b1;
+      awvalid_start <= 1'b0;
+      awvalid_delay_cnt <= 5'b0;
+    end
+  end
+
   if (awready) begin
     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
       (mem_wdata_p << {awaddr_off, 3'b000});
@@ -121,6 +137,7 @@ always@(posedge clk) begin
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr_off <= 2'b0;
+    awvalid_start <= 1'b0;
   end
 end
 

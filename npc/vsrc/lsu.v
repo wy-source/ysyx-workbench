@@ -107,6 +107,7 @@ always@(posedge clk) begin
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
+    wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     awvalid_start <= 1'b1;
     awvalid_delay_cnt <= 5'b0;
   end
@@ -125,7 +126,6 @@ always@(posedge clk) begin
       (mem_wdata_p << {awaddr_off, 3'b000});
     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
       ({1'b0, mem_mask_p} << awaddr_off);
-    wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_start <= 1'b1;
     wvalid_delay_cnt <= 5'b0;
   end

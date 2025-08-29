@@ -15,8 +15,8 @@ module mem (
 
   // AW
   input wire [31:0] awaddr,
-  input wire awrvalid,
-  output reg awrready,
+  input wire awvalid,
+  output reg awready,
 
   // W
   input reg [31:0] wdata,
@@ -47,11 +47,11 @@ always @(posedge clk) begin
     $error("awaddr is %h not 4-byte aligned.", awaddr);
 
   w_done <= 1'b0; // default not done
-  if (awrvalid) begin
+  if (awvalid) begin
     awaddr_p <= awaddr;
-    awrready <= 1'b1;
+    awready <= 1'b1;
   end else begin
-    awrready <= 1'b0;
+    awready <= 1'b0;
   end
 
   if (wvalid) begin
@@ -71,7 +71,7 @@ always @(posedge clk) begin
     bresp <= 2'b00; // OKAY response
     bvalid <= 1'b1; // indicate write response is valid
     wready <= 1'b0;
-    awrready <= 1'b0;
+    awready <= 1'b0;
     w_done <= 1'b1;
   end else if (bready) begin
     wready <= 1'b0;

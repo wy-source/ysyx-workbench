@@ -144,12 +144,14 @@ always@(posedge clk) begin
     mem_mask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
   end
+
   if (bvalid) begin
     // no handling for bresp now
     bready <= 1'b1;
     awvalid <= 1'b0;
     wvalid <= 1'b0;
   end
+
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr_off <= 2'b0;

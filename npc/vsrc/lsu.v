@@ -86,6 +86,9 @@ always@(posedge clk) begin
 
   if (rvalid) begin
     mem_rdata <= rdata_ext;
+    if (rready_start == 1'b0) begin
+      rready_lfsr <= {rready_lfsr[3:0], rready_lfsr[2] ^ rready_lfsr[0]};
+    end
     rready_start <= 1'b1;
     arvalid <= 1'b0;
   end

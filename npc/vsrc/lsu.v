@@ -118,6 +118,10 @@ reg [4:0] wvalid_lfsr = 5'b00010;
 reg [4:0] wvalid_delay_cnt;
 reg wvalid_start;
 
+reg [4:0] bready_lfsr = 5'b00011;
+reg [4:0] bready_delay_cnt;
+reg bready_start;
+
 always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= {mem_addr[31:2], 2'b00};
@@ -166,8 +170,22 @@ always@(posedge clk) begin
 
   if (bvalid) begin
     // no handling for bresp now
-    bready <= 1'b1;
+    if (bready_start == 1'b0) begin
+      bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
+    end
+    if (bready == 1'b0) begin
+      bready_start <= 1'b1;
+    end
     wvalid <= 1'b0;
+  end
+
+  if (bready_start) begin
+    bready_delay_cnt <= bready_delay_cnt + 1'b1;
+    if (bready_delay_cnt == bready_lfsr) begin
+      bready <= 1'b1;
+      bready_start <= 1'b0;
+      bready_delay_cnt <= 5'b0;
+    end
   end
 
   if (bvalid && bready) begin

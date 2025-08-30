@@ -57,6 +57,10 @@ reg [4:0] arvalid_lfsr = 5'b00101;
 reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
 
+reg [4:0] rready_lfsr = 5'b00101;
+reg [4:0] rready_delay_cnt;
+reg rready_start;
+
 always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
@@ -79,11 +83,22 @@ always@(posedge clk) begin
   if (arvalid && arready) begin
     arvalid <= 1'b0;
   end
+
   if (rvalid) begin
     mem_rdata <= rdata_ext;
-    rready <= 1'b1;
+    rready_start <= 1'b1;
     arvalid <= 1'b0;
   end
+
+  if (rready_start) begin
+    rready_delay_cnt <= rready_delay_cnt + 1'b1;
+    if (rready_delay_cnt == rready_lfsr) begin
+      rready <= 1'b1;
+      rready_start <= 1'b0;
+      rready_delay_cnt <= 5'b0;
+    end
+  end
+
   if (rvalid && rready) begin
     rready <= 1'b0;
     mem_mask_p <= 3'b000;

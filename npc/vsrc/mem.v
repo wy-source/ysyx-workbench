@@ -72,11 +72,11 @@ always @(posedge clk) begin
     bvalid <= 1'b1; // indicate write response is valid
     wready <= 1'b0;
     awready <= 1'b0;
-    w_done <= 1'b1;
   end else if (bready) begin
     wready <= 1'b0;
     w_once <= 1'b0;
     bvalid <= 1'b0; // clear bvalid when bready is asserted
+    w_done <= 1'b1;
   end
 end
 

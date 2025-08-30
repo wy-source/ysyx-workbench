@@ -121,10 +121,24 @@ assign araddr = pc;
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 
+reg [4:0] arvalid_lfsr = 5'b00101;
+reg [4:0] arvalid_delay_cnt;
+reg arvalid_start;
+
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
-       arvalid <= 1'b1;
+       arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
+       arvalid_start <= 1'b1;
+       arvalid_delay_cnt <= 5'b0;
+    end
+    if (arvalid_start) begin
+      arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
+      if (arvalid_delay_cnt == arvalid_lfsr) begin
+        arvalid <= 1'b1;
+        arvalid_start <= 1'b0;
+        arvalid_delay_cnt <= 5'b0;
+      end
     end
     if (arvalid && arready) begin
         rready <= 1'b1;

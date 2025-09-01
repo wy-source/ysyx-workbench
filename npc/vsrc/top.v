@@ -30,7 +30,19 @@ wire [3:0] lsu_wstrb;
 wire [1:0] lsu_bresp;
 wire lsu_bvalid, lsu_bready;
 
+// IFU AR/R
+wire [31:0] ifu_araddr, ifu_rdata;
+wire ifu_arvalid, ifu_arready, ifu_rvalid, ifu_rready;
+
+// IFU AW/W/B
+wire [31:0] ifu_awaddr,ifu_wdata;
+wire ifu_awvalid, ifu_awready, ifu_wvalid, ifu_wready, ifu_bvalid, ifu_bready;
+wire [3:0] ifu_wstrb;
+wire [1:0] ifu_bresp;
+
 parameter MRET   = 32'h30200073;
+
+assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
     .clk(clk),
@@ -44,10 +56,45 @@ ifu my_ifu(
     .npc(npc),
     .pc(pc),
     .cycle_done(cycle_done),
-    .instr(inst)
+    .instr(inst),
+    .araddr(ifu_araddr),
+    .arvalid(ifu_arvalid),
+    .arready(ifu_arready),
+    .rdata(ifu_rdata),
+    .rvalid(ifu_rvalid),
+    .rready(ifu_rready),
+    .awaddr(ifu_awaddr),
+    .awvalid(ifu_awvalid),
+    .awready(ifu_awready),
+    .wdata(ifu_wdata),
+    .wstrb(ifu_wstrb),
+    .wvalid(ifu_wvalid),
+    .wready(ifu_wready),
+    .bresp(ifu_bresp),
+    .bvalid(ifu_bvalid),
+    .bready(ifu_bready)
 );
 
-assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+instr_mem u_instr_mem(
+    .clk(clk),
+    .reset(reset),
+    .araddr(ifu_araddr),
+    .arvalid(ifu_arvalid),
+    .arready(ifu_arready),
+    .rdata(ifu_rdata),
+    .rvalid(ifu_rvalid),
+    .rready(ifu_rready),
+    .awaddr(ifu_awaddr),
+    .awvalid(ifu_awvalid),
+    .awready(ifu_awready),
+    .wdata(ifu_wdata),
+    .wstrb(ifu_wstrb),
+    .wvalid(ifu_wvalid),
+    .wready(ifu_wready),
+    .bresp(ifu_bresp),
+    .bvalid(ifu_bvalid),
+    .bready(ifu_bready)
+);
 
 CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),

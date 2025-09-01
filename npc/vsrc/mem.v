@@ -1,3 +1,73 @@
+import "DPI-C" function int npc_pmem_read(
+  input int raddr, input byte rmask);
+import "DPI-C" function void npc_pmem_write(
+  input int waddr, input int wdata, input byte wmask);
+
+module instr_mem (
+    input wire clk,
+    input wire reset,
+
+    // AR
+    input wire [31:0] araddr,
+    input wire arvalid,
+    output reg arready,
+
+    // R
+    output reg [31:0] rdata,
+    output reg rvalid,
+    input wire rready,
+
+    // AW
+    input wire [31:0] awaddr,
+    input wire awvalid,
+    output reg awready,
+
+    // W
+    input reg [31:0] wdata,
+    input wire [3:0] wstrb,
+    input wire wvalid,
+    output reg wready,
+
+    // B
+    output reg [1:0] bresp,
+    output reg bvalid,
+    input wire bready
+
+);
+
+reg [31:0] addr_p;
+
+assign awready = 1'b0;
+assign wready = 1'b0;
+assign bresp = 2'b00;
+assign bvalid = 1'b0;
+
+always @(posedge clk) begin
+    if (reset) begin
+        arready <= 1'b0;
+        rdata <= 32'h0;
+        rvalid <= 1'b0;
+        bvalid <= 1'b0;
+    end else begin
+        if (arvalid) begin
+            arready <= 1'b1;
+            addr_p <= araddr;
+        end else begin
+            arready <= 1'b0;
+        end
+        if (arvalid && arready) begin
+            rdata <= npc_pmem_read(addr_p, {5'b0, 3'b111});
+            rvalid <= 1'b1;
+            arready <= 1'b0;
+        end
+        if (rready && rvalid) begin
+            rvalid <= 1'b0;
+            rdata <= 32'b0;
+        end
+    end
+end
+endmodule
+
 module mem (
   input clk,
   output mem_w_done,
@@ -30,16 +100,11 @@ module mem (
   input wire bready
 );
 
-import "DPI-C" function int npc_pmem_read(
-  input int raddr, input byte rmask);
-import "DPI-C" function void npc_pmem_write(
-  input int waddr, input int wdata, input byte wmask);
-
 reg r_done, w_done, w_once;
 reg [31:0] awaddr_p;
 
-reg [4:0] w_delay_cnt;
-reg [4:0] w_lfsr = 5'b00101; // w_lfsr for random delay
+reg [4:0] wready_delay_cnt;
+reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
@@ -57,14 +122,14 @@ always @(posedge clk) begin
   if (wvalid) begin
     if (w_once == 1'b0) begin
       npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
-      w_lfsr <= {w_lfsr[3:0], w_lfsr[4] ^ w_lfsr[3] ^w_lfsr[2] ^ w_lfsr[0]};
+      wready_lfsr <= {wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^wready_lfsr[2] ^ wready_lfsr[0]};
     end
     w_once <= 1'b1;
-    if (w_delay_cnt == w_lfsr) begin
-      w_delay_cnt <= 5'b0;
+    if (wready_delay_cnt == wready_lfsr) begin
+      wready_delay_cnt <= 5'b0;
       wready <= 1'b1;
     end
-    w_delay_cnt <= w_delay_cnt + 1;
+    wready_delay_cnt <= wready_delay_cnt + 1;
   end
 
   if(wready) begin
@@ -72,11 +137,11 @@ always @(posedge clk) begin
     bvalid <= 1'b1; // indicate write response is valid
     wready <= 1'b0;
     awready <= 1'b0;
-    w_done <= 1'b1;
   end else if (bready) begin
     wready <= 1'b0;
     w_once <= 1'b0;
     bvalid <= 1'b0; // clear bvalid when bready is asserted
+    w_done <= 1'b1;
   end
 end
 

@@ -57,6 +57,10 @@ reg [4:0] arvalid_lfsr = 5'b00101;
 reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
 
+reg [4:0] rready_lfsr = 5'b00101;
+reg [4:0] rready_delay_cnt;
+reg rready_start;
+
 always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
@@ -79,11 +83,25 @@ always@(posedge clk) begin
   if (arvalid && arready) begin
     arvalid <= 1'b0;
   end
+
   if (rvalid) begin
     mem_rdata <= rdata_ext;
-    rready <= 1'b1;
+    if (rready_start == 1'b0) begin
+      rready_lfsr <= {rready_lfsr[3:0], rready_lfsr[2] ^ rready_lfsr[0]};
+    end
+    rready_start <= 1'b1;
     arvalid <= 1'b0;
   end
+
+  if (rready_start) begin
+    rready_delay_cnt <= rready_delay_cnt + 1'b1;
+    if (rready_delay_cnt == rready_lfsr) begin
+      rready <= 1'b1;
+      rready_start <= 1'b0;
+      rready_delay_cnt <= 5'b0;
+    end
+  end
+
   if (rvalid && rready) begin
     rready <= 1'b0;
     mem_mask_p <= 3'b000;
@@ -99,6 +117,10 @@ reg awvalid_start;
 reg [4:0] wvalid_lfsr = 5'b00010;
 reg [4:0] wvalid_delay_cnt;
 reg wvalid_start;
+
+reg [4:0] bready_lfsr = 5'b00011;
+reg [4:0] bready_delay_cnt;
+reg bready_start;
 
 always@(posedge clk) begin
   if (mem_w) begin
@@ -148,8 +170,22 @@ always@(posedge clk) begin
 
   if (bvalid) begin
     // no handling for bresp now
-    bready <= 1'b1;
+    if (bready_start == 1'b0) begin
+      bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
+    end
+    if (bready == 1'b0) begin
+      bready_start <= 1'b1;
+    end
     wvalid <= 1'b0;
+  end
+
+  if (bready_start) begin
+    bready_delay_cnt <= bready_delay_cnt + 1'b1;
+    if (bready_delay_cnt == bready_lfsr) begin
+      bready <= 1'b1;
+      bready_start <= 1'b0;
+      bready_delay_cnt <= 5'b0;
+    end
   end
 
   if (bvalid && bready) begin

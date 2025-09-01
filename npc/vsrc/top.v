@@ -42,6 +42,36 @@ wire [1:0] ifu_bresp;
 
 parameter MRET   = 32'h30200073;
 
+parameter NUM_UPSTREAM = 2'b10;
+wire [NUM_UPSTREAM-1:0] up_awvalid, up_awready, up_wvalid, up_wready, up_bvalid, up_bready;
+wire [NUM_UPSTREAM-1:0] [31:0] up_awaddr, up_wdata;
+wire [NUM_UPSTREAM-1:0] [3:0] up_wstrb;
+wire [NUM_UPSTREAM-1:0] up_arvalid, up_arready, up_rvalid, up_rready;
+wire [NUM_UPSTREAM-1:0] [31:0] up_araddr, up_rdata;
+
+assign up_awvalid = {ifu_awvalid, lsu_awrvalid};
+assign up_awready = {ifu_awready, lsu_awrready};
+assign up_wvalid = {ifu_wvalid, lsu_wvalid};
+assign up_wready = {ifu_wready, lsu_wready};
+assign up_bvalid = {ifu_bvalid, lsu_bvalid};
+assign up_bready = {ifu_bready, lsu_bready};
+assign up_awaddr = {ifu_awaddr, lsu_awaddr};
+assign up_wdata = {ifu_wdata, lsu_wdata};
+assign up_wstrb = {ifu_wstrb, lsu_wstrb};
+
+assign up_arvalid = {ifu_arvalid, lsu_arvalid};
+assign up_arready = {ifu_arready, lsu_arready};
+assign up_rvalid = {ifu_rvalid, lsu_rvalid};
+assign up_rready = {ifu_rready, lsu_rready};
+assign up_araddr = {ifu_araddr, lsu_araddr};
+assign up_rdata = {ifu_rdata, lsu_rdata};
+
+wire down_awvalid, down_awready, down_wvalid, down_wready, down_bvalid, down_bready;
+wire [31:0] down_awaddr, down_wdata;
+wire [3:0] down_wstrb;
+wire down_arvalid, down_arready, down_rvalid, down_rready;
+wire [31:0] down_araddr, down_rdata;
+
 assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
@@ -193,6 +223,41 @@ lsu my_lsu(
     .bresp(lsu_bresp),
     .bvalid(lsu_bvalid),
     .bready(lsu_bready)
+);
+
+arbiter #(32, 32, 2) u_arbiter(
+  .clk(clk),
+  .reset(reset),
+  .up_awvalid(up_awvalid),
+  .up_awready(up_awready),
+  .up_awaddr(up_awaddr),
+  .up_wvalid(up_wvalid),
+  .up_wready(up_wready),
+  .up_wdata(up_wdata),
+  .up_wstrb(up_wstrb),
+  .up_bvalid(up_bvalid),
+  .up_bready(up_bready),
+  .up_arvalid(up_arvalid),
+  .up_arready(up_arready),
+  .up_araddr(up_araddr),
+  .up_rvalid(up_rvalid),
+  .up_rready(up_rready),
+  .up_rdata(up_rdata),
+  .down_awvalid(down_awvalid),
+  .down_awready(down_awready),
+  .down_awaddr(down_awaddr),
+  .down_wvalid(down_wvalid),
+  .down_wready(down_wready),
+  .down_wdata(down_wdata),
+  .down_wstrb(down_wstrb),
+  .down_bvalid(down_bvalid),
+  .down_bready(down_bready),
+  .down_arvalid(down_arvalid),
+  .down_arready(down_arready),
+  .down_araddr(down_araddr),
+  .down_rvalid(down_rvalid),
+  .down_rready(down_rready),
+  .down_rdata(down_rdata)
 );
 
 mem my_mem(

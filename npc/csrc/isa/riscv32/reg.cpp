@@ -51,7 +51,7 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
     npc->gpr[i] = get_gpr_npc(i);
   }
-  setup_scope("TOP.top.my_ifu.u_pc_update");
+  setup_scope("TOP.top.my_ifu");
   npc->pc = get_pc_npc();
 }
 
@@ -70,7 +70,7 @@ extern "C" void isa_reg_display() {
     if (i % 4 == 0)
       printf("\n");
   }
-  setup_scope("TOP.top.my_ifu.u_pc_update");
+  setup_scope("TOP.top.my_ifu");
   printf("reg %-4s value 0x%08x\n", "pc", get_pc_npc());
 }
 
@@ -85,7 +85,7 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
     return get_gpr_npc(0);
   }
 
-  setup_scope("TOP.top.my_ifu.u_pc_update");
+  setup_scope("TOP.top.my_ifu");
   if (!strcmp(s, "pc")) {
     *success = true;
     return get_pc_npc();

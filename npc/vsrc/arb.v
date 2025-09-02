@@ -91,7 +91,7 @@ end
 
 // update grants
 always @(posedge clk) begin
-    if (!reset) begin
+    if (reset) begin
         aw_grant <= 0;
         ar_grant <= 0;
     end else begin

@@ -7,13 +7,13 @@ module arbiter #(
     input reset,
 
     input wire [NUM_MASTERS-1:0] m_awvalid,
-    output reg [NUM_MASTERS-1:0] m_awready,
+    output wire [NUM_MASTERS-1:0] m_awready,
     input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_awaddr,
     input wire [NUM_MASTERS-1:0] m_wvalid,
     output reg [NUM_MASTERS-1:0] m_wready,
     input wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_wdata,
     input wire [NUM_MASTERS-1:0][DATA_WIDTH/8-1:0] m_wstrb,
-    output reg [NUM_MASTERS-1:0][1:0] m_bresp,
+    output wire [NUM_MASTERS-1:0][1:0] m_bresp,
     output reg [NUM_MASTERS-1:0] m_bvalid,
     input wire [NUM_MASTERS-1:0] m_bready,
     input wire [NUM_MASTERS-1:0] m_arvalid,
@@ -161,9 +161,10 @@ function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
 
     integer i;
     begin
+        priority_arbiter = 0;
         for (i = 0; i < NUM_MASTERS; i = i + 1) begin
             if (req[i]) begin
-                priority_arbiter = i[MASTER_INDEX_WIDTH-1:0];
+                priority_arbiter = MASTER_INDEX_WIDTH'(i);
                 break;
             end
         end

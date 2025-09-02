@@ -66,7 +66,7 @@ assign m_arready = {ifu_arready, lsu_arready};
 assign m_rvalid = {ifu_rvalid, lsu_rvalid};
 assign m_rready = {ifu_rready, lsu_rready};
 assign m_araddr = {ifu_araddr, lsu_araddr};
-//assign m_rdata = {ifu_rdata, lsu_rdata};
+assign {ifu_rdata, lsu_rdata} = m_rdata;
 
 
 wire s_awvalid, s_awready, s_wvalid, s_wready, s_bvalid, s_bready;

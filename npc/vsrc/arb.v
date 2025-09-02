@@ -19,9 +19,9 @@ module arbiter #(
     input wire [NUM_MASTERS-1:0] m_arvalid,
     output reg [NUM_MASTERS-1:0] m_arready,
     input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
-    output reg [NUM_MASTERS-1:0] m_rvalid,
+    output wire [NUM_MASTERS-1:0] m_rvalid,
     input wire [NUM_MASTERS-1:0] m_rready,
-    output reg [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
+    output wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
 
     output wire                    s_awvalid,
     input  wire                    s_awready,

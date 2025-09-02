@@ -78,9 +78,7 @@ always @(posedge clk) begin
     if (arvalid && arready) begin
         rready <= 1'b1;
         arvalid <= 1'b0;
-    end else begin
-        rready <= 1'b0;
-    end
+    end 
     if (rvalid && rready) begin
         instr <= rdata;
         rready <= 1'b0;

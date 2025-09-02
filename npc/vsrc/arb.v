@@ -95,7 +95,6 @@ always @(posedge clk) begin
         aw_grant <= 0;
         ar_grant <= 0;
     end else begin
-    $display("ar_active: %b, m_arvalid: %b, ar_grant: %d, ar_grant_next: %d", ar_active, m_arvalid, ar_grant, ar_grant_next);
       if ((s_bvalid && s_bready) ||
          (!aw_active && !m_awvalid[aw_grant] && |m_awvalid) ||
          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin

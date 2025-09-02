@@ -1,116 +1,149 @@
 module arbiter #(
     parameter ADDR_WIDTH   = 32,
     parameter DATA_WIDTH   = 32,
-    parameter NUM_UPSTREAM = 2
+    parameter NUM_MASTERS  = 2,
+    parameter ARBITER_TYPE = "ROUND_ROBIN" // "ROUND_ROBIN", "PRIORITY"
 ) (
     input clk,
     input reset,
 
-    //up stream
-    input wire [NUM_UPSTREAM-1:0] up_awvalid,
-    output reg [NUM_UPSTREAM-1:0] up_awready,
-    input wire [NUM_UPSTREAM-1:0][ADDR_WIDTH-1:0] up_awaddr,
-    input wire [NUM_UPSTREAM-1:0] up_wvalid,
-    output reg [NUM_UPSTREAM-1:0] up_wready,
-    input wire [NUM_UPSTREAM-1:0][DATA_WIDTH-1:0] up_wdata,
-    input wire [NUM_UPSTREAM-1:0][DATA_WIDTH/8-1:0] up_wstrb,
-    output reg [NUM_UPSTREAM-1:0] up_bvalid,
-    input wire [NUM_UPSTREAM-1:0] up_bready,
-    input wire [NUM_UPSTREAM-1:0] up_arvalid,
-    output reg [NUM_UPSTREAM-1:0] up_arready,
-    input wire [NUM_UPSTREAM-1:0][ADDR_WIDTH-1:0] up_araddr,
-    output reg [NUM_UPSTREAM-1:0] up_rvalid,
-    input wire [NUM_UPSTREAM-1:0] up_rready,
-    output reg [NUM_UPSTREAM-1:0][DATA_WIDTH-1:0] up_rdata,
+    input wire [NUM_MASTERS-1:0] m_awvalid,
+    output reg [NUM_MASTERS-1:0] m_awready,
+    input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_awaddr,
+    input wire [NUM_MASTERS-1:0] m_wvalid,
+    output reg [NUM_MASTERS-1:0] m_wready,
+    input wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_wdata,
+    input wire [NUM_MASTERS-1:0][DATA_WIDTH/8-1:0] m_wstrb,
+    output reg [NUM_MASTERS-1:0][1:0] m_bresp,
+    output reg [NUM_MASTERS-1:0] m_bvalid,
+    input wire [NUM_MASTERS-1:0] m_bready,
+    input wire [NUM_MASTERS-1:0] m_arvalid,
+    output reg [NUM_MASTERS-1:0] m_arready,
+    input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
+    output reg [NUM_MASTERS-1:0] m_rvalid,
+    input wire [NUM_MASTERS-1:0] m_rready,
+    output reg [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
 
-    //down stream
-    output wire                    down_awvalid,
-    input  wire                    down_awready,
-    output wire [  ADDR_WIDTH-1:0] down_awaddr,
-    output wire                    down_wvalid,
-    input  wire                    down_wready,
-    output reg  [  DATA_WIDTH-1:0] down_wdata,
-    output reg  [DATA_WIDTH/8-1:0] down_wstrb,
-    input  wire                    down_bvalid,
-    output reg                     down_bready,
-    output reg                     down_arvalid,
-    input  wire                    down_arready,
-    output reg  [  ADDR_WIDTH-1:0] down_araddr,
-    input  wire                    down_rvalid,
-    output reg                     down_rready,
-    input  wire [  DATA_WIDTH-1:0] down_rdata
+    output wire                    s_awvalid,
+    input  wire                    s_awready,
+    output wire [  ADDR_WIDTH-1:0] s_awaddr,
+    output wire                    s_wvalid,
+    input  wire                    s_wready,
+    output reg  [  DATA_WIDTH-1:0] s_wdata,
+    output reg  [DATA_WIDTH/8-1:0] s_wstrb,
+    input  reg  [             1:0] s_bresp,
+    input  wire                    s_bvalid,
+    output reg                     s_bready,
+    output reg                     s_arvalid,
+    input  wire                    s_arready,
+    output reg  [  ADDR_WIDTH-1:0] s_araddr,
+    input  wire                    s_rvalid,
+    output reg                     s_rready,
+    input  wire [  DATA_WIDTH-1:0] s_rdata
 );
 
-  reg [NUM_UPSTREAM-1:0] grant;
-  reg [NUM_UPSTREAM-1:0] request_valid;
-  assign request_valid = up_awvalid | up_arvalid;
+localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 
-  always @(posedge clk) begin
-    if (reset) begin
-      grant <= {NUM_UPSTREAM{1'b0}};
+reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant;
+reg [MASTER_INDEX_WIDTH-1:0] aw_grant_next, ar_grant_next;
+reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh; // one-hot
+
+always @(*) begin
+    aw_grant_next = priority_arbiter(m_awvalid);
+end
+
+always @(*) begin
+    ar_grant_next = priority_arbiter(m_arvalid);
+end
+
+// update grants
+always @(posedge clk or negedge reset) begin
+    if (!reset) begin
+        aw_grant <= 0;
+        ar_grant <= 0;
     end else begin
-      for (integer i = 0; i < NUM_UPSTREAM; i = i + 1) begin
-        if (request_valid[i]) begin
-          grant <= {NUM_UPSTREAM{1'b0}};
-          grant[i] <= 1'b1;
-          break;
+        if (s_bvalid && s_bready)
+            aw_grant <= aw_grant_next;
+        if (s_rvalid && s_rready)
+            ar_grant <= ar_grant_next;
+    end
+end
+
+// one-hot encoding
+always @(*) begin
+    aw_grant_oh = 0;
+    ar_grant_oh = 0;
+    aw_grant_oh[aw_grant] = 1'b1;
+    ar_grant_oh[ar_grant] = 1'b1;
+end
+
+assign s_awaddr  = m_awaddr[aw_grant];
+assign s_awvalid = m_awvalid[aw_grant];
+
+// awready signal distribution
+genvar i;
+generate
+    for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_aw_ready
+        assign m_awready[i] = aw_grant_oh[i] & s_awready;
+    end
+endgenerate
+
+// write data channel multiplexer
+assign s_wdata  = m_wdata[aw_grant];
+assign s_wstrb  = m_wstrb[aw_grant];
+assign s_wvalid = m_wvalid[aw_grant];
+
+// wready signal distribution
+generate
+    for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_w_ready
+        assign m_wready[i] = aw_grant_oh[i] & s_wready;
+    end
+endgenerate
+
+// write response channel demultiplexer
+generate
+    for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_b_channel
+        assign m_bresp[i]  = s_bresp;
+        assign m_bvalid[i] = aw_grant_oh[i] & s_bvalid;
+    end
+endgenerate
+
+assign s_bready = m_bready[aw_grant];
+
+// read address channel multiplexer
+assign s_araddr  = m_araddr[ar_grant];
+assign s_arvalid = m_arvalid[ar_grant];
+
+// arready signal distribution
+generate
+    for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_ar_ready
+        assign m_arready[i] = ar_grant_oh[i] & s_arready;
+    end
+endgenerate
+
+// read data channel demultiplexer
+generate
+    for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_r_channel
+        assign m_rdata[i]  = s_rdata;
+        assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
+    end
+endgenerate
+
+assign s_rready = m_rready[ar_grant];
+
+function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
+    input [NUM_MASTERS-1:0] req;
+
+    integer i;
+    begin
+        priority_arbiter = 0;
+        for (i = 0; i < NUM_MASTERS; i = i + 1) begin
+            if (req[i]) begin
+                priority_arbiter = i[MASTER_INDEX_WIDTH-1:0];
+                break;
+            end
         end
-      end
     end
-  end
-
-  reg [NUM_UPSTREAM-1:0] b_grant_aw, b_grant_ar;
-  reg [NUM_UPSTREAM-1:0] b_grant_aw_lock, b_grant_ar_lock;
-
-  always @(posedge clk) begin
-    if (reset) begin
-      b_grant_aw_lock <= {NUM_UPSTREAM{1'b0}};
-      b_grant_ar_lock <= {NUM_UPSTREAM{1'b0}};
-    end else begin
-      for (integer i = 0; i < NUM_UPSTREAM; i = i + 1) begin
-        if (up_awvalid[i]) b_grant_aw_lock[i] <= 1'b1;
-        if (up_arvalid[i]) b_grant_ar_lock[i] <= 1'b1;
-
-        if (up_bvalid[i] && up_bready[i]) b_grant_aw_lock[i] <= 1'b0;
-        if (up_rvalid[i] && up_rready[i]) b_grant_ar_lock[i] <= 1'b0;
-      end
-    end
-  end
-
-  assign b_grant_aw   = grant & (~b_grant_ar_lock);
-  assign b_grant_ar   = grant & (~b_grant_aw_lock);
-
-  assign down_awvalid = |(up_awvalid & b_grant_aw);
-  assign down_arvalid = |(up_arvalid & b_grant_ar);
-
-  always @(*) begin
-    down_awaddr = 'x;
-    down_wdata  = 'x;
-    down_wstrb  = 'x;
-    down_araddr = 'x;
-    for (integer i = 0; i < NUM_UPSTREAM; i = i + 1) begin
-      if (b_grant_aw[i]) begin
-        down_awaddr = up_awaddr[i];
-        down_wdata  = up_wdata[i];
-        down_wstrb  = up_wstrb[i];
-      end
-      if (b_grant_ar[i]) begin
-        down_araddr = up_araddr[i];
-      end
-    end
-  end
-
-  generate
-    for (genvar i = 0; i < NUM_UPSTREAM; i = i + 1) begin : gen_master_if
-      assign up_awready[i] = down_awready && b_grant_aw[i];
-      assign up_wready[i]  = down_wready && b_grant_aw[i];
-      assign up_bvalid[i]  = down_bvalid && b_grant_aw[i];
-      assign down_bready   = up_bready[i] && b_grant_aw[i];
-
-      assign up_arready[i] = down_arready && b_grant_ar[i];
-      assign up_rvalid[i]  = down_rvalid && b_grant_ar[i];
-      assign down_rready   = up_rready[i] && b_grant_ar[i];
-    end
-  endgenerate
+endfunction
 
 endmodule

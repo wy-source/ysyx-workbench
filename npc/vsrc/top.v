@@ -52,20 +52,21 @@ wire [NUM_MASTERS-1:0] m_arvalid, m_arready, m_rvalid, m_rready;
 wire [NUM_MASTERS-1:0] [31:0] m_araddr, m_rdata;
 
 assign m_awvalid = {ifu_awvalid, lsu_awrvalid};
-assign m_awready = {ifu_awready, lsu_awrready};
-assign m_wvalid = {ifu_wvalid, lsu_wvalid};
-assign m_wready = {ifu_wready, lsu_wready};
-assign m_bvalid = {ifu_bvalid, lsu_bvalid};
-assign m_bready = {ifu_bready, lsu_bready};
 assign m_awaddr = {ifu_awaddr, lsu_awaddr};
+assign {ifu_awready, lsu_awrready} = m_awready;
+assign m_wvalid = {ifu_wvalid, lsu_wvalid};
 assign m_wdata = {ifu_wdata, lsu_wdata};
 assign m_wstrb = {ifu_wstrb, lsu_wstrb};
+assign {ifu_wready, lsu_wready} = m_wready;
+assign {ifu_bvalid, lsu_bvalid} = m_bvalid;
+assign {ifu_bresp, lsu_bresp} = m_bresp;
+assign m_bready = {ifu_bready, lsu_bready};
 
 assign m_arvalid = {ifu_arvalid, lsu_arvalid};
-assign m_arready = {ifu_arready, lsu_arready};
-assign m_rvalid = {ifu_rvalid, lsu_rvalid};
-assign m_rready = {ifu_rready, lsu_rready};
+assign {ifu_arready, lsu_arready} = m_arready;
 assign m_araddr = {ifu_araddr, lsu_araddr};
+assign {ifu_rvalid, lsu_rvalid} = m_rvalid;
+assign m_rready = {ifu_rready, lsu_rready};
 assign {ifu_rdata, lsu_rdata} = m_rdata;
 
 

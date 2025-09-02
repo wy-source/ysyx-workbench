@@ -161,7 +161,6 @@ function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
 
     integer i;
     begin
-        priority_arbiter = 0;
         for (i = 0; i < NUM_MASTERS; i = i + 1) begin
             if (req[i]) begin
                 priority_arbiter = i[MASTER_INDEX_WIDTH-1:0];

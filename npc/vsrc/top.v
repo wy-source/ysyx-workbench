@@ -109,27 +109,6 @@ ifu my_ifu(
     .bready(ifu_bready)
 );
 
-instr_mem u_instr_mem(
-    .clk(clk),
-    .reset(reset),
-    .araddr(ifu_araddr),
-    .arvalid(ifu_arvalid),
-    .arready(ifu_arready),
-    .rdata(ifu_rdata),
-    .rvalid(ifu_rvalid),
-    .rready(ifu_rready),
-    .awaddr(ifu_awaddr),
-    .awvalid(ifu_awvalid),
-    .awready(ifu_awready),
-    .wdata(ifu_wdata),
-    .wstrb(ifu_wstrb),
-    .wvalid(ifu_wvalid),
-    .wready(ifu_wready),
-    .bresp(ifu_bresp),
-    .bvalid(ifu_bvalid),
-    .bready(ifu_bready)
-);
-
 CSRFile #(12, 32) csrfile(
     .clk       	(clk        ),
     .reset      (reset      ),

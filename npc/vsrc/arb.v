@@ -1,8 +1,7 @@
 module arbiter #(
     parameter ADDR_WIDTH   = 32,
     parameter DATA_WIDTH   = 32,
-    parameter NUM_MASTERS  = 2,
-    parameter ARBITER_TYPE = "ROUND_ROBIN" // "ROUND_ROBIN", "PRIORITY"
+    parameter NUM_MASTERS  = 2
 ) (
     input clk,
     input reset,
@@ -31,7 +30,7 @@ module arbiter #(
     input  wire                    s_wready,
     output reg  [  DATA_WIDTH-1:0] s_wdata,
     output reg  [DATA_WIDTH/8-1:0] s_wstrb,
-    input  reg  [             1:0] s_bresp,
+    input  wire [             1:0] s_bresp,
     input  wire                    s_bvalid,
     output reg                     s_bready,
     output reg                     s_arvalid,
@@ -47,6 +46,7 @@ localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant;
 reg [MASTER_INDEX_WIDTH-1:0] aw_grant_next, ar_grant_next;
 reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh; // one-hot
+reg ar_active, aw_active;
 
 always @(*) begin
     aw_grant_next = priority_arbiter(m_awvalid);
@@ -56,16 +56,41 @@ always @(*) begin
     ar_grant_next = priority_arbiter(m_arvalid);
 end
 
+always @(posedge clk) begin
+    if (!reset) begin
+        ar_active <= 1'b0;
+        aw_active <= 1'b0;
+    end else begin
+        if (s_arvalid && s_arready && !ar_active) begin
+            ar_active <= 1'b1;
+        end else if (s_rvalid && s_rready && ar_active) begin
+            ar_active <= 1'b0;
+        end
+        
+        if (s_awvalid && s_awready && !aw_active) begin
+            aw_active <= 1'b1;
+        end else if (s_bvalid && s_bready && aw_active) begin
+            aw_active <= 1'b0;
+        end
+    end
+end
+
 // update grants
 always @(posedge clk or negedge reset) begin
     if (!reset) begin
         aw_grant <= 0;
         ar_grant <= 0;
     end else begin
-        if (s_bvalid && s_bready)
-            aw_grant <= aw_grant_next;
-        if (s_rvalid && s_rready)
-            ar_grant <= ar_grant_next;
+      if ((s_bvalid && s_bready) ||
+         (!aw_active && !m_awvalid[aw_grant] && |m_awvalid) ||
+         (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
+           aw_grant <= aw_grant_next;
+      end
+      if ((s_rvalid && s_rready) ||
+         (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
+         (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid)) begin
+           ar_grant <= ar_grant_next;
+      end
     end
 end
 

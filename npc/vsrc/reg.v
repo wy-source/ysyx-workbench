@@ -129,22 +129,14 @@ module RegisterFile #(
         rf[waddr] <= 32'b0;
         reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
-        // if (mem_r_done == 1'b0) begin
-        //     wen_p <= 1'b1;
-        //     wb_sel_p <= 1'b1;
-        //     waddr_p <= waddr;
-        // end else begin
-        //     rf[waddr] <= w_from_mem;
-        //     reg_done <= 1'b1;
-        // end
-        if (mem_r_done && (mem_r_grant == 1'b1)) begin
-            rf[waddr] <= w_from_mem;
-            reg_done <= 1'b1;
-        end else begin
-            wen_p <= 1'b1;
-            wb_sel_p <= 1'b1;
-            waddr_p <= waddr;
-        end
+         if (mem_r_grant == 1'b1) begin
+             wen_p <= 1'b1;
+             wb_sel_p <= 1'b1;
+             waddr_p <= waddr;
+         end else begin
+             rf[waddr] <= w_from_mem;
+             reg_done <= 1'b1;
+         end
       end else begin
         rf[waddr] <= w_from_exu;
         reg_done <= 1'b1;

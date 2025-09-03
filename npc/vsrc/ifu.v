@@ -61,7 +61,9 @@ reg arvalid_start;
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
+       if (arvalid_start == 1'b0) begin
        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
+       end
        arvalid_start <= 1'b1;
        arvalid_delay_cnt <= 5'b0;
     end

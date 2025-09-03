@@ -99,7 +99,11 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 
 endmodule
 
-module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
+module RegisterFile #(
+  ADDR_WIDTH = 1,
+  DATA_WIDTH = 1,
+  MASTER_INDEX_WIDTH = 1
+) (
   input clk,
   input [ADDR_WIDTH-1:0] waddr,
   input [DATA_WIDTH-1:0] w_from_exu,
@@ -107,9 +111,9 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input [DATA_WIDTH-1:0] w_from_csr,
   input wen,
   input wb_sel,
-  input ifu_fetching,
   input csr_wen,
   input mem_r_done,
+  input wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
   output reg reg_done
@@ -125,13 +129,21 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         rf[waddr] <= 32'b0;
         reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
-        if (mem_r_done == 1'b0 || ifu_fetching == 1'b1) begin
+        // if (mem_r_done == 1'b0) begin
+        //     wen_p <= 1'b1;
+        //     wb_sel_p <= 1'b1;
+        //     waddr_p <= waddr;
+        // end else begin
+        //     rf[waddr] <= w_from_mem;
+        //     reg_done <= 1'b1;
+        // end
+        if (mem_r_done && (mem_r_grant == 1'b1)) begin
+            rf[waddr] <= w_from_mem;
+            reg_done <= 1'b1;
+        end else begin
             wen_p <= 1'b1;
             wb_sel_p <= 1'b1;
             waddr_p <= waddr;
-        end else begin
-            rf[waddr] <= w_from_mem;
-            reg_done <= 1'b1;
         end
       end else begin
         rf[waddr] <= w_from_exu;

@@ -20,7 +20,7 @@ wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 
-wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret, ifu_fetching;
+wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
@@ -43,7 +43,11 @@ wire [1:0] ifu_bresp;
 parameter MRET   = 32'h30200073;
 
 // AXI arbiter
+
 parameter NUM_MASTERS = 2'b10;
+parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
+wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
+
 wire [NUM_MASTERS-1:0] m_awvalid, m_awready, m_wvalid, m_wready, m_bvalid, m_bready;
 wire [NUM_MASTERS-1:0] [1:0] m_bresp;
 wire [NUM_MASTERS-1:0] [31:0] m_awaddr, m_wdata;
@@ -93,7 +97,6 @@ ifu my_ifu(
     .pc(pc),
     .cycle_done(cycle_done),
     .instr(inst),
-    .ifu_fetching(ifu_fetching),
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
     .arready(ifu_arready),
@@ -134,9 +137,9 @@ RegisterFile #(5, 32) regfile(
     .w_from_csr(csr_rdata),
     .wen(reg_w),
     .wb_sel(wb_sel),
-    .ifu_fetching(ifu_fetching),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
+    .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
@@ -212,9 +215,10 @@ lsu my_lsu(
     .bready(lsu_bready)
 );
 
-arbiter #(32, 32, 2) u_arbiter(
+arbiter #(32, 32, 2) mem_arbiter(
   .clk(clk),
   .reset(reset),
+  .mem_r_grant(mem_r_grant),
   .m_awvalid(m_awvalid),
   .m_awready(m_awready),
   .m_awaddr(m_awaddr),

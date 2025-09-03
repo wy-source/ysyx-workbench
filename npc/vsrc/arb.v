@@ -5,6 +5,7 @@ module arbiter #(
 ) (
     input clk,
     input reset,
+    output wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
 
     input wire [NUM_MASTERS-1:0] m_awvalid,
     output wire [NUM_MASTERS-1:0] m_awready,
@@ -49,6 +50,8 @@ reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh; // one-hot
 reg ar_active, aw_active;
 integer aw_grant_i, ar_grant_i;
 
+// ar_grant to know which host is using mem and send to regfile to use
+assign mem_r_grant = ar_grant;
 
 always @(*) begin
     aw_grant_next = aw_grant;

@@ -11,7 +11,6 @@ module ifu(
     input wire [31:0] mepc,
     output reg [31:0] pc,
     output reg [31:0] instr,
-    output ifu_fetching,
     // AR
     output reg [31:0] araddr,
     output reg arvalid,
@@ -62,7 +61,6 @@ reg arvalid_start;
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
-       ifu_fetching <= 1'b1;
        if (arvalid_start == 1'b0) begin
        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
        end
@@ -80,10 +78,9 @@ always @(posedge clk) begin
     if (arvalid && arready) begin
         rready <= 1'b1;
         arvalid <= 1'b0;
-    end 
+    end
     if (rvalid && rready) begin
         instr <= rdata;
-        ifu_fetching <= 1'b0;
         rready <= 1'b0;
     end
 end

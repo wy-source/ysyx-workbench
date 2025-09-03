@@ -158,7 +158,9 @@ always @(posedge clk) begin
     arready <= 1'b1;
     araddr_p <= araddr;
     // generate new lfsr here assuming arvalid once high
+    if (r_once == 1'b0) begin
     r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
+    end
   end else begin
     arready <= 1'b0;
   end

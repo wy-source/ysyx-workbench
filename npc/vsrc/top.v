@@ -20,7 +20,7 @@ wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 
-wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
+wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret, ifu_fetching;
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
@@ -93,6 +93,7 @@ ifu my_ifu(
     .pc(pc),
     .cycle_done(cycle_done),
     .instr(inst),
+    .ifu_fetching(ifu_fetching),
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
     .arready(ifu_arready),
@@ -133,6 +134,7 @@ RegisterFile #(5, 32) regfile(
     .w_from_csr(csr_rdata),
     .wen(reg_w),
     .wb_sel(wb_sel),
+    .ifu_fetching(ifu_fetching),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
     .raddr1(addr_rs1),

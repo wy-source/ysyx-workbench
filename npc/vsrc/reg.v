@@ -107,6 +107,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input [DATA_WIDTH-1:0] w_from_csr,
   input wen,
   input wb_sel,
+  input ifu_fetching,
   input csr_wen,
   input mem_r_done,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
@@ -124,7 +125,7 @@ module RegisterFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         rf[waddr] <= 32'b0;
         reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
-        if (mem_r_done == 1'b0) begin
+        if (mem_r_done == 1'b0 || ifu_fetching == 1'b1) begin
             wen_p <= 1'b1;
             wb_sel_p <= 1'b1;
             waddr_p <= waddr;

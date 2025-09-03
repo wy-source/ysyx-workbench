@@ -1,7 +1,7 @@
 module arbiter #(
-    parameter ADDR_WIDTH   = 32,
-    parameter DATA_WIDTH   = 32,
-    parameter NUM_MASTERS  = 2
+    parameter ADDR_WIDTH  = 32,
+    parameter DATA_WIDTH  = 32,
+    parameter NUM_MASTERS = 2
 ) (
     input clk,
     input reset,
@@ -42,150 +42,150 @@ module arbiter #(
     input  wire [  DATA_WIDTH-1:0] s_rdata
 );
 
-localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
+  localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 
-reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant;
-reg [MASTER_INDEX_WIDTH-1:0] aw_grant_next, ar_grant_next;
-reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh; // one-hot
-reg ar_active, aw_active;
-integer aw_grant_i, ar_grant_i;
+  reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant;
+  reg [MASTER_INDEX_WIDTH-1:0] aw_grant_next, ar_grant_next;
+  reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh;  // one-hot
+  reg ar_active, aw_active;
+  integer aw_grant_i, ar_grant_i;
 
-// ar_grant to know which host is using mem and send to regfile to use
-assign mem_r_grant = ar_grant;
+  // ar_grant to know which host is using mem and send to regfile to use
+  assign mem_r_grant = ar_grant;
 
-always @(*) begin
+  always @(*) begin
     aw_grant_next = aw_grant;
     for (aw_grant_i = 0; aw_grant_i < NUM_MASTERS; aw_grant_i = aw_grant_i + 1) begin
-        if (m_awvalid[aw_grant_i]) begin
-            aw_grant_next = aw_grant_i[MASTER_INDEX_WIDTH-1:0];
-            break;
-        end
+      if (m_awvalid[aw_grant_i]) begin
+        aw_grant_next = aw_grant_i[MASTER_INDEX_WIDTH-1:0];
+        break;
+      end
     end
-end
+  end
 
-always @(*) begin
+  always @(*) begin
     ar_grant_next = ar_grant;
     for (ar_grant_i = 0; ar_grant_i < NUM_MASTERS; ar_grant_i = ar_grant_i + 1) begin
-        if (m_arvalid[ar_grant_i]) begin
-            ar_grant_next = ar_grant_i[MASTER_INDEX_WIDTH-1:0];
-            break;
-        end
+      if (m_arvalid[ar_grant_i]) begin
+        ar_grant_next = ar_grant_i[MASTER_INDEX_WIDTH-1:0];
+        break;
+      end
     end
-end
+  end
 
-always @(posedge clk) begin
+  always @(posedge clk) begin
     if (!reset) begin
-        ar_active <= 1'b0;
-        aw_active <= 1'b0;
+      ar_active <= 1'b0;
+      aw_active <= 1'b0;
     end else begin
-        if (s_arvalid && s_arready && !ar_active) begin
-            ar_active <= 1'b1;
-        end else if (s_rvalid && s_rready && ar_active) begin
-            ar_active <= 1'b0;
-        end
-        
-        if (s_awvalid && s_awready && !aw_active) begin
-            aw_active <= 1'b1;
-        end else if (s_bvalid && s_bready && aw_active) begin
-            aw_active <= 1'b0;
-        end
-    end
-end
+      if (s_arvalid && s_arready && !ar_active) begin
+        ar_active <= 1'b1;
+      end else if (s_rvalid && s_rready && ar_active) begin
+        ar_active <= 1'b0;
+      end
 
-// update grants
-always @(posedge clk) begin
+      if (s_awvalid && s_awready && !aw_active) begin
+        aw_active <= 1'b1;
+      end else if (s_bvalid && s_bready && aw_active) begin
+        aw_active <= 1'b0;
+      end
+    end
+  end
+
+  // update grants
+  always @(posedge clk) begin
     if (reset) begin
-        aw_grant <= 0;
-        ar_grant <= 0;
+      aw_grant <= 0;
+      ar_grant <= 0;
     end else begin
       if ((s_bvalid && s_bready) ||
          (!aw_active && !m_awvalid[aw_grant] && |m_awvalid) ||
          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
-           aw_grant <= aw_grant_next;
+        aw_grant <= aw_grant_next;
       end
       if ((s_rvalid && s_rready) ||
          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
          (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid)) begin
-           ar_grant <= ar_grant_next;
+        ar_grant <= ar_grant_next;
       end
     end
-end
+  end
 
-// one-hot encoding
-always @(*) begin
+  // one-hot encoding
+  always @(*) begin
     aw_grant_oh = 0;
     ar_grant_oh = 0;
     aw_grant_oh[aw_grant] = 1'b1;
     ar_grant_oh[ar_grant] = 1'b1;
-end
+  end
 
-assign s_awaddr  = m_awaddr[aw_grant];
-assign s_awvalid = m_awvalid[aw_grant];
+  assign s_awaddr  = m_awaddr[aw_grant];
+  assign s_awvalid = m_awvalid[aw_grant];
 
-// awready signal distribution
-genvar i;
-generate
+  // awready signal distribution
+  genvar i;
+  generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_aw_ready
-        assign m_awready[i] = aw_grant_oh[i] & s_awready;
+      assign m_awready[i] = aw_grant_oh[i] & s_awready;
     end
-endgenerate
+  endgenerate
 
-// write data channel multiplexer
-assign s_wdata  = m_wdata[aw_grant];
-assign s_wstrb  = m_wstrb[aw_grant];
-assign s_wvalid = m_wvalid[aw_grant];
+  // write data channel multiplexer
+  assign s_wdata  = m_wdata[aw_grant];
+  assign s_wstrb  = m_wstrb[aw_grant];
+  assign s_wvalid = m_wvalid[aw_grant];
 
-// wready signal distribution
-generate
+  // wready signal distribution
+  generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_w_ready
-        assign m_wready[i] = aw_grant_oh[i] & s_wready;
+      assign m_wready[i] = aw_grant_oh[i] & s_wready;
     end
-endgenerate
+  endgenerate
 
-// write response channel demultiplexer
-generate
+  // write response channel demultiplexer
+  generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_b_channel
-        assign m_bresp[i]  = s_bresp;
-        assign m_bvalid[i] = aw_grant_oh[i] & s_bvalid;
+      assign m_bresp[i]  = s_bresp;
+      assign m_bvalid[i] = aw_grant_oh[i] & s_bvalid;
     end
-endgenerate
+  endgenerate
 
-assign s_bready = m_bready[aw_grant];
+  assign s_bready  = m_bready[aw_grant];
 
-// read address channel multiplexer
-assign s_araddr  = m_araddr[ar_grant];
-assign s_arvalid = m_arvalid[ar_grant];
+  // read address channel multiplexer
+  assign s_araddr  = m_araddr[ar_grant];
+  assign s_arvalid = m_arvalid[ar_grant];
 
-// arready signal distribution
-generate
+  // arready signal distribution
+  generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_ar_ready
-        assign m_arready[i] = ar_grant_oh[i] & s_arready;
+      assign m_arready[i] = ar_grant_oh[i] & s_arready;
     end
-endgenerate
+  endgenerate
 
-// read data channel demultiplexer
-generate
+  // read data channel demultiplexer
+  generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_r_channel
-        assign m_rdata[i]  = s_rdata;
-        assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
+      assign m_rdata[i]  = s_rdata;
+      assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
     end
-endgenerate
+  endgenerate
 
-assign s_rready = m_rready[ar_grant];
+  assign s_rready = m_rready[ar_grant];
 
-// function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
-//     input [NUM_MASTERS-1:0] req;
+  // function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
+  //     input [NUM_MASTERS-1:0] req;
 
-//     integer i;
-//     begin
-//         priority_arbiter = 0;
-//         for (i = 0; i < NUM_MASTERS; i = i + 1) begin
-//             if (req[i]) begin
-//                 priority_arbiter = MASTER_INDEX_WIDTH'(i);
-//                 break;
-//             end
-//         end
-//     end
-// endfunction
+  //     integer i;
+  //     begin
+  //         priority_arbiter = 0;
+  //         for (i = 0; i < NUM_MASTERS; i = i + 1) begin
+  //             if (req[i]) begin
+  //                 priority_arbiter = MASTER_INDEX_WIDTH'(i);
+  //                 break;
+  //             end
+  //         end
+  //     end
+  // endfunction
 
 endmodule

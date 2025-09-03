@@ -42,6 +42,46 @@ wire [1:0] ifu_bresp;
 
 parameter MRET   = 32'h30200073;
 
+// AXI arbiter
+
+parameter NUM_MASTERS = 2'b10;
+parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
+wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
+
+wire [NUM_MASTERS-1:0] m_awvalid, m_awready, m_wvalid, m_wready, m_bvalid, m_bready;
+wire [NUM_MASTERS-1:0] [1:0] m_bresp;
+wire [NUM_MASTERS-1:0] [31:0] m_awaddr, m_wdata;
+wire [NUM_MASTERS-1:0] [3:0] m_wstrb;
+wire [NUM_MASTERS-1:0] m_arvalid, m_arready, m_rvalid, m_rready;
+wire [NUM_MASTERS-1:0] [31:0] m_araddr, m_rdata;
+
+assign m_awvalid = {ifu_awvalid, lsu_awrvalid};
+assign m_awaddr = {ifu_awaddr, lsu_awaddr};
+assign {ifu_awready, lsu_awrready} = m_awready;
+assign m_wvalid = {ifu_wvalid, lsu_wvalid};
+assign m_wdata = {ifu_wdata, lsu_wdata};
+assign m_wstrb = {ifu_wstrb, lsu_wstrb};
+assign {ifu_wready, lsu_wready} = m_wready;
+assign {ifu_bvalid, lsu_bvalid} = m_bvalid;
+assign {ifu_bresp, lsu_bresp} = m_bresp;
+assign m_bready = {ifu_bready, lsu_bready};
+
+assign m_arvalid = {ifu_arvalid, lsu_arvalid};
+assign {ifu_arready, lsu_arready} = m_arready;
+assign m_araddr = {ifu_araddr, lsu_araddr};
+assign {ifu_rvalid, lsu_rvalid} = m_rvalid;
+assign m_rready = {ifu_rready, lsu_rready};
+assign {ifu_rdata, lsu_rdata} = m_rdata;
+
+
+wire s_awvalid, s_awready, s_wvalid, s_wready, s_bvalid, s_bready;
+wire [1:0] s_bresp;
+wire [31:0] s_awaddr, s_wdata;
+wire [3:0] s_wstrb;
+wire s_arvalid, s_arready, s_rvalid, s_rready;
+wire [31:0] s_araddr, s_rdata;
+// AXI arbiter end
+
 assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
@@ -57,27 +97,6 @@ ifu my_ifu(
     .pc(pc),
     .cycle_done(cycle_done),
     .instr(inst),
-    .araddr(ifu_araddr),
-    .arvalid(ifu_arvalid),
-    .arready(ifu_arready),
-    .rdata(ifu_rdata),
-    .rvalid(ifu_rvalid),
-    .rready(ifu_rready),
-    .awaddr(ifu_awaddr),
-    .awvalid(ifu_awvalid),
-    .awready(ifu_awready),
-    .wdata(ifu_wdata),
-    .wstrb(ifu_wstrb),
-    .wvalid(ifu_wvalid),
-    .wready(ifu_wready),
-    .bresp(ifu_bresp),
-    .bvalid(ifu_bvalid),
-    .bready(ifu_bready)
-);
-
-instr_mem u_instr_mem(
-    .clk(clk),
-    .reset(reset),
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
     .arready(ifu_arready),
@@ -120,6 +139,7 @@ RegisterFile #(5, 32) regfile(
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
+    .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
     .raddr_x(addr_reg_x),
@@ -195,26 +215,64 @@ lsu my_lsu(
     .bready(lsu_bready)
 );
 
+arbiter #(32, 32, 2) mem_arbiter(
+  .clk(clk),
+  .reset(reset),
+  .mem_r_grant(mem_r_grant),
+  .m_awvalid(m_awvalid),
+  .m_awready(m_awready),
+  .m_awaddr(m_awaddr),
+  .m_wvalid(m_wvalid),
+  .m_wready(m_wready),
+  .m_wdata(m_wdata),
+  .m_wstrb(m_wstrb),
+  .m_bresp(m_bresp),
+  .m_bvalid(m_bvalid),
+  .m_bready(m_bready),
+  .m_arvalid(m_arvalid),
+  .m_arready(m_arready),
+  .m_araddr(m_araddr),
+  .m_rvalid(m_rvalid),
+  .m_rready(m_rready),
+  .m_rdata(m_rdata),
+  .s_awvalid(s_awvalid),
+  .s_awready(s_awready),
+  .s_awaddr(s_awaddr),
+  .s_wvalid(s_wvalid),
+  .s_wready(s_wready),
+  .s_wdata(s_wdata),
+  .s_wstrb(s_wstrb),
+  .s_bresp(s_bresp),
+  .s_bvalid(s_bvalid),
+  .s_bready(s_bready),
+  .s_arvalid(s_arvalid),
+  .s_arready(s_arready),
+  .s_araddr(s_araddr),
+  .s_rvalid(s_rvalid),
+  .s_rready(s_rready),
+  .s_rdata(s_rdata)
+);
+
 mem my_mem(
     .clk(clk),
     .mem_w_done(mem_w_done),
     .mem_r_done(mem_r_done),
-    .araddr(lsu_araddr),
-    .arvalid(lsu_arvalid),
-    .arready(lsu_arready),
-    .rdata(lsu_rdata),
-    .rvalid(lsu_rvalid),
-    .rready(lsu_rready),
-    .awaddr(lsu_awaddr),
-    .awvalid(lsu_awrvalid),
-    .awready(lsu_awrready),
-    .wdata(lsu_wdata),
-    .wstrb(lsu_wstrb),
-    .wvalid(lsu_wvalid),
-    .wready(lsu_wready),
-    .bresp(lsu_bresp),
-    .bvalid(lsu_bvalid),
-    .bready(lsu_bready)
+    .araddr(s_araddr),
+    .arvalid(s_arvalid),
+    .arready(s_arready),
+    .rdata(s_rdata),
+    .rvalid(s_rvalid),
+    .rready(s_rready),
+    .awaddr(s_awaddr),
+    .awvalid(s_awvalid),
+    .awready(s_awready),
+    .wdata(s_wdata),
+    .wstrb(s_wstrb),
+    .wvalid(s_wvalid),
+    .wready(s_wready),
+    .bresp(s_bresp),
+    .bvalid(s_bvalid),
+    .bready(s_bready)
 );
 
 endmodule

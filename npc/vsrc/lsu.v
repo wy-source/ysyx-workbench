@@ -104,6 +104,7 @@ always@(posedge clk) begin
 
   if (rvalid && rready) begin
     rready <= 1'b0;
+    araddr <= 32'b0;
     mem_mask_p <= 3'b000;
     mem_sign_ext_p <= 1'b0;
     arvalid_start <= 1'b0;
@@ -190,6 +191,7 @@ always@(posedge clk) begin
 
   if (bvalid && bready) begin
     bready <= 1'b0;
+    awaddr <= 32'b0;
     awaddr_off <= 2'b0;
     awvalid_start <= 1'b0;
   end

@@ -62,6 +62,7 @@ localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
  
 wire [MASTER_INDEX_WIDTH-1:0] master_index;
 
+// write op
 // this to consider the s_awaddr no change
 wire aw_sel_uart = addr_is_uart(s_awaddr);
 wire aw_sel_mem  = addr_is_mem(s_awaddr);
@@ -78,8 +79,20 @@ assign m_wvalid[master_index] = s_wvalid;
 assign s_wready  = m_wready[master_index];
 
 assign m_bready[master_index] = s_bready;
+assign s_bresp   = m_bresp[master_index];
+assign s_bvalid  = m_bvalid[master_index];
 
-assign s_axi_bresp   = m_bresp[master_index];
-assign s_axi_bvalid  = m_bvalid[master_index];
+// read op
+// this to consider the s_araddr no change
+wire ar_sel_uart = addr_is_uart(s_araddr);
+wire ar_sel_mem  = addr_is_mem(s_araddr);
+
+assign m_araddr[master_index]  = s_araddr;
+assign m_arvalid[master_index] = s_arvalid;
+assign s_arready  = m_arready[master_index]; 
+
+assign m_rready[master_index] = s_rready;
+assign s_rdata   = m_rdata[master_index];
+assign s_rvalid  = m_rvalid[master_index]; 
 
 endmodule

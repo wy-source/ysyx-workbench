@@ -49,8 +49,6 @@ assign wstrb = 4'b0;
 assign wvalid = 1'b0;
 assign bready = 1'b0;
 
-assign araddr = pc;
-
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 
@@ -61,6 +59,7 @@ reg arvalid_start;
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
+       araddr <= pc;
        if (arvalid_start == 1'b0) begin
        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
        end
@@ -80,6 +79,7 @@ always @(posedge clk) begin
         arvalid <= 1'b0;
     end
     if (rvalid && rready) begin
+        araddr <= 32'b0;
         instr <= rdata;
         rready <= 1'b0;
     end

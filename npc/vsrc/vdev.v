@@ -53,7 +53,7 @@ module vuart (
       if (w_once == 1'b0) begin
         //npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
         // the offset of the uart data is 0x0
-        $write(wdata[7:0]);
+        $write("%c", wdata[7:0]);
         wready_lfsr <= {
           wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
         };

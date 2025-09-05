@@ -48,40 +48,50 @@ parameter NUM_MASTERS = 2'b10;
 parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
 wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
 
-wire [NUM_MASTERS-1:0] m_awvalid, m_awready, m_wvalid, m_wready, m_bvalid, m_bready;
-wire [NUM_MASTERS-1:0] [1:0] m_bresp;
-wire [NUM_MASTERS-1:0] [31:0] m_awaddr, m_wdata;
-wire [NUM_MASTERS-1:0] [3:0] m_wstrb;
-wire [NUM_MASTERS-1:0] m_arvalid, m_arready, m_rvalid, m_rready;
-wire [NUM_MASTERS-1:0] [31:0] m_araddr, m_rdata;
+wire [NUM_MASTERS-1:0] m_arb_awvalid, m_arb_awready, m_arb_wvalid, m_arb_wready, m_arb_bvalid, m_arb_bready;
+wire [NUM_MASTERS-1:0] [1:0] m_arb_bresp;
+wire [NUM_MASTERS-1:0] [31:0] m_arb_awaddr, m_arb_wdata;
+wire [NUM_MASTERS-1:0] [3:0] m_arb_wstrb;
+wire [NUM_MASTERS-1:0] m_arb_arvalid, m_arb_arready, m_arb_rvalid, m_arb_rready;
+wire [NUM_MASTERS-1:0] [31:0] m_arb_araddr, m_arb_rdata;
 
-assign m_awvalid = {ifu_awvalid, lsu_awrvalid};
-assign m_awaddr = {ifu_awaddr, lsu_awaddr};
-assign {ifu_awready, lsu_awrready} = m_awready;
-assign m_wvalid = {ifu_wvalid, lsu_wvalid};
-assign m_wdata = {ifu_wdata, lsu_wdata};
-assign m_wstrb = {ifu_wstrb, lsu_wstrb};
-assign {ifu_wready, lsu_wready} = m_wready;
-assign {ifu_bvalid, lsu_bvalid} = m_bvalid;
-assign {ifu_bresp, lsu_bresp} = m_bresp;
-assign m_bready = {ifu_bready, lsu_bready};
+assign m_arb_awvalid = {ifu_awvalid, lsu_awrvalid};
+assign m_arb_awaddr = {ifu_awaddr, lsu_awaddr};
+assign {ifu_awready, lsu_awrready} = m_arb_awready;
+assign m_arb_wvalid = {ifu_wvalid, lsu_wvalid};
+assign m_arb_wdata = {ifu_wdata, lsu_wdata};
+assign m_arb_wstrb = {ifu_wstrb, lsu_wstrb};
+assign {ifu_wready, lsu_wready} = m_arb_wready;
+assign {ifu_bvalid, lsu_bvalid} = m_arb_bvalid;
+assign {ifu_bresp, lsu_bresp} = m_arb_bresp;
+assign m_arb_bready = {ifu_bready, lsu_bready};
 
-assign m_arvalid = {ifu_arvalid, lsu_arvalid};
-assign {ifu_arready, lsu_arready} = m_arready;
-assign m_araddr = {ifu_araddr, lsu_araddr};
-assign {ifu_rvalid, lsu_rvalid} = m_rvalid;
-assign m_rready = {ifu_rready, lsu_rready};
-assign {ifu_rdata, lsu_rdata} = m_rdata;
+assign m_arb_arvalid = {ifu_arvalid, lsu_arvalid};
+assign {ifu_arready, lsu_arready} = m_arb_arready;
+assign m_arb_araddr = {ifu_araddr, lsu_araddr};
+assign {ifu_rvalid, lsu_rvalid} = m_arb_rvalid;
+assign m_arb_rready = {ifu_rready, lsu_rready};
+assign {ifu_rdata, lsu_rdata} = m_arb_rdata;
 
 
-wire s_awvalid, s_awready, s_wvalid, s_wready, s_bvalid, s_bready;
-wire [1:0] s_bresp;
-wire [31:0] s_awaddr, s_wdata;
-wire [3:0] s_wstrb;
-wire s_arvalid, s_arready, s_rvalid, s_rready;
-wire [31:0] s_araddr, s_rdata;
+wire s_arb_awvalid, s_arb_awready, s_arb_wvalid, s_arb_wready, s_arb_bvalid, s_arb_bready;
+wire [1:0] s_arb_bresp;
+wire [31:0] s_arb_awaddr, s_arb_wdata;
+wire [3:0] s_arb_wstrb;
+wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready;
+wire [31:0] s_arb_araddr, s_arb_rdata;
 // AXI arbiter end
 
+// XBAR
+
+wire [NUM_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
+wire [NUM_MASTERS-1:0] [1:0] m_xbar_bresp;
+wire [NUM_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
+wire [NUM_MASTERS-1:0] [3:0] m_xbar_wstrb;
+wire [NUM_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
+wire [NUM_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
+
+// XBAR end
 assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
@@ -219,60 +229,115 @@ arbiter #(32, 32, 2) mem_arbiter(
   .clk(clk),
   .reset(reset),
   .mem_r_grant(mem_r_grant),
-  .m_awvalid(m_awvalid),
-  .m_awready(m_awready),
-  .m_awaddr(m_awaddr),
-  .m_wvalid(m_wvalid),
-  .m_wready(m_wready),
-  .m_wdata(m_wdata),
-  .m_wstrb(m_wstrb),
-  .m_bresp(m_bresp),
-  .m_bvalid(m_bvalid),
-  .m_bready(m_bready),
-  .m_arvalid(m_arvalid),
-  .m_arready(m_arready),
-  .m_araddr(m_araddr),
-  .m_rvalid(m_rvalid),
-  .m_rready(m_rready),
-  .m_rdata(m_rdata),
-  .s_awvalid(s_awvalid),
-  .s_awready(s_awready),
-  .s_awaddr(s_awaddr),
-  .s_wvalid(s_wvalid),
-  .s_wready(s_wready),
-  .s_wdata(s_wdata),
-  .s_wstrb(s_wstrb),
-  .s_bresp(s_bresp),
-  .s_bvalid(s_bvalid),
-  .s_bready(s_bready),
-  .s_arvalid(s_arvalid),
-  .s_arready(s_arready),
-  .s_araddr(s_araddr),
-  .s_rvalid(s_rvalid),
-  .s_rready(s_rready),
-  .s_rdata(s_rdata)
+  .m_awvalid(m_arb_awvalid),
+  .m_awready(m_arb_awready),
+  .m_awaddr(m_arb_awaddr),
+  .m_wvalid(m_arb_wvalid),
+  .m_wready(m_arb_wready),
+  .m_wdata(m_arb_wdata),
+  .m_wstrb(m_arb_wstrb),
+  .m_bresp(m_arb_bresp),
+  .m_bvalid(m_arb_bvalid),
+  .m_bready(m_arb_bready),
+  .m_arvalid(m_arb_arvalid),
+  .m_arready(m_arb_arready),
+  .m_araddr(m_arb_araddr),
+  .m_rvalid(m_arb_rvalid),
+  .m_rready(m_arb_rready),
+  .m_rdata(m_arb_rdata),
+  .s_awvalid(s_arb_awvalid),
+  .s_awready(s_arb_awready),
+  .s_awaddr(s_arb_awaddr),
+  .s_wvalid(s_arb_wvalid),
+  .s_wready(s_arb_wready),
+  .s_wdata(s_arb_wdata),
+  .s_wstrb(s_arb_wstrb),
+  .s_bresp(s_arb_bresp),
+  .s_bvalid(s_arb_bvalid),
+  .s_bready(s_arb_bready),
+  .s_arvalid(s_arb_arvalid),
+  .s_arready(s_arb_arready),
+  .s_araddr(s_arb_araddr),
+  .s_rvalid(s_arb_rvalid),
+  .s_rready(s_arb_rready),
+  .s_rdata(s_arb_rdata)
+);
+
+xbar #(32, 32, 2) u_xbar(
+  .s_awvalid(s_arb_awvalid),
+  .s_awready(s_arb_awready),
+  .s_awaddr(s_arb_awaddr),
+  .s_wvalid(s_arb_wvalid),
+  .s_wready(s_arb_wready),
+  .s_wdata(s_arb_wdata),
+  .s_wstrb(s_arb_wstrb),
+  .s_bresp(s_arb_bresp),
+  .s_bvalid(s_arb_bvalid),
+  .s_bready(s_arb_bready),
+  .s_arvalid(s_arb_arvalid),
+  .s_arready(s_arb_arready),
+  .s_araddr(s_arb_araddr),
+  .s_rvalid(s_arb_rvalid),
+  .s_rready(s_arb_rready),
+  .s_rdata(s_arb_rdata),
+  .m_awvalid(m_xbar_awvalid),
+  .m_awready(m_xbar_awready),
+  .m_awaddr(m_xbar_awaddr),
+  .m_wvalid(m_xbar_wvalid),
+  .m_wready(m_xbar_wready),
+  .m_wdata(m_xbar_wdata),
+  .m_wstrb(m_xbar_wstrb),
+  .m_bresp(m_xbar_bresp),
+  .m_bvalid(m_xbar_bvalid),
+  .m_bready(m_xbar_bready),
+  .m_arvalid(m_xbar_arvalid),
+  .m_arready(m_xbar_arready),
+  .m_araddr(m_xbar_araddr),
+  .m_rvalid(m_xbar_rvalid),
+  .m_rready(m_xbar_rready),
+  .m_rdata(m_xbar_rdata)
 );
 
 mem my_mem(
     .clk(clk),
     .mem_w_done(mem_w_done),
     .mem_r_done(mem_r_done),
-    .araddr(s_araddr),
-    .arvalid(s_arvalid),
-    .arready(s_arready),
-    .rdata(s_rdata),
-    .rvalid(s_rvalid),
-    .rready(s_rready),
-    .awaddr(s_awaddr),
-    .awvalid(s_awvalid),
-    .awready(s_awready),
-    .wdata(s_wdata),
-    .wstrb(s_wstrb),
-    .wvalid(s_wvalid),
-    .wready(s_wready),
-    .bresp(s_bresp),
-    .bvalid(s_bvalid),
-    .bready(s_bready)
+    .araddr(m_xbar_araddr[0]),
+    .arvalid(m_xbar_arvalid[0]),
+    .arready(m_xbar_arready[0]),
+    .rdata(m_xbar_rdata[0]),
+    .rvalid(m_xbar_rvalid[0]),
+    .rready(m_xbar_rready[0]),
+    .awaddr(m_xbar_awaddr[0]),
+    .awvalid(m_xbar_awvalid[0]),
+    .awready(m_xbar_awready[0]),
+    .wdata(m_xbar_wdata[0]),
+    .wstrb(m_xbar_wstrb[0]),
+    .wvalid(m_xbar_wvalid[0]),
+    .wready(m_xbar_wready[0]),
+    .bresp(m_xbar_bresp[0]),
+    .bvalid(m_xbar_bvalid[0]),
+    .bready(m_xbar_bready[0])
+);
+
+vuart u_vuart(
+    .clk(clk),
+    .araddr(m_xbar_araddr[1]),
+    .arvalid(m_xbar_arvalid[1]),
+    .arready(m_xbar_arready[1]),
+    .rdata(m_xbar_rdata[1]),
+    .rvalid(m_xbar_rvalid[1]),
+    .rready(m_xbar_rready[1]),
+    .awaddr(m_xbar_awaddr[1]),
+    .awvalid(m_xbar_awvalid[1]),
+    .awready(m_xbar_awready[1]),
+    .wdata(m_xbar_wdata[1]),
+    .wstrb(m_xbar_wstrb[1]),
+    .wvalid(m_xbar_wvalid[1]),
+    .wready(m_xbar_wready[1]),
+    .bresp(m_xbar_bresp[1]),
+    .bvalid(m_xbar_bvalid[1]),
+    .bready(m_xbar_bready[1])
 );
 
 endmodule

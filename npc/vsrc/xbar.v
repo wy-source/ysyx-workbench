@@ -1,0 +1,98 @@
+module xbar #(
+    parameter ADDR_WIDTH  = 32,
+    parameter DATA_WIDTH  = 32,
+    parameter NUM_MASTERS = 2
+) (
+    input clk,
+
+    // slave interface
+    input wire s_awvalid,
+    output wire s_awready,
+    input wire [ADDR_WIDTH-1:0] s_awaddr,
+    input wire s_wvalid,
+    output reg s_wready,
+    input wire [DATA_WIDTH-1:0] s_wdata,
+    input wire [DATA_WIDTH/8-1:0] s_wstrb,
+    output wire [1:0] s_bresp,
+    output reg s_bvalid,
+    input wire s_bready,
+    input wire s_arvalid,
+    output reg s_arready,
+    input wire [ADDR_WIDTH-1:0] s_araddr,
+    output wire s_rvalid,
+    input wire s_rready,
+    output wire [DATA_WIDTH-1:0] s_rdata,
+
+    // master interface
+    output wire [NUM_MASTERS-1:0] m_awvalid,
+    input wire [NUM_MASTERS-1:0] m_awready,
+    output wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_awaddr,
+    output wire [NUM_MASTERS-1:0] m_wvalid,
+    input reg [NUM_MASTERS-1:0] m_wready,
+    output wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_wdata,
+    output wire [NUM_MASTERS-1:0][DATA_WIDTH/8-1:0] m_wstrb,
+    input wire [NUM_MASTERS-1:0][1:0] m_bresp,
+    input reg [NUM_MASTERS-1:0] m_bvalid,
+    output wire [NUM_MASTERS-1:0] m_bready,
+    output wire [NUM_MASTERS-1:0] m_arvalid,
+    input reg [NUM_MASTERS-1:0] m_arready,
+    output wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
+    input wire [NUM_MASTERS-1:0] m_rvalid,
+    output wire [NUM_MASTERS-1:0] m_rready,
+    input wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata
+
+);
+
+  parameter P_MEM_START = 32'h8000_0000;
+  parameter P_MEM_END = 32'h8100_0000;
+
+  parameter P_DEV_BASE = 32'ha000_0000;
+  parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
+  parameter P_UART_END = P_UART_START + 8;
+
+  function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
+    return (addr >= P_UART_START) && (addr <= P_UART_END);
+  endfunction
+
+  function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);
+    return (addr >= P_MEM_START) && (addr < P_MEM_END);
+  endfunction
+
+  localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
+
+  wire [MASTER_INDEX_WIDTH-1:0] master_index;
+
+  // write op
+  // this to consider the s_awaddr no change
+  wire aw_sel_uart = addr_is_uart(s_awaddr);
+  wire aw_sel_mem = addr_is_mem(s_awaddr);
+
+  assign master_index = aw_sel_uart ? 1'b1 : (aw_sel_mem ? 1'b0 : 1'bx);
+
+  assign m_awaddr[master_index] = s_awaddr;
+  assign m_awvalid[master_index] = s_awvalid;
+  assign s_awready = m_awready[master_index];
+
+  assign m_wdata[master_index] = s_wdata;
+  assign m_wstrb[master_index] = s_wstrb;
+  assign m_wvalid[master_index] = s_wvalid;
+  assign s_wready = m_wready[master_index];
+
+  assign m_bready[master_index] = s_bready;
+  assign s_bresp = m_bresp[master_index];
+  assign s_bvalid = m_bvalid[master_index];
+
+  // read op
+  // this to consider the s_araddr no change
+  wire ar_sel_uart = addr_is_uart(s_araddr);
+  wire ar_sel_mem = addr_is_mem(s_araddr);
+
+  assign m_araddr[master_index] = s_araddr;
+  assign m_arvalid[master_index] = s_arvalid;
+  assign s_arready = m_arready[master_index];
+
+  assign m_rready[master_index] = s_rready;
+  assign s_rdata = m_rdata[master_index];
+  assign s_rvalid = m_rvalid[master_index];
+
+endmodule

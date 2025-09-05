@@ -49,8 +49,6 @@ assign wstrb = 4'b0;
 assign wvalid = 1'b0;
 assign bready = 1'b0;
 
-//assign araddr = pc;
-
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 

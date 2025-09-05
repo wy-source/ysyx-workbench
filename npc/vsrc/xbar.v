@@ -47,11 +47,12 @@ module xbar #(
 parameter P_MEM_START=32'h8000_0000;
 parameter P_MEM_END  =32'h8100_0000;
 
-parameter P_UART_START=32'h1000_0000;
-parameter P_UART_END  =32'h1000_00ff;
+parameter P_DEV_BASE = 32'ha000_0000;
+parameter P_UART_START= P_DEV_BASE + 32'h0000_03f8;
+parameter P_UART_END  = P_UART_START + 8;
 
 function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
-    return (addr >= P_UART_START) && (addr < P_UART_END);
+    return (addr >= P_UART_START) && (addr <= P_UART_END);
 endfunction
 
 function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);

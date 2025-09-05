@@ -25,8 +25,14 @@ module vuart (
     // B
     output reg [1:0] bresp,
     output reg bvalid,
-    input wire bread
+    input wire bready
 );
+
+  reg w_once;
+  reg [31:0] awaddr_p;
+
+  reg [4:0] wready_delay_cnt;
+  reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 
   always @(posedge clk) begin
     assert (awaddr[1:0] == 2'b00)

@@ -3,8 +3,6 @@ module xbar #(
     parameter DATA_WIDTH  = 32,
     parameter NUM_MASTERS = 2
 ) (
-    input clk,
-
     // slave interface
     input wire s_awvalid,
     output wire s_awready,
@@ -67,6 +65,7 @@ module xbar #(
   wire aw_sel_uart = addr_is_uart(s_awaddr);
   wire aw_sel_mem = addr_is_mem(s_awaddr);
 
+  // 0 stands for mem, 1 stands for uart
   assign master_index = aw_sel_uart ? 1'b1 : (aw_sel_mem ? 1'b0 : 1'bx);
 
   assign m_awaddr[master_index] = s_awaddr;

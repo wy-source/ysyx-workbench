@@ -222,6 +222,7 @@ module vclint (
     end
 
     if (arvalid && arready) begin
+      difftest_skip_ref();
       if (araddr[7:0] == 8'h48) begin
         rdata <= mtime[31:0];
       end else if (araddr[7:0] == 8'h4c) begin

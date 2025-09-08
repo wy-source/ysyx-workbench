@@ -58,7 +58,8 @@ module xbar #(
 
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 
-  wire [MASTER_INDEX_WIDTH-1:0] master_index;
+  wire [MASTER_INDEX_WIDTH-1:0] master_index_aw;
+  wire [MASTER_INDEX_WIDTH-1:0] master_index_ar;
 
   // write op
   // this to consider the s_awaddr no change
@@ -66,32 +67,44 @@ module xbar #(
   wire aw_sel_mem = addr_is_mem(s_awaddr);
 
   // 0 stands for mem, 1 stands for uart
-  assign master_index = aw_sel_uart ? 1'b1 : (aw_sel_mem ? 1'b0 : 1'bx);
+  assign master_index_aw = aw_sel_uart ? 1'b1 : (aw_sel_mem ? 1'b0 : 1'bx);
 
-  assign m_awaddr[master_index] = s_awaddr;
-  assign m_awvalid[master_index] = s_awvalid;
-  assign s_awready = m_awready[master_index];
+  genvar i_aw;
+  generate
+    for (i_aw = 0; i_aw < NUM_MASTERS; i_aw = i_aw + 1) begin : gen_xbar_w
+      assign m_awaddr[i_aw]  = (i_aw == master_index_aw) ? s_awaddr : '0;
+      assign m_awvalid[i_aw] = (i_aw == master_index_aw) ? s_awvalid : 1'b0;
+      assign m_wdata[i_aw]   = (i_aw == master_index_aw) ? s_wdata : '0;
+      assign m_wstrb[i_aw]   = (i_aw == master_index_aw) ? s_wstrb : '0;
+      assign m_wvalid[i_aw]  = (i_aw == master_index_aw) ? s_wvalid : 1'b0;
+      assign m_bready[i_aw]  = (i_aw == master_index_aw) ? s_bready : 1'b0;
+    end
+  endgenerate
 
-  assign m_wdata[master_index] = s_wdata;
-  assign m_wstrb[master_index] = s_wstrb;
-  assign m_wvalid[master_index] = s_wvalid;
-  assign s_wready = m_wready[master_index];
-
-  assign m_bready[master_index] = s_bready;
-  assign s_bresp = m_bresp[master_index];
-  assign s_bvalid = m_bvalid[master_index];
+  assign s_awready = m_awready[master_index_aw];
+  assign s_wready  = m_wready[master_index_aw];
+  assign s_bresp   = m_bresp[master_index_aw];
+  assign s_bvalid  = m_bvalid[master_index_aw];
 
   // read op
   // this to consider the s_araddr no change
   wire ar_sel_uart = addr_is_uart(s_araddr);
   wire ar_sel_mem = addr_is_mem(s_araddr);
+  // 0 stands for mem, 1 stands for uart
+  assign master_index_ar = ar_sel_uart ? 1'b1 : (ar_sel_mem ? 1'b0 : 1'bx);
 
-  assign m_araddr[master_index] = s_araddr;
-  assign m_arvalid[master_index] = s_arvalid;
-  assign s_arready = m_arready[master_index];
 
-  assign m_rready[master_index] = s_rready;
-  assign s_rdata = m_rdata[master_index];
-  assign s_rvalid = m_rvalid[master_index];
+  genvar i_ar;
+  generate
+    for (i_ar = 0; i_ar < NUM_MASTERS; i_ar = i_ar + 1) begin : gen_xbar_r
+      assign m_araddr[i_ar]  = (i_ar == master_index_ar) ? s_araddr : '0;
+      assign m_arvalid[i_ar] = (i_ar == master_index_ar) ? s_arvalid : 1'b0;
+      assign m_rready[i_ar]  = (i_ar == master_index_ar) ? s_rready : 1'b0;
+    end
+  endgenerate
+
+  assign s_arready = m_arready[master_index_ar];
+  assign s_rdata   = m_rdata[master_index_ar];
+  assign s_rvalid  = m_rvalid[master_index_ar];
 
 endmodule

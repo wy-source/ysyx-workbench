@@ -1,5 +1,9 @@
+import "DPI-C" function void difftest_skip_ref();
+
 module vuart (
     input clk,
+    output io_w_done,
+    output io_r_done,
 
     // AR
     input wire [31:0] araddr,
@@ -28,6 +32,7 @@ module vuart (
     input wire bready
 );
 
+  reg r_done, w_done;
   reg w_once;
   reg [31:0] awaddr_p;
 
@@ -35,6 +40,7 @@ module vuart (
   reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 
   always @(posedge clk) begin
+    w_done <= 1'b0;
     assert (awaddr[1:0] == 2'b00)
     else $error("awaddr is %h not 4-byte aligned.", awaddr);
 
@@ -49,7 +55,8 @@ module vuart (
       if (w_once == 1'b0) begin
         //npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
         // the offset of the uart data is 0x0
-        $write(wdata[7:0]);
+        $write("%c", wdata[7:0]);
+        difftest_skip_ref();
         wready_lfsr <= {
           wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
         };
@@ -71,6 +78,7 @@ module vuart (
       wready <= 1'b0;
       w_once <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
+      w_done <= 1'b1;
     end
   end
 
@@ -81,7 +89,7 @@ module vuart (
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
-
+    r_done <= 1'b0; // default not done
     if (arvalid) begin
       arready  <= 1'b1;
       araddr_p <= araddr;
@@ -111,7 +119,11 @@ module vuart (
     if (rvalid && rready) begin
       rvalid <= 1'b0;
       rdata  <= 32'b0;
+      r_done <= 1'b1;
     end
   end
+
+  assign io_w_done = w_done;
+  assign io_r_done = r_done;
 
 endmodule

@@ -19,6 +19,7 @@ wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rd
 wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
+wire io_w_done, io_r_done;
 
 wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
 
@@ -92,7 +93,7 @@ wire [NUM_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rre
 wire [NUM_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 
 // XBAR end
-assign cycle_done = mem_w_done || br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+assign cycle_done = mem_w_done || io_w_done || io_r_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
     .clk(clk),
@@ -322,6 +323,8 @@ mem my_mem(
 
 vuart u_vuart(
     .clk(clk),
+    .io_r_done(io_r_done),
+    .io_w_done(io_w_done),
     .araddr(m_xbar_araddr[1]),
     .arvalid(m_xbar_arvalid[1]),
     .arready(m_xbar_arready[1]),

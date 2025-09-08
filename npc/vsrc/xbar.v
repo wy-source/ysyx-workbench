@@ -3,6 +3,10 @@ module xbar #(
     parameter DATA_WIDTH  = 32,
     parameter NUM_MASTERS = 2
 ) (
+    input clk,
+    output reg io_w_done,
+    output reg io_r_done,
+
     // slave interface
     input wire s_awvalid,
     output wire s_awready,
@@ -47,6 +51,17 @@ module xbar #(
   parameter P_DEV_BASE = 32'ha000_0000;
   parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
   parameter P_UART_END = P_UART_START + 8;
+
+  always@(posedge clk) begin
+    io_w_done <= 1'b0;
+    io_r_done <= 1'b0;
+    if (m_bready[1]) begin
+      io_w_done <= 1'b1;
+    end
+    if (m_rready[1]) begin
+      io_r_done <= 1'b1;
+    end
+  end
 
   function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
     return (addr >= P_UART_START) && (addr <= P_UART_END);

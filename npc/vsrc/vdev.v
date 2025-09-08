@@ -2,8 +2,6 @@ import "DPI-C" function void difftest_skip_ref();
 
 module vuart (
     input clk,
-    output io_w_done,
-    output io_r_done,
 
     // AR
     input wire [31:0] araddr,
@@ -122,8 +120,5 @@ module vuart (
       r_done <= 1'b1;
     end
   end
-
-  assign io_w_done = w_done;
-  assign io_r_done = r_done;
 
 endmodule

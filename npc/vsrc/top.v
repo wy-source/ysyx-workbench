@@ -265,6 +265,9 @@ arbiter #(32, 32, 2) mem_arbiter(
 );
 
 xbar #(32, 32, 2) u_xbar(
+  .clk(clk),
+  .io_r_done(io_r_done),
+  .io_w_done(io_w_done),
   .s_awvalid(s_arb_awvalid),
   .s_awready(s_arb_awready),
   .s_awaddr(s_arb_awaddr),
@@ -323,8 +326,6 @@ mem my_mem(
 
 vuart u_vuart(
     .clk(clk),
-    .io_r_done(io_r_done),
-    .io_w_done(io_w_done),
     .araddr(m_xbar_araddr[1]),
     .arvalid(m_xbar_arvalid[1]),
     .arready(m_xbar_arready[1]),

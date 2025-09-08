@@ -60,10 +60,10 @@ module xbar #(
   always@(posedge clk) begin
     io_w_done <= 1'b0;
     io_r_done <= 1'b0;
-    if (m_bready[1] && m_bready[2]) begin
+    if (m_bready[1] || m_bready[2]) begin
       io_w_done <= 1'b1;
     end
-    if (m_rready[1] && m_rready[2]) begin
+    if (m_rready[1] || m_rready[2]) begin
       io_r_done <= 1'b1;
     end
   end

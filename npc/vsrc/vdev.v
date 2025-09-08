@@ -1,3 +1,5 @@
+import "DPI-C" function void difftest_skip_ref();
+
 module vuart (
     input clk,
     output io_w_done,
@@ -54,6 +56,7 @@ module vuart (
         //npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
         // the offset of the uart data is 0x0
         $write("%c", wdata[7:0]);
+        difftest_skip_ref();
         wready_lfsr <= {
           wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
         };

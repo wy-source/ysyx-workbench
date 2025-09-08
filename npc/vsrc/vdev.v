@@ -123,11 +123,8 @@ module vuart (
 
 endmodule
 
-
 module vclint (
     input clk,
-    output io_w_done,
-    output io_r_done,
 
     // AR
     input wire [31:0] araddr,
@@ -155,7 +152,6 @@ module vclint (
     output reg bvalid,
     input wire bready
 );
-
   reg r_done, w_done;
   reg w_once;
   reg [31:0] awaddr_p;
@@ -163,7 +159,6 @@ module vclint (
   reg [4:0] wready_delay_cnt;
   reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 
-  // write
   always @(posedge clk) begin
     w_done <= 1'b0;
     assert (awaddr[1:0] == 2'b00)
@@ -205,15 +200,15 @@ module vclint (
     end
   end
 
-  reg [63:0] mtime_cnt;
   reg [31:0] araddr_p;
   reg [4:0] r_delay_cnt;
   reg [4:0] r_lfsr = 5'b00011;
   reg r_once;
+  reg [63:0] mtime;
 
-  // read
+  // should not be used for uart read in current design
   always @(posedge clk) begin
-    mtime_cnt <= mtime_cnt + 1;
+    mtime <= mtime + 1;
     r_done <= 1'b0; // default not done
     if (arvalid) begin
       arready  <= 1'b1;
@@ -228,11 +223,10 @@ module vclint (
 
     if (arvalid && arready) begin
       if (araddr[7:0] == 8'h48) begin
-        rdata <= mtime_cnt[31:0];
+        rdata <= mtime[31:0];
       end else if (araddr[7:0] == 8'h4c) begin
-        rdata <= mtime_cnt[63:32];
+        rdata <= mtime[63:32];
       end else begin
-        $error("clint read addr %h is not supported!", araddr);
         rdata <= 32'b0;
       end
       arready <= 1'b0;
@@ -255,7 +249,5 @@ module vclint (
     end
   end
 
-  assign io_w_done = w_done;
-  assign io_r_done = r_done;
-
 endmodule
+

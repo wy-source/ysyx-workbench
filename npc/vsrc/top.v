@@ -85,12 +85,13 @@ wire [31:0] s_arb_araddr, s_arb_rdata;
 
 // XBAR
 
-wire [NUM_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
-wire [NUM_MASTERS-1:0] [1:0] m_xbar_bresp;
-wire [NUM_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
-wire [NUM_MASTERS-1:0] [3:0] m_xbar_wstrb;
-wire [NUM_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
-wire [NUM_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
+parameter NUM_XBAR_MASTERS = 2'b11;
+wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
+wire [NUM_XBAR_MASTERS-1:0] [1:0] m_xbar_bresp;
+wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
+wire [NUM_XBAR_MASTERS-1:0] [3:0] m_xbar_wstrb;
+wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
+wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 
 // XBAR end
 assign cycle_done = mem_w_done || io_w_done || io_r_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
@@ -264,7 +265,7 @@ arbiter #(32, 32, 2) mem_arbiter(
   .s_rdata(s_arb_rdata)
 );
 
-xbar #(32, 32, 2) u_xbar(
+xbar #(32, 32, 3) u_xbar(
   .clk(clk),
   .io_r_done(io_r_done),
   .io_w_done(io_w_done),
@@ -342,6 +343,26 @@ vuart u_vuart(
     .bresp(m_xbar_bresp[1]),
     .bvalid(m_xbar_bvalid[1]),
     .bready(m_xbar_bready[1])
+);
+
+vclint u_vclint(
+    .clk(clk),
+    .araddr(m_xbar_araddr[2]),
+    .arvalid(m_xbar_arvalid[2]),
+    .arready(m_xbar_arready[2]),
+    .rdata(m_xbar_rdata[2]),
+    .rvalid(m_xbar_rvalid[2]),
+    .rready(m_xbar_rready[2]),
+    .awaddr(m_xbar_awaddr[2]),
+    .awvalid(m_xbar_awvalid[2]),
+    .awready(m_xbar_awready[2]),
+    .wdata(m_xbar_wdata[2]),
+    .wstrb(m_xbar_wstrb[2]),
+    .wvalid(m_xbar_wvalid[2]),
+    .wready(m_xbar_wready[2]),
+    .bresp(m_xbar_bresp[2]),
+    .bvalid(m_xbar_bvalid[2]),
+    .bready(m_xbar_bready[2])
 );
 
 endmodule

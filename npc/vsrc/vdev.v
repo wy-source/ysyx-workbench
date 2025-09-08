@@ -211,6 +211,7 @@ module vclint (
     mtime <= mtime + 1;
     r_done <= 1'b0; // default not done
     if (arvalid) begin
+      difftest_skip_ref();
       arready  <= 1'b1;
       araddr_p <= araddr;
       // generate new lfsr here assuming arvalid once high
@@ -222,7 +223,6 @@ module vclint (
     end
 
     if (arvalid && arready) begin
-      difftest_skip_ref();
       if (araddr[7:0] == 8'h48) begin
         rdata <= mtime[31:0];
       end else if (araddr[7:0] == 8'h4c) begin

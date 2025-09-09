@@ -58,6 +58,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   // reset done
   top->reset = 0;
+  atexit(deinit_verilator_env);
 }
 
 extern "C" void deinit_verilator_env () {
@@ -87,7 +88,7 @@ extern "C" int isa_exec_once(Decode *s) {
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
-      tfp->flush();
+      //tfp->flush();
 #endif
       contextp->timeInc(1);
     }

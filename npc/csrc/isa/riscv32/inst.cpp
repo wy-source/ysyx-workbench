@@ -18,10 +18,17 @@
 #include "Vtop.h"
 #include <cpu/decode.h>
 #include <memory/paddr.h>
+#include <signal.h>
 
 static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
 static VerilatedFstC *tfp = NULL;
+
+void verilator_signal_handler(int signum) {
+  deinit_verilator_env();
+  signal(signum, SIG_DFL);
+  raise(signum);
+}
 
 extern "C" void init_verilator_env (int argc, char *argv[]) {
 
@@ -58,6 +65,10 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   // reset done
   top->reset = 0;
+
+  signal(SIGABRT, verilator_signal_handler);
+  signal(SIGSEGV, verilator_signal_handler);
+  signal(SIGINT,  verilator_signal_handler);
   atexit(deinit_verilator_env);
 }
 

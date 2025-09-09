@@ -35,7 +35,7 @@ module vuart (
   reg [31:0] awaddr_p;
 
   reg [4:0] wready_delay_cnt;
-  reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
+  reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
 
   always @(posedge clk) begin
     w_done <= 1'b0;
@@ -87,7 +87,7 @@ module vuart (
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
-    r_done <= 1'b0; // default not done
+    r_done <= 1'b0;  // default not done
     if (arvalid) begin
       arready  <= 1'b1;
       araddr_p <= araddr;
@@ -157,7 +157,7 @@ module vclint (
   reg [31:0] awaddr_p;
 
   reg [4:0] wready_delay_cnt;
-  reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
+  reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
 
   always @(posedge clk) begin
     w_done <= 1'b0;
@@ -208,8 +208,8 @@ module vclint (
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
-    mtime <= mtime + 1;
-    r_done <= 1'b0; // default not done
+    mtime  <= mtime + 1;
+    r_done <= 1'b0;  // default not done
     if (arvalid) begin
       difftest_skip_ref();
       arready  <= 1'b1;
@@ -245,11 +245,10 @@ module vclint (
 
     if (rvalid && rready) begin
       rvalid <= 1'b0;
-      rdata  <= 32'b0;
+      rdata <= 32'b0;
       r_done <= 1'b1;
       araddr_p <= 32'b0;
     end
   end
 
 endmodule
-

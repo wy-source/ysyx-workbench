@@ -57,7 +57,7 @@ module xbar #(
 
   // indicate the write/read operation is done for all dev io
   // 0 -> mem, 1 -> uart, 2 -> clint
-  always@(posedge clk) begin
+  always @(posedge clk) begin
     io_w_done <= 1'b0;
     io_r_done <= 1'b0;
     if (m_bready[1] || m_bready[2]) begin

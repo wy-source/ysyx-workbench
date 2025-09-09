@@ -1,7 +1,7 @@
 module xbar #(
     parameter ADDR_WIDTH  = 32,
     parameter DATA_WIDTH  = 32,
-    parameter NUM_MASTERS = 2
+    parameter NUM_MASTERS = 3
 ) (
     input clk,
     output reg io_w_done,
@@ -50,15 +50,20 @@ module xbar #(
 
   parameter P_DEV_BASE = 32'ha000_0000;
   parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
-  parameter P_UART_END = P_UART_START + 8;
+  parameter P_UART_END = P_UART_START + 32'h8;
 
-  always@(posedge clk) begin
+  parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
+  parameter P_CLINT_END = P_CLINT_START + 32'h8;
+
+  // indicate the write/read operation is done for all dev io
+  // 0 -> mem, 1 -> uart, 2 -> clint
+  always @(posedge clk) begin
     io_w_done <= 1'b0;
     io_r_done <= 1'b0;
-    if (m_bready[1]) begin
+    if (m_bready[1] || m_bready[2]) begin
       io_w_done <= 1'b1;
     end
-    if (m_rready[1]) begin
+    if ((m_rready[1] && m_rvalid[1]) || (m_rready[2] && m_rvalid[2])) begin
       io_r_done <= 1'b1;
     end
   end
@@ -71,6 +76,10 @@ module xbar #(
     return (addr >= P_MEM_START) && (addr < P_MEM_END);
   endfunction
 
+  function automatic logic addr_is_clint(input [DATA_WIDTH-1:0] addr);
+    return (addr >= P_CLINT_START) && (addr < P_CLINT_END);
+  endfunction
+
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 
   wire [MASTER_INDEX_WIDTH-1:0] master_index_aw;
@@ -80,9 +89,10 @@ module xbar #(
   // this to consider the s_awaddr no change
   wire aw_sel_uart = addr_is_uart(s_awaddr);
   wire aw_sel_mem = addr_is_mem(s_awaddr);
+  wire aw_sel_clint = addr_is_clint(s_awaddr);
 
   // 0 stands for mem, 1 stands for uart
-  assign master_index_aw = aw_sel_uart ? 1'b1 : (aw_sel_mem ? 1'b0 : 1'bx);
+  assign master_index_aw = aw_sel_clint ? 2'b10 : (aw_sel_uart ? 2'b1 : (aw_sel_mem ? 2'b0 : 2'bx));
 
   genvar i_aw;
   generate
@@ -105,8 +115,9 @@ module xbar #(
   // this to consider the s_araddr no change
   wire ar_sel_uart = addr_is_uart(s_araddr);
   wire ar_sel_mem = addr_is_mem(s_araddr);
+  wire ar_sel_clint = addr_is_clint(s_araddr);
   // 0 stands for mem, 1 stands for uart
-  assign master_index_ar = ar_sel_uart ? 1'b1 : (ar_sel_mem ? 1'b0 : 1'bx);
+  assign master_index_ar = ar_sel_clint ? 2'b10 : (ar_sel_uart ? 2'b1 : (ar_sel_mem ? 2'b0 : 2'bx));
 
 
   genvar i_ar;

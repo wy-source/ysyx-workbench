@@ -87,6 +87,7 @@ extern "C" int isa_exec_once(Decode *s) {
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
+      tfp->flush();
 #endif
       contextp->timeInc(1);
     }

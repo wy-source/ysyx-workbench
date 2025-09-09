@@ -94,7 +94,7 @@ wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xba
 wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 
 // XBAR end
-assign cycle_done = mem_w_done || io_w_done || io_r_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+assign cycle_done = mem_w_done || io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 ifu my_ifu(
     .clk(clk),
@@ -151,6 +151,7 @@ RegisterFile #(5, 32) regfile(
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
+    .io_r_done(io_r_done),
     .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),

@@ -63,6 +63,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 extern "C" void deinit_verilator_env () {
   top->final();
 #ifdef CONFIG_WTRACE
+  tfp->flush();
   tfp->close();
   delete tfp;
 #endif

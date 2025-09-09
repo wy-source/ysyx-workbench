@@ -150,6 +150,7 @@ RegisterFile #(5, 32) regfile(
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .mem_r_done(mem_r_done),
+    .io_r_done(io_r_done),
     .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),

@@ -223,9 +223,9 @@ module vclint (
     end
 
     if (arvalid && arready) begin
-      if (araddr[7:0] == 8'h48) begin
+      if (araddr_p[7:0] == 8'h48) begin
         rdata <= mtime[31:0];
-      end else if (araddr[7:0] == 8'h4c) begin
+      end else if (araddr_p[7:0] == 8'h4c) begin
         rdata <= mtime[63:32];
       end else begin
         rdata <= 32'b0;
@@ -247,6 +247,7 @@ module vclint (
       rvalid <= 1'b0;
       rdata  <= 32'b0;
       r_done <= 1'b1;
+      araddr_p <= 32'b0;
     end
   end
 

@@ -2,6 +2,7 @@ module top(
     output [31:0] inst,
     input clock,
     input reset,
+    input io_interrupt,
     output wire [31:0] pc,
     output wire [31:0] npc,
     output wire cycle_done

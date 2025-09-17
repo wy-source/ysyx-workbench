@@ -47,7 +47,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 #endif
 
   // initial clock and reset
-  top->clk = -1;
+  top->clock = -1;
   top->reset = 1;
   top->inst = -1;
   //top->pc = CONFIG_MBASE;
@@ -55,7 +55,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   // reset the system
   for (int i = -1; i < 2; ++i)
   {
-    top->clk = !top->clk;
+    top->clock = !top->clock;
     top->eval();
 #ifdef CONFIG_WTRACE
     tfp->dump(contextp->time());
@@ -95,7 +95,7 @@ extern "C" int isa_exec_once(Decode *s) {
     s->isa.inst.val = top->inst;
     s->exe_done = top->cycle_done;
     for (uint8_t i = 0; i < 2; i++) {
-      top->clk = !top->clk;
+      top->clock = !top->clock;
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());

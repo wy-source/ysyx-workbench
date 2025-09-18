@@ -19,6 +19,7 @@
 #include <cpu/decode.h>
 #include <memory/paddr.h>
 #include <signal.h>
+#include "dpi.h"
 
 static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
@@ -85,13 +86,14 @@ extern "C" void deinit_verilator_env () {
 
 extern "C" int isa_exec_once(Decode *s) {
 
+  setup_scope("TOP.top");
   if(!contextp->gotFinish()) {
 
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
-    s->pc = top->pc;
-    s->snpc = top->pc + 4;
-    top->inst = paddr_read(top->pc, 4);
+    s->pc = get_pc();
+    s->snpc = s->pc + 4;
+    top->inst = paddr_read(s->pc, 4);
     s->isa.inst.val = top->inst;
     s->exe_done = top->cycle_done;
     for (uint8_t i = 0; i < 2; i++) {
@@ -102,7 +104,7 @@ extern "C" int isa_exec_once(Decode *s) {
 #endif
       contextp->timeInc(1);
     }
-    s->dnpc = top->npc;
+    s->dnpc = get_npc();
     return 1;
   }
   return 0;

@@ -3,10 +3,10 @@ module top(
     input clock,
     input reset,
     input io_interrupt,
-    output wire [31:0] pc,
-    output wire [31:0] npc,
     output wire cycle_done
 );
+
+wire [31:0] pc, npc;
 
 wire [6:0] opcode;
 wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
@@ -96,6 +96,20 @@ wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 
 // XBAR end
 assign cycle_done = mem_w_done || io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+
+// DPI-C
+// Function to get PC value from C++
+export "DPI-C" function get_pc;
+function int get_pc();
+    return pc;
+endfunction
+
+// Function to get NPC value from C++
+export "DPI-C" function get_npc;
+function int get_npc();
+    return npc;
+endfunction
+// DPI-C end
 
 ifu my_ifu(
     .clk(clock),

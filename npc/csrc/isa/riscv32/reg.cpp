@@ -15,7 +15,7 @@
 
 #include <isa.h>
 #include "local-include/reg.h"
-#include "svdpi.h"
+#include "dpi.h"
 
 const char *regs[] = {
   "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
@@ -27,18 +27,6 @@ const char *regs[] = {
 const char *csr_names[] = {
   "mstatus", "mtvec", "mepc", "mcause"
 };
-
-static void setup_scope(const char *name) {
-  svScope scope = svGetScopeFromName(name);
-  if (scope == NULL) {
-    printf("Error: Failed to find scope '%s'\n", name);
-    return;
-  }
-  svSetScope(scope);
-}
-
-extern "C" int get_gpr_npc(int index);
-extern "C" int get_pc_npc();
 
 int ext_get_gpr_npc(int index) {
   setup_scope("TOP.top.regfile");

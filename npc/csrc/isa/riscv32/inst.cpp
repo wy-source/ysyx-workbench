@@ -19,6 +19,7 @@
 #include <cpu/decode.h>
 #include <memory/paddr.h>
 #include <signal.h>
+#include "dpi.h"
 
 static VerilatedContext *contextp = NULL;
 static Vtop *top = NULL;
@@ -47,7 +48,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 #endif
 
   // initial clock and reset
-  top->clk = -1;
+  top->clock = -1;
   top->reset = 1;
   top->inst = -1;
   //top->pc = CONFIG_MBASE;
@@ -55,7 +56,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   // reset the system
   for (int i = -1; i < 2; ++i)
   {
-    top->clk = !top->clk;
+    top->clock = !top->clock;
     top->eval();
 #ifdef CONFIG_WTRACE
     tfp->dump(contextp->time());
@@ -85,24 +86,25 @@ extern "C" void deinit_verilator_env () {
 
 extern "C" int isa_exec_once(Decode *s) {
 
+  setup_scope("TOP.top");
   if(!contextp->gotFinish()) {
 
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
-    s->pc = top->pc;
-    s->snpc = top->pc + 4;
-    top->inst = paddr_read(top->pc, 4);
+    s->pc = get_pc();
+    s->snpc = s->pc + 4;
+    top->inst = paddr_read(s->pc, 4);
     s->isa.inst.val = top->inst;
     s->exe_done = top->cycle_done;
     for (uint8_t i = 0; i < 2; i++) {
-      top->clk = !top->clk;
+      top->clock = !top->clock;
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
 #endif
       contextp->timeInc(1);
     }
-    s->dnpc = top->npc;
+    s->dnpc = get_npc();
     return 1;
   }
   return 0;

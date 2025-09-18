@@ -1,11 +1,12 @@
 module top(
     output [31:0] inst,
-    input clk,
+    input clock,
     input reset,
-    output wire [31:0] pc,
-    output wire [31:0] npc,
+    input io_interrupt,
     output wire cycle_done
 );
+
+wire [31:0] pc, npc;
 
 wire [6:0] opcode;
 wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
@@ -96,8 +97,22 @@ wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 // XBAR end
 assign cycle_done = mem_w_done || io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
+// DPI-C
+// Function to get PC value from C++
+export "DPI-C" function get_pc;
+function int get_pc();
+    return pc;
+endfunction
+
+// Function to get NPC value from C++
+export "DPI-C" function get_npc;
+function int get_npc();
+    return npc;
+endfunction
+// DPI-C end
+
 ifu my_ifu(
-    .clk(clk),
+    .clk(clock),
     .reset(reset),
     .jump(jump),
     .branch(branch),
@@ -128,7 +143,7 @@ ifu my_ifu(
 );
 
 CSRFile #(12, 32) csrfile(
-    .clk       	(clk        ),
+    .clk       	(clock        ),
     .reset      (reset      ),
     .csr_addr  	(addr_csr   ),
     .csr_wdata 	(rs1        ),
@@ -142,7 +157,7 @@ CSRFile #(12, 32) csrfile(
 );
 
 RegisterFile #(5, 32) regfile(
-    .clk(clk),
+    .clk(clock),
     .waddr(addr_rd),
     .w_from_exu(exu_out),
     .w_from_mem(mem_rdata),
@@ -202,7 +217,7 @@ exu my_exu(
 );
 
 lsu my_lsu(
-    .clk(clk),
+    .clk(clock),
     .mem_addr(exu_out),
     .mem_mask(mem_mask),
     .mem_r(mem_r),
@@ -229,7 +244,7 @@ lsu my_lsu(
 );
 
 arbiter #(32, 32, 2) mem_arbiter(
-  .clk(clk),
+  .clk(clock),
   .reset(reset),
   .mem_r_grant(mem_r_grant),
   .m_awvalid(m_arb_awvalid),
@@ -267,7 +282,7 @@ arbiter #(32, 32, 2) mem_arbiter(
 );
 
 xbar #(32, 32, 3) u_xbar(
-  .clk(clk),
+  .clk(clock),
   .io_r_done(io_r_done),
   .io_w_done(io_w_done),
   .s_awvalid(s_arb_awvalid),
@@ -305,7 +320,7 @@ xbar #(32, 32, 3) u_xbar(
 );
 
 mem my_mem(
-    .clk(clk),
+    .clk(clock),
     .mem_w_done(mem_w_done),
     .mem_r_done(mem_r_done),
     .araddr(m_xbar_araddr[0]),
@@ -327,7 +342,7 @@ mem my_mem(
 );
 
 vuart u_vuart(
-    .clk(clk),
+    .clk(clock),
     .araddr(m_xbar_araddr[1]),
     .arvalid(m_xbar_arvalid[1]),
     .arready(m_xbar_arready[1]),
@@ -347,7 +362,7 @@ vuart u_vuart(
 );
 
 vclint u_vclint(
-    .clk(clk),
+    .clk(clock),
     .araddr(m_xbar_araddr[2]),
     .arvalid(m_xbar_arvalid[2]),
     .arready(m_xbar_arready[2]),

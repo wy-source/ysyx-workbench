@@ -23,7 +23,7 @@ typedef struct Decode {
   vaddr_t snpc; // static next pc
   vaddr_t dnpc; // dynamic next pc
   ISADecodeInfo isa;
-  uint8_t exe_done;
+  bool exe_done;
   IFDEF(CONFIG_ITRACE, char logbuf[128]);
   IFDEF(CONFIG_FTRACE, char ftracebuf[256]);
 } Decode;

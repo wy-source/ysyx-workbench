@@ -70,7 +70,6 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   signal(SIGABRT, verilator_signal_handler);
   signal(SIGSEGV, verilator_signal_handler);
   signal(SIGINT,  verilator_signal_handler);
-  //atexit(deinit_verilator_env);
 }
 
 extern "C" void deinit_verilator_env () {
@@ -95,7 +94,7 @@ extern "C" int isa_exec_once(Decode *s) {
     s->snpc = s->pc + 4;
     top->inst = paddr_read(s->pc, 4);
     s->isa.inst.val = top->inst;
-    s->exe_done = top->cycle_done;
+    s->exe_done = get_cycle_done();
     for (uint8_t i = 0; i < 2; i++) {
       top->clock = !top->clock;
       top->eval();

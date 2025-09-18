@@ -2,8 +2,7 @@ module top(
     output [31:0] inst,
     input clock,
     input reset,
-    input io_interrupt,
-    output wire cycle_done
+    input io_interrupt
 );
 
 wire [31:0] pc, npc;
@@ -95,6 +94,7 @@ wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xba
 wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
 
 // XBAR end
+wire cycle_done;
 assign cycle_done = mem_w_done || io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 // DPI-C
@@ -108,6 +108,11 @@ endfunction
 export "DPI-C" function get_npc;
 function int get_npc();
     return npc;
+endfunction
+
+export "DPI-C" function get_cycle_done;
+function bit get_cycle_done();
+    return cycle_done;
 endfunction
 // DPI-C end
 

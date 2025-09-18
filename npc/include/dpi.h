@@ -13,3 +13,4 @@ extern "C" int get_gpr_npc(int index);
 extern "C" int get_pc_npc();
 extern "C" int get_pc();
 extern "C" int get_npc();
+extern "C" bool get_cycle_done();

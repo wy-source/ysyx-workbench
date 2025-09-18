@@ -70,7 +70,6 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   signal(SIGABRT, verilator_signal_handler);
   signal(SIGSEGV, verilator_signal_handler);
   signal(SIGINT,  verilator_signal_handler);
-  atexit(deinit_verilator_env);
 }
 
 extern "C" void deinit_verilator_env () {

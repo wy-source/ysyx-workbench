@@ -50,7 +50,6 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   // initial clock and reset
   top->clock = -1;
   top->reset = 1;
-  top->inst = -1;
   //top->pc = CONFIG_MBASE;
 
   // reset the system
@@ -92,8 +91,7 @@ extern "C" int isa_exec_once(Decode *s) {
     the last cycle and executed in this cycle */
     s->pc = get_pc();
     s->snpc = s->pc + 4;
-    top->inst = paddr_read(s->pc, 4);
-    s->isa.inst.val = top->inst;
+    s->isa.inst.val = paddr_read(s->pc, 4);
     s->exe_done = get_cycle_done();
     for (uint8_t i = 0; i < 2; i++) {
       top->clock = !top->clock;

@@ -1,5 +1,4 @@
 module top(
-    output [31:0] inst,
     input clock,
     input reset,
     input io_interrupt
@@ -13,6 +12,7 @@ wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
 wire [31:0] imm;
+wire [31:0] inst;
 
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 

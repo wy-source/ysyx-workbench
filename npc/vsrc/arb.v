@@ -99,10 +99,10 @@ module arbiter #(
 
       io_w_done <= 1'b0;
       io_r_done <= 1'b0;
-      if (m_bready[1]) begin
+      if (m_bready[0]) begin
         io_w_done <= 1'b1;
       end
-      if (m_rready[1] && m_rvalid[1]) begin
+      if (m_rready[0] && m_rvalid[0]) begin
         io_r_done <= 1'b1;
       end
     end

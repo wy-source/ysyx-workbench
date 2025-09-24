@@ -1,7 +1,87 @@
-module top(
+module npc_cpu (
     input clock,
     input reset,
-    input io_interrupt
+    input io_interrupt,
+
+    // AXI4 Master Interface
+    // Write Address Channel
+    input         io_master_awready,
+    output        io_master_awvalid,
+    output [31:0] io_master_awaddr,
+    output [3:0]  io_master_awid,
+    output [7:0]  io_master_awlen,
+    output [2:0]  io_master_awsize,
+    output [1:0]  io_master_awburst,
+
+    // Write Data Channel
+    input         io_master_wready,
+    output        io_master_wvalid,
+    output [31:0] io_master_wdata,
+    output [3:0]  io_master_wstrb,
+    output        io_master_wlast,
+
+    // Write Response Channel
+    output        io_master_bready,
+    input         io_master_bvalid,
+    input  [1:0]  io_master_bresp,
+    input  [3:0]  io_master_bid,
+
+    // Read Address Channel
+    input         io_master_arready,
+    output        io_master_arvalid,
+    output [31:0] io_master_araddr,
+    output [3:0]  io_master_arid,
+    output [7:0]  io_master_arlen,
+    output [2:0]  io_master_arsize,
+    output [1:0]  io_master_arburst,
+
+    // Read Data Channel
+    output        io_master_rready,
+    input         io_master_rvalid,
+    input  [1:0]  io_master_rresp,
+    input  [31:0] io_master_rdata,
+    input         io_master_rlast,
+    input  [3:0]  io_master_rid,
+
+    // AXI4 Slave Interface
+    // Write Address Channel
+    output        io_slave_awready,
+    input         io_slave_awvalid,
+    input  [31:0] io_slave_awaddr,
+    input  [3:0]  io_slave_awid,
+    input  [7:0]  io_slave_awlen,
+    input  [2:0]  io_slave_awsize,
+    input  [1:0]  io_slave_awburst,
+
+    // Write Data Channel
+    output        io_slave_wready,
+    input         io_slave_wvalid,
+    input  [31:0] io_slave_wdata,
+    input  [3:0]  io_slave_wstrb,
+    input         io_slave_wlast,
+
+    // Write Response Channel
+    input         io_slave_bready,
+    output        io_slave_bvalid,
+    output [1:0]  io_slave_bresp,
+    output [3:0]  io_slave_bid,
+
+    // Read Address Channel
+    output        io_slave_arready,
+    input         io_slave_arvalid,
+    input  [31:0] io_slave_araddr,
+    input  [3:0]  io_slave_arid,
+    input  [7:0]  io_slave_arlen,
+    input  [2:0]  io_slave_arsize,
+    input  [1:0]  io_slave_arburst,
+
+    // Read Data Channel
+    input         io_slave_rready,
+    output        io_slave_rvalid,
+    output [1:0]  io_slave_rresp,
+    output [31:0] io_slave_rdata,
+    output        io_slave_rlast,
+    output [3:0]  io_slave_rid
 );
 
 wire [31:0] pc, npc;
@@ -18,8 +98,8 @@ wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rd
 
 wire [2:0] mem_mask;
 wire [1:0] mem_width;
-wire mem_w_done, mem_r_done, br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 wire io_w_done, io_r_done;
+wire br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 
 wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
 
@@ -81,21 +161,45 @@ wire [31:0] s_arb_awaddr, s_arb_wdata;
 wire [3:0] s_arb_wstrb;
 wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready;
 wire [31:0] s_arb_araddr, s_arb_rdata;
+
+// write address channel
+assign s_arb_awready = io_master_awready;
+assign io_master_awvalid = s_arb_awvalid;
+assign io_master_awaddr = s_arb_awaddr;
+assign io_master_awid = 4'b0;
+assign io_master_awlen = 8'b0;
+assign io_master_awsize = 3'b000;
+assign io_master_awburst = 2'b00;
+
+// write data channel
+assign s_arb_wready = io_master_wready;
+assign io_master_wvalid = s_arb_wvalid;
+assign io_master_wdata = s_arb_wdata;
+assign io_master_wstrb = s_arb_wstrb;
+assign io_master_wlast = 1'b0;
+
+// write response channel
+assign io_master_bready = s_arb_bready;
+assign s_arb_bvalid = io_master_bvalid;
+assign s_arb_bresp = io_master_bresp;
+
+// read address channel
+assign s_arb_arready = io_master_arready;
+assign io_master_arvalid = s_arb_arvalid;
+assign io_master_araddr = s_arb_araddr;
+assign io_master_arid = 4'b0;
+assign io_master_arlen = 8'b0;
+assign io_master_arsize = 3'b000;
+assign io_master_arburst = 2'b00;
+
+// read data channel
+assign io_master_rready = s_arb_rready;
+assign s_arb_rvalid = io_master_rvalid;
+assign s_arb_rdata = io_master_rdata;
 // AXI arbiter end
 
-// XBAR
-
-parameter NUM_XBAR_MASTERS = 2'b11;
-wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
-wire [NUM_XBAR_MASTERS-1:0] [1:0] m_xbar_bresp;
-wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
-wire [NUM_XBAR_MASTERS-1:0] [3:0] m_xbar_wstrb;
-wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
-wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
-
-// XBAR end
 wire cycle_done;
-assign cycle_done = mem_w_done || io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
 
 // DPI-C
 // Function to get PC value from C++
@@ -170,7 +274,6 @@ RegisterFile #(5, 32) regfile(
     .wen(reg_w),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
-    .mem_r_done(mem_r_done),
     .io_r_done(io_r_done),
     .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
@@ -251,6 +354,8 @@ lsu my_lsu(
 arbiter #(32, 32, 2) mem_arbiter(
   .clk(clock),
   .reset(reset),
+  .io_w_done(io_w_done),
+  .io_r_done(io_r_done),
   .mem_r_grant(mem_r_grant),
   .m_awvalid(m_arb_awvalid),
   .m_awready(m_arb_awready),
@@ -286,26 +391,154 @@ arbiter #(32, 32, 2) mem_arbiter(
   .s_rdata(s_arb_rdata)
 );
 
+endmodule
+
+module top (
+    input clock,
+    input reset
+);
+
+// XBAR
+parameter NUM_XBAR_MASTERS = 2'b11;
+wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
+wire [NUM_XBAR_MASTERS-1:0] [1:0] m_xbar_bresp;
+wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
+wire [NUM_XBAR_MASTERS-1:0] [3:0] m_xbar_wstrb;
+wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
+wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
+// XBAR end
+
+// AXI master
+wire io_m_awvalid, io_m_awready, io_m_wvalid, io_m_wready, io_m_wlast, io_m_bvalid, io_m_bready;
+wire [1:0] io_m_bresp, io_m_awburst;
+wire [31:0] io_m_awaddr, io_m_wdata;
+wire [3:0] io_m_awid, io_m_wstrb, io_m_bid;
+wire [7:0] io_m_awlen;
+wire [2:0] io_m_awsize;
+wire io_m_arvalid, io_m_arready, io_m_rvalid, io_m_rready;
+wire [3:0] io_m_arid, io_m_rid;
+wire [7:0] io_m_arlen;
+wire [2:0] io_m_arsize;
+wire io_m_rlast;
+wire [1:0] io_m_rresp, io_m_arburst;
+wire [31:0] io_m_araddr, io_m_rdata;
+// AXI master end
+
+// AXI slave unused signals
+wire        unused_awready;
+wire        unused_wready;
+wire        unused_bvalid;
+wire [1:0]  unused_bresp;
+wire [3:0]  unused_bid;
+wire        unused_arready;
+wire        unused_rvalid;
+wire [1:0]  unused_rresp;
+wire [31:0] unused_rdata;
+wire        unused_rlast;
+wire [3:0]  unused_rid;
+// AXI slave unused signals end
+
+npc_cpu u_cpu (
+    .clock(clock),
+    .reset(reset),
+    .io_interrupt(1'b0),
+
+    // AXI4 Master Interface
+    // Write Address Channel
+    .io_master_awready(io_m_awready),
+    .io_master_awvalid(io_m_awvalid),
+    .io_master_awaddr(io_m_awaddr),
+    .io_master_awid(io_m_awid),
+    .io_master_awlen(io_m_awlen),
+    .io_master_awsize(io_m_awsize),
+    .io_master_awburst(io_m_awburst),
+
+    // Write Data Channel
+    .io_master_wready(io_m_wready),
+    .io_master_wvalid(io_m_wvalid),
+    .io_master_wdata(io_m_wdata),
+    .io_master_wstrb(io_m_wstrb),
+    .io_master_wlast(io_m_wlast),
+
+    // Write Response Channel
+    .io_master_bready(io_m_bready),
+    .io_master_bvalid(io_m_bvalid),
+    .io_master_bresp(io_m_bresp),
+    .io_master_bid(io_m_bid),
+
+    // Read Address Channel
+    .io_master_arready(io_m_arready),
+    .io_master_arvalid(io_m_arvalid),
+    .io_master_araddr(io_m_araddr),
+    .io_master_arid(io_m_arid),
+    .io_master_arlen(io_m_arlen),
+    .io_master_arsize(io_m_arsize),
+    .io_master_arburst(io_m_arburst),
+
+    // Read Data Channel
+    .io_master_rready(io_m_rready),
+    .io_master_rvalid(io_m_rvalid),
+    .io_master_rresp(io_m_rresp),
+    .io_master_rdata(io_m_rdata),
+    .io_master_rlast(io_m_rlast),
+    .io_master_rid(io_m_rid),
+
+    // AXI4 m Interface
+    // Write Address Channel
+    .io_slave_awready(unused_awready),
+    .io_slave_awvalid(1'b0),
+    .io_slave_awaddr(32'b0),
+    .io_slave_awid(4'b0),
+    .io_slave_awlen(8'b0),
+    .io_slave_awsize(3'b0),
+    .io_slave_awburst(2'b0),
+
+    // Write Data Channel
+    .io_slave_wready(unused_wready),
+    .io_slave_wvalid(1'b0),
+    .io_slave_wdata(32'b0),
+    .io_slave_wstrb(4'b0),
+    .io_slave_wlast(1'b0),
+    // Write Response Channel
+    .io_slave_bready(1'b0),
+    .io_slave_bvalid(unused_bvalid),
+    .io_slave_bresp(unused_bresp),
+    .io_slave_bid(unused_bid),
+    // Read Address Channel
+    .io_slave_arready(unused_arready),
+    .io_slave_arvalid(1'b0),
+    .io_slave_araddr(32'b0),
+    .io_slave_arid(4'b0),
+    .io_slave_arlen(8'b0),
+    .io_slave_arsize(3'b0),
+    .io_slave_arburst(2'b0),
+    // Read Data Channel
+    .io_slave_rready(1'b0),
+    .io_slave_rvalid(unused_rvalid),
+    .io_slave_rresp(unused_rresp),
+    .io_slave_rdata(unused_rdata),
+    .io_slave_rlast(unused_rlast),
+    .io_slave_rid(unused_rid)
+);
+
 xbar #(32, 32, 3) u_xbar(
   .clk(clock),
-  .io_r_done(io_r_done),
-  .io_w_done(io_w_done),
-  .s_awvalid(s_arb_awvalid),
-  .s_awready(s_arb_awready),
-  .s_awaddr(s_arb_awaddr),
-  .s_wvalid(s_arb_wvalid),
-  .s_wready(s_arb_wready),
-  .s_wdata(s_arb_wdata),
-  .s_wstrb(s_arb_wstrb),
-  .s_bresp(s_arb_bresp),
-  .s_bvalid(s_arb_bvalid),
-  .s_bready(s_arb_bready),
-  .s_arvalid(s_arb_arvalid),
-  .s_arready(s_arb_arready),
-  .s_araddr(s_arb_araddr),
-  .s_rvalid(s_arb_rvalid),
-  .s_rready(s_arb_rready),
-  .s_rdata(s_arb_rdata),
+  .s_awvalid(io_m_awvalid),
+  .s_awready(io_m_awready),
+  .s_awaddr(io_m_awaddr),
+  .s_wvalid(io_m_wvalid),
+  .s_wready(io_m_wready),
+  .s_wdata(io_m_wdata),
+  .s_wstrb(io_m_wstrb),
+  .s_bresp(io_m_bresp),
+  .s_bvalid(io_m_bvalid),
+  .s_bready(io_m_bready),
+  .s_arvalid(io_m_arvalid),
+  .s_arready(io_m_arready),
+  .s_araddr(io_m_araddr),
+  .s_rvalid(io_m_rvalid),
+  .s_rready(io_m_rready),
+  .s_rdata(io_m_rdata),
   .m_awvalid(m_xbar_awvalid),
   .m_awready(m_xbar_awready),
   .m_awaddr(m_xbar_awaddr),
@@ -326,8 +559,6 @@ xbar #(32, 32, 3) u_xbar(
 
 mem my_mem(
     .clk(clock),
-    .mem_w_done(mem_w_done),
-    .mem_r_done(mem_r_done),
     .araddr(m_xbar_araddr[0]),
     .arvalid(m_xbar_arvalid[0]),
     .arready(m_xbar_arready[0]),

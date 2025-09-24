@@ -84,7 +84,7 @@ extern "C" void deinit_verilator_env () {
 
 extern "C" int isa_exec_once(Decode *s) {
 
-  setup_scope("TOP.top");
+  setup_scope("TOP.top.u_cpu");
   if(!contextp->gotFinish()) {
 
     /* for single-cycle cpu, the pc is got from

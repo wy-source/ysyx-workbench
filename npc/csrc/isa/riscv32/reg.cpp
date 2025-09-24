@@ -29,43 +29,43 @@ const char *csr_names[] = {
 };
 
 int ext_get_gpr_npc(int index) {
-  setup_scope("TOP.top.regfile");
+  setup_scope("TOP.top.u_cpu.regfile");
   int value = get_gpr_npc(index);
   return value;
 }
 
 extern "C" void get_npc_gpr_regs(CPU_state *npc) {
-  setup_scope("TOP.top.regfile");
+  setup_scope("TOP.top.u_cpu.regfile");
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
     npc->gpr[i] = get_gpr_npc(i);
   }
-  setup_scope("TOP.top.my_ifu");
+  setup_scope("TOP.top.u_cpu.my_ifu");
   npc->pc = get_pc_npc();
 }
 
 extern "C" void isa_reg_display() {
   int i;
 
-  setup_scope("TOP.top.regfile");
+  setup_scope("TOP.top.u_cpu.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, regs[i], get_gpr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }
-  setup_scope("TOP.top.csrfile");
+  setup_scope("TOP.top.u_cpu.csrfile");
   for (i = 0; i < sizeof(csr_names)/sizeof(csr_names[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, csr_names[i], get_csr_npc(i));
     if (i % 4 == 0)
       printf("\n");
   }
-  setup_scope("TOP.top.my_ifu");
+  setup_scope("TOP.top.u_cpu.my_ifu");
   printf("reg %-4s value 0x%08x\n", "pc", get_pc_npc());
 }
 
 extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
   int i;
 
-  setup_scope("TOP.top.regfile");
+  setup_scope("TOP.top.u_cpu.regfile");
   *success = false;
   // the 1st reg is $0, we handle it here
   if (!strcmp(s, "0")) {
@@ -73,14 +73,14 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
     return get_gpr_npc(0);
   }
 
-  setup_scope("TOP.top.my_ifu");
+  setup_scope("TOP.top.u_cpu.my_ifu");
   if (!strcmp(s, "pc")) {
     *success = true;
     return get_pc_npc();
   }
 
 
-  setup_scope("TOP.top.regfile");
+  setup_scope("TOP.top.u_cpu.regfile");
   for (i = 0; i < sizeof(regs)/sizeof(regs[0]); i++) {
    if (!strcmp(regs[i], s)) {
       *success = true;

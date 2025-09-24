@@ -4,8 +4,6 @@ module xbar #(
     parameter NUM_MASTERS = 3
 ) (
     input clk,
-    output reg io_w_done,
-    output reg io_r_done,
 
     // slave interface
     input wire s_awvalid,
@@ -57,17 +55,6 @@ module xbar #(
 
   // indicate the write/read operation is done for all dev io
   // 0 -> mem, 1 -> uart, 2 -> clint
-  always @(posedge clk) begin
-    io_w_done <= 1'b0;
-    io_r_done <= 1'b0;
-    if (m_bready[1] || m_bready[2]) begin
-      io_w_done <= 1'b1;
-    end
-    if ((m_rready[1] && m_rvalid[1]) || (m_rready[2] && m_rvalid[2])) begin
-      io_r_done <= 1'b1;
-    end
-  end
-
   function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
     return (addr >= P_UART_START) && (addr <= P_UART_END);
   endfunction

@@ -5,8 +5,6 @@ import "DPI-C" function void npc_pmem_write(
 
 module mem (
   input clk,
-  output mem_w_done,
-  output mem_r_done,
 
   // AR
   input wire [31:0] araddr,
@@ -35,7 +33,7 @@ module mem (
   input wire bready
 );
 
-reg r_done, w_done, w_once;
+reg w_once;
 reg [31:0] awaddr_p;
 
 reg [4:0] wready_delay_cnt;
@@ -46,7 +44,6 @@ always @(posedge clk) begin
   assert (awaddr[1:0] == 2'b00) else
     $error("awaddr is %h not 4-byte aligned.", awaddr);
 
-  w_done <= 1'b0; // default not done
   if (awvalid) begin
     awaddr_p <= awaddr;
     awready <= 1'b1;
@@ -76,7 +73,6 @@ always @(posedge clk) begin
     wready <= 1'b0;
     w_once <= 1'b0;
     bvalid <= 1'b0; // clear bvalid when bready is asserted
-    w_done <= 1'b1;
   end
 end
 
@@ -88,7 +84,6 @@ reg r_once;
 // mem read operation only supports 4-byte aligned read
 always @(posedge clk) begin
 
-  r_done <= 1'b0; // default not done
   if(arvalid) begin
     arready <= 1'b1;
     araddr_p <= araddr;
@@ -118,11 +113,7 @@ always @(posedge clk) begin
   if (rvalid && rready) begin
     rvalid <= 1'b0;
     rdata <= 32'b0;
-    r_done <= 1'b1;
   end
 end
-
-assign mem_w_done = w_done;
-assign mem_r_done = r_done;
 
 endmodule

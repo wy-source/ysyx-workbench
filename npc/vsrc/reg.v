@@ -112,7 +112,6 @@ module RegisterFile #(
   input wen,
   input wb_sel,
   input csr_wen,
-  input mem_r_done,
   input io_r_done,
   input wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
@@ -148,7 +147,7 @@ module RegisterFile #(
     end
 
     if (wen_p) begin
-      if ((mem_r_done || io_r_done)&& wb_sel_p) begin
+      if ((io_r_done)&& wb_sel_p) begin
             rf[waddr_p] <= w_from_mem;
             wen_p <= 1'b0;
             wb_sel_p <= 1'b0;

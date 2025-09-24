@@ -79,7 +79,7 @@ module arbiter #(
   end
 
   always @(posedge clk) begin
-    if (!reset) begin
+    if (reset) begin
       ar_active <= 1'b0;
       aw_active <= 1'b0;
       io_w_done <= 1'b0;

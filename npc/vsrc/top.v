@@ -214,7 +214,7 @@ function int get_npc();
     return npc;
 endfunction
 
-// 
+// Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
     return inst;

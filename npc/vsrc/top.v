@@ -394,7 +394,7 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
 endmodule
 
 // let SOC to handle it
-/********************* 
+/*********************
 module top (
     input clock,
     input reset

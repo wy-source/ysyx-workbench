@@ -16,7 +16,7 @@ BINARY = $(OBJ_DIR)/V$(TOP_MODULE)
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast 
+VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
 
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing

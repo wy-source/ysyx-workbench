@@ -1,6 +1,6 @@
 import "DPI-C" function void difftest_skip_ref();
 
-module vuart (
+module ysyx_24110012_vuart (
     input clk,
 
     // AR
@@ -123,7 +123,7 @@ module vuart (
 
 endmodule
 
-module vclint (
+module ysyx_24110012_vclint (
     input clk,
 
     // AR

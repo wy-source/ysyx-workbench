@@ -34,6 +34,9 @@ FILELIST_MK = $(shell find -L ./csrc -name "filelist.mk")
 # Include filelist.mk for RTL code
 FILELIST_MK += $(shell find -L ./vsrc -name "filelist.mk")
 
+# soc filelist
+FILELIST_MK += soc_filelist.mk
+
 include $(FILELIST_MK)
 
 # Filter out directories and files in blacklist to obtain the final set of source files

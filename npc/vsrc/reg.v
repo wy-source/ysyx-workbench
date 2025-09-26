@@ -11,7 +11,7 @@ module Reg #(WIDTH = 1, RESET_VAL = 0) (
   end
 endmodule
 
-module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
+module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   input clk,
   input reset,
   input [ADDR_WIDTH-1:0] csr_addr,
@@ -99,7 +99,7 @@ module CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 
 endmodule
 
-module RegisterFile #(
+module ysyx_24110012_RegisterFile #(
   ADDR_WIDTH = 1,
   DATA_WIDTH = 1,
   MASTER_INDEX_WIDTH = 1

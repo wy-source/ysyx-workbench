@@ -1,4 +1,4 @@
-module arbiter #(
+module ysyx_24110012_arbiter #(
     parameter ADDR_WIDTH  = 32,
     parameter DATA_WIDTH  = 32,
     parameter NUM_MASTERS = 2

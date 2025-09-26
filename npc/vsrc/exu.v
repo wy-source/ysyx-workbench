@@ -1,5 +1,5 @@
 `include "opcode_defines.v"
-module exu (
+module ysyx_24110012_exu (
     // input
     input  wire [31:0] inst,
     input  wire [31:0] pc,      // program counter
@@ -251,7 +251,7 @@ always @(*) begin
     endcase
 end
 
-alu u_alu (
+ysyx_24110012_alu u_alu (
     .alu_type(alu_type),
     .alu_p1(alu_p1),
     .alu_p2(alu_p2),

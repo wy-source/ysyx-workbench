@@ -37,7 +37,8 @@ module ysyx_24110012_ifu(
     output wire bready
 );
 
-parameter RESET_PC = 32'h80000000; // Initial PC value
+parameter RESET_PC_MROM = 32'h20000000;
+parameter RESET_PC = RESET_PC_MROM; // Initial PC value
 reg jump_p, ecall_p;
 reg [31:0] npc_p, mtvec_p;
 reg pc_req;

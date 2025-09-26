@@ -1,17 +1,25 @@
 .DEFAULT_GOAL = app
 
-TOP_MODULE = top
+TOP_MODULE = ysyxSoCFull
 WORK_DIR  = $(shell pwd)
 BUILD_DIR = $(WORK_DIR)/build
 
 INC_PATH := $(WORK_DIR)/include $(INC_PATH) $(WORK_DIR)/vsrc
+
+# soc peripheral rtl path
+INC_PATH += $(WORK_DIR)/../ysyxSoC/perip/uart16550/rtl
+INC_PATH += $(WORK_DIR)/../ysyxSoC/perip/spi/rtl
+
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
 BINARY = $(OBJ_DIR)/V$(TOP_MODULE)
 
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
+VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast 
+
+# soc flags
+VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing
 
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(LIBS) $(CFLAGS)

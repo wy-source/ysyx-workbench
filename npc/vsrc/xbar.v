@@ -1,4 +1,4 @@
-module xbar #(
+module ysyx_24110012_xbar #(
     parameter ADDR_WIDTH  = 32,
     parameter DATA_WIDTH  = 32,
     parameter NUM_MASTERS = 3

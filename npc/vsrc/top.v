@@ -1,4 +1,4 @@
-module npc_cpu (
+module ysyx_24110012 (
     input clock,
     input reset,
     input io_interrupt,
@@ -220,7 +220,7 @@ function bit get_cycle_done();
 endfunction
 // DPI-C end
 
-ifu my_ifu(
+ysyx_24110012_ifu my_ifu(
     .clk(clock),
     .reset(reset),
     .jump(jump),
@@ -251,7 +251,7 @@ ifu my_ifu(
     .bready(ifu_bready)
 );
 
-CSRFile #(12, 32) csrfile(
+ysyx_24110012_CSRFile #(12, 32) csrfile(
     .clk       	(clock        ),
     .reset      (reset      ),
     .csr_addr  	(addr_csr   ),
@@ -265,7 +265,7 @@ CSRFile #(12, 32) csrfile(
     .csr_r_done   (csr_r_done   )
 );
 
-RegisterFile #(5, 32) regfile(
+ysyx_24110012_RegisterFile #(5, 32) regfile(
     .clk(clock),
     .waddr(addr_rd),
     .w_from_exu(exu_out),
@@ -287,7 +287,7 @@ RegisterFile #(5, 32) regfile(
 
 /* generate addr for rs1 rs2 rd and
  * func imm values */
-idu my_idu(
+ysyx_24110012_idu my_idu(
     .inst(inst),
     .rdata_x(reg_x),
     .pc(pc),
@@ -303,7 +303,7 @@ idu my_idu(
     .mret(mret)
 );
 
-exu my_exu(
+ysyx_24110012_exu my_exu(
     .inst(inst),
     .pc(pc),
     .opcode(opcode),
@@ -324,7 +324,7 @@ exu my_exu(
     .npc(npc)
 );
 
-lsu my_lsu(
+ysyx_24110012_lsu my_lsu(
     .clk(clock),
     .mem_addr(exu_out),
     .mem_mask(mem_mask),
@@ -351,7 +351,7 @@ lsu my_lsu(
     .bready(lsu_bready)
 );
 
-arbiter #(32, 32, 2) mem_arbiter(
+ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .clk(clock),
   .reset(reset),
   .io_w_done(io_w_done),
@@ -393,6 +393,8 @@ arbiter #(32, 32, 2) mem_arbiter(
 
 endmodule
 
+// let SOC to handle it
+/********************* 
 module top (
     input clock,
     input reset
@@ -438,7 +440,7 @@ wire        unused_rlast;
 wire [3:0]  unused_rid;
 // AXI slave unused signals end
 
-npc_cpu u_cpu (
+ysyx_24110012 u_cpu (
     .clock(clock),
     .reset(reset),
     .io_interrupt(1'b0),
@@ -521,7 +523,7 @@ npc_cpu u_cpu (
     .io_slave_rid(unused_rid)
 );
 
-xbar #(32, 32, 3) u_xbar(
+ysyx_24110012_xbar #(32, 32, 3) u_xbar(
   .clk(clock),
   .s_awvalid(io_m_awvalid),
   .s_awready(io_m_awready),
@@ -577,7 +579,7 @@ mem my_mem(
     .bready(m_xbar_bready[0])
 );
 
-vuart u_vuart(
+ysyx_24110012_vuart u_vuart(
     .clk(clock),
     .araddr(m_xbar_araddr[1]),
     .arvalid(m_xbar_arvalid[1]),
@@ -597,7 +599,7 @@ vuart u_vuart(
     .bready(m_xbar_bready[1])
 );
 
-vclint u_vclint(
+ysyx_24110012_vclint u_vclint(
     .clk(clock),
     .araddr(m_xbar_araddr[2]),
     .arvalid(m_xbar_arvalid[2]),
@@ -618,3 +620,4 @@ vclint u_vclint(
 );
 
 endmodule
+*********************/

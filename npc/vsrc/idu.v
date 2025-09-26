@@ -1,4 +1,4 @@
-module idu(
+module ysyx_24110012_idu(
     input [31:0] inst,
     input [31:0] rdata_x,
     input [31:0] pc,

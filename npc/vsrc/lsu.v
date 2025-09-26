@@ -1,4 +1,4 @@
-module lsu(
+module ysyx_24110012_lsu(
   input clk,
   input [31:0] mem_addr,
   input [2:0] mem_mask,

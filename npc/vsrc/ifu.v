@@ -1,4 +1,4 @@
-module ifu(
+module ysyx_24110012_ifu(
     input wire clk,
     input wire reset,
     input wire jump,

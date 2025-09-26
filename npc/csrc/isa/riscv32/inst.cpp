@@ -15,14 +15,18 @@
 
 #include <verilated.h>
 #include <verilated_fst_c.h>
-#include "Vtop.h"
+#include "VysyxSoCFull.h"
 #include <cpu/decode.h>
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
 
+// soc compile
+extern "C" void flash_read(int32_t addr, int32_t *data) { assert(0); }
+extern "C" void mrom_read(int32_t addr, int32_t *data) { assert(0); }
+
 static VerilatedContext *contextp = NULL;
-static Vtop *top = NULL;
+static VysyxSoCFull *top = NULL;
 static VerilatedFstC *tfp = NULL;
 
 void verilator_signal_handler(int signum) {
@@ -40,7 +44,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   contextp->traceEverOn(true);
 #endif
 
-  top = new Vtop{contextp};
+  top = new VysyxSoCFull{contextp};
 #ifdef CONFIG_WTRACE
   tfp = new VerilatedFstC;
   top->trace(tfp, 99);

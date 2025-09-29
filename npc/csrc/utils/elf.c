@@ -12,9 +12,14 @@ typedef struct {
 ElfSymbols *symbol_cache;
 
 void load_elf_symbols(const char *elf_file) {
+    if (elf_file == NULL) {
+        printf("No ELF file provided for symbol loading.\n");
+        return;
+    }
+
     int fd = open(elf_file, O_RDONLY);
     if (fd < 0) {
-        perror("open");
+        perror("open failed for elf file\n");
         exit(EXIT_FAILURE);
     }
 
@@ -54,7 +59,7 @@ void load_elf_symbols(const char *elf_file) {
     if (!found_symtab || !found_strtab) {
         fprintf(stderr, "No symbol table found in %s\n", elf_file);
         close(fd);
-        exit(EXIT_FAILURE);
+        return;
     }
 
     // read `.strtab`

@@ -19,7 +19,7 @@ VERILATOR := verilator
 VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
 
 # soc flags
-VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing
+VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(LIBS) $(CFLAGS)

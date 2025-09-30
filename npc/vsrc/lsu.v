@@ -151,6 +151,7 @@ always@(posedge clk) begin
     wvalid_start <= 1'b1;
     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_delay_cnt <= 5'b0;
+    awvalid <= 1'b0;
   end
 
   if (wvalid_start) begin
@@ -169,7 +170,6 @@ always@(posedge clk) begin
   end
 
   if (bvalid) begin
-    awvalid <= 1'b0;
     // no handling for bresp now
     if (bready_start == 1'b0) begin
       bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};

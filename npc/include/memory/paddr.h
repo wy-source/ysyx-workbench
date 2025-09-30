@@ -42,3 +42,5 @@ word_t paddr_read(paddr_t addr, int len);
 void paddr_write(paddr_t addr, int len, word_t data);
 
 #endif
+
+uint32_t* mrom_addr(paddr_t paddr);

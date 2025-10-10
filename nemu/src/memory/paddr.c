@@ -64,3 +64,22 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
 }
+
+#define MROM_BASE 0x20000000
+uint32_t mrom_mem[0x1000] = {0};
+uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr; }
+
+word_t mrom_read(int32_t addr, int32_t len) {
+    //return mrom_mem[(addr - MROM_BASE)/4];
+    int offset = (addr - MROM_BASE)/4;
+    switch (len) {
+        case 1:
+            return ((uint8_t*)mrom_mem)[offset];
+        case 2:
+            return *(uint16_t*)((uint8_t*)mrom_mem + offset);
+        case 4:
+            return *(uint32_t*)((uint8_t*)mrom_mem + offset);
+        default:
+            MUXDEF(CONFIG_RT_CHECK, panic("unsupported mrom read len"), return 0);
+    }
+}

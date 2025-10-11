@@ -71,7 +71,7 @@ uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr; }
 
 word_t mrom_read(int32_t addr, int32_t len) {
     //return mrom_mem[(addr - MROM_BASE)/4];
-    int offset = (addr - MROM_BASE)/4;
+    int offset = (addr - MROM_BASE);
     switch (len) {
         case 1:
             return ((uint8_t*)mrom_mem)[offset];

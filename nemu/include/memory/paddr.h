@@ -21,10 +21,12 @@
 #define PMEM_LEFT  ((paddr_t)CONFIG_MBASE)
 #define PMEM_RIGHT ((paddr_t)CONFIG_MBASE + CONFIG_MSIZE - 1)
 
-#define PMROM_LEFT  ((paddr_t) 0x20000000)
+#define MROM_BASE 0x20000000
+#define PMROM_LEFT  ((paddr_t)MROM_BASE)
+
+// define RESET_VECTOR as MROM base
 #define RESET_VECTOR (PMROM_LEFT)
 
-#define MROM_BASE 0x20000000
 
 /* convert the guest physical address in the guest program to host virtual address in NEMU */
 uint8_t* guest_to_host(paddr_t paddr);

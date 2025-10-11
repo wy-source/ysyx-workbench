@@ -24,7 +24,20 @@ static uint8_t *pmem = NULL;
 static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
-uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
+uint32_t mrom_mem[0x1000] = {0};
+
+// it can access both pmem and mrom
+uint8_t* guest_to_host(paddr_t paddr) {
+    if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
+        return pmem + (paddr - CONFIG_MBASE);
+    } else if (paddr >= MROM_BASE && paddr < MROM_BASE + sizeof(mrom_mem)) {
+        return (uint8_t*)mrom_mem + (paddr - MROM_BASE);
+    } else {
+        panic("invalid address " FMT_PADDR " to convert to host address", paddr);
+        return NULL;
+    }
+}
+
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 static word_t pmem_read(paddr_t addr, int len) {
@@ -98,9 +111,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
   );
   out_of_bound(waddr);
 }
-
-uint32_t mrom_mem[0x1000] = {0};
-uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr - MROM_BASE; }
 
 void mrom_read(int32_t addr, int32_t *data) {
     *data = mrom_mem[(addr - MROM_BASE)/4];

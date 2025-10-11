@@ -24,7 +24,19 @@ static uint8_t *pmem = NULL;
 static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
-uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
+uint32_t mrom_mem[0x1000] = {0};
+
+// it can access both pmem and mrom
+uint8_t* guest_to_host(paddr_t paddr) {
+    if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
+        return pmem + (paddr - CONFIG_MBASE);
+    } else if (paddr >= MROM_BASE && paddr < MROM_BASE + sizeof(mrom_mem)) {
+        return (uint8_t*)mrom_mem + (paddr - MROM_BASE);
+    } else {
+        panic("invalid address " FMT_PADDR " to convert to host address", paddr);
+        return NULL;
+    }
+}
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 static word_t pmem_read(paddr_t addr, int len) {
@@ -63,22 +75,4 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
-}
-
-uint32_t mrom_mem[0x1000] = {0};
-uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr - MROM_BASE; }
-
-word_t mrom_read(int32_t addr, int32_t len) {
-    //return mrom_mem[(addr - MROM_BASE)/4];
-    int offset = (addr - MROM_BASE);
-    switch (len) {
-        case 1:
-            return ((uint8_t*)mrom_mem)[offset];
-        case 2:
-            return *(uint16_t*)((uint8_t*)mrom_mem + offset);
-        case 4:
-            return *(uint32_t*)((uint8_t*)mrom_mem + offset);
-        default:
-            MUXDEF(CONFIG_RT_CHECK, panic("unsupported mrom read len"), return 0);
-    }
 }

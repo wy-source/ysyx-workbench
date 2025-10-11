@@ -24,7 +24,7 @@ void get_npc_gpr_regs(CPU_state *npc);
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction) {
 #ifdef SHARE
-  if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
+  if (direction == DIFFTEST_TO_REF) memcpy(mrom_addr(addr), buf, n);
   else memcpy(buf, guest_to_host(addr), n);
 #endif
 }

@@ -65,9 +65,8 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 }
 
-#define MROM_BASE 0x20000000
 uint32_t mrom_mem[0x1000] = {0};
-uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr; }
+uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr - MROM_BASE; }
 
 word_t mrom_read(int32_t addr, int32_t len) {
     //return mrom_mem[(addr - MROM_BASE)/4];

@@ -43,4 +43,5 @@ void paddr_write(paddr_t addr, int len, word_t data);
 
 #endif
 
+#define MROM_BASE 0x20000000
 uint32_t* mrom_addr(paddr_t paddr);

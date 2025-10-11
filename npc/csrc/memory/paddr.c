@@ -99,7 +99,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
   out_of_bound(waddr);
 }
 
-#define MROM_BASE 0x20000000
 uint32_t mrom_mem[0x1000] = {0};
 uint32_t* mrom_addr(paddr_t paddr) { return mrom_mem + paddr; }
 

@@ -227,6 +227,29 @@ function bit get_cycle_done();
 endfunction
 // DPI-C end
 
+// add error handler for AXI incorrect access
+always @(posedge clock) begin
+  // AXI4 Master Write Response
+  if (io_master_bvalid && io_master_bready && io_master_bresp != 2'b00) begin
+    $fatal("AXI4 Master Write Response Error: io_master_bresp = %b", io_master_bresp);
+  end
+
+  // AXI4 Master Read Response
+  if (io_master_rvalid && io_master_rready && io_master_rresp != 2'b00) begin
+    $fatal("AXI4 Master Read Response Error: io_master_rresp = %b", io_master_rresp);
+  end
+
+  // AXI4 Slave Write Response
+  if (io_slave_bvalid && io_slave_bready && io_slave_bresp != 2'b00) begin
+    $fatal("AXI4 Slave Write Response Error: io_slave_bresp = %b", io_slave_bresp);
+  end
+
+  // AXI4 Slave Read Response
+  if (io_slave_rvalid && io_slave_rready && io_slave_rresp != 2'b00) begin
+    $fatal("AXI4 Slave Read Response Error: io_slave_rresp = %b", io_slave_rresp);
+  end
+end
+
 ysyx_24110012_ifu my_ifu(
     .clk(clock),
     .reset(reset),

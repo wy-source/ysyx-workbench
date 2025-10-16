@@ -29,12 +29,12 @@ extern char _data_start[];
 extern char _data_end[];
 extern char _data_lma[];
 
-extern uint32_t _data_len;
+#define DATA_LEN (uint32_t)(_data_end - _data_start)
 
 void _trm_init() {
   uint32_t *src = (uint32_t *)_data_lma;
   uint32_t *dst = (uint32_t *)_data_start;
-  uint32_t len = _data_len;
+  uint32_t len = DATA_LEN;
 
   memcpy(dst, src, len);
 

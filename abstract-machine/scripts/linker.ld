@@ -28,9 +28,9 @@ SECTIONS {
     *(.gnu.linkonce.s.*)
   } > SRAM AT > MROM : data 
   edata = .;
-  _data = .;
+  _data_end = .;
   _data_lma = LOADADDR(.data);
-  _data_len = _data - _data_start;
+  _data_len = _data_end - _data_start;
 
   .bss : {
 	_bss_start = .;

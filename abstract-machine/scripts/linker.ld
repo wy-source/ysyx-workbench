@@ -1,33 +1,52 @@
 ENTRY(_start)
 PHDRS { text PT_LOAD; data PT_LOAD; }
 
+MEMORY {
+    MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
+    SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
+}
+
 SECTIONS {
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   . = _pmem_start + _entry_offset;
   .text : {
     *(entry)
     *(.text*)
-  } : text
+  } > MROM : text 
   etext = .;
   _etext = .;
+
   .rodata : {
     *(.rodata*)
-  }
+  } > MROM
+
   .data : {
-    *(.data)
-  } : data
+    _data_start = .;
+    *(.data*)
+    *(.gnu.linkonce.d.*)
+    *(.sdata*)
+    *(.gnu.linkonce.s.*)
+  } > SRAM AT > MROM : data 
   edata = .;
   _data = .;
+  _data_lma = LOADADDR(.data);
+  _data_len = _data - _data_start;
+
   .bss : {
 	_bss_start = .;
     *(.bss*)
     *(.sbss*)
     *(.scommon)
-  }
-  _stack_top = 0xf000000;
-  . = _stack_top + 0x2000;
-  _stack_pointer = .;
+  } > SRAM
+
+ .stack : {
+    _stack_top = ORIGIN(SRAM);
+    . = _stack_top + 0x2000;
+    _stack_pointer = .;
+  } > SRAM
+
   end = .;
   _end = .;
+
   _heap_start = _stack_top;
 }

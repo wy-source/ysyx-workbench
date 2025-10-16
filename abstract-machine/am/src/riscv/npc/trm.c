@@ -1,6 +1,7 @@
 #include <am.h>
 #include <klib-macros.h>
 #include <npc.h>
+#include <klib.h>
 
 extern char _heap_start;
 int main(const char *args);
@@ -24,7 +25,19 @@ void halt(int code) {
   while (1);
 }
 
+extern char _data_start[];
+extern char _data_end[];
+extern char _data_lma[];
+
+extern uint32_t _data_len;
+
 void _trm_init() {
+  uint32_t *src = (uint32_t *)_data_lma;
+  uint32_t *dst = (uint32_t *)_data_start;
+  uint32_t len = _data_len;
+
+  memcpy(dst, src, len);
+
   int ret = main(mainargs);
   halt(ret);
 }

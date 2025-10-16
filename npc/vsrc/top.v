@@ -227,7 +227,7 @@ function bit get_cycle_done();
 endfunction
 // DPI-C end
 
-// add error handler for AXI incorrect access
+// add error handler for AXI illegal access
 always @(posedge clock) begin
   // AXI4 Master Write Response
   if (io_master_bvalid && io_master_bready && io_master_bresp != 2'b00) begin

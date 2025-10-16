@@ -25,9 +25,9 @@ SECTIONS {
     *(.scommon)
   }
   _stack_top = 0xf000000;
-  . = _stack_top + 0x1000;
+  . = _stack_top + 0x2000;
   _stack_pointer = .;
   end = .;
   _end = .;
-  _heap_start = ALIGN(0x1000);
+  _heap_start = _stack_top;
 }

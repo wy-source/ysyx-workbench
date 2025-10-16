@@ -4,6 +4,11 @@
 #include <klib.h>
 
 extern char _heap_start;
+extern char _data_start[];
+extern char _data_end[];
+extern char _data_lma[];
+#define DATA_LEN (uint32_t)(_data_end - _data_start)
+
 int main(const char *args);
 
 extern char _pmem_start;
@@ -24,12 +29,6 @@ void halt(int code) {
   __asm__ volatile ("ebreak");
   while (1);
 }
-
-extern char _data_start[];
-extern char _data_end[];
-extern char _data_lma[];
-
-#define DATA_LEN (uint32_t)(_data_end - _data_start)
 
 void _trm_init() {
   uint32_t *src = (uint32_t *)_data_lma;

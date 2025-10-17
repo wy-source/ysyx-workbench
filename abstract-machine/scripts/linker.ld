@@ -34,11 +34,11 @@ SECTIONS {
   _data_len = _data_end - _data_start;
 
   .bss : {
-	_bss_start = .;
+    _bss_start = .;
     *(.bss*)
     *(.sbss*)
     *(.scommon)
-  _bss_end = .;
+    _bss_end = .;
   } > SRAM
 
   _heap_start = _bss_end;

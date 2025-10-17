@@ -20,7 +20,7 @@ SECTIONS {
     *(.rodata*)
   } > MROM
 
-  .data : {
+  .data : ALIGN(4) {
     _data_start = .;
     *(.data*)
     *(.gnu.linkonce.d.*)

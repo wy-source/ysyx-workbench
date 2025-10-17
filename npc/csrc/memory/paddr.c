@@ -113,6 +113,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
 }
 
 void mrom_read(int32_t addr, int32_t *data) {
-    *data = mrom_mem[(addr - MROM_BASE)/4];
+    *data = mrom_mem[addr - MROM_BASE];
     printf("addr 0x%x, data 0x%x\n", addr, *data);
 }

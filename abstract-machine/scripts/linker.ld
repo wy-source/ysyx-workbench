@@ -25,6 +25,7 @@ SECTIONS {
     *(.data*)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
+    *(.srodata*)
     *(.gnu.linkonce.s.*)
   } > SRAM AT > MROM : data
   edata = .;

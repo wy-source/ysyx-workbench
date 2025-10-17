@@ -6,6 +6,7 @@
 void init_monitor(int, char *[]);
 
 void engine_start();
+int is_exit_status_bad();
 
 int main(int argc, char** argv) {
 
@@ -13,5 +14,5 @@ int main(int argc, char** argv) {
 
     engine_start();
 
-    return 0;
+    return is_exit_status_bad();
 }

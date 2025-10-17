@@ -38,7 +38,10 @@ SECTIONS {
     *(.bss*)
     *(.sbss*)
     *(.scommon)
+  _bss_end = .;
   } > SRAM
+
+  _heap_start = _bss_end;
 
  .stack : {
     _stack_top = ORIGIN(SRAM);
@@ -49,5 +52,4 @@ SECTIONS {
   end = .;
   _end = .;
 
-  _heap_start = _stack_top;
 }

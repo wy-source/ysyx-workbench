@@ -182,7 +182,9 @@ static int cmd_x(char *args) {
   if(!status)
     Log("Expression calculate failure");
 
-  if (addr < 0x80000000) {
+  // mrom/sram range check
+  if (!((addr - CONFIG_MBASE < CONFIG_MSIZE) ||
+     (addr - MROM_BASE < 0x1000))) {
     Log("Incorrect addr 0x%x and len 0x%x", addr, len);
     return 0;
   }

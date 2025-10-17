@@ -12,7 +12,7 @@ SECTIONS {
   .text : {
     *(entry)
     *(.text*)
-  } > MROM : text 
+  } > MROM : text
   etext = .;
   _etext = .;
 
@@ -26,7 +26,7 @@ SECTIONS {
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.gnu.linkonce.s.*)
-  } > SRAM AT > MROM : data 
+  } > SRAM AT > MROM : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);

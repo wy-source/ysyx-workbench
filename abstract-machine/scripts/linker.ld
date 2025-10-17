@@ -25,6 +25,7 @@ SECTIONS {
     *(.data*)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
+    *(.srodata*)
     *(.gnu.linkonce.s.*)
   } > SRAM AT > MROM : data
   edata = .;
@@ -33,11 +34,14 @@ SECTIONS {
   _data_len = _data_end - _data_start;
 
   .bss : {
-	_bss_start = .;
+    _bss_start = .;
     *(.bss*)
     *(.sbss*)
     *(.scommon)
+    _bss_end = .;
   } > SRAM
+
+  _heap_start = _bss_end;
 
  .stack : {
     _stack_top = ORIGIN(SRAM);
@@ -48,5 +52,4 @@ SECTIONS {
   end = .;
   _end = .;
 
-  _heap_start = _stack_top;
 }

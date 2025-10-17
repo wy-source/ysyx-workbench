@@ -24,7 +24,7 @@ static uint8_t *pmem = NULL;
 static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
-uint32_t mrom_mem[0x1000] = {0};
+uint8_t mrom_mem[0x1000] = {0};
 
 // it can access both pmem and mrom
 uint8_t* guest_to_host(paddr_t paddr) {
@@ -113,6 +113,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
 }
 
 void mrom_read(int32_t addr, int32_t *data) {
-    *data = mrom_mem[(addr - MROM_BASE)/4];
+    *data = (uint32_t)mrom_mem[(addr - MROM_BASE)];
     printf("addr 0x%x, data 0x%x\n", addr, *data);
 }

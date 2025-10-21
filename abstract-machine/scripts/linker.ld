@@ -9,6 +9,7 @@ MEMORY {
 SECTIONS {
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   . = _pmem_start + _entry_offset;
+  . = ORIGIN(MROM);
   .text : {
     *(entry)
     *(.text*)
@@ -29,10 +30,11 @@ SECTIONS {
     *(.gnu.linkonce.s.*)
   } > SRAM AT > MROM : data
   edata = .;
-  _data_end = .;
   _data_lma = LOADADDR(.data);
+  _data_end = .;
   _data_len = _data_end - _data_start;
 
+  . = ORIGIN(SRAM);
   .bss : {
     _bss_start = .;
     *(.bss*)
@@ -45,7 +47,7 @@ SECTIONS {
 
  .stack : {
     _stack_top = .;
-    . = ORIGIN(SRAM) + 0x2000;
+    . = ORIGIN(SRAM) + 0x2000 - 0x10;
     _stack_pointer = .;
   } > SRAM
 

@@ -45,7 +45,7 @@ SECTIONS {
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    . = _stack_top + 0x2000;
+    . = _stack_top + 0x2000 - 0x10;
     _stack_pointer = .;
   } > SRAM
 

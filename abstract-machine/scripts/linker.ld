@@ -44,8 +44,8 @@ SECTIONS {
   _heap_start = _bss_end;
 
  .stack : {
-    _stack_top = ORIGIN(SRAM);
-    . = _stack_top + 0x2000;
+    _stack_top = .;
+    . = ORIGIN(SRAM) + 0x2000;
     _stack_pointer = .;
   } > SRAM
 

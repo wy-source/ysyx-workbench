@@ -95,12 +95,14 @@ extern "C" int isa_exec_once(Decode *s) {
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
     do {
+      for (uint32_t i = 0; i < 2; i++) {
       top->clock = !top->clock;
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
 #endif
       contextp->timeInc(1);
+      }
       s->exe_done = get_cycle_done();
     } while (!s->exe_done);
     s->pc = get_pc();

@@ -19,6 +19,9 @@ NPCFLAGS += -f $(shell dirname $(IMAGE).elf)/soc-log-func.txt
 NPCFLAGS += -x $(shell dirname $(IMAGE).elf)/soc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
 
+# batch mode
+NPCFLAGS += -b
+
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
 .PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c

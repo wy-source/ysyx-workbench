@@ -1,5 +1,5 @@
 ENTRY(_start)
-PHDRS { text PT_LOAD; data PT_LOAD;}
+PHDRS { text PT_LOAD; data PT_LOAD; }
 
 MEMORY {
     MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
@@ -45,7 +45,7 @@ SECTIONS {
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    . = _stack_top + 0x2000 - 0x10;
+    . = _stack_top + 0x2000;  /* Define stack size as 8KB */
     _stack_pointer = .;
   } > SRAM
 

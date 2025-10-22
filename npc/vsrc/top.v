@@ -100,6 +100,7 @@ wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire io_w_done, io_r_done;
 wire br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
+wire ebreak_done;
 
 wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
 
@@ -330,7 +331,8 @@ ysyx_24110012_idu my_idu(
     .func7(func7),
     .csr_addr(addr_csr),
     .ecall(ecall),
-    .mret(mret)
+    .mret(mret),
+    .ebreak_done(ebreak_done)
 );
 
 ysyx_24110012_exu my_exu(

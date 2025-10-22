@@ -17,6 +17,7 @@
 #include <verilated_fst_c.h>
 #include "VysyxSoCFull.h"
 #include <cpu/decode.h>
+#include <cpu/ifetch.h>
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
@@ -104,7 +105,7 @@ extern "C" int isa_exec_once(Decode *s) {
       contextp->timeInc(1);
       s->exe_done = get_cycle_done();
     } while (!s->exe_done);
-    s->isa.inst.val = get_inst();
+    s->isa.inst.val = paddr_read(s->snpc, 4);
     s->dnpc = get_npc();
     return 1;
   }

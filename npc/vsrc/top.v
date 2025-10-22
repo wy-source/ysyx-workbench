@@ -200,7 +200,7 @@ assign s_arb_rdata = io_master_rdata;
 // AXI arbiter end
 
 wire cycle_done;
-assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET );
+assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done;
 
 // DPI-C
 // Function to get PC value from C++

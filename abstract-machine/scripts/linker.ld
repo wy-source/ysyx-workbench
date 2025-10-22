@@ -18,7 +18,7 @@ SECTIONS {
 
   .rodata : {
     *(.rodata*)
-  } > MROM
+  } > MROM : text
 
   .data : ALIGN(4) {
     _data_start = .;
@@ -33,7 +33,7 @@ SECTIONS {
   _data_lma = LOADADDR(.data);
   _data_len = _data_end - _data_start;
 
-  .bss : {
+  .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
     *(.bss*)
     *(.sbss*)
@@ -43,9 +43,9 @@ SECTIONS {
 
   _heap_start = _bss_end;
 
- .stack : {
+ .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    . = _stack_top + 0x2000;
+    . = _stack_top + 0x2000;  /* Define stack size as 8KB */
     _stack_pointer = .;
   } > SRAM
 

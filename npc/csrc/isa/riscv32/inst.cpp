@@ -17,6 +17,7 @@
 #include <verilated_fst_c.h>
 #include "VysyxSoCFull.h"
 #include <cpu/decode.h>
+#include <cpu/ifetch.h>
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
@@ -93,19 +94,21 @@ extern "C" int isa_exec_once(Decode *s) {
 
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
-    s->pc = get_pc();
-    s->snpc = s->pc + 4;
-    s->exe_done = get_cycle_done();
-    for (uint8_t i = 0; i < 2; i++) {
+    do {
+      for (uint32_t i = 0; i < 2; i++) {
       top->clock = !top->clock;
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
 #endif
       contextp->timeInc(1);
-    }
-    s->isa.inst.val = get_inst();
+      }
+      s->exe_done = get_cycle_done();
+    } while (!s->exe_done);
+    s->pc = get_pc();
+    s->snpc = s->pc + 4;
     s->dnpc = get_npc();
+    s->isa.inst.val = paddr_read(s->pc, 4);
     return 1;
   }
   return 0;

@@ -11,7 +11,8 @@ module ysyx_24110012_idu(
     output reg [6:0] func7,
     output reg [11:0] csr_addr,
     output reg ecall,
-    output reg mret
+    output reg mret,
+    output reg ebreak_done
 );
 
 import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
@@ -36,8 +37,10 @@ end
 always @(*) begin
     ecall = 1'b0; // default no ecall
     mret  = 1'b0;
+    ebreak_done = 1'b0;
     if (inst == EBREAK) begin
         // catch ebreak
+        ebreak_done = 1'b1;
         ebreak_catch(pc, rdata_x);
     end else if (inst == ECALL) begin
         ecall = 1'b1; // ecall instruction flag

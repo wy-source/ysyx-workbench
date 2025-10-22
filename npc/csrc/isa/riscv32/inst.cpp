@@ -95,7 +95,6 @@ extern "C" int isa_exec_once(Decode *s) {
     the last cycle and executed in this cycle */
     s->pc = get_pc();
     s->snpc = s->pc + 4;
-    s->exe_done = get_cycle_done();
     do {
       top->clock = !top->clock;
       top->eval();
@@ -103,7 +102,8 @@ extern "C" int isa_exec_once(Decode *s) {
       tfp->dump(contextp->time());
 #endif
       contextp->timeInc(1);
-    } while (!get_cycle_done());
+      s->exe_done = get_cycle_done();
+    } while (!s->exe_done);
     s->isa.inst.val = get_inst();
     s->dnpc = get_npc();
     return 1;

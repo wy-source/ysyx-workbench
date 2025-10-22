@@ -96,14 +96,14 @@ extern "C" int isa_exec_once(Decode *s) {
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->exe_done = get_cycle_done();
-    for (uint8_t i = 0; i < 2; i++) {
+    do {
       top->clock = !top->clock;
       top->eval();
 #ifdef CONFIG_WTRACE
       tfp->dump(contextp->time());
 #endif
       contextp->timeInc(1);
-    }
+    } while (!get_cycle_done());
     s->isa.inst.val = get_inst();
     s->dnpc = get_npc();
     return 1;

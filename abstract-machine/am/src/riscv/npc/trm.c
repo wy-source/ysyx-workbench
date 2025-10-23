@@ -105,7 +105,7 @@ void putch(char ch) {
   }
   outb(SERIAL_PORT, ch);
 
-  timeout = 100;
+  timeout = 1000;
   while (!(inb(LSR_REG) & LSR_TEMT)) {
     if (--timeout == 0) {
       break;

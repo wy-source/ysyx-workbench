@@ -30,13 +30,26 @@ void halt(int code) {
   while (1);
 }
 
+#define DLL_REG (SERIAL_PORT + 0)
+#define DLM_REG (SERIAL_PORT + 1)
+#define LCR_REG (SERIAL_PORT + 3)
+
+void uart_init() {
+  uint16_t divisor = 12;
+  outb(LCR_REG, inb(LCR_REG) | 0x80);
+  outb(DLL_REG, divisor & 0xFF);
+  outb(DLM_REG, (divisor >> 8) & 0xFF);
+  outb(LCR_REG, inb(LCR_REG) & 0x7F);
+}
+
+
 void _trm_init() {
   uint32_t *src = (uint32_t *)_data_lma;
   uint32_t *dst = (uint32_t *)_data_start;
   uint32_t len = DATA_LEN;
 
   memcpy(dst, src, len);
-
+  uart_init();
   int ret = main(mainargs);
   halt(ret);
 }

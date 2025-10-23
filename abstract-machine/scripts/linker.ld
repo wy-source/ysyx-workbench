@@ -8,7 +8,6 @@ MEMORY {
 
 SECTIONS {
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
-  . = _pmem_start + _entry_offset;
   .text : {
     *(entry)
     *(.text*)
@@ -45,7 +44,8 @@ SECTIONS {
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    . = _stack_top + 0x2000;  /* Define stack size as 8KB */
+    _stack_size = LENGTH(SRAM);          /* 8KB */
+    . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
   } > SRAM
 

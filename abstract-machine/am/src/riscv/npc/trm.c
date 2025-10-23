@@ -57,7 +57,7 @@ static const char mainargs[] = MAINARGS;
 // 标准时钟频率
 #define UART_CLOCK      1843200  // 1.8432MHz
 
-#define UART_TIMEOUT    10
+#define UART_TIMEOUT    1000
 
 typedef enum {
     UART_BITS_5 = 5,
@@ -111,29 +111,28 @@ int uart_set_baud_rate(uint32_t baud_rate) {
     uint16_t divisor;
     uint8_t lcr;
     
-    // 计算除数: 除数 = 时钟频率 / (16 × 波特率)
     if (baud_rate == 0) {
-        return -1;  // 无效波特率
+        return -1;
     }
     
     divisor = UART_CLOCK / (16 * baud_rate);
     
-    // 检查除数范围
+    // check range
     if (divisor == 0 || divisor > 0xFFFF) {
-        return -1;  // 除数超出范围
+        return -1;
     }
     
-    // 保存当前LCR值
+    // get current LCR value
     lcr = inb(LCR_REG);
     
-    // 设置DLAB位以访问除数寄存器
+    // set DLAB bit to access DLL and DLM
     outb(LCR_REG, lcr | LCR_DLAB);
-    
-    // 设置除数低位和高位
+
+    // set divisor low byte and high byte
     outb(DLL_REG, divisor & 0xFF);
     outb(DLM_REG, (divisor >> 8) & 0xFF);
     
-    // 恢复LCR寄存器(清除DLAB位)
+    // restore LCR value and clear DLAB bit
     outb(LCR_REG, lcr);
     
     return 0;
@@ -144,7 +143,7 @@ int uart_set_line_control(uart_data_bits_t data_bits,
                           uart_parity_t parity) {
     uint8_t lcr = 0;
     
-    // 设置数据位
+    // set data bit
     switch (data_bits) {
         case UART_BITS_5: lcr |= LCR_BITS_5; break;
         case UART_BITS_6: lcr |= LCR_BITS_6; break;
@@ -153,14 +152,14 @@ int uart_set_line_control(uart_data_bits_t data_bits,
         default: return -1;
     }
     
-    // 设置停止位
+    // set stop bit
     switch (stop_bits) {
         case UART_STOP_1: lcr |= LCR_STOP_1; break;
         case UART_STOP_2: lcr |= LCR_STOP_2; break;
         default: return -1;
     }
     
-    // 设置校验位
+    // set parity
     switch (parity) {
         case UART_PARITY_NONE:  lcr |= LCR_PARITY_NONE;  break;
         case UART_PARITY_ODD:   lcr |= LCR_PARITY_ODD;   break;
@@ -170,7 +169,7 @@ int uart_set_line_control(uart_data_bits_t data_bits,
         default: return -1;
     }
     
-    // 写入LCR寄存器
+    // enable 
     outb(LCR_REG, lcr);
     
     return 0;

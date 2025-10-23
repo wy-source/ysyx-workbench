@@ -27,7 +27,7 @@ static const char mainargs[] = MAINARGS;
 #define LSR_REG (SERIAL_PORT + 5)
 
 #define LSR_THRE 0x20
-#define UART_TIMEOUT    10000 
+#define UART_TIMEOUT    10
 
 void putch(char ch) {
   uint32_t timeout = UART_TIMEOUT;

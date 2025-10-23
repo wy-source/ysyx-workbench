@@ -179,7 +179,7 @@ int uart_set_line_control(uart_data_bits_t data_bits,
 
 int uart_init(const uart_config_t* config) {
   // 1. disable intr
-  outb(IER_REG, 0x00);
+  //outb(IER_REG, 0x00);
 
   // 2. set baud rate
   if (uart_set_baud_rate(config->baud_rate) != 0) {

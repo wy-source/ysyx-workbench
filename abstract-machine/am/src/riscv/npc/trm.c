@@ -57,8 +57,6 @@ static const char mainargs[] = MAINARGS;
 // 标准时钟频率
 #define UART_CLOCK      1843200  // 1.8432MHz
 
-#define UART_TIMEOUT    1000
-
 typedef enum {
     UART_BITS_5 = 5,
     UART_BITS_6 = 6,
@@ -99,6 +97,7 @@ const uart_config_t uart_config_115200_8n1 = {
     .parity = UART_PARITY_NONE
 };
 
+#define UART_TIMEOUT    1
 void putch(char ch) {
   uint32_t timeout = UART_TIMEOUT;
   while (!(inb(LSR_REG) & LSR_THRE)) { ;
@@ -143,7 +142,6 @@ int uart_set_line_control(uart_data_bits_t data_bits,
                           uart_parity_t parity) {
     uint8_t lcr = 0;
     
-    // set data bit
     switch (data_bits) {
         case UART_BITS_5: lcr |= LCR_BITS_5; break;
         case UART_BITS_6: lcr |= LCR_BITS_6; break;
@@ -152,14 +150,12 @@ int uart_set_line_control(uart_data_bits_t data_bits,
         default: return -1;
     }
     
-    // set stop bit
     switch (stop_bits) {
         case UART_STOP_1: lcr |= LCR_STOP_1; break;
         case UART_STOP_2: lcr |= LCR_STOP_2; break;
         default: return -1;
     }
     
-    // set parity
     switch (parity) {
         case UART_PARITY_NONE:  lcr |= LCR_PARITY_NONE;  break;
         case UART_PARITY_ODD:   lcr |= LCR_PARITY_ODD;   break;
@@ -169,7 +165,6 @@ int uart_set_line_control(uart_data_bits_t data_bits,
         default: return -1;
     }
     
-    // enable 
     outb(LCR_REG, lcr);
     
     return 0;

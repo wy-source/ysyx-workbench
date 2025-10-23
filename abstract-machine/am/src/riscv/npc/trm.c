@@ -35,7 +35,7 @@ void halt(int code) {
 #define LCR_REG (SERIAL_PORT + 3)
 
 void uart_init() {
-  uint16_t divisor = 2;
+  uint16_t divisor = 1;
   outb(LCR_REG, inb(LCR_REG) | 0x80);
   outb(DLL_REG, divisor & 0xFF);
   outb(DLM_REG, (divisor >> 8) & 0xFF);

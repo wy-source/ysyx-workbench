@@ -14,6 +14,7 @@ module ysyx_24110012_ifu(
     // AR
     output reg [31:0] araddr,
     output reg arvalid,
+    output reg [2:0] arsize,
     input wire arready,
     // R
     input wire [31:0] rdata,
@@ -23,6 +24,7 @@ module ysyx_24110012_ifu(
     // AW
     output reg [31:0] awaddr,
     output reg awvalid,
+    output reg [2:0] awsize,
     input wire awready,
 
     // W
@@ -49,6 +51,8 @@ assign wdata = 32'b0;
 assign wstrb = 4'b0;
 assign wvalid = 1'b0;
 assign bready = 1'b0;
+assign awsize = 3'b010;
+assign arsize = 3'b010;
 
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");

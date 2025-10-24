@@ -11,6 +11,7 @@ module ysyx_24110012_lsu(
   // AR
   output reg [31:0] araddr,
   output reg arvalid,
+  output reg [2:0] arsize,
   input wire arready,
   // R
   input wire [31:0] rdata,
@@ -19,6 +20,7 @@ module ysyx_24110012_lsu(
   // AW
   output reg [31:0] awaddr,
   output reg awvalid,
+  output reg [2:0] awsize,
   input wire awready,
   // W
   output reg [31:0] wdata,
@@ -43,12 +45,15 @@ always @(*) begin
   case (mem_mask_p)
     3'b001: begin // lb
       rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
+      awsize = 3'b000;
     end
     3'b011: begin // lu
       rdata_ext = mem_sign_ext_p ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
+      awsize = 3'b001;
     end
     default: begin // lw
       rdata_ext = rdata;
+      awsize = 3'b010;
     end
   endcase
 end

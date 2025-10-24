@@ -110,17 +110,20 @@ wire lsu_awrvalid, lsu_awrready, lsu_wvalid, lsu_wready;
 wire [31:0] lsu_awaddr, lsu_wdata;
 wire [3:0] lsu_wstrb;
 wire [1:0] lsu_bresp;
+wire [2:0] lsu_arsize, lsu_awsize;
 wire lsu_bvalid, lsu_bready;
 
 // IFU AR/R
 wire [31:0] ifu_araddr, ifu_rdata;
 wire ifu_arvalid, ifu_arready, ifu_rvalid, ifu_rready;
+wire [2:0] ifu_arsize;
 
 // IFU AW/W/B
 wire [31:0] ifu_awaddr,ifu_wdata;
 wire ifu_awvalid, ifu_awready, ifu_wvalid, ifu_wready, ifu_bvalid, ifu_bready;
 wire [3:0] ifu_wstrb;
 wire [1:0] ifu_bresp;
+wire [2:0] ifu_awsize;
 
 parameter MRET   = 32'h30200073;
 
@@ -135,9 +138,11 @@ wire [NUM_MASTERS-1:0] [1:0] m_arb_bresp;
 wire [NUM_MASTERS-1:0] [31:0] m_arb_awaddr, m_arb_wdata;
 wire [NUM_MASTERS-1:0] [3:0] m_arb_wstrb;
 wire [NUM_MASTERS-1:0] m_arb_arvalid, m_arb_arready, m_arb_rvalid, m_arb_rready;
+wire [NUM_MASTERS-1:0] [2:0] m_arb_arsize, m_arb_awsize;
 wire [NUM_MASTERS-1:0] [31:0] m_arb_araddr, m_arb_rdata;
 
 assign m_arb_awvalid = {ifu_awvalid, lsu_awrvalid};
+assign m_arb_awsize = {ifu_awsize, lsu_awsize};
 assign m_arb_awaddr = {ifu_awaddr, lsu_awaddr};
 assign {ifu_awready, lsu_awrready} = m_arb_awready;
 assign m_arb_wvalid = {ifu_wvalid, lsu_wvalid};
@@ -149,6 +154,7 @@ assign {ifu_bresp, lsu_bresp} = m_arb_bresp;
 assign m_arb_bready = {ifu_bready, lsu_bready};
 
 assign m_arb_arvalid = {ifu_arvalid, lsu_arvalid};
+assign m_arb_arsize = {ifu_arsize, lsu_arsize};
 assign {ifu_arready, lsu_arready} = m_arb_arready;
 assign m_arb_araddr = {ifu_araddr, lsu_araddr};
 assign {ifu_rvalid, lsu_rvalid} = m_arb_rvalid;
@@ -160,6 +166,7 @@ wire s_arb_awvalid, s_arb_awready, s_arb_wvalid, s_arb_wready, s_arb_bvalid, s_a
 wire [1:0] s_arb_bresp;
 wire [31:0] s_arb_awaddr, s_arb_wdata;
 wire [3:0] s_arb_wstrb;
+wire [2:0] s_arb_awsize, s_arb_arsize;
 wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready;
 wire [31:0] s_arb_araddr, s_arb_rdata;
 
@@ -169,7 +176,7 @@ assign io_master_awvalid = s_arb_awvalid;
 assign io_master_awaddr = s_arb_awaddr;
 assign io_master_awid = 4'b0;
 assign io_master_awlen = 8'b0;
-assign io_master_awsize = 3'b010;
+assign io_master_awsize = s_arb_awsize;
 assign io_master_awburst = 2'b00;
 
 // write data channel
@@ -190,7 +197,7 @@ assign io_master_arvalid = s_arb_arvalid;
 assign io_master_araddr = s_arb_araddr;
 assign io_master_arid = 4'b0;
 assign io_master_arlen = 8'b0;
-assign io_master_arsize = 3'b010;
+assign io_master_arsize = s_arb_arsize;
 assign io_master_arburst = 2'b00;
 
 // read data channel
@@ -266,12 +273,14 @@ ysyx_24110012_ifu my_ifu(
     .instr(inst),
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
+    .arsize(ifu_arsize),
     .arready(ifu_arready),
     .rdata(ifu_rdata),
     .rvalid(ifu_rvalid),
     .rready(ifu_rready),
     .awaddr(ifu_awaddr),
     .awvalid(ifu_awvalid),
+    .awsize(ifu_awsize),
     .awready(ifu_awready),
     .wdata(ifu_wdata),
     .wstrb(ifu_wstrb),
@@ -367,12 +376,14 @@ ysyx_24110012_lsu my_lsu(
     .mem_wdata(rs2),
     .araddr(lsu_araddr),
     .arvalid(lsu_arvalid),
+    .arsize(lsu_arsize),
     .arready(lsu_arready),
     .rdata(lsu_rdata),
     .rvalid(lsu_rvalid),
     .rready(lsu_rready),
     .awaddr(lsu_awaddr),
     .awvalid(lsu_awrvalid),
+    .awsize(lsu_awsize),
     .awready(lsu_awrready),
     .wdata(lsu_wdata),
     .wstrb(lsu_wstrb),
@@ -390,6 +401,7 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .io_r_done(io_r_done),
   .mem_r_grant(mem_r_grant),
   .m_awvalid(m_arb_awvalid),
+  .m_awsize(m_arb_awsize),
   .m_awready(m_arb_awready),
   .m_awaddr(m_arb_awaddr),
   .m_wvalid(m_arb_wvalid),
@@ -400,12 +412,14 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .m_bvalid(m_arb_bvalid),
   .m_bready(m_arb_bready),
   .m_arvalid(m_arb_arvalid),
+  .m_arsize(m_arb_arsize),
   .m_arready(m_arb_arready),
   .m_araddr(m_arb_araddr),
   .m_rvalid(m_arb_rvalid),
   .m_rready(m_arb_rready),
   .m_rdata(m_arb_rdata),
   .s_awvalid(s_arb_awvalid),
+  .s_awsize(s_arb_awsize),
   .s_awready(s_arb_awready),
   .s_awaddr(s_arb_awaddr),
   .s_wvalid(s_arb_wvalid),
@@ -416,6 +430,7 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .s_bvalid(s_arb_bvalid),
   .s_bready(s_arb_bready),
   .s_arvalid(s_arb_arvalid),
+  .s_arsize(s_arb_arsize),
   .s_arready(s_arb_arready),
   .s_araddr(s_arb_araddr),
   .s_rvalid(s_arb_rvalid),

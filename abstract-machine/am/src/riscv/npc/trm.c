@@ -104,13 +104,6 @@ void putch(char ch) {
      if (--timeout == 0) break;
   }
   outb(SERIAL_PORT, ch);
-
-  timeout = 1000;
-  while (!(inb(LSR_REG) & LSR_TEMT)) {
-    if (--timeout == 0) {
-      break;
-    }
-  }
 }
 
 int uart_set_baud_rate(uint32_t baud_rate) {

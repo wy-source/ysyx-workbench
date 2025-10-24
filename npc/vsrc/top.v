@@ -169,7 +169,7 @@ assign io_master_awvalid = s_arb_awvalid;
 assign io_master_awaddr = s_arb_awaddr;
 assign io_master_awid = 4'b0;
 assign io_master_awlen = 8'b0;
-assign io_master_awsize = 3'b000;
+assign io_master_awsize = 3'b010;
 assign io_master_awburst = 2'b00;
 
 // write data channel
@@ -190,7 +190,7 @@ assign io_master_arvalid = s_arb_arvalid;
 assign io_master_araddr = s_arb_araddr;
 assign io_master_arid = 4'b0;
 assign io_master_arlen = 8'b0;
-assign io_master_arsize = 3'b000;
+assign io_master_arsize = 3'b010;
 assign io_master_arburst = 2'b00;
 
 // read data channel

@@ -13,6 +13,7 @@ module ysyx_24110012_arbiter #(
     output wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
 
     input wire [NUM_MASTERS-1:0] m_awvalid,
+    input wire [NUM_MASTERS-1:0] [2:0] m_awsize,
     output wire [NUM_MASTERS-1:0] m_awready,
     input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_awaddr,
     input wire [NUM_MASTERS-1:0] m_wvalid,
@@ -23,6 +24,7 @@ module ysyx_24110012_arbiter #(
     output reg [NUM_MASTERS-1:0] m_bvalid,
     input wire [NUM_MASTERS-1:0] m_bready,
     input wire [NUM_MASTERS-1:0] m_arvalid,
+    input wire [NUM_MASTERS-1:0] [2:0] m_arsize,
     output reg [NUM_MASTERS-1:0] m_arready,
     input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
     output wire [NUM_MASTERS-1:0] m_rvalid,
@@ -30,6 +32,7 @@ module ysyx_24110012_arbiter #(
     output wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
 
     output wire                    s_awvalid,
+    output wire [             2:0] s_awsize,
     input  wire                    s_awready,
     output wire [  ADDR_WIDTH-1:0] s_awaddr,
     output wire                    s_wvalid,
@@ -40,6 +43,7 @@ module ysyx_24110012_arbiter #(
     input  wire                    s_bvalid,
     output reg                     s_bready,
     output reg                     s_arvalid,
+    output wire [             2:0] s_arsize,
     input  wire                    s_arready,
     output reg  [  ADDR_WIDTH-1:0] s_araddr,
     input  wire                    s_rvalid,

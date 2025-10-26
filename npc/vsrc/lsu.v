@@ -133,7 +133,7 @@ reg bready_start;
 
 always@(posedge clk) begin
   if (mem_w) begin
-    awaddr <= {mem_addr[31:2], 2'b00};
+    awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;

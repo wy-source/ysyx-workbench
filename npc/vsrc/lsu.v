@@ -46,14 +46,17 @@ always @(*) begin
     3'b001: begin // lb
       rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
       awsize = 3'b000;
+      arsize = 3'b000;
     end
     3'b011: begin // lu
       rdata_ext = mem_sign_ext_p ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
       awsize = 3'b001;
+      arsize = 3'b001;
     end
     default: begin // lw
       rdata_ext = rdata;
       awsize = 3'b010;
+      arsize = 3'b010;
     end
   endcase
 end
@@ -130,7 +133,7 @@ reg bready_start;
 
 always@(posedge clk) begin
   if (mem_w) begin
-    awaddr <= {mem_addr[31:2], 2'b00};
+    awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;

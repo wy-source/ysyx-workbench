@@ -26,7 +26,7 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 
 uint32_t mrom_mem[0x1000] = {0};
 
-uint8_t flash_mem[FLASH_SIZE] = {0};
+uint8_t flash_mem[FLASH_SIZE] = {0xa, 0xb, 0xc, 0xd}; // sample data
 
 // it can access both pmem and mrom
 uint8_t* guest_to_host(paddr_t paddr) {

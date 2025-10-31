@@ -36,6 +36,10 @@ static inline bool in_pmem(paddr_t addr) {
          (addr >= MROM_BASE && addr < MROM_BASE + 0x1000);
 }
 
+// Flash related settings
+#define FLASH_BASE 0x30000000
+#define FLASH_SIZE (16 * 1024 *1024)
+
 #ifdef __cplusplus
 extern "C" {
 #endif

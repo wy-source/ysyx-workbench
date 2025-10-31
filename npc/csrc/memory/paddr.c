@@ -26,6 +26,9 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 
 uint32_t mrom_mem[0x1000] = {0};
 
+uint32_t flash_mem[FLASH_SIZE] = {0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7,
+                                  0x8, 0x9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf}; // sample data
+
 // it can access both pmem and mrom
 uint8_t* guest_to_host(paddr_t paddr) {
     if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
@@ -114,4 +117,9 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
 
 void mrom_read(int32_t addr, int32_t *data) {
     *data = mrom_mem[(addr - MROM_BASE)/4];
+}
+
+void flash_read(int32_t addr, int32_t *data) {
+    *data = (int32_t)flash_mem[(addr)];
+    printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }

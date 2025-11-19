@@ -208,6 +208,7 @@ void _trm_init() {
 
   memcpy(dst, src, len);
 
+  ioe_init();
   uart_init(&uart_config_115200_8n1);
 
   int ret = main(mainargs);

@@ -147,6 +147,11 @@ static void spi_select_slave(uint32_t slave_id) {
  */
 static void spi_deselect_slave(void) { REG_WRITE(SPI_SS_REG, 0x00); }
 
+static inline uint32_t flash_swap32(uint32_t val) {
+  return ((val & 0xFF) << 24) | ((val & 0xFF00) << 8) |
+         ((val & 0xFF0000) >> 8) | ((val & 0xFF000000) >> 24);
+}
+
 /**
  * Generic SPI transfer function
  * @param tx_data Data to transmit
@@ -189,7 +194,7 @@ uint32_t spi_transfer(uint32_t tx_data, uint32_t char_len, uint32_t slave_id) {
     spi_deselect_slave();
   }
 
-  return rx_data;
+  return flash_swap32(rx_data);
 }
 
 /**

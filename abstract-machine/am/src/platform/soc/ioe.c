@@ -57,7 +57,7 @@ int spi_init(const spi_config_t *config) {
     g_spi_config.div              = DEFAULT_SPI_DIV;
     g_spi_config.rx_neg           = false; // Positive edge sampling
     g_spi_config.tx_neg           = false; // Positive edge transmission
-    g_spi_config.lsb_first        = true; // MSB first
+    g_spi_config.lsb_first        = false; // MSB first
     g_spi_config.auto_ss          = false; // Manual slave select
     g_spi_config.interrupt_enable = false; // No interrupt
   } else {

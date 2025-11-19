@@ -1,6 +1,7 @@
 AM_SRCS := riscv/npc/start.S \
            riscv/npc/trm.c \
            platform/soc/ioe.c \
+           platform/soc/spiflash.c \
            platform/dummy/cte.c \
            platform/dummy/vme.c \
            platform/dummy/mpe.c
@@ -20,6 +21,7 @@ NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
+CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 .PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c
 
 image: $(IMAGE).elf

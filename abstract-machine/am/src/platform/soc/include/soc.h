@@ -1,6 +1,7 @@
 #include <npc.h>
 
 // SPI Flash related
+/*****************************************************************/
 // SPI register address definitions (adjust according to actual hardware)
 #define SPI_BASE     0x10001000        // SPI controller base address
 #define SPI_RX_REG   (SPI_BASE + 0x00) // RX data register
@@ -38,3 +39,78 @@ typedef struct {
   bool     auto_ss;          // Automatic slave select
   bool     interrupt_enable; // Interrupt enable
 } spi_config_t;
+
+int spi_init(const spi_config_t *config);
+
+// UART related
+/*****************************************************************/
+#define RBR_REG         (SERIAL_PORT + 0)
+#define THR_REG         (SERIAL_PORT + 0)
+#define DLL_REG         (SERIAL_PORT + 0)
+#define DLM_REG         (SERIAL_PORT + 1)
+#define IER_REG         (SERIAL_PORT + 1)
+#define IIR_REG         (SERIAL_PORT + 2)
+#define FCR_REG         (SERIAL_PORT + 2)
+#define LCR_REG         (SERIAL_PORT + 3)
+#define MCR_REG         (SERIAL_PORT + 4)
+#define LSR_REG         (SERIAL_PORT + 5)
+#define MSR_REG         (SERIAL_PORT + 6)
+
+// LCR reg bit
+#define LCR_DLAB        0x80
+#define LCR_BREAK       0x40
+#define LCR_PARITY_MASK 0x38
+#define LCR_PARITY_NONE 0x00
+#define LCR_PARITY_ODD  0x08
+#define LCR_PARITY_EVEN 0x18
+#define LCR_PARITY_MARK 0x28
+#define LCR_PARITY_SPACE 0x38
+#define LCR_STOP_1      0x00
+#define LCR_STOP_2      0x04
+#define LCR_BITS_5      0x00
+#define LCR_BITS_6      0x01
+#define LCR_BITS_7      0x02
+#define LCR_BITS_8      0x03
+
+// LSR reg bit
+#define LSR_THRE        0x20
+#define LSR_TEMT        0x40
+#define LSR_ERROR_MASK  0x80
+
+// 标准时钟频率
+#define UART_CLOCK      1843200  // 1.8432MHz
+
+typedef enum {
+    UART_BITS_5 = 5,
+    UART_BITS_6 = 6,
+    UART_BITS_7 = 7,
+    UART_BITS_8 = 8
+} uart_data_bits_t;
+
+typedef enum {
+    UART_STOP_1 = 1,
+    UART_STOP_2 = 2
+} uart_stop_bits_t;
+
+typedef enum {
+    UART_PARITY_NONE,
+    UART_PARITY_ODD,
+    UART_PARITY_EVEN,
+    UART_PARITY_MARK,
+    UART_PARITY_SPACE
+} uart_parity_t;
+
+typedef struct {
+    uint32_t baud_rate;
+    uart_data_bits_t data_bits;
+    uart_stop_bits_t stop_bits;
+    uart_parity_t parity;
+} uart_config_t;
+
+typedef enum {
+    UART_OK = 0,
+    UART_TT = -1,
+    UART_ERROR = -2
+} uart_status_t;
+
+int uart_init(const uart_config_t *config);

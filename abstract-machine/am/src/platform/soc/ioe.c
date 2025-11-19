@@ -5,8 +5,8 @@
 
 // SPI register address definitions (adjust according to actual hardware)
 #define SPI_BASE     0x10001000        // SPI controller base address
-#define SPI_TX_REG   (SPI_BASE + 0x00) // TX data register
-#define SPI_RX_REG   (SPI_BASE + 0x04) // RX data register
+#define SPI_RX_REG   (SPI_BASE + 0x00) // RX data register
+#define SPI_TX_REG   (SPI_BASE + 0x04) // TX data register
 #define SPI_CTRL_REG (SPI_BASE + 0x10) // Control register
 #define SPI_DIV_REG  (SPI_BASE + 0x14) // Divider register
 #define SPI_SS_REG   (SPI_BASE + 0x18) // Slave select register

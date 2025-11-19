@@ -25,7 +25,7 @@
 // Flash related definitions
 #define FLASH_READ_CMD  0x03 // Standard read command
 #define FLASH_SLAVE_ID  0    // Flash slave ID
-#define DEFAULT_SPI_DIV 8    // Default divider value
+#define DEFAULT_SPI_DIV 1    // Default divider value
 
 // Register read/write macros
 #define REG_READ(addr)       (*(volatile uint32_t *)(addr))
@@ -71,7 +71,7 @@ int spi_init(const spi_config_t *config) {
   REG_WRITE(SPI_SS_REG, 0x00);
 
   // Clear control register
-  REG_WRITE(SPI_CTRL_REG, 0x00);
+  //REG_WRITE(SPI_CTRL_REG, 0x00);
 
   g_spi_initialized = true;
   return 0;
@@ -108,10 +108,6 @@ static uint32_t build_ctrl_reg(uint32_t char_len, bool start_transfer) {
 
   if (g_spi_config.interrupt_enable) {
     ctrl_val |= SPI_CTRL_IE;
-  }
-
-  if (start_transfer) {
-    ctrl_val |= SPI_CTRL_GO;
   }
 
   return ctrl_val;
@@ -166,14 +162,17 @@ uint32_t spi_transfer(uint32_t tx_data, uint32_t char_len, uint32_t slave_id) {
     return 0; // SPI not initialized
   }
 
-  // 1. Set TX data
-  REG_WRITE(SPI_TX_REG, tx_data);
-
   // 2. Select slave device
   spi_select_slave(slave_id);
 
   // 3. Build and write control register, start transfer
   ctrl_val = build_ctrl_reg(char_len, true);
+  REG_WRITE(SPI_CTRL_REG, ctrl_val);
+
+  // 1. Set TX data
+  REG_WRITE(SPI_TX_REG, tx_data);
+
+  ctrl_val |= SPI_CTRL_GO;
   REG_WRITE(SPI_CTRL_REG, ctrl_val);
 
   // 4. Wait for transfer completion

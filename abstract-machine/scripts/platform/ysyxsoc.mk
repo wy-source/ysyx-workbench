@@ -1,6 +1,6 @@
 AM_SRCS := riscv/npc/start.S \
            riscv/npc/trm.c \
-           platform/dummy/ioe.c \
+           platform/soc/ioe.c \
            platform/dummy/cte.c \
            platform/dummy/vme.c \
            platform/dummy/mpe.c

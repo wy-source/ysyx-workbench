@@ -7,7 +7,6 @@ extern char _heap_start;
 extern char _data_start[];
 extern char _data_end[];
 extern char _data_lma[];
-extern char _sram_code_start[];
 #define DATA_LEN (uint32_t)(_data_end - _data_start)
 
 int main(const char *args);
@@ -37,7 +36,6 @@ void _trm_init() {
   memcpy(dst, src, len);
 
   ioe_init();
-  printf("sram code start 0x%x\n", _sram_code_start);
 
   int ret = main(mainargs);
   halt(ret);

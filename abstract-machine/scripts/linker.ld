@@ -40,10 +40,10 @@ SECTIONS {
     _bss_end = .;
   } > SRAM
 
-  .dload_in_sram (NOLOAD): ALIGN(4) { 
-        _sram_code_start = .; 
+  .dload_in_sram (NOLOAD): ALIGN(4) {
+        _sram_code_start = .;
         . = . + 1K; /* reserve 1K */
-        _sram_code_end = .; 
+        _sram_code_end = .;
   } > SRAM
 
   _heap_start = _sram_code_end;

@@ -3,6 +3,7 @@ PHDRS { text PT_LOAD; data PT_LOAD; }
 
 MEMORY {
     MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
+    FLASH : ORIGIN = 0x30000000, LENGTH = 256M    /* FLASH region*/
     SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
 }
 
@@ -11,13 +12,13 @@ SECTIONS {
   .text : {
     *(entry)
     *(.text*)
-  } > MROM : text
+  } > FLASH : text
   etext = .;
   _etext = .;
 
   .rodata : {
     *(.rodata*)
-  } > MROM : text
+  } > FLASH : text
 
   .data : ALIGN(4) {
     _data_start = .;
@@ -26,7 +27,7 @@ SECTIONS {
     *(.sdata*)
     *(.srodata*)
     *(.gnu.linkonce.s.*)
-  } > SRAM AT > MROM : data
+  } > SRAM AT > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);

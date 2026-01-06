@@ -23,8 +23,12 @@
 
 #define MROM_BASE 0x20000000
 
-// define RESET_VECTOR to MROM location
-#define RESET_VECTOR (MROM_BASE + CONFIG_PC_RESET_OFFSET)
+// Flash related settings
+#define FLASH_BASE 0x30000000
+#define FLASH_SIZE (16 * 1024 *1024)
+
+// define RESET_VECTOR to FLASH location
+#define RESET_VECTOR (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
 
 /* convert the guest physical address in the guest program to host virtual
  * address in NPC */
@@ -32,10 +36,6 @@ uint8_t *guest_to_host(paddr_t paddr);
 /* convert the host virtual address in NPC to guest physical address in the
  * guest program */
 paddr_t host_to_guest(uint8_t *haddr);
-
-// Flash related settings
-#define FLASH_BASE 0x30000000
-#define FLASH_SIZE (16 * 1024 * 1024)
 
 static inline bool in_pmem(paddr_t addr) {
   return (addr - CONFIG_MBASE < CONFIG_MSIZE) ||

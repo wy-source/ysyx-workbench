@@ -26,15 +26,23 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 
 uint32_t mrom_mem[0x1000] = {0};
 
+// instruction:  0x100007b7, 0x04100713, 0x00e78023, 0x00a00713, 0x00e78023,
+// 0x0000006f;
+uint8_t flash_mem[FLASH_SIZE] = {
+    0xb7, 0x07, 0x00, 0x10, 0x13, 0x07, 0x10, 0x04, 0x23, 0x80, 0xe7, 0x00,
+    0x13, 0x07, 0xa0, 0x00, 0x23, 0x80, 0xe7, 0x00, 0x6f, 0x00, 0x00, 0x00};
+
 // it can access both pmem and mrom
 uint8_t* guest_to_host(paddr_t paddr) {
     if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
         return pmem + (paddr - CONFIG_MBASE);
     } else if (paddr >= MROM_BASE && paddr < MROM_BASE + sizeof(mrom_mem)) {
         return (uint8_t*)mrom_mem + (paddr - MROM_BASE);
+    } else if (paddr >= FLASH_BASE && paddr < FLASH_BASE + sizeof(flash_mem)) {
+      return (uint8_t *)flash_mem + (paddr - FLASH_BASE);
     } else {
-        panic("invalid address " FMT_PADDR " to convert to host address", paddr);
-        return NULL;
+      panic("invalid address " FMT_PADDR " to convert to host address", paddr);
+      return NULL;
     }
 }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
@@ -75,4 +83,9 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
+}
+
+void flash_read(int32_t addr, int32_t *data) {
+  *data = *(int32_t *)&flash_mem[addr];
+  printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }

@@ -25,8 +25,8 @@
 #define PMROM_LEFT  ((paddr_t)MROM_BASE)
 
 // Flash related settings
-#define FLASH_BASE 0x30000000
-#define FLASH_SIZE (16 * 1024 *1024)
+#define FLASH_BASE  0x30000000
+#define FLASH_SIZE  (16 * 1024 * 1024)
 #define PFLASH_LEFT (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
 
 // define RESET_VECTOR as MROM base

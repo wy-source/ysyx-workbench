@@ -9,14 +9,14 @@
 //                                               .parity    = UART_PARITY_NONE};
 
 bool ioe_init() {
-  int ret;
+  int ret = 0;
 
   // ret = uart_init(&uart_config_115200_8n1);
   // if (ret) {
   //   printf("uart init failed\n");
   //   return ret;
   // }
-  ret = spi_init(NULL);
+  // ret = spi_init(NULL);
   if (ret) {
     printf("spi init failed\n");
   }

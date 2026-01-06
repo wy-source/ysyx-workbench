@@ -24,8 +24,13 @@
 #define MROM_BASE 0x20000000
 #define PMROM_LEFT  ((paddr_t)MROM_BASE)
 
+// Flash related settings
+#define FLASH_BASE  0x30000000
+#define FLASH_SIZE  (16 * 1024 * 1024)
+#define PFLASH_LEFT (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
+
 // define RESET_VECTOR as MROM base
-#define RESET_VECTOR (PMROM_LEFT)
+#define RESET_VECTOR (PFLASH_LEFT)
 
 
 /* convert the guest physical address in the guest program to host virtual address in NEMU */
@@ -35,7 +40,8 @@ paddr_t host_to_guest(uint8_t *haddr);
 
 static inline bool in_pmem(paddr_t addr) {
   return (addr - CONFIG_MBASE < CONFIG_MSIZE) ||
-         (addr >= MROM_BASE && addr < MROM_BASE + 0x1000);
+         (addr >= MROM_BASE && addr < MROM_BASE + 0x1000) ||
+         (addr >= FLASH_BASE && addr < FLASH_BASE + FLASH_SIZE);
 }
 
 word_t paddr_read(paddr_t addr, int len);

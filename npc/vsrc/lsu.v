@@ -38,6 +38,8 @@ reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
 reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
+
+// There is no need to handle offset here
 //wire [4:0] offset = {araddr[1:0], 3'b000};
 //wire [31:0] rdata_sh = rdata >> offset;
 wire [31:0] rdata_sh = rdata;

@@ -4,13 +4,15 @@
 #include <soc.h>
 
 // manully enable/disable it when building
-#define CONFIG_DIFFTEST
+#undef CONFIG_DIFFTEST
 #ifndef CONFIG_DIFFTEST
 const uart_config_t uart_config_115200_8n1 = {.baud_rate = 115200,
                                               .data_bits = UART_BITS_8,
                                               .stop_bits = UART_STOP_1,
                                               .parity    = UART_PARITY_NONE};
 #endif
+static void fail(void *buf) { printf("access nonexist register"); }
+void ioe_read (int reg, void *buf) { fail(buf); }
 
 bool ioe_init() {
   int ret = 0;

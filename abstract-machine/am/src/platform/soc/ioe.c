@@ -11,7 +11,7 @@ const uart_config_t uart_config_115200_8n1 = {.baud_rate = 115200,
                                               .stop_bits = UART_STOP_1,
                                               .parity    = UART_PARITY_NONE};
 #endif
-static void fail(void *buf) { panic("access nonexist register"); }
+static void fail(void *buf) { printf("access nonexist register"); }
 void ioe_read (int reg, void *buf) { fail(buf); }
 
 bool ioe_init() {

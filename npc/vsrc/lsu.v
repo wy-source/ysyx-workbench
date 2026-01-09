@@ -137,7 +137,8 @@ reg bready_start;
 always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
-    awaddr_off <= mem_addr[1:0];
+    //awaddr_off <= mem_addr[1:0];
+    awaddr_off <= 2'b0;
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};

@@ -129,6 +129,6 @@ void mrom_read(int32_t addr, int32_t *data) {
 }
 
 void flash_read(int32_t addr, int32_t *data) {
-  *data = *(int32_t *)&flash_mem[addr];
+  *data = *(int32_t *)&flash_mem[addr & ~0x3u];
   // printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }

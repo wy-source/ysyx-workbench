@@ -4,7 +4,7 @@
 #include <soc.h>
 
 // manully enable/disable it when building
-#define CONFIG_DIFFTEST
+#undef CONFIG_DIFFTEST
 #ifndef CONFIG_DIFFTEST
 const uart_config_t uart_config_115200_8n1 = {.baud_rate = 115200,
                                               .data_bits = UART_BITS_8,

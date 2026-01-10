@@ -39,9 +39,9 @@ reg [31:0] mem_wdata_p;
 reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
 
-// There is no need to handle offset here
-//wire [4:0] offset = {araddr[1:0], 3'b000};
-//wire [31:0] rdata_sh = rdata >> offset;
+// the device(sram/flash) value is returned by 4byte aligned
+wire [4:0] offset = {araddr[1:0], 3'b000};
+wire [31:0] rdata_sh = rdata >> offset;
 wire [31:0] rdata_sh = rdata;
 
 always @(*) begin
@@ -137,8 +137,7 @@ reg bready_start;
 always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
-    //awaddr_off <= mem_addr[1:0];
-    awaddr_off <= 2'b0;
+    awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};

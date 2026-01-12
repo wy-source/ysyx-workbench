@@ -40,7 +40,7 @@ void _trm_init() {
   uint32_t mvendorid, marchid;
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));
   __asm__ volatile("csrr %0, marchid" : "=r"(marchid));
-  printf("mvendorid = 0x%x, marchid = 0x%d\n", mvendorid, marchid);
+  printf("mvendorid(ascii code) = 0x%x, marchid = %d\n", mvendorid, marchid);
 
   int ret = main(mainargs);
   halt(ret);

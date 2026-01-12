@@ -66,10 +66,6 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         CSR_MCAUSE : begin
           csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
         end
-        // CSR_MVENDORID:
-        //   csr_mvendorid <= (or_op == 1'b1) ? (csr_mvendorid | csr_wdata) : (csr_wdata);
-        // CSR_MARCHID:
-        //   csr_marchid <= (or_op == 1'b1) ? (csr_marchid | csr_wdata) : (csr_wdata);
         default    : ;
       endcase
       csr_w_done <= 1'b1;

@@ -24,12 +24,16 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   output csr_w_done,
   output csr_r_done
 );
+  parameter CSR_MVENDORID = 12'hF11;
+  parameter CSR_MARCHID = 12'hF12;
   parameter CSR_MSTATUS = 12'h300;
   parameter CSR_MTVEC   = 12'h305;
   parameter CSR_MEPC    = 12'h341;
   parameter CSR_MCAUSE  = 12'h342;
   parameter CSR_MSTATUS_DIFF = 32'h00001800;
 
+  reg [DATA_WIDTH-1:0] csr_mvendorid;
+  reg [DATA_WIDTH-1:0] csr_marchid;
   reg [DATA_WIDTH-1:0] csr_mstatus;
   reg [DATA_WIDTH-1:0] csr_mtvec;
   reg [DATA_WIDTH-1:0] csr_mepc;
@@ -40,8 +44,10 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
 
   always @(posedge clk) begin
     if (reset) begin
-    csr_mstatus <= CSR_MSTATUS_DIFF;
-    csr_w_done <= 1'b0;
+      csr_mstatus   <= CSR_MSTATUS_DIFF;
+      csr_w_done    <= 1'b0;
+      csr_mvendorid <= 32'h79737978;  // ysyx ascii
+      csr_marchid   <= 32'h16FE3BC;  // student id: 24110012
     end else begin
       csr_w_done <= 1'b0;
       if (ecall) begin
@@ -60,6 +66,10 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
         CSR_MCAUSE : begin
           csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
         end
+        // CSR_MVENDORID:
+        //   csr_mvendorid <= (or_op == 1'b1) ? (csr_mvendorid | csr_wdata) : (csr_wdata);
+        // CSR_MARCHID:
+        //   csr_marchid <= (or_op == 1'b1) ? (csr_marchid | csr_wdata) : (csr_wdata);
         default    : ;
       endcase
       csr_w_done <= 1'b1;
@@ -77,6 +87,8 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;
       CSR_MCAUSE : csr_rdata = csr_mcause;
+      CSR_MVENDORID : csr_rdata = csr_mvendorid;
+      CSR_MARCHID : csr_rdata = csr_marchid;
       default    : csr_rdata = {DATA_WIDTH{1'b0}};
     endcase
     csr_r_done = 1'b1;

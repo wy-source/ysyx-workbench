@@ -37,6 +37,11 @@ void _trm_init() {
 
   ioe_init();
 
+  uint32_t mvendorid, marchid;
+  __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));
+  __asm__ volatile("csrr %0, marchid" : "=r"(marchid));
+  printf("mvendorid = 0x%x, marchid = 0x%x\n", mvendorid, marchid);
+
   int ret = main(mainargs);
   halt(ret);
 }

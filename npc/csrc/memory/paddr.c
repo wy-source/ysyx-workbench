@@ -132,3 +132,17 @@ void flash_read(int32_t addr, int32_t *data) {
   *data = *(int32_t *)&flash_mem[addr & ~0x3u];
   // printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }
+
+// 4MB x 8bit PSRAM array
+static uint8_t psram_mem[4 * 1024 * 1024] = {0};
+
+void psram_write_byte(int32_t addr, char data) {
+  psram_mem[addr] = (uint8_t)data;
+  // printf("write psram addr 0x%x, data 0x%02x\n", addr, (uint8_t)data);
+}
+
+char psram_read_byte(int32_t addr) {
+  uint8_t data = psram_mem[addr];
+  // printf("read psram addr 0x%x, data 0x%02x\n", addr, data);
+  return (char)data;
+}

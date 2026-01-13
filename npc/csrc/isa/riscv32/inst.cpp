@@ -25,8 +25,6 @@
 // soc compile
 extern "C" void flash_read(int32_t addr, int32_t *data);
 extern "C" void mrom_read(int32_t addr, int32_t *data);
-extern "C" void psram_write_word(int32_t addr, int32_t data);
-extern "C" int psram_read_word(int32_t addr);
 
 static VerilatedContext *contextp = NULL;
 static VysyxSoCFull *top = NULL;

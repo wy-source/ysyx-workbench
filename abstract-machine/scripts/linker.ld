@@ -28,7 +28,7 @@ SECTIONS {
     *(.sdata*)
     *(.srodata*)
     *(.gnu.linkonce.s.*)
-  } > SRAM AT > FLASH : data
+  } > PSRAM AT > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);
@@ -40,22 +40,22 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
-  } > SRAM
+  } > PSRAM
 
   .dload_in_sram (NOLOAD): ALIGN(4) {
         _sram_code_start = .;
         . = . + 1K; /* reserve 1K */
         _sram_code_end = .;
-  } > SRAM
+  } > PSRAM
 
   _heap_start = _sram_code_end;
 
  .stack (NOLOAD): ALIGN(4) {
-    _stack_top = ORIGIN(SRAM);
-    _stack_size = LENGTH(SRAM);          /* 8KB */
+    _stack_top = ORIGIN(PSRAM);
+    _stack_size = LENGTH(PSRAM);          /* 8KB */
     . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
-  } > SRAM
+  } > PSRAM
 
   end = .;
   _end = .;

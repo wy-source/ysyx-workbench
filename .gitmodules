@@ -1,3 +1,9 @@
 [submodule "rt-thread-am"]
 	path = rt-thread-am
 	url = git@github.com:wy-source/rt-thread-am.git
+[submodule "ysyxSoC"]
+	path = ysyxSoC
+	url = git@github.com:wy-source/ysyxSoC.git
+[submodule "am-kernels"]
+	path = am-kernels
+	url = git@github.com:wy-source/am-kernels.git

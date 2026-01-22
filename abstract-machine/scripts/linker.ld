@@ -5,6 +5,7 @@ MEMORY {
     MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
     FLASH : ORIGIN = 0x30000000, LENGTH = 256M    /* FLASH region*/
     SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
+    PSRAM : ORIGIN = 0x80000000, LENGTH = 4M    /* PSRAM region*/
 }
 
 SECTIONS {

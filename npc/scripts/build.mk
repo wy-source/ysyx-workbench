@@ -22,7 +22,7 @@ VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 
 INCLUDES = $(addprefix -I, $(INC_PATH))
-CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(LIBS) $(CFLAGS)
+CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
 LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
 

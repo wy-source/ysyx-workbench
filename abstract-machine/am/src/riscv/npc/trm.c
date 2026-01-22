@@ -34,7 +34,6 @@ void _trm_init() {
   uint32_t *dst = (uint32_t *)_data_start;
   uint32_t len = DATA_LEN;
 
-  //printf("len of .data segment = %d bytes\n", len);
   memcpy(dst, src, len);
 
   ioe_init();

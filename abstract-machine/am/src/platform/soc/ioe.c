@@ -13,8 +13,8 @@ const uart_config_t uart_config_115200_8n1 = {.baud_rate = 115200,
 #endif
 static void fail_read(void *buf) { printf("read access nonexist register"); }
 static void fail_write(void *buf) { printf("write access nonexist register"); }
-void ioe_read (int reg, void *buf) { fail_read(buf); }
-void ioe_write (int reg, void *buf) { fail_write(buf); }
+void        ioe_read(int reg, void *buf) { fail_read(buf); }
+void        ioe_write(int reg, void *buf) { fail_write(buf); }
 
 bool ioe_init() {
   int ret = 0;

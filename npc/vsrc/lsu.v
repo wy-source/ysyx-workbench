@@ -1,3 +1,5 @@
+//`define LFSR_SIM_LSU
+
 module ysyx_24110012_lsu(
   input clk,
   input [31:0] mem_addr,
@@ -63,6 +65,7 @@ always @(*) begin
   endcase
 end
 
+`ifdef LFSR_SIM_LSU
 reg [4:0] arvalid_lfsr = 5'b00101;
 reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
@@ -70,17 +73,23 @@ reg arvalid_start;
 reg [4:0] rready_lfsr = 5'b00101;
 reg [4:0] rready_delay_cnt;
 reg rready_start;
+`endif
 
 always@(posedge clk) begin
   if (mem_r) begin
     araddr <= mem_addr;
     mem_mask_p <= mem_mask;
     mem_sign_ext_p <= mem_sign_ext;
+`ifdef LFSR_SIM_LSU
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
     arvalid_start <= 1'b1;
     arvalid_delay_cnt <= 5'b0;
+`else
+    arvalid <= 1'b1;
+`endif
   end
 
+`ifdef LFSR_SIM_LSU
   if (arvalid_start) begin
     arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
     if (arvalid_delay_cnt == arvalid_lfsr) begin
@@ -89,6 +98,7 @@ always@(posedge clk) begin
       arvalid_delay_cnt <= 5'b0;
     end
   end
+`endif
 
   if (arvalid && arready) begin
     arvalid <= 1'b0;
@@ -96,13 +106,18 @@ always@(posedge clk) begin
 
   if (rvalid) begin
     mem_rdata <= rdata_ext;
+    arvalid <= 1'b0;
+`ifdef LFSR_SIM_LSU
     if (rready_start == 1'b0) begin
       rready_lfsr <= {rready_lfsr[3:0], rready_lfsr[2] ^ rready_lfsr[0]};
     end
     rready_start <= 1'b1;
-    arvalid <= 1'b0;
+`else
+    rready <= 1'b1;
+`endif
   end
 
+`ifdef LFSR_SIM_LSU
   if (rready_start) begin
     rready_delay_cnt <= rready_delay_cnt + 1'b1;
     if (rready_delay_cnt == rready_lfsr) begin
@@ -111,16 +126,20 @@ always@(posedge clk) begin
       rready_delay_cnt <= 5'b0;
     end
   end
+`endif
 
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
     mem_mask_p <= 3'b000;
     mem_sign_ext_p <= 1'b0;
+`ifdef LFSR_SIM_LSU
     arvalid_start <= 1'b0;
+`endif
   end
 end
 
+`ifdef LFSR_SIM_LSU
 reg [4:0] awvalid_lfsr = 5'b00110;
 reg [4:0] awvalid_delay_cnt;
 reg awvalid_start;
@@ -132,6 +151,7 @@ reg wvalid_start;
 reg [4:0] bready_lfsr = 5'b00011;
 reg [4:0] bready_delay_cnt;
 reg bready_start;
+`endif
 
 always@(posedge clk) begin
   if (mem_w) begin
@@ -139,11 +159,16 @@ always@(posedge clk) begin
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
+`ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
     awvalid_start <= 1'b1;
     awvalid_delay_cnt <= 5'b0;
+`else
+    awvalid <= 1'b1;
+`endif
   end
 
+`ifdef LFSR_SIM_LSU
   if (awvalid_start) begin
     awvalid_delay_cnt <= awvalid_delay_cnt + 1'b1;
     if (awvalid_delay_cnt == awvalid_lfsr) begin
@@ -152,18 +177,24 @@ always@(posedge clk) begin
       awvalid_delay_cnt <= 5'b0;
     end
   end
+`endif
 
   if (awready && awvalid) begin
     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
       (mem_wdata_p << {awaddr_off, 3'b000});
     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
       ({1'b0, mem_mask_p} << awaddr_off);
+    awvalid <= 1'b0;
+`ifdef LFSR_SIM_LSU
     wvalid_start <= 1'b1;
     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_delay_cnt <= 5'b0;
-    awvalid <= 1'b0;
+`else
+    wvalid <= 1'b1;
+`endif
   end
 
+`ifdef LFSR_SIM_LSU
   if (wvalid_start) begin
     wvalid_delay_cnt <= wvalid_delay_cnt + 1'b1;
     if (wvalid_delay_cnt == wvalid_lfsr) begin
@@ -172,6 +203,7 @@ always@(posedge clk) begin
       wvalid_delay_cnt <= 5'b0;
     end
   end
+`endif
 
   if (wvalid && wready) begin
     mem_mask_p <= 3'b000;
@@ -180,6 +212,7 @@ always@(posedge clk) begin
   end
 
   if (bvalid) begin
+`ifdef LFSR_SIM_LSU
     // no handling for bresp now
     if (bready_start == 1'b0) begin
       bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
@@ -187,8 +220,12 @@ always@(posedge clk) begin
     if (bready == 1'b0) begin
       bready_start <= 1'b1;
     end
+`else
+    bready <= 1'b1;
+`endif
   end
 
+`ifdef LFSR_SIM_LSU
   if (bready_start) begin
     bready_delay_cnt <= bready_delay_cnt + 1'b1;
     if (bready_delay_cnt == bready_lfsr) begin
@@ -197,12 +234,15 @@ always@(posedge clk) begin
       bready_delay_cnt <= 5'b0;
     end
   end
+`endif
 
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
     awaddr_off <= 2'b0;
+`ifdef LFSR_SIM_LSU
     awvalid_start <= 1'b0;
+`endif
   end
 end
 

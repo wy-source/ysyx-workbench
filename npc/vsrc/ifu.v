@@ -1,3 +1,5 @@
+//`define LFSR_SIM
+
 module ysyx_24110012_ifu(
     input wire clk,
     input wire reset,
@@ -58,20 +60,27 @@ assign arsize = 3'b010;
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 
+`ifdef LFSR_SIM
 reg [4:0] arvalid_lfsr = 5'b00101;
 reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
+`endif
 
 always @(posedge clk) begin
     instr <= 32'b0;
     if (pc_req) begin
        araddr <= pc;
+`ifdef LFSR_SIM
        if (arvalid_start == 1'b0) begin
        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
        end
        arvalid_start <= 1'b1;
        arvalid_delay_cnt <= 5'b0;
+`else
+       arvalid <= 1'b1;
+`endif
     end
+`ifdef LFSR_SIM
     if (arvalid_start) begin
       arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
       if (arvalid_delay_cnt == arvalid_lfsr) begin
@@ -80,6 +89,7 @@ always @(posedge clk) begin
         arvalid_delay_cnt <= 5'b0;
       end
     end
+`endif
     if (arvalid && arready) begin
         rready <= 1'b1;
         arvalid <= 1'b0;

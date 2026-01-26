@@ -1,4 +1,4 @@
-.section entry, "ax"
+.section .boot, "ax"
 .globl _start
 .type _start, @function
 

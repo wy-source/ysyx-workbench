@@ -1,5 +1,5 @@
 ENTRY(_start)
-PHDRS { text PT_LOAD; data PT_LOAD; }
+PHDRS { boot PT_LOAD; text PT_LOAD; data PT_LOAD; }
 
 MEMORY {
     MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
@@ -9,17 +9,27 @@ MEMORY {
 }
 
 SECTIONS {
+  .boot : {
+    KEEP(*(.boot))
+  } > FLASH : boot
+
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   .text : {
+    _text_start = .;
     *(entry)
     *(.text*)
-  } > FLASH : text
+  } > SRAM AT > FLASH : text
   etext = .;
   _etext = .;
+  _text_lma = LOADADDR(.text);
 
   .rodata : {
+    _rodata_start = .;
     *(.rodata*)
-  } > FLASH : text
+  } > SRAM AT > FLASH : text
+  erodata = .;
+  _erodata = .;
+  _rodata_lma = LOADADDR(.rodata);
 
   .data : ALIGN(4) {
     _data_start = .;
@@ -28,7 +38,7 @@ SECTIONS {
     *(.sdata*)
     *(.srodata*)
     *(.gnu.linkonce.s.*)
-  } > PSRAM AT > FLASH : data
+  } > SRAM AT > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);
@@ -40,22 +50,22 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
-  } > PSRAM
+  } > SRAM
 
   .dload_in_sram (NOLOAD): ALIGN(4) {
         _sram_code_start = .;
-        . = . + 1K; /* reserve 1K */
+        . = . + 1K;
         _sram_code_end = .;
-  } > PSRAM
+  } > SRAM
 
   _heap_start = _sram_code_end;
 
  .stack (NOLOAD): ALIGN(4) {
-    _stack_top = ORIGIN(PSRAM);
-    _stack_size = LENGTH(PSRAM);          /* 8KB */
+    _stack_top = ORIGIN(SRAM);
+    _stack_size = LENGTH(SRAM);          /* 8KB */
     . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
-  } > PSRAM
+  } > SRAM
 
   end = .;
   _end = .;

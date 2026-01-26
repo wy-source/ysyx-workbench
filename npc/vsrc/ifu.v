@@ -1,3 +1,5 @@
+//`define LFSR_SIM
+
 module ysyx_24110012_ifu(
     input wire clk,
     input wire reset,
@@ -75,7 +77,7 @@ always @(posedge clk) begin
        arvalid_start <= 1'b1;
        arvalid_delay_cnt <= 5'b0;
 `else
-        arvalid <= 1'b1;
+       arvalid <= 1'b1;
 `endif
     end
 `ifdef LFSR_SIM

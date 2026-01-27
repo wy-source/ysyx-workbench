@@ -44,7 +44,7 @@ module ysyx_24110012_ifu(
 parameter RESET_PC_MROM = 32'h20000000;
 parameter RESET_PC_FLASH = 32'h30000000;
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
-reg jump_p, ecall_p, cycle_done_p;
+reg jump_p, ecall_p;
 reg [31:0] npc_p, mtvec_p;
 reg pc_req;
 
@@ -67,9 +67,7 @@ reg arvalid_start;
 `endif
 
 always @(posedge clk) begin
-    if (reset) begin
     instr <= 32'b0;
-    end else begin
     if (pc_req) begin
        araddr <= pc;
 `ifdef LFSR_SIM
@@ -101,7 +99,6 @@ always @(posedge clk) begin
         instr <= rdata;
         rready <= 1'b0;
     end
-    end
 end
 
 always @(posedge clk) begin
@@ -110,9 +107,7 @@ always @(posedge clk) begin
         pc_req <= 1'b1;
         jump_p <= 1'b0;
         ecall_p <= 1'b0;
-        cycle_done_p <= 1'b0;
     end else begin
-        cycle_done_p <= cycle_done;
         if (ecall) begin
             ecall_p <= 1'b1;
             mtvec_p <= mtvec;
@@ -122,7 +117,7 @@ always @(posedge clk) begin
             npc_p <= npc;
         end
 
-        if (!cycle_done_p && cycle_done) begin
+        if (cycle_done) begin
             if (ecall_p) begin
                 pc <= mtvec_p;
                 ecall_p <= 1'b0;

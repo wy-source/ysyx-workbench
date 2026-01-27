@@ -108,11 +108,12 @@ extern "C" int isa_exec_once(Decode *s) {
       contextp->timeInc(1);
       }
       s->exe_done = get_cycle_done();
+      if (get_inst() != 0)
+        s->isa.inst.val = get_inst();
     } while (!s->exe_done);
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->dnpc = get_npc();
-    s->isa.inst.val = paddr_read(s->pc, 4);
     return 1;
   }
   return 0;

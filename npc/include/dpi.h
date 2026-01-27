@@ -14,5 +14,4 @@ extern "C" int get_pc_npc();
 extern "C" int get_pc();
 extern "C" int get_npc();
 extern "C" int get_inst();
-extern "C" bool get_ifu_rvalid();
 extern "C" bool get_cycle_done();

@@ -18,7 +18,7 @@ SECTIONS {
     _text_start = .;
     *(entry)
     *(.text*)
-  } > SRAM AT > FLASH : text
+  } > PSRAM AT > FLASH : text
   etext = .;
   _etext = .;
   _text_lma = LOADADDR(.text);
@@ -26,7 +26,7 @@ SECTIONS {
   .rodata : {
     _rodata_start = .;
     *(.rodata*)
-  } > SRAM AT > FLASH : text
+  } > PSRAM AT > FLASH : text
   erodata = .;
   _erodata = .;
   _rodata_lma = LOADADDR(.rodata);
@@ -38,7 +38,7 @@ SECTIONS {
     *(.sdata*)
     *(.srodata*)
     *(.gnu.linkonce.s.*)
-  } > SRAM AT > FLASH : data
+  } > PSRAM AT > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);
@@ -50,15 +50,16 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
-  } > SRAM
+  } > PSRAM
 
-  .dload_in_sram (NOLOAD): ALIGN(4) {
+  /* .dload_in_sram (NOLOAD): ALIGN(4) {
         _sram_code_start = .;
         . = . + 1K;
         _sram_code_end = .;
   } > SRAM
 
-  _heap_start = _sram_code_end;
+ */
+  _heap_start = _bss_end;
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);

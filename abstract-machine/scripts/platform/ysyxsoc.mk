@@ -28,7 +28,7 @@ CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 image: $(IMAGE).elf
 	$(OBJDUMP) -d $(IMAGE).elf > $(IMAGE).txt
 	@echo + OBJCOPY "->" $(IMAGE_REL).bin
-	@$(OBJCOPY) -S --set-section-flags .bss=alloc --only-section=.text --only-section=.rodata --only-section=.data -O binary $(IMAGE).elf $(IMAGE).bin
+	@$(OBJCOPY) -S --set-section-flags .bss=alloc --only-section=.boot --only-section=.text --only-section=.rodata --only-section=.data -O binary $(IMAGE).elf $(IMAGE).bin
 
 run: image
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin

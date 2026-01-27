@@ -108,7 +108,8 @@ extern "C" int isa_exec_once(Decode *s) {
       contextp->timeInc(1);
       }
       s->exe_done = get_cycle_done();
-      if (get_ifu_rready())
+      s->ifu_rvalid_pre = get_ifu_rvalid();
+      if (!get_ifu_rvalid() && s->ifu_rvalid_pre)
         s->isa.inst.val = get_inst();
     } while (!s->exe_done);
     s->pc = get_pc();

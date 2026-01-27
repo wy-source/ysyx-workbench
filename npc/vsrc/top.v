@@ -229,9 +229,9 @@ function int get_inst();
 endfunction
 
 // Function to get instruction value from C++
-export "DPI-C" function get_ifu_rready;
-function bit get_ifu_rready();
-    return ifu_rready;
+export "DPI-C" function get_ifu_rvalid;
+function bit get_ifu_rvalid();
+    return ifu_rvalid;
 endfunction
 
 export "DPI-C" function get_cycle_done;

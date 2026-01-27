@@ -67,7 +67,9 @@ reg arvalid_start;
 `endif
 
 always @(posedge clk) begin
+    if (reset) begin
     instr <= 32'b0;
+    end else begin
     if (pc_req) begin
        araddr <= pc;
 `ifdef LFSR_SIM
@@ -98,6 +100,7 @@ always @(posedge clk) begin
         araddr <= 32'b0;
         instr <= rdata;
         rready <= 1'b0;
+    end
     end
 end
 

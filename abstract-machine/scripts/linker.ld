@@ -26,7 +26,8 @@ SECTIONS {
   .rodata : {
     _rodata_start = .;
     *(.rodata*)
-  } > PSRAM AT > FLASH : data
+    *(.srodata*)
+  } > PSRAM AT > FLASH : text
   erodata = .;
   _erodata = .;
   _rodata_lma = LOADADDR(.rodata);
@@ -36,7 +37,6 @@ SECTIONS {
     *(.data*)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
-    *(.srodata*)
     *(.gnu.linkonce.s.*)
 
     /* section information for finsh shell */

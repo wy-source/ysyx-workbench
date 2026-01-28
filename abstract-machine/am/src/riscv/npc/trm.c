@@ -39,8 +39,7 @@ void halt(int code) {
 }
 
 // bootloader: copy .text and .rodata from FLASH to SRAM
-__attribute__((section(".boot")))
-static void bootloader () {
+__attribute__((section(".boot"))) static void bootloader() {
   uint32_t *src, *dst, len, i;
 
   src = (uint32_t *)_data_lma;

@@ -26,7 +26,7 @@ SECTIONS {
   .rodata : {
     _rodata_start = .;
     *(.rodata*)
-  } > PSRAM AT > FLASH : data
+  } > PSRAM AT > FLASH : text
   erodata = .;
   _erodata = .;
   _rodata_lma = LOADADDR(.rodata);
@@ -34,7 +34,6 @@ SECTIONS {
   .data : ALIGN(4) {
     _data_start = .;
     *(.data*)
-    *(.data.extra)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.srodata*)

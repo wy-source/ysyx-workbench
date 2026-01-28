@@ -64,8 +64,7 @@ __attribute__((section(".boot"))) static void bootloader() {
   }
 }
 
-__attribute__((section(".boot")))
-void _trm_init() {
+__attribute__((section(".boot"))) void _trm_init() {
 
   bootloader();
   ioe_init();

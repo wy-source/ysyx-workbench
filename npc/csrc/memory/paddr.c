@@ -132,7 +132,7 @@ void flash_read(int32_t addr, int32_t *data) {
   static int read_count = 0;
   *data = *(int32_t *)&flash_mem[addr & ~0x3u];
   read_count++;
-  if (read_count % 1000 == 0)
+  if (read_count % 30000 == 0)
     printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }
 

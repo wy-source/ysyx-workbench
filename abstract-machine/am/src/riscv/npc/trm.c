@@ -19,11 +19,6 @@ extern char _rodata_lma[];
 extern char _erodata[];
 #define RODATA_LEN (uint32_t)(_erodata - _rodata_start)
 
-extern char _data_extra_start[];
-extern char _data_extra_lma[];
-extern char _edata_extra[];
-#define DATA_EXTRA_LEN (uint32_t)(_edata_extra - _data_extra_start)
-
 extern int main(const char *args);
 
 extern char _pmem_start;
@@ -43,10 +38,9 @@ void halt(int code) {
   while (1);
 }
 
+// bootloader: copy .text and .rodata from FLASH to SRAM
 __attribute__((section(".boot")))
-void _trm_init() {
-
-  // bootloader: copy .text and .rodata from FLASH to SRAM
+static void bootloader () {
   uint32_t *src, *dst, len, i;
 
   src = (uint32_t *)_data_lma;
@@ -69,14 +63,12 @@ void _trm_init() {
   for (i = 0; i < len; ++i) {
     dst[i] = src[i];
   }
+}
 
-  src = (uint32_t *)_data_extra_lma;
-  dst = (uint32_t *)_data_extra_start;
-  len = DATA_EXTRA_LEN / sizeof(uint32_t);
-  for (i = 0; i < len; ++i) {
-    dst[i] = src[i];
-  }
+__attribute__((section(".boot")))
+void _trm_init() {
 
+  bootloader();
   ioe_init();
 
   uint32_t mvendorid, marchid;

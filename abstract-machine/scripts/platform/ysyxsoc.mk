@@ -8,9 +8,8 @@ AM_SRCS := riscv/npc/start.S \
            platform/dummy/mpe.c
 
 CFLAGS    += -fdata-sections -ffunction-sections
-LDFLAGS   += -T $(AM_HOME)/../rt-thread-am/bsp/abstract-machine/extra.ld \
-             -T $(AM_HOME)/scripts/linker.ld \
-						 --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
+LDFLAGS   += -T $(AM_HOME)/scripts/linker.ld \
+						 --defsym=_pmem_start=0x30000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
 NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/soc-log.txt
 NPCFLAGS += -m $(shell dirname $(IMAGE).elf)/soc-log-mem.txt
@@ -19,7 +18,7 @@ NPCFLAGS += -x $(shell dirname $(IMAGE).elf)/soc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
 
 # batch mode
-#NPCFLAGS += -b
+NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include

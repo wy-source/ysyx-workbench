@@ -2,9 +2,9 @@ ENTRY(_start)
 PHDRS { boot PT_LOAD; text PT_LOAD; data PT_LOAD; }
 
 MEMORY {
+    SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
     MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
     FLASH : ORIGIN = 0x30000000, LENGTH = 256M    /* FLASH region*/
-    SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
     PSRAM : ORIGIN = 0x80000000, LENGTH = 4M    /* PSRAM region*/
 }
 
@@ -33,7 +33,8 @@ SECTIONS {
 
   .data : ALIGN(4) {
     _data_start = .;
-    *(.data*)
+    *(.data .data.*)
+    *(.data.extra)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.srodata*)
@@ -46,7 +47,7 @@ SECTIONS {
 
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
-    *(.bss*)
+    *(.bss .bss.*)
     *(.sbss*)
     *(.scommon)
     _bss_end = .;

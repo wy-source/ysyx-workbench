@@ -33,7 +33,7 @@ SECTIONS {
 
   .data : ALIGN(4) {
     _data_start = .;
-    *(.data .data.*)
+    *(.data*)
     *(.data.extra)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
@@ -45,9 +45,13 @@ SECTIONS {
   _data_lma = LOADADDR(.data);
   _data_len = _data_end - _data_start;
 
+  _data_extra_start = ADDR(.data.extra);
+  _edata_extra      = ADDR(.data.extra) + SIZEOF(.data.extra);
+  _data_extra_lma   = LOADADDR(.data.extra);
+
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
-    *(.bss .bss.*)
+    *(.bss*)
     *(.sbss*)
     *(.scommon)
     _bss_end = .;

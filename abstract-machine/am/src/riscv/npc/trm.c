@@ -19,6 +19,11 @@ extern char _rodata_lma[];
 extern char _erodata[];
 #define RODATA_LEN (uint32_t)(_erodata - _rodata_start)
 
+extern char _data_extra_start[];
+extern char _data_extra_lma[];
+extern char _edata_extra[];
+#define DATA_EXTRA_LEN (uint32_t)(_edata_extra - _data_extra_start)
+
 extern int main(const char *args);
 
 extern char _pmem_start;
@@ -61,6 +66,13 @@ void _trm_init() {
   src = (uint32_t *)_rodata_lma;
   dst = (uint32_t *)_rodata_start;
   len = RODATA_LEN / sizeof(uint32_t);
+  for (i = 0; i < len; ++i) {
+    dst[i] = src[i];
+  }
+
+  src = (uint32_t *)_data_extra_lma;
+  dst = (uint32_t *)_data_extra_start;
+  len = DATA_EXTRA_LEN / sizeof(uint32_t);
   for (i = 0; i < len; ++i) {
     dst[i] = src[i];
   }

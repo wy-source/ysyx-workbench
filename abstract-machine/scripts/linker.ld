@@ -27,7 +27,7 @@ SECTIONS {
     _rodata_start = .;
     *(.rodata*)
     *(.srodata*)
-  } > PSRAM AT > FLASH : text
+  } > FLASH : text
   erodata = .;
   _erodata = .;
   _rodata_lma = LOADADDR(.rodata);

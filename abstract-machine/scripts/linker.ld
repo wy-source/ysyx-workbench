@@ -18,7 +18,7 @@ SECTIONS {
     _text_start = .;
     *(entry)
     *(.text*)
-  } > PSRAM AT > FLASH : text
+  } > FLASH : text
   etext = .;
   _etext = .;
   _text_lma = LOADADDR(.text);
@@ -66,7 +66,7 @@ SECTIONS {
     *(__am_apps.sdata*)
     __am_apps_data_end = .;
     . = ALIGN(8);
-  } > PSRAM AT > FLASH : data
+  } > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);

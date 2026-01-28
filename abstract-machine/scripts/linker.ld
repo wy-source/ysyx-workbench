@@ -26,6 +26,7 @@ SECTIONS {
   .rodata : {
     _rodata_start = .;
     *(.rodata*)
+    *(.srodata*)
   } > PSRAM AT > FLASH : text
   erodata = .;
   _erodata = .;
@@ -36,7 +37,6 @@ SECTIONS {
     *(.data*)
     *(.gnu.linkonce.d.*)
     *(.sdata*)
-    *(.srodata*)
     *(.gnu.linkonce.s.*)
   } > PSRAM AT > FLASH : data
   edata = .;

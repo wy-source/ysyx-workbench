@@ -30,6 +30,7 @@
 #define PFLASH_LEFT (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
 
 #define PSRAM_BASE  0x80000000
+#define PSRAM_SIZE  (4 * 1024 * 1024)
 
 // define RESET_VECTOR as MROM base
 #define RESET_VECTOR (PFLASH_LEFT)
@@ -43,7 +44,8 @@ paddr_t host_to_guest(uint8_t *haddr);
 static inline bool in_pmem(paddr_t addr) {
   return (addr - CONFIG_MBASE < CONFIG_MSIZE) ||
          (addr >= MROM_BASE && addr < MROM_BASE + 0x1000) ||
-         (addr >= FLASH_BASE && addr < FLASH_BASE + FLASH_SIZE);
+         (addr >= FLASH_BASE && addr < FLASH_BASE + FLASH_SIZE) ||
+          (addr >= PSRAM_BASE && addr < PSRAM_BASE + PSRAM_SIZE);
 }
 
 word_t paddr_read(paddr_t addr, int len);

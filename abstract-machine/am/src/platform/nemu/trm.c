@@ -26,7 +26,7 @@ void halt(int code) {
   // should not reach here
   while (1);
 }
-
+__attribute__((section(".boot")))
 void _trm_init() {
   uint32_t *src = (uint32_t *)_data_lma;
   uint32_t *dst = (uint32_t *)_data_start;

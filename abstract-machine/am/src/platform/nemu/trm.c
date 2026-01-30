@@ -3,10 +3,10 @@
 #include <klib.h>
 
 extern char _heap_start;
-// extern char _data_start[];
-// extern char _data_end[];
-// extern char _data_lma[];
-// #define DATA_LEN (uint32_t)(_data_end - _data_start)
+extern char _data_start[];
+extern char _data_end[];
+extern char _data_lma[];
+#define DATA_LEN (uint32_t)(_data_end - _data_start)
 
 int main(const char *args);
 
@@ -28,10 +28,10 @@ void halt(int code) {
 }
 
 void _trm_init() {
-  // uint32_t *src = (uint32_t *)_data_lma;
-  // uint32_t *dst = (uint32_t *)_data_start;
-  // uint32_t len = DATA_LEN;
-  // memcpy(dst, src, len);
+  uint32_t *src = (uint32_t *)_data_lma;
+  uint32_t *dst = (uint32_t *)_data_start;
+  uint32_t len = DATA_LEN;
+  memcpy(dst, src, len);
 
   int ret = main(mainargs);
   halt(ret);

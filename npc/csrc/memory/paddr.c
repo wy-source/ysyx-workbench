@@ -129,8 +129,11 @@ void mrom_read(int32_t addr, int32_t *data) {
 }
 
 void flash_read(int32_t addr, int32_t *data) {
+  static int read_count = 0;
   *data = *(int32_t *)&flash_mem[addr & ~0x3u];
-  // printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
+  read_count++;
+  if (read_count % 10000 == 0)
+    printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 }
 
 // 4MB x 8bit PSRAM array

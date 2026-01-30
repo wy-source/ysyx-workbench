@@ -28,10 +28,10 @@ void halt(int code) {
 }
 
 void _trm_init() {
-  uint32_t *src = (uint32_t *)_data_lma;
-  uint32_t *dst = (uint32_t *)_data_start;
-  uint32_t len = DATA_LEN;
-  memcpy(dst, src, len);
+  // uint32_t *src = (uint32_t *)_data_lma;
+  // uint32_t *dst = (uint32_t *)_data_start;
+  // uint32_t len = DATA_LEN;
+  // memcpy(dst, src, len);
 
   int ret = main(mainargs);
   halt(ret);

@@ -10,6 +10,7 @@ MEMORY {
 
 SECTIONS {
   .boot : {
+    KEEP(*start.o(.boot))
     KEEP(*(.boot))
   } > FLASH : boot
 

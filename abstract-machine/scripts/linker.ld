@@ -27,10 +27,10 @@ SECTIONS {
     _rodata_start = .;
     *(.rodata*)
     *(.srodata*)
-  } > PSRAM AT > FLASH : text
-  erodata = .;
-  _erodata = .;
-  _rodata_lma = LOADADDR(.rodata);
+    erodata = .;
+    _erodata = .;
+    _rodata_lma = LOADADDR(.rodata);
+  } > PSRAM AT > FLASH : data
 
   .data : ALIGN(4) {
     _data_start = .;

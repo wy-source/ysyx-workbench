@@ -18,7 +18,7 @@ SECTIONS {
     _text_start = .;
     *(entry)
     *(.text*)
-  } > PSRAM AT > FLASH : text
+  } > FLASH : text
   etext = .;
   _etext = .;
   _text_lma = LOADADDR(.text);
@@ -27,7 +27,7 @@ SECTIONS {
     _rodata_start = .;
     *(.rodata*)
     *(.srodata*)
-  } > PSRAM AT > FLASH : text
+  } > FLASH : text
   erodata = .;
   _erodata = .;
   _rodata_lma = LOADADDR(.rodata);
@@ -38,7 +38,35 @@ SECTIONS {
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.gnu.linkonce.s.*)
-  } > PSRAM AT > FLASH : data
+
+    /* section information for finsh shell */
+    __fsymtab_start = .;
+    KEEP(*(FSymTab))
+    __fsymtab_end = .;
+    . = ALIGN(8);
+    __vsymtab_start = .;
+    KEEP(*(VSymTab))
+    __vsymtab_end = .;
+    . = ALIGN(8);
+
+    /* section information for initial. */
+    . = ALIGN(8);
+    __rt_init_start = .;
+    KEEP(*(SORT(.rti_fn*)))
+    __rt_init_end = .;
+    . = ALIGN(8);
+
+    __rt_utest_tc_tab_start = .;
+    KEEP(*(UtestTcTab))
+    __rt_utest_tc_tab_end = .;
+
+    . = ALIGN(8);
+    __am_apps_data_start = .;
+    *(__am_apps.data*)
+    *(__am_apps.sdata*)
+    __am_apps_data_end = .;
+    . = ALIGN(8);
+  } > FLASH : data
   edata = .;
   _data_end = .;
   _data_lma = LOADADDR(.data);

@@ -16,13 +16,11 @@ Area heap = RANGE(&_heap_start, PMEM_END);
 #endif
 static const char mainargs[] = MAINARGS;
 
-__attribute__((section(".boot")))
-void putch(char ch) {
+static void putch(char ch) {
   outb(SERIAL_PORT, ch);
 }
 
-__attribute__((section(".boot")))
-void halt(int code) {
+static void halt(int code) {
   nemu_trap(code);
 
   // should not reach here

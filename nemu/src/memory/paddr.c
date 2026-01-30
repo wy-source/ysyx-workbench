@@ -32,6 +32,8 @@ uint8_t flash_mem[FLASH_SIZE] = {
     0xb7, 0x07, 0x00, 0x10, 0x13, 0x07, 0x10, 0x04, 0x23, 0x80, 0xe7, 0x00,
     0x13, 0x07, 0xa0, 0x00, 0x23, 0x80, 0xe7, 0x00, 0x6f, 0x00, 0x00, 0x00};
 
+static uint8_t psram_mem[4 * 1024 * 1024] = {0};
+
 // it can access both pmem and mrom
 uint8_t *guest_to_host(paddr_t paddr) {
   if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
@@ -40,6 +42,8 @@ uint8_t *guest_to_host(paddr_t paddr) {
     return (uint8_t *)mrom_mem + (paddr - MROM_BASE);
   } else if (paddr >= FLASH_BASE && paddr < FLASH_BASE + sizeof(flash_mem)) {
     return (uint8_t *)flash_mem + (paddr - FLASH_BASE);
+  } else if (paddr >= PSRAM_BASE && paddr < PSRAM_BASE + sizeof(psram_mem)) {
+    return (uint8_t *)psram_mem + (paddr - PSRAM_BASE);
   } else {
     panic("invalid address " FMT_PADDR " to convert to host address", paddr);
     return NULL;

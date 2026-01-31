@@ -29,10 +29,12 @@ __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction)
     printf("[difftest_memcpy] TO_REF: addr=0x%lx, n=%zu\n", (unsigned long)addr,
            n);
     uint8_t *p = (uint8_t *)guest_to_host(addr);
-    for (size_t i = 0; i < n; i++) {
-      printf("%02x ", p[i]);
-      if ((i + 1) % 16 == 0)
-        printf("\n");
+    for (size_t i = 0; i < n; i += 16) {
+      printf("  %08lx: ", (unsigned long)(addr + i));
+      for (size_t j = 0; j < 16 && (i + j) < n; j++) {
+        printf("%02x ", p[i + j]);
+      }
+      printf("\n");
     }
     if (n % 16 != 0)
       printf("\n");

@@ -21,7 +21,7 @@ extern char _erodata[];
 
 int main(const char *args);
 
-#define HEAP_SIZE (2 * 1024 * 1024)
+#define HEAP_SIZE (1 * 1024 * 1024)
 Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #ifndef MAINARGS
 #define MAINARGS ""

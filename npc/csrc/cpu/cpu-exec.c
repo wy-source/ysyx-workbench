@@ -113,6 +113,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
     nemu_state.state = NEMU_END;
     return;
   }
+  cpu.pc = s->dnpc;
 
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;

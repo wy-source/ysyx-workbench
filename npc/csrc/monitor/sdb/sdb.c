@@ -182,15 +182,14 @@ static int cmd_x(char *args) {
   if(!status)
     Log("Expression calculate failure");
 
-  // mrom/sram range check
-  if (!((addr - CONFIG_MBASE < CONFIG_MSIZE) ||
-     (addr - MROM_BASE < 0x1000))) {
+  // mrom/sram/flash range check
+  if (!((addr - CONFIG_MBASE < CONFIG_MSIZE) || (addr - MROM_BASE < 0x1000) ||
+        (addr >= FLASH_BASE && addr < FLASH_BASE + FLASH_SIZE))) {
     Log("Incorrect addr 0x%x and len 0x%x", addr, len);
     return 0;
   }
- 
-  Log("memory dump: start addr 0x%x, len 0x%x",
-          (addr), len);
+
+  Log("memory dump: start addr 0x%x, len 0x%x", (addr), len);
 
   byte = (unsigned char *)guest_to_host(addr);
   for (i = 0; i < len; i++) {

@@ -85,10 +85,6 @@ always@(posedge clk) begin
     difftest_skip_ref();
   end
 
-  if (awaddr >= SKIP_BASE && awaddr <= SKIP_END) begin
-    difftest_skip_ref();
-  end
-
   if (mem_r) begin
     araddr <= mem_addr;
     mem_mask_p <= mem_mask;
@@ -167,6 +163,11 @@ reg bready_start;
 `endif
 
 always@(posedge clk) begin
+
+  if (awaddr >= SKIP_BASE && awaddr <= SKIP_END) begin
+    difftest_skip_ref();
+  end
+
   if (mem_w) begin
     awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];

@@ -99,7 +99,7 @@ static int parse_args(int argc, char *argv[]) {
       case 'x': log_file_d = optarg; break;
       case 'e': elf_file = optarg; break;
       case 'd': diff_so_file = optarg; break;
-      case 1: mrom_img_file = optarg; return 0;
+      case 1: mrom_img_file = optarg; break;
       case 2: img_file = optarg; return 0;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);

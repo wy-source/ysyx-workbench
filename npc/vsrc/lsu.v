@@ -1,5 +1,5 @@
 //`define LFSR_SIM_LSU
-
+import "DPI-C" function void difftest_skip_ref();
 module ysyx_24110012_lsu(
   input clk,
   input [31:0] mem_addr,
@@ -45,6 +45,9 @@ reg mem_sign_ext_p;
 wire [4:0] offset = {araddr[1:0], 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 
+localparam SKIP_BASE = 32'h10000000;
+localparam SKIP_END  = 32'h10001fff;
+
 always @(*) begin
   case (mem_mask_p)
     3'b001: begin // lb
@@ -76,6 +79,16 @@ reg rready_start;
 `endif
 
 always@(posedge clk) begin
+
+  // Skip difftest for memory-mapped IO
+  if (araddr >= SKIP_BASE && araddr <= SKIP_END) begin
+    difftest_skip_ref();
+  end
+
+  if (awaddr >= SKIP_BASE && awaddr <= SKIP_END) begin
+    difftest_skip_ref();
+  end
+
   if (mem_r) begin
     araddr <= mem_addr;
     mem_mask_p <= mem_mask;

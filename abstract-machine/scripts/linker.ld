@@ -31,7 +31,7 @@ SECTIONS {
     erodata = .;
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
-  } > FLASH : data
+  } > FLASH : text
 
   .data : ALIGN(4) {
     _data_start = .;

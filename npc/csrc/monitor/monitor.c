@@ -100,7 +100,7 @@ static int parse_args(int argc, char *argv[]) {
       case 'e': elf_file = optarg; break;
       case 'd': diff_so_file = optarg; break;
       case 1: mrom_img_file = optarg; break;
-      case 2: img_file = optarg; return 0;
+      case 2: img_file = optarg; break;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
         printf("\t-b,--batch              run with batch mode\n");

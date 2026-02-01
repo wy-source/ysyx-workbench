@@ -45,6 +45,10 @@ void difftest_skip_ref() {
   skip_dut_nr_inst = 0;
 }
 
+bool difftest_is_skip() {
+  return is_skip_ref;
+}
+
 // this is used to deal with instruction packing in QEMU.
 // Sometimes letting QEMU step once will execute multiple instructions.
 // We should skip checking until NPC's pc catches up with QEMU's pc.

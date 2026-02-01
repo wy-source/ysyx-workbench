@@ -17,6 +17,10 @@
 #include "local-include/reg.h"
 #include "dpi.h"
 
+#ifdef CONFIG_DIFFTEST
+extern "C" bool difftest_is_skip();
+#endif
+
 const char *regs[] = {
   "$0", "ra", "sp", "gp", "tp", "t0", "t1", "t2",
   "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
@@ -39,6 +43,13 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   for (uint8_t i = 0; i < sizeof(npc->gpr)/sizeof(npc->gpr[0]); i++) {
     npc->gpr[i] = get_gpr_npc(i);
   }
+#ifdef CONFIG_DIFFTEST
+  if (difftest_is_skip()) {
+    setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
+    npc->pc = get_npc();
+    return;
+  }
+#endif
   setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu.my_ifu");
   npc->pc = get_pc_npc();
 }

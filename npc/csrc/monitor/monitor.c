@@ -147,9 +147,9 @@ void init_monitor(int argc, char *argv[]) {
   /* Perform ISA dependent initialization. */
   init_isa();
 
-  long img_size = load_mrom_img();
+  load_mrom_img();
   /* Load the image to memory. This will overwrite the built-in image. */
-  load_img();
+  long img_size = load_img();
 
   /* Initialize differential testing. */
   init_difftest(diff_so_file, img_size, difftest_port);

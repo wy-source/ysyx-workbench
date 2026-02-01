@@ -45,9 +45,8 @@ void difftest_skip_ref() {
   skip_dut_nr_inst = 0;
 }
 
-bool difftest_is_skip() {
-  return is_skip_ref;
-}
+// get the skip flag to update pc to pc or npc
+bool difftest_is_skip() { return is_skip_ref; }
 
 // this is used to deal with instruction packing in QEMU.
 // Sometimes letting QEMU step once will execute multiple instructions.

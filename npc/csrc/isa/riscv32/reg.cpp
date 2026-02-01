@@ -44,7 +44,7 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
     npc->gpr[i] = get_gpr_npc(i);
   }
 #ifdef CONFIG_DIFFTEST
-  if(difftest_is_skip()) {
+  if (difftest_is_skip()) {
     setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
     npc->pc = get_npc();
     return;

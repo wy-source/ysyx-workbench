@@ -8,7 +8,6 @@ static char *log_file_f = NULL;
 static char *log_file_d = NULL;
 static char *elf_file = NULL;
 static char *img_file = NULL;
-static char *mrom_img_file = NULL;
 static int difftest_port = 1234;
 static char *diff_so_file = NULL;
 
@@ -57,27 +56,6 @@ static long load_img() {
   return size;
 }
 
-static long load_mrom_img() {
-  if (mrom_img_file == NULL) {
-    printf("No image is given. Use the default build-in image.");
-    return 4096; // built-in image size
-  }
-
-  FILE *fp = fopen(mrom_img_file, "rb");
-
-  fseek(fp, 0, SEEK_END);
-  long size = ftell(fp);
-
-  printf("The mrom_image is %s, size = %ld\n", mrom_img_file, size);
-
-  fseek(fp, 0, SEEK_SET);
-  int ret = fread(guest_to_host(RESET_VECTOR), size, 1, fp);
-  assert(ret == 1);
-
-  fclose(fp);
-  return size;
-}
-
 static int parse_args(int argc, char *argv[]) {
   const struct option table[] = {
     {"log"      , required_argument, NULL, 'l'},
@@ -99,8 +77,7 @@ static int parse_args(int argc, char *argv[]) {
       case 'x': log_file_d = optarg; break;
       case 'e': elf_file = optarg; break;
       case 'd': diff_so_file = optarg; break;
-      case 1: mrom_img_file = optarg; break;
-      case 2: img_file = optarg; break;
+      case 1: img_file = optarg; break;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
         printf("\t-b,--batch              run with batch mode\n");
@@ -147,7 +124,6 @@ void init_monitor(int argc, char *argv[]) {
   /* Perform ISA dependent initialization. */
   init_isa();
 
-  load_mrom_img();
   /* Load the image to memory. This will overwrite the built-in image. */
   long img_size = load_img();
 

@@ -25,7 +25,7 @@ extern char _pmem_start;
 #define PMEM_SIZE (128 * 1024 * 1024)
 #define PMEM_END  ((uintptr_t)&_pmem_start + PMEM_SIZE)
 
-#define HEAP_SIZE (128 * 1024)
+#define HEAP_SIZE (64 * 1024)
 Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #ifndef MAINARGS
 #define MAINARGS ""

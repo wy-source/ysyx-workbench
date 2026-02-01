@@ -189,8 +189,7 @@ static int cmd_x(char *args) {
     return 0;
   }
 
-  Log("memory dump: start addr 0x%x, len 0x%x",
-          (addr), len);
+  Log("memory dump: start addr 0x%x, len 0x%x", (addr), len);
 
   byte = (unsigned char *)guest_to_host(addr);
   for (i = 0; i < len; i++) {

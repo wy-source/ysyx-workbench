@@ -32,12 +32,12 @@ void putch(char ch) {
   outb(SERIAL_PORT, ch);
 }
 
-__attribute__((section(".boot")))
-void halt(int code) {
+__attribute__((section(".boot"))) void halt(int code) {
   nemu_trap(code);
 
   // should not reach here
-  while (1);
+  while (1)
+    ;
 }
 
 // bootloader: copy .text and .rodata from FLASH to SRAM

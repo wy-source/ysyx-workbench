@@ -24,22 +24,8 @@ void get_npc_gpr_regs(CPU_state *npc);
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction) {
 #ifdef SHARE
-  if (direction == DIFFTEST_TO_REF) {
-    memcpy(guest_to_host(addr), buf, n);
-    printf("[difftest_memcpy] TO_REF: addr=0x%lx, n=%zu\n", (unsigned long)addr,
-           n);
-    uint8_t *p = (uint8_t *)guest_to_host(addr);
-    for (size_t i = 0; i < n; i += 16) {
-      printf("  %08lx: ", (unsigned long)(addr + i));
-      for (size_t j = 0; j < 16 && (i + j) < n; j++) {
-        printf("%02x ", p[i + j]);
-      }
-      printf("\n");
-    }
-    if (n % 16 != 0)
-      printf("\n");
-  } else
-    memcpy(buf, guest_to_host(addr), n);
+  if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
+  else memcpy(buf, guest_to_host(addr), n);
 #endif
 }
 

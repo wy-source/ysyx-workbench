@@ -99,7 +99,7 @@ static int parse_args(int argc, char *argv[]) {
       case 'x': log_file_d = optarg; break;
       case 'e': elf_file = optarg; break;
       case 'd': diff_so_file = optarg; break;
-      case 1: mrom_img_file = optarg; return 0;
+      case 1: mrom_img_file = optarg; break;
       case 2: img_file = optarg; return 0;
       default:
         printf("Usage: %s [OPTION...] IMAGE [args]\n\n", argv[0]);
@@ -147,9 +147,9 @@ void init_monitor(int argc, char *argv[]) {
   /* Perform ISA dependent initialization. */
   init_isa();
 
-  long img_size = load_mrom_img();
+  load_mrom_img();
   /* Load the image to memory. This will overwrite the built-in image. */
-  load_img();
+  long img_size = load_img();
 
   /* Initialize differential testing. */
   init_difftest(diff_so_file, img_size, difftest_port);

@@ -14,10 +14,10 @@ extern char _text_lma[];
 extern char _etext[];
 #define TEXT_LEN (uint32_t)(_etext - _text_start)
 
-extern char _rodata_start[];
-extern char _rodata_lma[];
-extern char _erodata[];
-#define RODATA_LEN (uint32_t)(_erodata - _rodata_start)
+// extern char _rodata_start[];
+// extern char _rodata_lma[];
+// extern char _erodata[];
+// #define RODATA_LEN (uint32_t)(_erodata - _rodata_start)
 
 extern int main(const char *args);
 
@@ -25,7 +25,7 @@ extern char _pmem_start;
 #define PMEM_SIZE (128 * 1024 * 1024)
 #define PMEM_END  ((uintptr_t)&_pmem_start + PMEM_SIZE)
 
-#define HEAP_SIZE (1 * 1024 * 1024)
+#define HEAP_SIZE (128 * 1024)
 Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #ifndef MAINARGS
 #define MAINARGS ""
@@ -51,8 +51,8 @@ __attribute__((section(".boot"))) static void bootloader() {
                DATA_LEN / sizeof(uint32_t));
   copy_section((uint32_t *)_text_start, (uint32_t *)_text_lma,
                TEXT_LEN / sizeof(uint32_t));
-  copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
-               RODATA_LEN / sizeof(uint32_t));
+  // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
+  //              RODATA_LEN / sizeof(uint32_t));
 }
 
 __attribute__((section(".boot"))) void _trm_init() {

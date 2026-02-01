@@ -31,7 +31,7 @@ SECTIONS {
     erodata = .;
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
-  } > PSRAM AT > FLASH : data
+  } > FLASH : data
 
   .data : ALIGN(4) {
     _data_start = .;

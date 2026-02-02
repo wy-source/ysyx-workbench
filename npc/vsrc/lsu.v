@@ -164,6 +164,7 @@ reg bready_start;
 
 always@(posedge clk) begin
 
+  // Skip difftest for memory-mapped IO
   if (awaddr >= SKIP_BASE && awaddr <= SKIP_END) begin
     difftest_skip_ref();
   end

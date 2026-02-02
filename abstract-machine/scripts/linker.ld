@@ -1,5 +1,10 @@
 ENTRY(_start)
-PHDRS { boot PT_LOAD; text PT_LOAD; data PT_LOAD; }
+PHDRS {
+  boot PT_LOAD;
+  text PT_LOAD;
+  rodata PT_LOAD;
+  data PT_LOAD;
+}
 
 MEMORY {
     SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
@@ -31,7 +36,7 @@ SECTIONS {
     erodata = .;
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
-  } > FLASH : text
+  } > FLASH : rodata
 
   .data : ALIGN(4) {
     _data_start = .;

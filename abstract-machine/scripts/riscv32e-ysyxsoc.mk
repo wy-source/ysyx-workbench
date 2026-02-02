@@ -2,10 +2,14 @@ include $(AM_HOME)/scripts/isa/riscv.mk
 include $(AM_HOME)/scripts/platform/ysyxsoc.mk
 CFLAGS  += -DISA_H=\"riscv/riscv.h\"
 COMMON_CFLAGS += -march=rv32e_zicsr -mabi=ilp32e  # overwrite
-LDFLAGS       += -melf32lriscv # --print-map       # overwrite
+LDFLAGS       += -melf32lriscv -Map=output.map # --print-map       # overwrite
 
 AM_SRCS += riscv/npc/libgcc/div.S \
            riscv/npc/libgcc/muldi3.S \
            riscv/npc/libgcc/multi3.c \
            riscv/npc/libgcc/ashldi3.c \
-           riscv/npc/libgcc/unused.c
+           riscv/npc/libgcc/unused.c \
+           riscv/npc/start.S \
+           riscv/npc/trm.c \
+           riscv/npc/trap.S \
+           riscv/npc/cte.c \

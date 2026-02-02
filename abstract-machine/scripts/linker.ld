@@ -19,19 +19,19 @@ SECTIONS {
     _text_start = .;
     *(entry)
     *(.text*)
+    etext = .;
+    _etext = .;
+    _text_lma = LOADADDR(.text);
   } > PSRAM AT > FLASH : text
-  etext = .;
-  _etext = .;
-  _text_lma = LOADADDR(.text);
 
   .rodata : {
     _rodata_start = .;
     *(.rodata*)
     *(.srodata*)
-  } > PSRAM AT > FLASH : text
-  erodata = .;
-  _erodata = .;
-  _rodata_lma = LOADADDR(.rodata);
+    erodata = .;
+    _erodata = .;
+    _rodata_lma = LOADADDR(.rodata);
+  } > FLASH : text
 
   .data : ALIGN(4) {
     _data_start = .;
@@ -39,11 +39,11 @@ SECTIONS {
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.gnu.linkonce.s.*)
+    edata = .;
+    _data_end = .;
+    _data_lma = LOADADDR(.data);
+    _data_len = _data_end - _data_start;
   } > PSRAM AT > FLASH : data
-  edata = .;
-  _data_end = .;
-  _data_lma = LOADADDR(.data);
-  _data_len = _data_end - _data_start;
 
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
@@ -53,18 +53,20 @@ SECTIONS {
     _bss_end = .;
   } > PSRAM
 
-  /* .dload_in_sram (NOLOAD): ALIGN(4) {
+  /* For Testing purpose in test code */
+  /*
+  .dload_in_sram (NOLOAD): ALIGN(4) {
         _sram_code_start = .;
         . = . + 1K;
         _sram_code_end = .;
   } > SRAM
-
  */
+
   _heap_start = _bss_end;
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    _stack_size = LENGTH(SRAM);          /* 8KB */
+    _stack_size = LENGTH(SRAM);    /* 8KB */
     . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
   } > SRAM

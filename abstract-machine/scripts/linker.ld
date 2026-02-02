@@ -1,6 +1,7 @@
 ENTRY(_start)
 PHDRS {
-  boot PT_LOAD;
+  fsboot PT_LOAD;
+  ssboot PT_LOAD;
   text PT_LOAD;
   rodata PT_LOAD;
   data PT_LOAD;
@@ -14,10 +15,17 @@ MEMORY {
 }
 
 SECTIONS {
-  .boot : {
-    KEEP(*start.o(.boot))
-    KEEP(*(.boot))
-  } > FLASH : boot
+  .fsboot : {
+    KEEP(*start.o(.fsboot))
+    KEEP(*(.fsboot))
+  } > FLASH : fsboot
+
+  .ssboot : {
+    _ssboot_start = .;
+    KEEP(*(.ssboot))
+    _essboot = .;
+    _ssboot_lma = LOADADDR(.ssboot);
+  }> PSRAM AT > FLASH : ssboot
 
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   .text : {

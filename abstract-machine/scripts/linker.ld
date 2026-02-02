@@ -1,5 +1,10 @@
 ENTRY(_start)
-PHDRS { boot PT_LOAD; text PT_LOAD; data PT_LOAD; }
+PHDRS {
+  boot PT_LOAD;
+  text PT_LOAD;
+  rodata PT_LOAD;
+  data PT_LOAD;
+}
 
 MEMORY {
     SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
@@ -19,10 +24,10 @@ SECTIONS {
     _text_start = .;
     *(entry)
     *(.text*)
+    etext = .;
+    _etext = .;
+    _text_lma = LOADADDR(.text);
   } > PSRAM AT > FLASH : text
-  etext = .;
-  _etext = .;
-  _text_lma = LOADADDR(.text);
 
   .rodata : {
     _rodata_start = .;
@@ -31,7 +36,7 @@ SECTIONS {
     erodata = .;
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
-  } > FLASH : text
+  } > FLASH : rodata
 
   .data : ALIGN(4) {
     _data_start = .;
@@ -39,39 +44,11 @@ SECTIONS {
     *(.gnu.linkonce.d.*)
     *(.sdata*)
     *(.gnu.linkonce.s.*)
-/*rt thread */
-     __fsymtab_start = .;
-     KEEP(*(FSymTab))
-     __fsymtab_end = .;
-     . = ALIGN(8);
-     __vsymtab_start = .;
-     KEEP(*(VSymTab))
-     __vsymtab_end = .;
-     . = ALIGN(8);
- 
-     /* section information for initial. */
-     . = ALIGN(8);
-     __rt_init_start = .;
-     KEEP(*(SORT(.rti_fn*)))
-     __rt_init_end = .;
-     . = ALIGN(8);
- 
-     __rt_utest_tc_tab_start = .;
-     KEEP(*(UtestTcTab))
-     __rt_utest_tc_tab_end = .;
- 
-     . = ALIGN(8);
-     __am_apps_data_start = .;
-     *(__am_apps.data*)
-     *(__am_apps.sdata*)
-     __am_apps_data_end = .;
-     . = ALIGN(8);
-/*rt thread end*/
+    edata = .;
+    _data_end = .;
+    _data_lma = LOADADDR(.data);
+    _data_len = _data_end - _data_start;
   } > PSRAM AT > FLASH : data
-  edata = .;
-  _data_end = .;
-  _data_lma = LOADADDR(.data);
-  _data_len = _data_end - _data_start;
 
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
@@ -81,18 +58,20 @@ SECTIONS {
     _bss_end = .;
   } > PSRAM
 
-  /* .dload_in_sram (NOLOAD): ALIGN(4) {
+  /* For Testing purpose in test code */
+  /*
+  .dload_in_sram (NOLOAD): ALIGN(4) {
         _sram_code_start = .;
         . = . + 1K;
         _sram_code_end = .;
   } > SRAM
-
  */
+
   _heap_start = _bss_end;
 
  .stack (NOLOAD): ALIGN(4) {
     _stack_top = ORIGIN(SRAM);
-    _stack_size = LENGTH(SRAM);          /* 8KB */
+    _stack_size = LENGTH(SRAM);    /* 8KB */
     . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
   } > SRAM

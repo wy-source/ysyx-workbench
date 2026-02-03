@@ -36,6 +36,8 @@ uint8_t flash_mem[FLASH_SIZE] = {0xb7, 0x07, 0x00, 0x10, 0x13, 0x07,
                                   0x13, 0x07, 0xa0, 0x00, 0x23, 0x80,
                                   0xe7, 0x00, 0x6f, 0x00, 0x00, 0x00};
 
+void init_sdram();
+
 // it can access both pmem and mrom
 uint8_t *guest_to_host(paddr_t paddr) {
   if (paddr >= CONFIG_MBASE && paddr < CONFIG_MBASE + CONFIG_MSIZE) {
@@ -71,6 +73,7 @@ void init_mem() {
   pmem = malloc(CONFIG_MSIZE);
   assert(pmem);
 #endif
+  init_sdram();
   IFDEF(CONFIG_MEM_RANDOM, memset(pmem, rand(), CONFIG_MSIZE));
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
 }
@@ -148,4 +151,51 @@ char psram_read_byte(int32_t addr) {
   uint8_t data = psram_mem[addr];
   // printf("read psram addr 0x%x, data 0x%02x\n", addr, data);
   return (char)data;
+}
+
+// 32MB SDRAM = 4 Banks * 8192 Rows * 512 Columns * 16 bits
+// Total elements = 4 * 8192 * 512 = 16,777,216 (16M words)
+#define SDRAM_SIZE (4 * 8192 * 512)
+uint16_t *sdram_ptr = NULL;
+
+void init_sdram() {
+  if (sdram_ptr == NULL) {
+    sdram_ptr = (uint16_t *)malloc(SDRAM_SIZE * sizeof(uint16_t));
+    // Optional: Initialize with 0 or random data
+    for (uint32_t i = 0; i < SDRAM_SIZE; i++)
+      sdram_ptr[i] = 0;
+  }
+}
+
+// Map Bank, Row, Column to a linear address
+// Address = Bank << 22 | Row << 9 | Column
+uint32_t get_addr(int bank, int row, int col) {
+  return (uint32_t)((bank << 22) | (row << 9) | (col & 0x1FF));
+}
+
+void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
+                 int dqm_high) {
+  if (sdram_ptr == NULL)
+    init_sdram();
+  uint32_t addr = get_addr(bank, row, col);
+  if (addr < SDRAM_SIZE) {
+    uint16_t old_data = sdram_ptr[addr];
+    uint16_t new_data = old_data;
+
+    if (dqm_low == 0)
+      new_data = (old_data & 0xFF00) | (data & 0x00FF);
+    if (dqm_high == 0)
+      new_data = (old_data & 0x00FF) | (data & 0xFF00);
+
+    sdram_ptr[addr] = new_data;
+  }
+}
+
+uint16_t sdram_read(int bank, int row, int col) {
+  if (sdram_ptr == NULL)
+    init_sdram();
+  uint32_t addr = get_addr(bank, row, col);
+  if (addr < SDRAM_SIZE)
+    return sdram_ptr[addr];
+  return 0xDEAD; // Error indicator
 }

@@ -38,19 +38,19 @@ Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #endif
 static const char mainargs[] = MAINARGS;
 
+#define COPY_SECTION_BODY \
+  for (uint32_t i = 0; i < len; ++i) dst[i] = src[i];
+
 __attribute__((section(".fsboot"))) static void
 copy_section_fs(uint32_t *dst, uint32_t *src, uint32_t len) {
-  for (uint32_t i = 0; i < len; ++i) {
-    dst[i] = src[i];
-  }
+  COPY_SECTION_BODY
 }
 __attribute__((section(".fsboot"))) static void fsbootloader() {
   copy_section_fs((uint32_t *)_ssboot_start, (uint32_t *)_ssboot_lma,
-               SSBOOT_LEN / sizeof(uint32_t));
+                  SSBOOT_LEN / sizeof(uint32_t));
 }
 
-__attribute__((section(".fsboot")))
-void _fsboot() {
+__attribute__((section(".fsboot"))) void _fsboot() {
   fsbootloader();
   _trm_init();
 }
@@ -63,16 +63,14 @@ void halt(int code) {
 
 // bootloader: copy .text and .rodata from FLASH to SRAM
 __attribute__((section(".ssboot"))) static void
-copy_section(uint32_t *dst, uint32_t *src, uint32_t len) {
-  for (uint32_t i = 0; i < len; ++i) {
-    dst[i] = src[i];
-  }
+copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
+  COPY_SECTION_BODY
 }
 
 __attribute__((section(".ssboot"))) static void ssbootloader() {
-  copy_section((uint32_t *)_data_start, (uint32_t *)_data_lma,
+  copy_section_ss((uint32_t *)_data_start, (uint32_t *)_data_lma,
                DATA_LEN / sizeof(uint32_t));
-  copy_section((uint32_t *)_text_start, (uint32_t *)_text_lma,
+  copy_section_ss((uint32_t *)_text_start, (uint32_t *)_text_lma,
                TEXT_LEN / sizeof(uint32_t));
   // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
   //              RODATA_LEN / sizeof(uint32_t));

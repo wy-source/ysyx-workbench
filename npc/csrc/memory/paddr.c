@@ -182,10 +182,12 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
     uint16_t old_data = sdram_ptr[addr];
     uint16_t new_data = old_data;
 
-    if (dqm_low == 0)
-      new_data = (old_data & 0xFF00) | (data & 0x00FF);
-    if (dqm_high == 0)
-      new_data = (old_data & 0x00FF) | (data & 0xFF00);
+    if (dqm_low == 0) {
+      new_data = (new_data & 0xFF00) | (data & 0x00FF);
+    }
+    if (dqm_high == 0) {
+      new_data = (new_data & 0x00FF) | (data & 0xFF00);
+    }
 
     sdram_ptr[addr] = new_data;
     printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data 0x%04x, dqm_low %d, dqm_high %d)\n ",

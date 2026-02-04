@@ -197,7 +197,8 @@ uint16_t sdram_read(int bank, int row, int col) {
   if (sdram_ptr == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
-  printf(" sdram read addr 0x%x\n ", addr);
+  printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
+         sdram_ptr[addr]);
   if (addr < SDRAM_SIZE)
     return sdram_ptr[addr];
   return 0xDEAD; // Error indicator

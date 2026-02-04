@@ -188,6 +188,8 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
       new_data = (old_data & 0x00FF) | (data & 0xFF00);
 
     sdram_ptr[addr] = new_data;
+    printf(" sdram write addr 0x%x, data 0x%04x(old data 0x%04x, dqm_low %d, dqm_high %d)\n ",
+          addr, new_data, old_data, dqm_low, dqm_high);
   }
 }
 
@@ -195,6 +197,7 @@ uint16_t sdram_read(int bank, int row, int col) {
   if (sdram_ptr == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
+  printf(" sdram read addr 0x%x\n ", addr);
   if (addr < SDRAM_SIZE)
     return sdram_ptr[addr];
   return 0xDEAD; // Error indicator

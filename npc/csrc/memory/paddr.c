@@ -188,8 +188,8 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
       new_data = (old_data & 0x00FF) | (data & 0xFF00);
 
     sdram_ptr[addr] = new_data;
-    printf(" sdram write addr 0x%x, data 0x%04x(old data 0x%04x, dqm_low %d, dqm_high %d)\n ",
-          addr, new_data, old_data, dqm_low, dqm_high);
+    printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data 0x%04x, dqm_low %d, dqm_high %d)\n ",
+          addr, data, new_data, old_data, dqm_low, dqm_high);
   }
 }
 

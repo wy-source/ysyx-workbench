@@ -16,33 +16,37 @@ MEMORY {
 }
 
 SECTIONS {
-  .fsboot : {
+  .fsboot : ALIGN(4) {
     KEEP(*start.o(.fsboot))
     KEEP(*(.fsboot))
+    . = ALIGN(4);
   } > FLASH : fsboot
 
-  .ssboot : {
+  .ssboot : ALIGN(4) {
     _ssboot_start = .;
     KEEP(*(.ssboot))
+    . = ALIGN(4);
     _essboot = .;
     _ssboot_lma = LOADADDR(.ssboot);
   }> SDRAM AT > FLASH : ssboot
 
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
-  .text : {
+  .text : ALIGN(4) {
     _text_start = .;
     *(entry)
     *(.text*)
     etext = .;
+    . = ALIGN(4);
     _etext = .;
     _text_lma = LOADADDR(.text);
   } > SDRAM AT > FLASH : text
 
-  .rodata : {
+  .rodata : ALIGN(4) {
     _rodata_start = .;
     *(.rodata*)
     *(.srodata*)
     erodata = .;
+    . = ALIGN(4);
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
   } > FLASH : rodata
@@ -54,6 +58,7 @@ SECTIONS {
     *(.sdata*)
     *(.gnu.linkonce.s.*)
     edata = .;
+    . = ALIGN(4);
     _data_end = .;
     _data_lma = LOADADDR(.data);
     _data_len = _data_end - _data_start;

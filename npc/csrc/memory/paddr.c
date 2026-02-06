@@ -203,7 +203,7 @@ uint16_t sdram_read(int bank, int row, int col) {
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
   read_count++;
-  //if (read_count % 10000 == 0)
+  if (read_count % 10000 == 0)
     printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
            sdram_ptr[addr]);
   if (addr < SDRAM_SIZE)

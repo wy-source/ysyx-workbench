@@ -74,6 +74,7 @@ __attribute__((section(".ssboot"))) static void ssbootloader() {
                TEXT_LEN / sizeof(uint32_t));
   // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
   //              RODATA_LEN / sizeof(uint32_t));
+  printf("len for data %d\n", DATA_LEN/sizeof(uint32_t));
 }
 
 __attribute__((section(".ssboot"))) void _trm_init() {

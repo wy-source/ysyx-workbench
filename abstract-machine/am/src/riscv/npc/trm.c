@@ -69,7 +69,7 @@ copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
 
 __attribute__((section(".ssboot"))) static void ssbootloader() {
   copy_section_ss((uint32_t *)_data_start, (uint32_t *)_data_lma,
-               DATA_LEN / sizeof(uint32_t));
+               DATA_LEN / sizeof(uint32_t) + 1);
   copy_section_ss((uint32_t *)_text_start, (uint32_t *)_text_lma,
                TEXT_LEN / sizeof(uint32_t));
   // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,

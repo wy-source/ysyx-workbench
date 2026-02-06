@@ -175,6 +175,7 @@ uint32_t get_addr(int bank, int row, int col) {
 
 void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
                  int dqm_high) {
+  static int write_count = 0;
   if (sdram_ptr == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
@@ -190,17 +191,23 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
     }
 
     sdram_ptr[addr] = new_data;
-    printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data 0x%04x, dqm_low %d, dqm_high %d)\n ",
-          addr, data, new_data, old_data, dqm_low, dqm_high);
+    write_count++;
+    if (write_count % 10000 == 0)
+      printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data "
+             "0x%04x, dqm_low %d, dqm_high %d)\n ",
+             addr, data, new_data, old_data, dqm_low, dqm_high);
   }
 }
 
 uint16_t sdram_read(int bank, int row, int col) {
+  static int read_count = 0;
   if (sdram_ptr == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
-  printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
-         sdram_ptr[addr]);
+  read_count++;
+  if (read_count % 10000 == 0)
+    printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
+           sdram_ptr[addr]);
   if (addr < SDRAM_SIZE)
     return sdram_ptr[addr];
   return 0xDEAD; // Error indicator

@@ -190,7 +190,7 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
 
     sdram_ptr[addr] = new_data;
     write_count++;
-    //if (write_count % 10000 == 0)
+    if (write_count % 10000 == 0)
       printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data "
              "0x%04x, dqm_low %d, dqm_high %d)\n ",
              addr, data, new_data, old_data, dqm_low, dqm_high);

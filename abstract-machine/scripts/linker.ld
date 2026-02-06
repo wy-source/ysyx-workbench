@@ -8,10 +8,11 @@ PHDRS {
 }
 
 MEMORY {
-    SRAM : ORIGIN = 0x0f000000, LENGTH = 8K    /* SRAM region*/
-    MROM : ORIGIN = 0x20000000, LENGTH = 4K    /* ROM region*/
-    FLASH : ORIGIN = 0x30000000, LENGTH = 256M    /* FLASH region*/
-    PSRAM : ORIGIN = 0x80000000, LENGTH = 4M    /* PSRAM region*/
+    SRAM : ORIGIN = 0x0f000000, LENGTH = 8K     /* SRAM region */
+    MROM : ORIGIN = 0x20000000, LENGTH = 4K     /* ROM region */
+    FLASH : ORIGIN = 0x30000000, LENGTH = 256M  /* FLASH region */
+    PSRAM : ORIGIN = 0x80000000, LENGTH = 4M    /* PSRAM region */
+    SDRAM : ORIGIN = 0Xa0000000, LENGTH = 32M   /* SDRAM regon */
 }
 
 SECTIONS {
@@ -25,7 +26,7 @@ SECTIONS {
     KEEP(*(.ssboot))
     _essboot = .;
     _ssboot_lma = LOADADDR(.ssboot);
-  }> PSRAM AT > FLASH : ssboot
+  }> SDRAM AT > FLASH : ssboot
 
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   .text : {
@@ -35,7 +36,7 @@ SECTIONS {
     etext = .;
     _etext = .;
     _text_lma = LOADADDR(.text);
-  } > PSRAM AT > FLASH : text
+  } > SDRAM AT > FLASH : text
 
   .rodata : {
     _rodata_start = .;
@@ -56,7 +57,7 @@ SECTIONS {
     _data_end = .;
     _data_lma = LOADADDR(.data);
     _data_len = _data_end - _data_start;
-  } > PSRAM AT > FLASH : data
+  } > SDRAM AT > FLASH : data
 
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
@@ -64,7 +65,7 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
-  } > PSRAM
+  } > SDRAM
 
   /* For Testing purpose in test code */
   /*

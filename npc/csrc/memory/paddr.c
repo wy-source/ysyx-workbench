@@ -35,10 +35,7 @@ uint8_t flash_mem[FLASH_SIZE] = {0xb7, 0x07, 0x00, 0x10, 0x13, 0x07,
                                   0x10, 0x04, 0x23, 0x80, 0xe7, 0x00,
                                   0x13, 0x07, 0xa0, 0x00, 0x23, 0x80,
                                   0xe7, 0x00, 0x6f, 0x00, 0x00, 0x00};
-// 32MB SDRAM = 4 Banks * 8192 Rows * 512 Columns * 16 bits
-// Total elements = 4 * 8192 * 512 = 16,777,216 (16M words)
-#define SDRAM_SIZE (4 * 8192 * 512)
-uint16_t *sdram_ptr = NULL;
+
 void init_sdram();
 
 // it can access both pmem and mrom
@@ -155,6 +152,11 @@ char psram_read_byte(int32_t addr) {
   // printf("read psram addr 0x%x, data 0x%02x\n", addr, data);
   return (char)data;
 }
+
+// 32MB SDRAM = 4 Banks * 8192 Rows * 512 Columns * 16 bits
+// Total elements = 4 * 8192 * 512 = 16,777,216 (16M words)
+#define SDRAM_SIZE (4 * 8192 * 512)
+uint16_t *sdram_ptr = NULL;
 
 void init_sdram() {
   if (sdram_ptr == NULL) {

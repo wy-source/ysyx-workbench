@@ -160,7 +160,7 @@ uint16_t *sdram_ptr[2] = {NULL, NULL};
 
 void init_sdram() {
   int id;
-  for (id = 0; id < 2; id++) {
+  for (id = 0; id < 4; id++) {
     if (sdram_ptr[id] == NULL) {
       sdram_ptr[id] = (uint16_t *)malloc(SDRAM_SIZE * sizeof(uint16_t));
       // Optional: Initialize with 0 or random data

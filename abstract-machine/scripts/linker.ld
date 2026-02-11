@@ -28,7 +28,7 @@ SECTIONS {
     . = ALIGN(4);
     _essboot = .;
     _ssboot_lma = LOADADDR(.ssboot);
-  }> PSRAM AT > FLASH : ssboot
+  }> SDRAM AT > FLASH : ssboot
 
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
   .text : ALIGN(4) {
@@ -39,7 +39,7 @@ SECTIONS {
     . = ALIGN(4);
     _etext = .;
     _text_lma = LOADADDR(.text);
-  } > PSRAM AT > FLASH : text
+  } > SDRAM AT > FLASH : text
 
   .rodata : ALIGN(4) {
     _rodata_start = .;
@@ -62,7 +62,7 @@ SECTIONS {
     _data_end = .;
     _data_lma = LOADADDR(.data);
     _data_len = _data_end - _data_start;
-  } > PSRAM AT > FLASH : data
+  } > SDRAM AT > FLASH : data
 
   .bss (NOLOAD): ALIGN(4) {
     _bss_start = .;
@@ -70,7 +70,7 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
-  } > PSRAM
+  } > SDRAM
 
   /* For Testing purpose in test code */
   /*

@@ -156,14 +156,17 @@ char psram_read_byte(int32_t addr) {
 // 32MB SDRAM = 4 Banks * 8192 Rows * 512 Columns * 16 bits
 // Total elements = 4 * 8192 * 512 = 16,777,216 (16M words)
 #define SDRAM_SIZE (4 * 8192 * 512)
-uint16_t *sdram_ptr = NULL;
+uint16_t *sdram_ptr[2] = {NULL, NULL};
 
 void init_sdram() {
-  if (sdram_ptr == NULL) {
-    sdram_ptr = (uint16_t *)malloc(SDRAM_SIZE * sizeof(uint16_t));
-    // Optional: Initialize with 0 or random data
-    for (uint32_t i = 0; i < SDRAM_SIZE; i++)
-      sdram_ptr[i] = 0;
+  int id;
+  for (id = 0; id < 4; id++) {
+    if (sdram_ptr[id] == NULL) {
+      sdram_ptr[id] = (uint16_t *)malloc(SDRAM_SIZE * sizeof(uint16_t));
+      // Optional: Initialize with 0 or random data
+      for (uint32_t i = 0; i < SDRAM_SIZE; i++)
+        sdram_ptr[id][i] = 0;
+    }
   }
 }
 
@@ -174,13 +177,13 @@ uint32_t get_addr(int bank, int row, int col) {
 }
 
 void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
-                 int dqm_high) {
+                 int dqm_high, int chip_id) {
   static int write_count = 0;
-  if (sdram_ptr == NULL)
+  if (sdram_ptr[chip_id] == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
   if (addr < SDRAM_SIZE) {
-    uint16_t old_data = sdram_ptr[addr];
+    uint16_t old_data = sdram_ptr[chip_id][addr];
     uint16_t new_data = old_data;
 
     if (dqm_low == 0) {
@@ -190,7 +193,7 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
       new_data = (new_data & 0x00FF) | (data & 0xFF00);
     }
 
-    sdram_ptr[addr] = new_data;
+    sdram_ptr[chip_id][addr] = new_data;
     write_count++;
     if (write_count % 10000 == 0)
       printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data "
@@ -199,16 +202,16 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
   }
 }
 
-uint16_t sdram_read(int bank, int row, int col) {
+uint16_t sdram_read(int bank, int row, int col, int chip_id) {
   static int read_count = 0;
-  if (sdram_ptr == NULL)
+  if (sdram_ptr[chip_id] == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
   read_count++;
   if (read_count % 10000 == 0)
     printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
-           sdram_ptr[addr]);
+           sdram_ptr[chip_id][addr]);
   if (addr < SDRAM_SIZE)
-    return sdram_ptr[addr];
+    return sdram_ptr[chip_id][addr];
   return 0xDEAD; // Error indicator
 }

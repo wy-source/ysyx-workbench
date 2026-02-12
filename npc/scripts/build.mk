@@ -4,6 +4,19 @@ TOP_MODULE = ysyxSoCFull
 WORK_DIR  = $(shell pwd)
 BUILD_DIR = $(WORK_DIR)/build
 
+ifdef CONFIG_NVBOARD
+# nvboard configuration files
+NXDC_FILES = constr/soctop.nxdc
+
+# constraint file
+SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
+$(SRC_AUTO_BIND): $(NXDC_FILES)
+	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
+CPPSRC += $(SRC_AUTO_BIND)
+# rules for NVBoard
+include $(NVBOARD_HOME)/scripts/nvboard.mk
+endif
+
 INC_PATH := $(WORK_DIR)/include $(INC_PATH) $(WORK_DIR)/vsrc
 
 # soc peripheral rtl path
@@ -24,7 +37,11 @@ VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
+ifdef CONFIG_NVBOARD
+CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\""
+endif
 LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
+
 
 CPPSRC := $(abspath $(CPPSRC))
 CXXSRC := $(abspath $(CXXSRC))
@@ -60,16 +77,19 @@ app: $(BINARY)
 
 $(info BINARY=$(BINARY))
 # Link all files to generate the final binary
-$(BINARY):: $(C_OBJS)
+ifdef CONFIG_NVBOARD
+$(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE) 
+else
+$(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
+endif
 	@ echo + VERILATOR working
 	mkdir -p $(dir $@)
 	$(VERILATOR) --build --exe $(VSRCS) \
 	-Mdir $(OBJ_DIR) \
 	$(VERILATOR_FLAGS) \
 	$(INCLUDES) \
-	--top-module $(TOP_MODULE) \
+	--top-module $(TOP_MODULE) $^ \
 	$(addprefix -CFLAGS , $(CXXFLAGS)) \
-	$(C_OBJS) $(CPPSRC) $(CXXSRC) \
 	$(addprefix -LDFLAGS , $(LDFLAGS))
 
 clean:

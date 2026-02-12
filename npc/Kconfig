@@ -230,6 +230,9 @@ source "csrc/memory/Kconfig"
 source "csrc/device/Kconfig"
 endif
 
+config NVBOARD
+  bool "Enable NVBOARD adaption"
+  default n
 
 menu "Miscellaneous"
 choice

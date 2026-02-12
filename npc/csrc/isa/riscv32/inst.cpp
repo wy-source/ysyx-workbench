@@ -21,10 +21,17 @@
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
+#ifdef CONFIG_NVBOARD
+#include <nvboard.h>
+#endif
 
 // soc compile
 extern "C" void flash_read(int32_t addr, int32_t *data);
 extern "C" void mrom_read(int32_t addr, int32_t *data);
+
+#ifdef CONFIG_NVBOARD
+void nvboard_bind_all_pins(TOP_NAME* top);
+#endif
 
 static VerilatedContext *contextp = NULL;
 static VysyxSoCFull *top = NULL;
@@ -52,6 +59,10 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   tfp->open("build/riscv.fst");
 #endif
 
+#ifdef CONFIG_NVBOARD
+  nvboard_bind_all_pins(top);
+  nvboard_init();
+#endif
   // initial clock and reset
   top->clock = -1;
   top->reset = 1;
@@ -114,6 +125,9 @@ extern "C" int isa_exec_once(Decode *s) {
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->dnpc = get_npc();
+#ifdef CONFIG_NVBOARD
+    nvboard_update();
+#endif
     return 1;
   }
   return 0;

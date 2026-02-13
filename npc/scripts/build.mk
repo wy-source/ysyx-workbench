@@ -78,7 +78,7 @@ app: $(BINARY)
 $(info BINARY=$(BINARY))
 # Link all files to generate the final binary
 ifdef CONFIG_NVBOARD
-$(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE) 
+$(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE)
 else
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 endif

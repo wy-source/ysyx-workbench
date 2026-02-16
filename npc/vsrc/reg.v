@@ -47,7 +47,7 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       csr_mstatus   <= CSR_MSTATUS_DIFF;
       csr_w_done    <= 1'b0;
       csr_mvendorid <= 32'h79737978;  // ysyx ascii
-      csr_marchid   <= 32'h16FE3BC;  // student id: 24110012
+      csr_marchid   <= 32'h24110012;  // student id: 24110012
     end else begin
       csr_w_done <= 1'b0;
       if (ecall) begin

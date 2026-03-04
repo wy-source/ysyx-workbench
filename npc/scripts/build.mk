@@ -81,7 +81,7 @@ endif
 	-Mdir $(OBJ_DIR) \
 	$(VERILATOR_FLAGS) \
 	$(INCLUDES) \
-	--top-module $(TOP_MODULE) $^ \
+	--top-module $(TOP_MODULE) -o $@ $^ \
 	$(addprefix -CFLAGS , $(CXXFLAGS)) \
 	$(addprefix -LDFLAGS , $(LDFLAGS))
 

@@ -21,6 +21,7 @@ $(error bad target=$(NAME))
 endif
 
 include $(NPC_HOME)/scripts/build.mk
+.DEFAULT_GOAL = app
 
 $(obj)/lexer.lex.o: $(obj)/parser.tab.h
 $(obj)/lexer.lex.c: lexer.l $(obj)/parser.tab.h

@@ -1,4 +1,4 @@
-.DEFAULT_GOAL = app
+.DEFAULT_GOAL = hw_app
 
 TOP_MODULE = ysyxSoCFull
 WORK_DIR  = $(shell pwd)
@@ -24,7 +24,8 @@ INC_PATH += $(WORK_DIR)/../ysyxSoC/perip/uart16550/rtl
 INC_PATH += $(WORK_DIR)/../ysyxSoC/perip/spi/rtl
 
 OBJ_DIR  = $(BUILD_DIR)/obj-$(NAME)$(SO)
-BINARY = $(OBJ_DIR)/V$(TOP_MODULE)
+SW_BINARY = $(BUILD_DIR)/$(NAME)$(SO)
+BINARY = $(BUILD_DIR)/V$(NAME)$(SO)
 
 VERILATOR := verilator
 
@@ -60,22 +61,14 @@ $(OBJ_DIR)/%.o: %.c
 
 # Some convenient rules
 
-.PHONY: app clean
+.PHONY: hw_app app clean
 
-app: $(BINARY)
+app: $(SW_BINARY)
+$(SW_BINARY):: $(OBJS) $(ARCHIVES)
+	@echo + LD $@
+	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
 
-#$(info INCLUDES = $(INCLUDES))
-#$(info VSRCS = $(VSRCS))
-#$(info VERILATOR_FLAGS = $(VERILATOR_FLAGS))
-#$(info TOP_MODULE = $(TOP_MODULE))
-#$(info CXXSRC=$(CXXSRC))
-#$(info CPPSRC=$(CPPSRC))
-#$(info C_OBJS=$(C_OBJS))
-#$(info LDFLAGS=$(LDFLAGS))
-#$(info CXXFLAGS=$(CXXFLAGS))
-#$(info BINARY=$(BINARY))
-
-$(info BINARY=$(BINARY))
+hw_app: $(BINARY)
 # Link all files to generate the final binary
 ifdef CONFIG_NVBOARD
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE)
@@ -94,3 +87,14 @@ endif
 
 clean:
 	-rm -rf $(BUILD_DIR)
+
+#$(info INCLUDES = $(INCLUDES))
+#$(info VSRCS = $(VSRCS))
+#$(info VERILATOR_FLAGS = $(VERILATOR_FLAGS))
+#$(info TOP_MODULE = $(TOP_MODULE))
+#$(info CXXSRC=$(CXXSRC))
+#$(info CPPSRC=$(CPPSRC))
+#$(info C_OBJS=$(C_OBJS))
+#$(info LDFLAGS=$(LDFLAGS))
+#$(info CXXFLAGS=$(CXXFLAGS))
+$(info BINARY=$(BINARY))

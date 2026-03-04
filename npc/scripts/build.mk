@@ -38,7 +38,7 @@ INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
 ifdef CONFIG_NVBOARD
-CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\""
+CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\"" $(shell sdl2-config --cflags)
 endif
 LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
 

@@ -35,6 +35,12 @@ VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 
+ifeq ($(CC),clang)
+CXX := clang++
+else
+CXX := g++
+endif
+LD := $(CXX)
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
 CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
@@ -64,9 +70,9 @@ $(OBJ_DIR)/%.o: %.c
 .PHONY: hw_app app clean
 
 app: $(SW_BINARY)
-$(SW_BINARY):: $(OBJS) $(ARCHIVES)
+$(SW_BINARY):: $(C_OBJS) $(ARCHIVES)
 	@echo + LD $@
-	@$(LD) -o $@ $(OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
+	@$(LD) -o $@ $(C_OBJS) $(LDFLAGS) $(ARCHIVES) $(LIBS)
 
 hw_app: $(BINARY)
 # Link all files to generate the final binary
@@ -88,6 +94,7 @@ endif
 clean:
 	-rm -rf $(BUILD_DIR)
 
+### Debug Purpose #####
 #$(info INCLUDES = $(INCLUDES))
 #$(info VSRCS = $(VSRCS))
 #$(info VERILATOR_FLAGS = $(VERILATOR_FLAGS))
@@ -97,4 +104,4 @@ clean:
 #$(info C_OBJS=$(C_OBJS))
 #$(info LDFLAGS=$(LDFLAGS))
 #$(info CXXFLAGS=$(CXXFLAGS))
-$(info BINARY=$(BINARY))
+#$(info BINARY=$(BINARY))

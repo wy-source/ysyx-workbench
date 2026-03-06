@@ -104,5 +104,5 @@ clean:
 #$(info C_OBJS=$(C_OBJS))
 #$(info LDFLAGS=$(LDFLAGS))
 #$(info CXXFLAGS=$(CXXFLAGS))
-$(info CFLAGS=$(CFLAGS))
+#$(info CFLAGS=$(CFLAGS))
 #$(info BINARY=$(BINARY))

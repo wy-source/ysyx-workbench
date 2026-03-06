@@ -81,6 +81,10 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
     tfp->dump(contextp->time());
 #endif
     contextp->timeInc(1);
+#ifdef CONFIG_NVBOARD
+    if (i%2 == 0)
+      nvboard_update();
+#endif
   }
 
   // reset done

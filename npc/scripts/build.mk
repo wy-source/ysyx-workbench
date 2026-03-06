@@ -43,7 +43,7 @@ endif
 LD := $(CXX)
 INCLUDES = $(addprefix -I, $(INC_PATH))
 CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
-CXXFLAGS  := -O0 -g -MMD -Wall $(INCLUDES) $(CFLAGS) -rdynamic
+CXXFLAGS  += -O0 -g -MMD -Wall $(INCLUDES) -rdynamic
 ifdef CONFIG_NVBOARD
 CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\"" $(shell sdl2-config --cflags)
 endif
@@ -104,4 +104,5 @@ clean:
 #$(info C_OBJS=$(C_OBJS))
 #$(info LDFLAGS=$(LDFLAGS))
 #$(info CXXFLAGS=$(CXXFLAGS))
+#$(info CFLAGS=$(CFLAGS))
 #$(info BINARY=$(BINARY))

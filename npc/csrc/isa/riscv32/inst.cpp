@@ -118,6 +118,9 @@ extern "C" int isa_exec_once(Decode *s) {
 #endif
       contextp->timeInc(1);
       }
+#ifdef CONFIG_NVBOARD
+      nvboard_update();
+#endif
       s->exe_done = get_cycle_done();
       if (get_inst() != 0)
         s->isa.inst.val = get_inst();
@@ -125,9 +128,6 @@ extern "C" int isa_exec_once(Decode *s) {
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->dnpc = get_npc();
-#ifdef CONFIG_NVBOARD
-    nvboard_update();
-#endif
     return 1;
   }
   return 0;

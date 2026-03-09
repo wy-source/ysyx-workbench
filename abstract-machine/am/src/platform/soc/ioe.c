@@ -52,11 +52,5 @@ bool ioe_init() {
   return ret;
 }
 
-void ioe_read (int reg, void *buf) { 
-  printf("ioe_read reg = %d, lut = %x\n", reg, lut[reg]);
-  ((handler_t)lut[reg])(buf); 
-}
-void ioe_write(int reg, void *buf) { 
-  printf("ioe_write reg = %d, lut = %x\n", reg, lut[reg]);
-  ((handler_t)lut[reg])(buf);
-}
+void ioe_read(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
+void ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }

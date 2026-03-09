@@ -81,10 +81,6 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
     tfp->dump(contextp->time());
 #endif
     contextp->timeInc(1);
-#ifdef CONFIG_NVBOARD
-    if (i%2 == 0)
-      nvboard_update();
-#endif
   }
 
   // reset done
@@ -122,6 +118,9 @@ extern "C" int isa_exec_once(Decode *s) {
 #endif
       contextp->timeInc(1);
       }
+#ifdef CONFIG_NVBOARD
+      nvboard_update();
+#endif
       s->exe_done = get_cycle_done();
       if (get_inst() != 0)
         s->isa.inst.val = get_inst();
@@ -129,9 +128,6 @@ extern "C" int isa_exec_once(Decode *s) {
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->dnpc = get_npc();
-#ifdef CONFIG_NVBOARD
-    nvboard_update();
-#endif
     return 1;
   }
   return 0;

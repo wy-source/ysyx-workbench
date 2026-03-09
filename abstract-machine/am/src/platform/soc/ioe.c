@@ -34,10 +34,10 @@ bool ioe_init() {
 #ifndef CONFIG_DIFFTEST
   for (int i = 0; i < LENGTH(lut); i++)
     if (!lut[i]) lut[i] = fail;
-  
-      lut[AM_UART_CONFIG ] = __am_uart_config,
- lut[AM_UART_TX     ] = __am_uart_tx,
-  lut[AM_UART_RX     ] = __am_uart_rx,
+
+  lut[AM_UART_CONFIG] = __am_uart_config;
+  lut[AM_UART_TX] = __am_uart_tx;
+  lut[AM_UART_RX] = __am_uart_rx;
 
   ret = __am_uart_init();
   if (ret) {
@@ -50,9 +50,10 @@ bool ioe_init() {
   if (ret) {
     printf("spi init failed\n");
   }
-  printf("AM_UART_CONFIG %d\n", AM_UART_CONFIG);
-  printf("AM_UART_TX %d\n", AM_UART_TX);
-  printf("AM_UART_RX %d\n", AM_UART_RX);
+  printf("AM_UART_CONFIG %d, lut = %x\n", AM_UART_CONFIG, lut[AM_UART_CONFIG]);
+  printf("AM_UART_TX %d, lut = %x\n", AM_UART_TX, lut[AM_UART_TX]);
+  printf("AM_UART_RX %d, lut = %x\n", AM_UART_RX, lut[AM_UART_RX]);
+  printf("fail addr = %x\n", fail);
   ioe_init_done = true;
   return ret;
 }

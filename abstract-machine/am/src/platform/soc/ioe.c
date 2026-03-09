@@ -7,17 +7,14 @@
 #undef CONFIG_DIFFTEST
 
 
-static void fail_read(void *buf) { printf("read access nonexist register"); }
-static void fail_write(void *buf) { printf("write access nonexist register"); }
-void        ioe_read(int reg, void *buf) { fail_read(buf); }
-void        ioe_write(int reg, void *buf) { fail_write(buf); }
-
+typedef void (*handler_t)(void *buf);
+//static void fail_read(void *buf) { printf("read access nonexist register"); }
+//static void fail_write(void *buf) { printf("write access nonexist register"); }
 static void __am_uart_config(AM_UART_CONFIG_T *cfg)   { cfg->present = true; }
 
 void __am_uart_tx(AM_UART_TX_T *);
 void __am_uart_rx(AM_UART_RX_T *);
 
-typedef void (*handler_t)(void *buf);
 static void *lut[128] = {
   // [AM_TIMER_CONFIG] = __am_timer_config,
   // [AM_TIMER_RTC   ] = __am_timer_rtc,
@@ -41,6 +38,8 @@ static void *lut[128] = {
 };
 
 static void fail(void *buf) { panic("fail access nonexist register"); }
+void        ioe_read(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
+void        ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 
 bool ioe_init() {
   int ret = 0;

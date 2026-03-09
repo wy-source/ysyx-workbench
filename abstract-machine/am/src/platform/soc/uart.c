@@ -146,7 +146,7 @@ char getch(void) {
 
   while (!(inb(LSR_REG) & LSR_DR)) {
     if (--timeout == 0)
-      return -1;
+      return 0xff;
   }
 
   return (char)inb(SERIAL_PORT);

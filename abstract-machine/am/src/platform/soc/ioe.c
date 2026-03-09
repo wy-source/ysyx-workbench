@@ -34,6 +34,10 @@ bool ioe_init() {
 #ifndef CONFIG_DIFFTEST
   for (int i = 0; i < LENGTH(lut); i++)
     if (!lut[i]) lut[i] = fail;
+  
+      lut[AM_UART_CONFIG ] = __am_uart_config,
+ lut[AM_UART_TX     ] = __am_uart_tx,
+  lut[AM_UART_RX     ] = __am_uart_rx,
 
   ret = __am_uart_init();
   if (ret) {

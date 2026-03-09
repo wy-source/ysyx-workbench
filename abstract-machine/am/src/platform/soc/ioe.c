@@ -19,18 +19,23 @@ static void *lut[128] = {
   [AM_UART_RX     ] = __am_uart_rx,
 };
 
-//static void fail(void *buf) { panic("soc access nonexist register"); }
+static void fail(void *buf) { panic("soc access nonexist register"); }
 void        ioe_read(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 void        ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 
 bool ioe_init() {
+  static int ioe_init_done = false;
   int ret = 0;
+
+  if (ioe_init_done) {
+    return true;
+  }
 
 // diff test cannot support uart and spi devices
 
 #ifndef CONFIG_DIFFTEST
-  // for (int i = 0; i < LENGTH(lut); i++)
-  //   if (!lut[i]) lut[i] = fail;
+  for (int i = 0; i < LENGTH(lut); i++)
+    if (!lut[i]) lut[i] = fail;
 
   ret = __am_uart_init();
   if (ret) {
@@ -43,5 +48,6 @@ bool ioe_init() {
   if (ret) {
     printf("spi init failed\n");
   }
+  ioe_init_done = true;
   return ret;
 }

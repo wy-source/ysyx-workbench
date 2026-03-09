@@ -84,7 +84,7 @@ __attribute__((section(".ssboot"))) void _trm_init() {
   uint32_t mvendorid, marchid;
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));
   __asm__ volatile("csrr %0, marchid" : "=r"(marchid));
-  printf("mvendorid(ascii code) = 0x%x, marchid = %x\n", mvendorid, marchid);
+  //printf("mvendorid(ascii code) = 0x%x, marchid = %x\n", mvendorid, marchid);
 
 
   int ret = main(mainargs);

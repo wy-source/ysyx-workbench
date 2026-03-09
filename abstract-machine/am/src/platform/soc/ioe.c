@@ -37,7 +37,7 @@ static void *lut[128] = {
   // [AM_NET_CONFIG  ] = __am_net_config,
 };
 
-static void fail(void *buf) { panic("fail iii access nonexist register"); }
+//static void fail(void *buf) { panic("fail access nonexist register"); }
 void        ioe_read(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 void        ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 
@@ -49,7 +49,7 @@ bool ioe_init() {
 #ifndef CONFIG_DIFFTEST
   for (int i = 0; i < LENGTH(lut); i++)
     if (!lut[i])
-      lut[i] = fail;
+      lut[i] = __am_uart_rx;
 
   ret = __am_uart_init();
   if (ret) {

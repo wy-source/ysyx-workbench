@@ -35,10 +35,6 @@ bool ioe_init() {
   for (int i = 0; i < LENGTH(lut); i++)
     if (!lut[i]) lut[i] = fail;
 
-  lut[AM_UART_CONFIG] = __am_uart_config;
-  lut[AM_UART_TX] = __am_uart_tx;
-  lut[AM_UART_RX] = __am_uart_rx;
-
   ret = __am_uart_init();
   if (ret) {
     printf("uart init failed\n");
@@ -58,5 +54,11 @@ bool ioe_init() {
   return ret;
 }
 
-void ioe_read (int reg, void *buf) { ((handler_t)lut[reg])(buf); }
-void ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }
+void ioe_read (int reg, void *buf) { 
+  printf("ioe_read reg = %d, lut = %x\n", reg, lut[reg]);
+  ((handler_t)lut[reg])(buf); 
+}
+void ioe_write(int reg, void *buf) { 
+  printf("ioe_write reg = %d, lut = %x\n", reg, lut[reg]);
+  ((handler_t)lut[reg])(buf);
+}

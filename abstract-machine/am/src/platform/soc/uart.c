@@ -4,15 +4,11 @@
 #include <soc.h>
 
 #define UART_TIMEOUT 1
-void putch(char ch) {
-  uint32_t timeout = UART_TIMEOUT;
-  while (!(inb(LSR_REG) & LSR_THRE)) {
-    ;
-    if (--timeout == 0)
-      break;
-  }
-  outb(SERIAL_PORT, ch);
-}
+
+const uart_config_t uart_config_115200_8n1 = {.baud_rate = 115200,
+                                              .data_bits = UART_BITS_8,
+                                              .stop_bits = UART_STOP_1,
+                                              .parity    = UART_PARITY_NONE};
 
 int uart_set_baud_rate(uint32_t baud_rate) {
   uint16_t divisor;
@@ -125,4 +121,40 @@ int uart_init(const uart_config_t *config) {
   outb(MCR_REG, 0x0F);
 
   return 0;
+}
+
+int __am_uart_init(void) {
+  return uart_init(&uart_config_115200_8n1);
+}
+
+void putch(char ch) {
+  uint32_t timeout = UART_TIMEOUT;
+  while (!(inb(LSR_REG) & LSR_THRE)) {
+    ;
+    if (--timeout == 0)
+      break;
+  }
+  outb(SERIAL_PORT, ch);
+}
+
+void __am_uart_tx(AM_UART_TX_T *uart) {
+  putch(uart->data);
+}
+
+char getch(void) {
+  uint32_t timeout = UART_TIMEOUT;
+
+  while (!(inb(LSR_REG) & LSR_DR)) {
+    if (--timeout == 0)
+      return 0xff;
+  }
+
+  return (char)inb(SERIAL_PORT);
+}
+
+void __am_uart_rx(AM_UART_RX_T *uart) {
+  char ch = getch();
+  if (!ch)
+    ch = 0xff;
+  uart->data = ch;
 }

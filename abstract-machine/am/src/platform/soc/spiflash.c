@@ -12,7 +12,7 @@ static bool         g_spi_initialized = false;
  * @param config SPI configuration parameters, use default if NULL
  * @return 0 for success, -1 for failure
  */
-int spi_init(const spi_config_t *config) {
+static int spi_init(const spi_config_t *config) {
   // Use default configuration or user-provided configuration
   if (config == NULL) {
     // Default configuration - suitable for most SPI Flash devices
@@ -37,6 +37,10 @@ int spi_init(const spi_config_t *config) {
 
   g_spi_initialized = true;
   return 0;
+}
+
+int __am_spi_init(void) {
+  return spi_init(NULL);
 }
 
 /**

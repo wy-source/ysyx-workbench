@@ -50,6 +50,9 @@ bool ioe_init() {
   if (ret) {
     printf("spi init failed\n");
   }
+  printf("AM_UART_CONFIG %d\n", AM_UART_CONFIG);
+  printf("AM_UART_TX %d\n", AM_UART_TX);
+  printf("AM_UART_RX %d\n", AM_UART_RX);
   ioe_init_done = true;
   return ret;
 }

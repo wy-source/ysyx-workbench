@@ -47,7 +47,7 @@ bool ioe_init() {
 // diff test cannot support uart and spi devices
 
 #ifndef CONFIG_DIFFTEST
-  for (int i = 0; i < LENGTH(lut); i++)
+  for (int i = 0; i < 128; i++)
     if (!lut[i]) lut[i] = fail;
 
   ret = __am_uart_init();

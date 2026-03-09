@@ -40,8 +40,6 @@ typedef struct {
   bool     interrupt_enable; // Interrupt enable
 } spi_config_t;
 
-int spi_init(const spi_config_t *config);
-
 // UART related
 /*****************************************************************/
 #define RBR_REG (SERIAL_PORT + 0)
@@ -73,6 +71,7 @@ int spi_init(const spi_config_t *config);
 #define LCR_BITS_8       0x03
 
 // LSR reg bit
+#define LSR_DR         0x01
 #define LSR_THRE       0x20
 #define LSR_TEMT       0x40
 #define LSR_ERROR_MASK 0x80
@@ -106,4 +105,5 @@ typedef struct {
 
 typedef enum { UART_OK = 0, UART_TT = -1, UART_ERROR = -2 } uart_status_t;
 
-int uart_init(const uart_config_t *config);
+int __am_uart_init(void);
+int __am_spi_init(void);

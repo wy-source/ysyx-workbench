@@ -166,6 +166,11 @@ depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
 bool "Enable device memory access tracer"
 default n
 
+config STORAGE_LOG
+  depends on TRACE
+  bool "Enable debug print for SRAM/FLASH"
+  default n
+
 config WTRACE
   depends on TRACE
   bool "Enable wave tracer"

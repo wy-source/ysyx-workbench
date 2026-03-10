@@ -1,6 +1,7 @@
 AM_SRCS := platform/soc/ioe.c \
            platform/soc/spiflash.c \
            platform/soc/uart.c \
+           platform/soc/input.c \
            platform/dummy/vme.c \
            platform/dummy/mpe.c
 

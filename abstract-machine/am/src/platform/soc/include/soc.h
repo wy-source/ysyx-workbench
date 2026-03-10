@@ -111,4 +111,9 @@ typedef struct {
 typedef enum { UART_OK = 0, UART_TT = -1, UART_ERROR = -2 } uart_status_t;
 
 int __am_uart_init(void);
-int __am_spi_init(void);
+
+// PS2 related
+/*****************************************************************/
+
+#define KBD_BASE 0x10011000
+#define KBD_ADDR KBD_BASE

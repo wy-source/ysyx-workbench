@@ -8,16 +8,18 @@
 
 typedef void (*handler_t)(void *buf);
 static void __am_uart_config(AM_UART_CONFIG_T *cfg) { cfg->present = true; }
-static void __am_input_config(AM_INPUT_CONFIG_T *cfg) { cfg->present = false; }
+static void __am_input_config(AM_INPUT_CONFIG_T *cfg) { cfg->present = true; }
 
 void __am_uart_tx(AM_UART_TX_T *);
 void __am_uart_rx(AM_UART_RX_T *);
+void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
 
 static void *lut[128] = {
     [AM_UART_CONFIG]  = __am_uart_config,
     [AM_UART_TX]      = __am_uart_tx,
     [AM_UART_RX]      = __am_uart_rx,
     [AM_INPUT_CONFIG] = __am_input_config,
+    [AM_INPUT_KEYBRD] = __am_input_keybrd,
 };
 
 static void fail(void *buf) { panic("soc access nonexist register"); }

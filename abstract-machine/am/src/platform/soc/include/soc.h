@@ -1,4 +1,6 @@
-#include <npc.h>
+#include <klib-macros.h>
+
+#include ISA_H
 
 // SPI Flash related
 /*****************************************************************/
@@ -40,19 +42,22 @@ typedef struct {
   bool     interrupt_enable; // Interrupt enable
 } spi_config_t;
 
+int __am_spi_init(void);
+
 // UART related
 /*****************************************************************/
-#define RBR_REG (SERIAL_PORT + 0)
-#define THR_REG (SERIAL_PORT + 0)
-#define DLL_REG (SERIAL_PORT + 0)
-#define DLM_REG (SERIAL_PORT + 1)
-#define IER_REG (SERIAL_PORT + 1)
-#define IIR_REG (SERIAL_PORT + 2)
-#define FCR_REG (SERIAL_PORT + 2)
-#define LCR_REG (SERIAL_PORT + 3)
-#define MCR_REG (SERIAL_PORT + 4)
-#define LSR_REG (SERIAL_PORT + 5)
-#define MSR_REG (SERIAL_PORT + 6)
+#define SERIAL_PORT (0x10000000)
+#define RBR_REG     (SERIAL_PORT + 0)
+#define THR_REG     (SERIAL_PORT + 0)
+#define DLL_REG     (SERIAL_PORT + 0)
+#define DLM_REG     (SERIAL_PORT + 1)
+#define IER_REG     (SERIAL_PORT + 1)
+#define IIR_REG     (SERIAL_PORT + 2)
+#define FCR_REG     (SERIAL_PORT + 2)
+#define LCR_REG     (SERIAL_PORT + 3)
+#define MCR_REG     (SERIAL_PORT + 4)
+#define LSR_REG     (SERIAL_PORT + 5)
+#define MSR_REG     (SERIAL_PORT + 6)
 
 // LCR reg bit
 #define LCR_DLAB         0x80

@@ -132,11 +132,13 @@ void mrom_read(int32_t addr, int32_t *data) {
 }
 
 void flash_read(int32_t addr, int32_t *data) {
-  static int read_count = 0;
   *data = *(int32_t *)&flash_mem[addr & ~0x3u];
+#if defined(CONFIG_STORAGE_LOG)
+  static int read_count = 0;
   read_count++;
   if (read_count % 10000 == 0)
     printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
+#endif
 }
 
 // 4MB x 8bit PSRAM array
@@ -178,7 +180,6 @@ uint32_t get_addr(int bank, int row, int col) {
 
 void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
                  int dqm_high, int chip_id) {
-  static int write_count = 0;
   if (sdram_ptr[chip_id] == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
@@ -194,23 +195,28 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
     }
 
     sdram_ptr[chip_id][addr] = new_data;
+#if defined(CONFIG_STORAGE_LOG)
+    static int write_count = 0;
     write_count++;
     if (write_count % 10000 == 0)
       printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data "
              "0x%04x, dqm_low %d, dqm_high %d)\n ",
              addr, data, new_data, old_data, dqm_low, dqm_high);
+#endif
   }
 }
 
 uint16_t sdram_read(int bank, int row, int col, int chip_id) {
-  static int read_count = 0;
   if (sdram_ptr[chip_id] == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
+#if defined(CONFIG_STORAGE_LOG)
+  static int read_count = 0;
   read_count++;
   if (read_count % 10000 == 0)
     printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
            sdram_ptr[chip_id][addr]);
+#endif
   if (addr < SDRAM_SIZE)
     return sdram_ptr[chip_id][addr];
   return 0xDEAD; // Error indicator

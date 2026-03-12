@@ -90,30 +90,63 @@ static int ps2_extended_keymap[256] = {
     // others return AM_KEY_NONE (0)
 };
 
-static int extended_mode = 0;
-static int release_mode  = 0;
+enum {
+  PS2_NORMAL,
+  PS2_EXTENDED,
+  PS2_RELEASE,
+  PS2_EXTENDED_RELEASE,
+};
+static int state = PS2_NORMAL;
+static int keydown = 1;
 
 int ps2_to_am_key(uint8_t scancode) {
 
-  if (scancode == 0xE0) {
-    extended_mode = 1;
-    return AM_KEY_NONE;
-  }
-
-  if (scancode == 0xF0) {
-    release_mode = 1;
-    return AM_KEY_NONE;
-  }
-
   int am_key;
-  if (extended_mode) {
-    am_key        = ps2_extended_keymap[scancode];
-    extended_mode = 0;
-  } else {
-    am_key = ps2_keymap[scancode];
+  switch (state) {
+  case PS2_RELEASE:
+    am_key  = ps2_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 0;
+    break;
+  case PS2_EXTENDED_RELEASE:
+    am_key  = ps2_extended_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 0;
+    //printf("ext release am_key %x\n", am_key);
+    break;
+  case PS2_EXTENDED:
+    if (scancode == 0xF0) {
+      //printf("ext release scancode %x\n", scancode);
+      state = PS2_EXTENDED_RELEASE;
+      keydown = 0;
+      am_key = AM_KEY_NONE;
+    } else {
+      am_key  = ps2_extended_keymap[scancode];
+      state   = PS2_NORMAL;
+      keydown = 1;
+    }
+    break;
+  case PS2_NORMAL:
+    if (scancode == 0xE0) {
+      state = PS2_EXTENDED;
+      am_key = AM_KEY_NONE;
+      //printf("get ext scancode %x\n", scancode);
+    } else if (scancode == 0xF0 ) {
+      state = PS2_RELEASE;
+      am_key = AM_KEY_NONE;
+      //printf("get release scancode %x\n", scancode);
+    } else {
+      am_key  = ps2_keymap[scancode];
+      state   = PS2_NORMAL;
+      keydown = 1;
+    }
+    break;
+  default:
+    am_key  = ps2_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 1;
+    break;
   }
-
-  release_mode = 0;
 
   return am_key;
 }
@@ -123,8 +156,8 @@ int ps2_to_am_key(uint8_t scancode) {
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
 
   int code = inb(KBD_ADDR); // 1byte value
-  printf("code: %x\n", code);
+  //printf("code: %x\n", code);
 
   kbd->keycode = ps2_to_am_key(code);
-  kbd->keydown = release_mode ? false : true;
+  kbd->keydown = keydown ? true : false;
 }

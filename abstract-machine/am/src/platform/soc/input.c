@@ -122,11 +122,13 @@ int ps2_to_am_key(uint8_t scancode) {
     am_key  = ps2_extended_keymap[scancode];
     state   = PS2_NORMAL;
     keydown = 0;
+    printf("ext release am_key %x\n", am_key);
     break;
   case PS2_EXTENDED:
     if (scancode == 0xF0) {
       state = PS2_EXTENDED_RELEASE;
-      return AM_KEY_NONE;
+      keydown = 0;
+      am_key = AM_KEY_NONE;
     } else {
       am_key  = ps2_extended_keymap[scancode];
       state   = PS2_NORMAL;

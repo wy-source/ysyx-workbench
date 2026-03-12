@@ -94,6 +94,7 @@ enum {
   PS2_NORMAL,
   PS2_EXTENDED,
   PS2_RELEASE,
+  PS2_EXTENDED_RELEASE,
 };
 static int state = PS2_NORMAL;
 static int keydown = 1;
@@ -117,10 +118,20 @@ int ps2_to_am_key(uint8_t scancode) {
     state   = PS2_NORMAL;
     keydown = 0;
     break;
-  case PS2_EXTENDED:
+  case PS2_EXTENDED_RELEASE:
     am_key  = ps2_extended_keymap[scancode];
     state   = PS2_NORMAL;
-    keydown = 1;
+    keydown = 0;
+    break;
+  case PS2_EXTENDED:
+    if (scancode == 0xF0) {
+      state = PS2_EXTENDED_RELEASE;
+      return AM_KEY_NONE;
+    } else {
+      am_key  = ps2_extended_keymap[scancode];
+      state   = PS2_NORMAL;
+      keydown = 1;
+    }
     break;
   default:
     am_key  = ps2_keymap[scancode];

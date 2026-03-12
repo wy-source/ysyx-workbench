@@ -101,18 +101,6 @@ static int keydown = 1;
 
 int ps2_to_am_key(uint8_t scancode) {
 
-  if (scancode == 0xE0) {
-    state = PS2_EXTENDED;
-    printf("get ext scancode %x\n", scancode);
-    return AM_KEY_NONE;
-  }
-
-  if (scancode == 0xF0 && state == PS2_NORMAL) {
-    printf("get release scancode %x\n", scancode);
-    state = PS2_RELEASE;
-    return AM_KEY_NONE;
-  }
-
   int am_key;
   switch (state) {
   case PS2_RELEASE:
@@ -124,12 +112,11 @@ int ps2_to_am_key(uint8_t scancode) {
     am_key  = ps2_extended_keymap[scancode];
     state   = PS2_NORMAL;
     keydown = 0;
-    printf("ext release am_key %x\n", am_key);
+    //printf("ext release am_key %x\n", am_key);
     break;
   case PS2_EXTENDED:
-    printf("ext scancode %x\n", scancode);
     if (scancode == 0xF0) {
-      printf("ext release scancode %x\n", scancode);
+      //printf("ext release scancode %x\n", scancode);
       state = PS2_EXTENDED_RELEASE;
       keydown = 0;
       am_key = AM_KEY_NONE;
@@ -143,11 +130,11 @@ int ps2_to_am_key(uint8_t scancode) {
     if (scancode == 0xE0) {
       state = PS2_EXTENDED;
       am_key = AM_KEY_NONE;
-      printf("get ext scancode %x\n", scancode);
+      //printf("get ext scancode %x\n", scancode);
     } else if (scancode == 0xF0 ) {
       state = PS2_RELEASE;
       am_key = AM_KEY_NONE;
-      printf("get release scancode %x\n", scancode);
+      //printf("get release scancode %x\n", scancode);
     } else {
       am_key  = ps2_keymap[scancode];
       state   = PS2_NORMAL;

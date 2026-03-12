@@ -156,7 +156,7 @@ int ps2_to_am_key(uint8_t scancode) {
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
 
   int code = inb(KBD_ADDR); // 1byte value
-  printf("code: %x\n", code);
+  //printf("code: %x\n", code);
 
   kbd->keycode = ps2_to_am_key(code);
   kbd->keydown = keydown ? true : false;

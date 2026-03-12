@@ -9,7 +9,7 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
   int code = inb(KBD_ADDR);  // 2byte value
   printf("code: %x\n", code);
 
-  if (code & KEYDOWN_PREFIX) {
+  if (code == KEYDOWN_PREFIX) {
     kbd->keydown = false;
     code = inb(KBD_ADDR);
     kbd->keycode = code;

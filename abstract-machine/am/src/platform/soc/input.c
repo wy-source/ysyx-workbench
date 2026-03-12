@@ -82,46 +82,52 @@ static int ps2_keymap[256] = {
 };
 
 static int ps2_extended_keymap[256] = {
-    [0x11] = AM_KEY_RALT,
-    [0x14] = AM_KEY_RCTRL,
-    [0x2F] = AM_KEY_APPLICATION,
-    [0x69] = AM_KEY_END,
-    [0x6B] = AM_KEY_LEFT,
-    [0x6C] = AM_KEY_HOME,
-    [0x70] = AM_KEY_INSERT,
-    [0x71] = AM_KEY_DELETE,
-    [0x72] = AM_KEY_DOWN,
-    [0x74] = AM_KEY_RIGHT,
-    [0x75] = AM_KEY_UP,
-    [0x7A] = AM_KEY_PAGEDOWN,
+    [0x11] = AM_KEY_RALT,   [0x14] = AM_KEY_RCTRL,  [0x2F] = AM_KEY_APPLICATION,
+    [0x69] = AM_KEY_END,    [0x6B] = AM_KEY_LEFT,   [0x6C] = AM_KEY_HOME,
+    [0x70] = AM_KEY_INSERT, [0x71] = AM_KEY_DELETE, [0x72] = AM_KEY_DOWN,
+    [0x74] = AM_KEY_RIGHT,  [0x75] = AM_KEY_UP,     [0x7A] = AM_KEY_PAGEDOWN,
     [0x7D] = AM_KEY_PAGEUP,
     // others return AM_KEY_NONE (0)
 };
 
-static int extended_mode = 0;
-static int release_mode = 0;
+enum {
+  PS2_NORMAL,
+  PS2_EXTENDED,
+  PS2_RELEASE,
+};
+static int state = PS2_NORMAL;
+static int keydown = 1;
 
 int ps2_to_am_key(uint8_t scancode) {
 
   if (scancode == 0xE0) {
-    extended_mode = 1;
+    state = PS2_EXTENDED;
     return AM_KEY_NONE;
   }
 
   if (scancode == 0xF0) {
-    release_mode = 1;
+    state = PS2_RELEASE;
     return AM_KEY_NONE;
   }
 
   int am_key;
-  if (extended_mode) {
-    am_key        = ps2_extended_keymap[scancode];
-    extended_mode = 0;
-  } else {
-    am_key = ps2_keymap[scancode];
+  switch (state) {
+  case PS2_RELEASE:
+    am_key  = ps2_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 0;
+    break;
+  case PS2_EXTENDED:
+    am_key  = ps2_extended_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 1;
+    break;
+  default:
+    am_key  = ps2_keymap[scancode];
+    state   = PS2_NORMAL;
+    keydown = 1;
+    break;
   }
-
-  release_mode = 0;
 
   return am_key;
 }
@@ -130,17 +136,9 @@ int ps2_to_am_key(uint8_t scancode) {
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
 
-  int code = inb(KBD_ADDR);  // 2byte value
+  int code = inb(KBD_ADDR); // 1byte value
   printf("code: %x\n", code);
 
   kbd->keycode = ps2_to_am_key(code);
-  kbd->keydown = release_mode ? false : true;
-  // if (code == KEYDOWN_PREFIX) {
-  //   kbd->keydown = false;
-  //   code = inb(KBD_ADDR);
-  //   kbd->keycode = code;
-  // } else {
-  //   kbd->keydown = true;
-  //   kbd->keycode = code;
-  // }
+  kbd->keydown = keydown ? true : false;
 }

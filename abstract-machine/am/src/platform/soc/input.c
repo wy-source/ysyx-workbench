@@ -126,6 +126,7 @@ int ps2_to_am_key(uint8_t scancode) {
     break;
   case PS2_EXTENDED:
     if (scancode == 0xF0) {
+      printf("ext release scancode %x\n", scancode);
       state = PS2_EXTENDED_RELEASE;
       keydown = 0;
       am_key = AM_KEY_NONE;

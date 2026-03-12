@@ -103,10 +103,12 @@ int ps2_to_am_key(uint8_t scancode) {
 
   if (scancode == 0xE0) {
     state = PS2_EXTENDED;
+    printf("get ext scancode %x\n", scancode);
     return AM_KEY_NONE;
   }
 
   if (scancode == 0xF0) {
+    printf("get release scancode %x\n", scancode);
     state = PS2_RELEASE;
     return AM_KEY_NONE;
   }

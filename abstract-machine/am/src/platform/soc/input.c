@@ -6,7 +6,7 @@
 
 void __am_input_keybrd(AM_INPUT_KEYBRD_T *kbd) {
 
-  volatile int code = inb(KBD_ADDR);  // 2byte value
+  int code = inb(KBD_ADDR);  // 2byte value
   printf("code: %x\n", code);
 
   if (code & KEYDOWN_MASK) {

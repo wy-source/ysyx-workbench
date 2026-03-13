@@ -117,3 +117,10 @@ int __am_uart_init(void);
 
 #define KBD_BASE 0x10011000
 #define KBD_ADDR KBD_BASE
+
+// VGA related
+/*****************************************************************/
+// 0x0 height, 0x2 width, 0x4 sync
+#define VGACTL_ADDR 0x21000000
+#define SYNC_ADDR   (VGACTL_ADDR + 0x4)
+#define FB_ADDR     (VGACTL_ADDR + 0x10)

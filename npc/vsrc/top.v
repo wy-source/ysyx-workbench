@@ -170,41 +170,6 @@ wire [2:0] s_arb_awsize, s_arb_arsize;
 wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready;
 wire [31:0] s_arb_araddr, s_arb_rdata;
 
-// write address channel
-assign s_arb_awready = io_master_awready;
-assign io_master_awvalid = s_arb_awvalid;
-assign io_master_awaddr = s_arb_awaddr;
-assign io_master_awid = 4'b0;
-assign io_master_awlen = 8'b0;
-assign io_master_awsize = s_arb_awsize;
-assign io_master_awburst = 2'b00;
-
-// write data channel
-assign s_arb_wready = io_master_wready;
-assign io_master_wvalid = s_arb_wvalid;
-assign io_master_wdata = s_arb_wdata;
-assign io_master_wstrb = s_arb_wstrb;
-assign io_master_wlast = 1'b0;
-
-// write response channel
-assign io_master_bready = s_arb_bready;
-assign s_arb_bvalid = io_master_bvalid;
-assign s_arb_bresp = io_master_bresp;
-
-// read address channel
-assign s_arb_arready = io_master_arready;
-assign io_master_arvalid = s_arb_arvalid;
-assign io_master_araddr = s_arb_araddr;
-assign io_master_arid = 4'b0;
-assign io_master_arlen = 8'b0;
-assign io_master_arsize = s_arb_arsize;
-assign io_master_arburst = 2'b00;
-
-// read data channel
-assign io_master_rready = s_arb_rready;
-assign s_arb_rvalid = io_master_rvalid;
-assign s_arb_rdata = io_master_rdata;
-// AXI arbiter end
 
 wire cycle_done;
 assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done;
@@ -438,8 +403,6 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .s_rdata(s_arb_rdata)
 );
 
-endmodule
-
 // let SOC to handle it
 /*********************
 module top (
@@ -645,26 +608,113 @@ ysyx_24110012_vuart u_vuart(
     .bvalid(m_xbar_bvalid[1]),
     .bready(m_xbar_bready[1])
 );
+*********************/
+  // XBAR
+  parameter NUM_XBAR_MASTERS = 2'b10;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
+  m_xbar_bvalid, m_xbar_bready;
+  wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_bresp;
+  wire [NUM_XBAR_MASTERS-1:0][31:0] m_xbar_awaddr, m_xbar_wdata;
+  wire [NUM_XBAR_MASTERS-1:0][3:0] m_xbar_wstrb;
+  wire [NUM_XBAR_MASTERS-1:0][2:0] m_xbar_awsize, m_xbar_arsize;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
+  wire [NUM_XBAR_MASTERS-1:0][31:0] m_xbar_araddr, m_xbar_rdata;
+  // XBAR end
 
-ysyx_24110012_vclint u_vclint(
-    .clk(clock),
-    .araddr(m_xbar_araddr[2]),
-    .arvalid(m_xbar_arvalid[2]),
-    .arready(m_xbar_arready[2]),
-    .rdata(m_xbar_rdata[2]),
-    .rvalid(m_xbar_rvalid[2]),
-    .rready(m_xbar_rready[2]),
-    .awaddr(m_xbar_awaddr[2]),
-    .awvalid(m_xbar_awvalid[2]),
-    .awready(m_xbar_awready[2]),
-    .wdata(m_xbar_wdata[2]),
-    .wstrb(m_xbar_wstrb[2]),
-    .wvalid(m_xbar_wvalid[2]),
-    .wready(m_xbar_wready[2]),
-    .bresp(m_xbar_bresp[2]),
-    .bvalid(m_xbar_bvalid[2]),
-    .bready(m_xbar_bready[2])
-);
+  // write address channel
+  assign m_xbar_awready[0] = io_master_awready;
+  assign io_master_awvalid = m_xbar_awvalid[0];
+  assign io_master_awaddr  = m_xbar_awaddr[0];
+  assign io_master_awid    = 4'b0;
+  assign io_master_awlen   = 8'b0;
+  assign io_master_awsize  = m_xbar_awsize[0];
+  assign io_master_awburst = 2'b00;
+
+  // write data channel
+  assign m_xbar_wready[0]  = io_master_wready;
+  assign io_master_wvalid  = m_xbar_wvalid[0];
+  assign io_master_wdata   = m_xbar_wdata[0];
+  assign io_master_wstrb   = m_xbar_wstrb[0];
+  assign io_master_wlast   = 1'b0;
+
+  // write response channel
+  assign io_master_bready  = m_xbar_bready[0];
+  assign m_xbar_bvalid[0]  = io_master_bvalid;
+  assign m_xbar_bresp[0]   = io_master_bresp;
+
+  // read address channel
+  assign m_xbar_arready[0] = io_master_arready;
+  assign io_master_arvalid = m_xbar_arvalid[0];
+  assign io_master_araddr  = m_xbar_araddr[0];
+  assign io_master_arid    = 4'b0;
+  assign io_master_arlen   = 8'b0;
+  assign io_master_arsize  = m_xbar_arsize[0];
+  assign io_master_arburst = 2'b00;
+
+  // read data channel
+  assign io_master_rready  = m_xbar_rready[0];
+  assign m_xbar_rvalid[0]  = io_master_rvalid;
+  assign m_xbar_rdata[0]   = io_master_rdata;
+  // AXI arbiter end
+
+  ysyx_24110012_xbar #(32, 32, 2) u_xbar (
+  .clk      (clock),
+  .s_awvalid(s_arb_awvalid),
+  .s_awready(s_arb_awready),
+  .s_awaddr (s_arb_awaddr),
+  .s_awsize (s_arb_awsize),
+  .s_wvalid (s_arb_wvalid),
+  .s_wready (s_arb_wready),
+  .s_wdata  (s_arb_wdata),
+  .s_wstrb  (s_arb_wstrb),
+  .s_bresp  (s_arb_bresp),
+  .s_bvalid (s_arb_bvalid),
+  .s_bready (s_arb_bready),
+  .s_arvalid(s_arb_arvalid),
+  .s_arsize (s_arb_arsize),
+  .s_arready(s_arb_arready),
+  .s_araddr (s_arb_araddr),
+  .s_rvalid (s_arb_rvalid),
+  .s_rready (s_arb_rready),
+  .s_rdata  (s_arb_rdata),
+  .m_awvalid(m_xbar_awvalid),
+  .m_awready(m_xbar_awready),
+  .m_awaddr (m_xbar_awaddr),
+  .m_awsize (m_xbar_awsize),
+  .m_wvalid (m_xbar_wvalid),
+  .m_wready (m_xbar_wready),
+  .m_wdata  (m_xbar_wdata),
+  .m_wstrb  (m_xbar_wstrb),
+  .m_bresp  (m_xbar_bresp),
+  .m_bvalid (m_xbar_bvalid),
+  .m_bready (m_xbar_bready),
+  .m_arvalid(m_xbar_arvalid),
+  .m_arready(m_xbar_arready),
+  .m_araddr (m_xbar_araddr),
+  .m_arsize (m_xbar_arsize),
+  .m_rvalid (m_xbar_rvalid),
+  .m_rready (m_xbar_rready),
+  .m_rdata  (m_xbar_rdata)
+  );
+
+  ysyx_24110012_vclint u_vclint (
+  .clk    (clock),
+  .araddr (m_xbar_araddr[1]),
+  .arvalid(m_xbar_arvalid[1]),
+  .arready(m_xbar_arready[1]),
+  .rdata  (m_xbar_rdata[1]),
+  .rvalid (m_xbar_rvalid[1]),
+  .rready (m_xbar_rready[1]),
+  .awaddr (m_xbar_awaddr[1]),
+  .awvalid(m_xbar_awvalid[1]),
+  .awready(m_xbar_awready[1]),
+  .wdata  (m_xbar_wdata[1]),
+  .wstrb  (m_xbar_wstrb[1]),
+  .wvalid (m_xbar_wvalid[1]),
+  .wready (m_xbar_wready[1]),
+  .bresp  (m_xbar_bresp[1]),
+  .bvalid (m_xbar_bvalid[1]),
+  .bready (m_xbar_bready[1])
+  );
 
 endmodule
-*********************/

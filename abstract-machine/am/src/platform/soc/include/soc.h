@@ -124,3 +124,7 @@ int __am_uart_init(void);
 #define VGACTL_ADDR 0x21000000
 #define SYNC_ADDR   (VGACTL_ADDR + 0x4)
 #define FB_ADDR     (VGACTL_ADDR + 0x10)
+
+
+// RTC related (Clint)
+#define RTC_ADDR 0x02000000

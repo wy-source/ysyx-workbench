@@ -13,11 +13,11 @@ static uint64_t read_time() {
 void __am_timer_init() { boot_time = read_time(); }
 
 void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime) {
-  uptime->us = read_time() - boot_time;
+  uptime->us = (read_time() - boot_time) * 25;
 }
 
 void __am_timer_rtc(AM_TIMER_RTC_T *rtc) {
-  rtc->second = (read_time() - boot_time) / 1000000;
+  rtc->second = 25 * (read_time() - boot_time) / 1000000;
   rtc->minute = 0;
   rtc->hour   = 0;
   rtc->day    = 0;

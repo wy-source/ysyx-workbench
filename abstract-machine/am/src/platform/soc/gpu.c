@@ -5,13 +5,13 @@ int screen_width;
 
 void __am_gpu_init() {
   // this will be used in draw function
-  screen_width = inw(VGACTL_ADDR + 2);
+  screen_width = inw(VGACTL_ADDR + 4);
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
   *cfg = (AM_GPU_CONFIG_T){.present   = true,
                            .has_accel = false,
-                           .width     = inw(VGACTL_ADDR + 2),
+                           .width     = inw(VGACTL_ADDR + 4),
                            .height    = inw(VGACTL_ADDR),
                            .vmemsz    = 0};
 }

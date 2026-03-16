@@ -8,6 +8,7 @@ int screen_width;
 void __am_gpu_init() {
   // this will be used in draw function
   screen_width = inw(VGACTL_ADDR + 4);
+  printf("gpu init, screen_width = %d\n", screen_width);
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {

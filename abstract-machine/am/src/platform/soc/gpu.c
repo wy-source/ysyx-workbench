@@ -24,7 +24,7 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   uint32_t *pixels = (uint32_t *)(ctl->pixels);
 
   int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
-  printf("real wr: x = %d, y = %d, w = %d, h = %d, screen_width = %d\n", x, y, w, h, screen_width);
+  //printf("real wr: x = %d, y = %d, w = %d, h = %d, screen_width = %d\n", x, y, w, h, screen_width);
 
   for (int j = 0; j < h; j++) {
     for (int i = 0; i < w; i++) {

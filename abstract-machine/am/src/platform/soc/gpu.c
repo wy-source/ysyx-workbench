@@ -1,14 +1,11 @@
 #include <am.h>
 #include <soc.h>
-#include <klib.h>
-#include <klib-macros.h>
 
 int screen_width;
 
 void __am_gpu_init() {
   // this will be used in draw function
   screen_width = inw(VGACTL_ADDR + 4);
-  printf("gpu init, screen_width = %d\n", screen_width);
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
@@ -24,7 +21,6 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   uint32_t *pixels = (uint32_t *)(ctl->pixels);
 
   int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
-  //printf("real wr: x = %d, y = %d, w = %d, h = %d, screen_width = %d\n", x, y, w, h, screen_width);
 
   for (int j = 0; j < h; j++) {
     for (int i = 0; i < w; i++) {

@@ -1,6 +1,6 @@
 #include <am.h>
-#include <nemu.h>
 #include <klib.h>
+#include <nemu.h>
 
 extern char _heap_start;
 extern char _data_start[];
@@ -23,7 +23,7 @@ extern char _essboot[];
 // extern char _erodata[];
 // #define RODATA_LEN (uint32_t)(_erodata - _rodata_start)
 
-extern int main(const char *args);
+extern int  main(const char *args);
 extern void _trm_init(void);
 
 extern char _pmem_start;
@@ -37,8 +37,11 @@ Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #endif
 static const char mainargs[] = MAINARGS;
 
-#define COPY_SECTION_BODY \
-  for (uint32_t i = 0; i < len; ++i) dst[i] = src[i];
+void putch(char ch) { outb(SERIAL_PORT, ch); }
+
+#define COPY_SECTION_BODY                                                      \
+  for (uint32_t i = 0; i < len; ++i)                                           \
+    dst[i] = src[i];
 
 __attribute__((section(".fsboot"))) static void
 copy_section_fs(uint32_t *dst, uint32_t *src, uint32_t len) {
@@ -54,10 +57,10 @@ __attribute__((section(".fsboot"))) void _fsboot() {
   _trm_init();
 }
 
-__attribute__((section(".ssboot")))
-void halt(int code) {
-  __asm__ volatile ("ebreak");
-  while (1);
+__attribute__((section(".ssboot"))) void halt(int code) {
+  __asm__ volatile("ebreak");
+  while (1)
+    ;
 }
 
 // bootloader: copy .text and .rodata from FLASH to SRAM
@@ -68,9 +71,9 @@ copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
 
 __attribute__((section(".ssboot"))) static void ssbootloader() {
   copy_section_ss((uint32_t *)_data_start, (uint32_t *)_data_lma,
-               DATA_LEN / sizeof(uint32_t));
+                  DATA_LEN / sizeof(uint32_t));
   copy_section_ss((uint32_t *)_text_start, (uint32_t *)_text_lma,
-               TEXT_LEN / sizeof(uint32_t));
+                  TEXT_LEN / sizeof(uint32_t));
   // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
   //              RODATA_LEN / sizeof(uint32_t));
 }
@@ -84,7 +87,6 @@ __attribute__((section(".ssboot"))) void _trm_init() {
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));
   __asm__ volatile("csrr %0, marchid" : "=r"(marchid));
   printf("mvendorid(ascii code) = 0x%x, marchid = %x\n", mvendorid, marchid);
-
 
   int ret = main(mainargs);
   halt(ret);

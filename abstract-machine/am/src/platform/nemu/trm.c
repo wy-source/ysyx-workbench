@@ -1,8 +1,9 @@
 #include <am.h>
-#include <klib.h>
 #include <nemu.h>
+#include <klib.h>
 
 extern char _heap_start;
+
 extern char _data_start[];
 extern char _data_end[];
 extern char _data_lma[];

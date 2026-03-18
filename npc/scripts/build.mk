@@ -32,6 +32,10 @@ VERILATOR := verilator
 # verilator settings
 VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
 
+# Chisel-generated AsyncQueue index expressions can trigger WIDTH false positives
+# on some Verilator versions; keep simulation flow unblocked.
+VERILATOR_FLAGS += -Wno-WIDTH
+
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 

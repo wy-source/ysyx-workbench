@@ -48,6 +48,7 @@ static void audio_play(void *userdata, Uint8 *stream, int len) {
   int nread = len;
   if (count < len) nread = count;
   int b = 0;
+  printf("audio_play: count = %d, nread = %d\n", count, nread);
   while (b < nread) {
     int n = read(rfd, stream, nread);
     if (n > 0) b += n;

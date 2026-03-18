@@ -35,7 +35,6 @@
 #define SDRAM_BASE  0xa0000000
 #define SDRAM_SIZE  (4 * 8192 * 512)
 
-
 // define RESET_VECTOR as MROM base
 #define RESET_VECTOR (PFLASH_LEFT)
 
@@ -49,7 +48,8 @@ static inline bool in_pmem(paddr_t addr) {
   return (addr - CONFIG_MBASE < CONFIG_MSIZE) ||
          (addr >= MROM_BASE && addr < MROM_BASE + 0x1000) ||
          (addr >= FLASH_BASE && addr < FLASH_BASE + FLASH_SIZE) ||
-          (addr >= PSRAM_BASE && addr < PSRAM_BASE + PSRAM_SIZE);
+          (addr >= PSRAM_BASE && addr < PSRAM_BASE + PSRAM_SIZE) ||
+          (addr >= SDRAM_BASE && addr < SDRAM_BASE + SDRAM_SIZE);
 }
 
 word_t paddr_read(paddr_t addr, int len);

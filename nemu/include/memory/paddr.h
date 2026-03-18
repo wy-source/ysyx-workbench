@@ -32,7 +32,7 @@
 #define PSRAM_BASE  0x80000000
 #define PSRAM_SIZE  (4 * 1024 * 1024)
 
-#define SDRAM_BASE  0x80000000
+#define SDRAM_BASE  0xa0000000
 #define SDRAM_SIZE  (4 * 8192 * 512)
 
 

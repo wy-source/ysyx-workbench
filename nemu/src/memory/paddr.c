@@ -58,6 +58,9 @@ paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 static word_t pmem_read(paddr_t addr, int len) {
   IFDEF(CONFIG_MTRACE, log_mtrace(addr, len, 0));
   word_t ret = host_read(guest_to_host(addr), len);
+  if (addr == 0x3025ffe8) {
+    printf("nemu pmem read addr 0x%x, data 0x%x\n", addr, ret);
+  }
   return ret;
 }
 

@@ -26,6 +26,7 @@ __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction)
 #ifdef SHARE
   if (direction == DIFFTEST_TO_REF) memcpy(guest_to_host(addr), buf, n);
   else memcpy(buf, guest_to_host(addr), n);
+  printf("nemu buf at 0x3025ffe8 0x%x, n 0x%lx\n", *(uint32_t *)guest_to_host(0x3025ffe8), n);
 #endif
 }
 

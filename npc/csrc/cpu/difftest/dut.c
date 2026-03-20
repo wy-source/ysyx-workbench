@@ -92,6 +92,7 @@ void init_difftest(char *ref_so_file, long img_size, int port) {
   ref_difftest_init(port);
   ref_difftest_memcpy(RESET_VECTOR, guest_to_host(RESET_VECTOR), img_size, DIFFTEST_TO_REF);
   ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
+  printf("npc ref difftest address 0x3025ffe8 0x%x, img_size 0x%x\n", *(uint32_t *)guest_to_host(0x3025ffe8), img_size);
 }
 
 static void checkregs(CPU_state *ref, vaddr_t pc) {

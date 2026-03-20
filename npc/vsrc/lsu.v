@@ -45,7 +45,7 @@ reg mem_sign_ext_p;
 wire [4:0] offset = {araddr[1:0], 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 
-localparam SKIP_BASE = 32'h10000000;
+localparam SKIP_BASE = 32'h02000000;
 localparam SKIP_END  = 32'h22000000;
 
 always @(*) begin

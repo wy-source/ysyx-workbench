@@ -132,6 +132,9 @@ void mrom_read(int32_t addr, int32_t *data) {
 }
 
 void flash_read(int32_t addr, int32_t *data) {
+  if (addr & 0x3) {
+    panic("flash read addr 0x%x is not 4-byte aligned", addr);
+  }
   *data = *(int32_t *)&flash_mem[addr & ~0x3u];
 #if defined(CONFIG_STORAGE_LOG)
   static int read_count = 0;

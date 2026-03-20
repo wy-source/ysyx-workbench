@@ -28,6 +28,7 @@ SECTIONS {
     . = ALIGN(4);
     _essboot = .;
     _ssboot_lma = LOADADDR(.ssboot);
+    . = ALIGN(4);
   }> SDRAM AT > FLASH : ssboot
 
   /* _pmem_start and _entry_offset are defined in LDFLAGS */
@@ -39,16 +40,20 @@ SECTIONS {
     . = ALIGN(4);
     _etext = .;
     _text_lma = LOADADDR(.text);
+    . = ALIGN(4);
   } > SDRAM AT > FLASH : text
 
   .rodata : ALIGN(4) {
     _rodata_start = .;
     *(.rodata*)
+    . = ALIGN(4);
     *(.srodata*)
+    . = ALIGN(4);
     erodata = .;
     . = ALIGN(4);
     _erodata = .;
     _rodata_lma = LOADADDR(.rodata);
+    . = ALIGN(4);
   } > FLASH : rodata
 
   .data : ALIGN(4) {
@@ -62,6 +67,7 @@ SECTIONS {
     _data_end = .;
     _data_lma = LOADADDR(.data);
     _data_len = _data_end - _data_start;
+    . = ALIGN(4);
   } > SDRAM AT > FLASH : data
 
   .bss (NOLOAD): ALIGN(4) {
@@ -70,6 +76,7 @@ SECTIONS {
     *(.sbss*)
     *(.scommon)
     _bss_end = .;
+    . = ALIGN(4);
   } > SDRAM
 
   /* For Testing purpose in test code */
@@ -88,6 +95,7 @@ SECTIONS {
     _stack_size = LENGTH(SRAM);    /* 8KB */
     . = _stack_top + _stack_size;  /* Define stack size as 8KB */
     _stack_pointer = .;
+    . = ALIGN(4);
   } > SRAM
 
   end = .;

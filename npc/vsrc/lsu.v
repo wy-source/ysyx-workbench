@@ -39,10 +39,11 @@ reg [31:0] rdata_ext;
 reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
 reg [1:0] awaddr_off;
+reg [1:0] araddr_off;
 reg mem_sign_ext_p;
 
 // the device(sram/flash) value is returned by 4byte aligned
-wire [4:0] offset = {araddr[1:0], 3'b000};
+wire [4:0] offset = {araddr_off, 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 
 localparam SKIP_START = 32'h02000000;
@@ -88,7 +89,8 @@ always@(posedge clk) begin
   end
 
   if (mem_r) begin
-    araddr <= mem_addr;
+    araddr <= {mem_addr[31:2], 2'b00};
+    araddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_sign_ext_p <= mem_sign_ext;
 `ifdef LFSR_SIM_LSU
@@ -142,6 +144,7 @@ always@(posedge clk) begin
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
+    araddr_off <= 2'b0;
     mem_mask_p <= 3'b000;
     mem_sign_ext_p <= 1'b0;
 `ifdef LFSR_SIM_LSU
@@ -172,7 +175,7 @@ always@(posedge clk) begin
   end
 
   if (mem_w) begin
-    awaddr <= mem_addr;
+    awaddr <= {mem_addr[31:2], 2'b00};
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;

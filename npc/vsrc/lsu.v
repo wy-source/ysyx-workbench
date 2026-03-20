@@ -88,9 +88,9 @@ always@(posedge clk) begin
   end
 
   if (mem_r) begin
-    if (mem_addr[1:0] != 2'b00) begin
+    if ((mem_addr[1:0] != 2'b00) || (mem_addr == 32'h3025ffe8)) begin
       $display(
-        "[LSU][WARN] unaligned read addr=0x%08h mask=%03b time=%0t",
+        "[LSU][WARN] unaligned/specific read addr=0x%08h mask=%03b time=%0t",
         mem_addr, mem_mask, $time
       );
     end
@@ -123,6 +123,9 @@ always@(posedge clk) begin
 
   if (rvalid) begin
     mem_rdata <= rdata_ext;
+    if ((mem_addr == 32'h3025ffe8)) begin
+        $display("[LSU][INFO] read from 0x%08h, data_ext=0x%08h rdata=0x%08h time=%0t", mem_addr, rdata_ext, rdata, $time);
+    end
     arvalid <= 1'b0;
 `ifdef LFSR_SIM_LSU
     if (rready_start == 1'b0) begin

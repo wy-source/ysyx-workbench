@@ -181,9 +181,9 @@ always@(posedge clk) begin
   end
 
   if (mem_w) begin
-    if (mem_addr[1:0] != 2'b00) begin
+    if ((mem_addr == 32'h3025ffe8)) begin
       $display(
-        "[LSU][WARN] unaligned write addr=0x%08h mask=%03b data=0x%08h time=%0t",
+        "[LSU][WARN] specific write addr=0x%08h mask=%03b data=0x%08h time=%0t",
         mem_addr, mem_mask, mem_wdata, $time
       );
     end

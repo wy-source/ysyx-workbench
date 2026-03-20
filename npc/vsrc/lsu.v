@@ -46,7 +46,7 @@ wire [4:0] offset = {araddr[1:0], 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 
 localparam SKIP_BASE = 32'h02000000;
-localparam SKIP_END  = 32'hc2000000;
+localparam SKIP_END  = 32'h40000000;
 
 always @(*) begin
   case (mem_mask_p)

@@ -88,12 +88,6 @@ always@(posedge clk) begin
   end
 
   if (mem_r) begin
-    if ((mem_addr == 32'h3025ffe8)) begin
-      $display(
-        "[LSU][WARN] specific read addr=0x%08h mask=%03b time=%0t",
-        mem_addr, mem_mask, $time
-      );
-    end
     araddr <= mem_addr;
     mem_mask_p <= mem_mask;
     mem_sign_ext_p <= mem_sign_ext;
@@ -123,9 +117,6 @@ always@(posedge clk) begin
 
   if (rvalid) begin
     mem_rdata <= rdata_ext;
-    if ((mem_addr == 32'h3025ffe8)) begin
-        $display("[LSU][INFO] read from 0x%08h, data_ext=0x%08h rdata=0x%08h time=%0t", mem_addr, rdata_ext, rdata, $time);
-    end
     arvalid <= 1'b0;
 `ifdef LFSR_SIM_LSU
     if (rready_start == 1'b0) begin
@@ -181,12 +172,6 @@ always@(posedge clk) begin
   end
 
   if (mem_w) begin
-    if ((mem_addr == 32'h3025ffe8)) begin
-      $display(
-        "[LSU][WARN] specific write addr=0x%08h mask=%03b data=0x%08h time=%0t",
-        mem_addr, mem_mask, mem_wdata, $time
-      );
-    end
     awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];
     mem_mask_p <= mem_mask;

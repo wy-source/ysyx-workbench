@@ -9,10 +9,12 @@ extern char _data_end[];
 extern char _data_lma[];
 #define DATA_LEN (uint32_t)(_data_end - _data_start)
 
+#ifdef __RTTHREAD__
 extern char _extra_data_start[];
 extern char _extra_data_end[];
 extern char _extra_data_lma[];
 #define EXTRA_DATA_LEN (uint32_t)(_extra_data_end - _extra_data_start)
+#endif
 
 extern char _text_start[];
 extern char _text_lma[];
@@ -79,8 +81,10 @@ __attribute__((section(".ssboot"))) static void ssbootloader() {
                TEXT_LEN / sizeof(uint32_t));
   // copy_section((uint32_t *)_rodata_start, (uint32_t *)_rodata_lma,
   //              RODATA_LEN / sizeof(uint32_t));
+#ifdef __RTTHREAD__
   copy_section_ss((uint32_t *)_extra_data_start, (uint32_t *)_extra_data_lma,
                   EXTRA_DATA_LEN / sizeof(uint32_t));
+#endif
 }
 
 __attribute__((section(".ssboot"))) void _trm_init() {

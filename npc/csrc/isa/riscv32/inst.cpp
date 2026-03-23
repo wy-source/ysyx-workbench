@@ -73,7 +73,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
      This change is to cover SOC reset to avoid twice reset.
      And the one clock includes 1 low and 1 high, so 22 is set here
      to make sure it is bigger than 10. */
-  for (int i = -1; i < 22; ++i)
+  for (int i = -1; i < 50; ++i)
   {
     top->clock = !top->clock;
     top->eval();

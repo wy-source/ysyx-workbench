@@ -174,14 +174,19 @@ always@(posedge clk) begin
   if (mem_w) begin
     awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];
-    mem_mask_p <= mem_mask;
-    mem_wdata_p <= mem_wdata;
+    wdata <= (mem_mask == 3'b111) ? mem_wdata:
+      (mem_wdata << {mem_addr[1:0], 3'b000});
+    wstrb <= (mem_mask == 3'b111) ? 4'b1111 :
+      ({1'b0, mem_mask} << mem_addr[1:0]);
+//    mem_mask_p <= mem_mask;
+//    mem_wdata_p <= mem_wdata;
 `ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
     awvalid_start <= 1'b1;
     awvalid_delay_cnt <= 5'b0;
 `else
     awvalid <= 1'b1;
+    wvalid <= 1'b1;
 `endif
   end
 
@@ -196,20 +201,20 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (awvalid) begin
-    wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
-      (mem_wdata_p << {awaddr_off, 3'b000});
-    wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
-      ({1'b0, mem_mask_p} << awaddr_off);
-    awvalid <= 1'b0;
-`ifdef LFSR_SIM_LSU
-    wvalid_start <= 1'b1;
-    wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
-    wvalid_delay_cnt <= 5'b0;
-`else
-    wvalid <= 1'b1;
-`endif
-  end
+//   if (awvalid) begin
+//     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
+//       (mem_wdata_p << {awaddr_off, 3'b000});
+//     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
+//       ({1'b0, mem_mask_p} << awaddr_off);
+//     awvalid <= 1'b0;
+// `ifdef LFSR_SIM_LSU
+//     wvalid_start <= 1'b1;
+//     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
+//     wvalid_delay_cnt <= 5'b0;
+// `else
+//     wvalid <= 1'b1;
+// `endif
+//   end
 
 `ifdef LFSR_SIM_LSU
   if (wvalid_start) begin
@@ -225,6 +230,7 @@ always@(posedge clk) begin
   if (wvalid && wready) begin
     mem_mask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
+    awvalid <= 1'b0;
     wvalid <= 1'b0;
   end
 

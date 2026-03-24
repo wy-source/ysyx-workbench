@@ -230,7 +230,6 @@ always@(posedge clk) begin
   if (wvalid && wready) begin
     mem_mask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
-    awvalid <= 1'b0;
   end
 
   if (bvalid) begin
@@ -243,7 +242,6 @@ always@(posedge clk) begin
       bready_start <= 1'b1;
     end
 `else
-    wvalid <= 1'b0;
     bready <= 1'b1;
 `endif
   end
@@ -262,6 +260,8 @@ always@(posedge clk) begin
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
+    wvalid <= 1'b0;
+    awvalid <= 1'b0;
     awaddr_off <= 2'b0;
 `ifdef LFSR_SIM_LSU
     awvalid_start <= 1'b0;

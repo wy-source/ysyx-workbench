@@ -230,6 +230,7 @@ always@(posedge clk) begin
   if (wvalid && wready) begin
     mem_mask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
+    awvalid <= 1'b0;
   end
 
   if (bvalid) begin
@@ -242,7 +243,6 @@ always@(posedge clk) begin
       bready_start <= 1'b1;
     end
 `else
-    awvalid <= 1'b0;
     wvalid <= 1'b0;
     bready <= 1'b1;
 `endif

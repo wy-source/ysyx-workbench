@@ -196,7 +196,7 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (awready && awvalid) begin
+  if (awvalid) begin
     wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
       (mem_wdata_p << {awaddr_off, 3'b000});
     wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :

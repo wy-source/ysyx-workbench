@@ -231,22 +231,21 @@ always@(posedge clk) begin
     mem_mask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
     awvalid <= 1'b0;
-    bready <= 1'b1;
   end
 
-//   if (bvalid) begin
-// `ifdef LFSR_SIM_LSU
-//     // no handling for bresp now
-//     if (bready_start == 1'b0) begin
-//       bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
-//     end
-//     if (bready == 1'b0) begin
-//       bready_start <= 1'b1;
-//     end
-// `else
-//     bready <= 1'b1;
-// `endif
-//   end
+  if (bvalid) begin
+`ifdef LFSR_SIM_LSU
+    // no handling for bresp now
+    if (bready_start == 1'b0) begin
+      bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
+    end
+    if (bready == 1'b0) begin
+      bready_start <= 1'b1;
+    end
+`else
+    bready <= 1'b1;
+`endif
+  end
 
 `ifdef LFSR_SIM_LSU
   if (bready_start) begin

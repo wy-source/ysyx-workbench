@@ -635,7 +635,7 @@ ysyx_24110012_vuart u_vuart(
   assign io_master_wvalid  = m_xbar_wvalid[0];
   assign io_master_wdata   = m_xbar_wdata[0];
   assign io_master_wstrb   = m_xbar_wstrb[0];
-  assign io_master_wlast   = 1'b0;
+  assign io_master_wlast   = 1'b1;
 
   // write response channel
   assign io_master_bready  = m_xbar_bready[0];

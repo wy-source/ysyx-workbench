@@ -140,6 +140,7 @@ module ysyx_24110012_arbiter #(
   end
 
   assign s_awaddr  = m_awaddr[aw_grant];
+  assign s_awsize  = m_awsize[aw_grant];
   assign s_awvalid = m_awvalid[aw_grant];
 
   // awready signal distribution
@@ -174,6 +175,7 @@ module ysyx_24110012_arbiter #(
 
   // read address channel multiplexer
   assign s_araddr  = m_araddr[ar_grant];
+  assign s_arsize  = m_arsize[ar_grant];
   assign s_arvalid = m_arvalid[ar_grant];
 
   // arready signal distribution

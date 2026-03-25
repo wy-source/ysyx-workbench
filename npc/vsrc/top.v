@@ -204,7 +204,7 @@ endfunction
 always @(posedge clock) begin
   // AXI4 Master Write Response
   if (io_master_bvalid && io_master_bready && io_master_bresp != 2'b00) begin
-    $error("AXI4 Master Write Response Error: io_master_bresp = %b", io_master_bresp);
+    $fatal("AXI4 Master Write Response Error: io_master_bresp = %b", io_master_bresp);
   end
 
   // AXI4 Master Read Response

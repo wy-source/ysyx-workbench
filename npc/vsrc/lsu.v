@@ -54,18 +54,12 @@ always @(*) begin
   case (mem_mask_p)
     3'b001: begin // lb
       rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
-      awsize = 3'b000;
-      arsize = 3'b000;
     end
     3'b011: begin // lu
       rdata_ext = mem_sign_ext_p ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
-      awsize = 3'b001;
-      arsize = 3'b001;
     end
     default: begin // lw
       rdata_ext = rdata;
-      awsize = 3'b010;
-      arsize = 3'b010;
     end
   endcase
 end
@@ -97,6 +91,20 @@ always@(posedge clk) begin
     arvalid_delay_cnt <= 5'b0;
 `else
     arvalid <= 1'b1;
+    case (mem_mask)
+      3'b001: begin  // lb
+        awsize    = 3'b000;
+        arsize    = 3'b000;
+      end
+      3'b011: begin  // lu
+        awsize = 3'b001;
+        arsize = 3'b001;
+      end
+      default: begin  // lw
+        awsize    = 3'b010;
+        arsize    = 3'b010;
+      end
+    endcase
 `endif
   end
 

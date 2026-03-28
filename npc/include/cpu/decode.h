@@ -26,6 +26,7 @@ typedef struct Decode {
   bool exe_done;
   IFDEF(CONFIG_ITRACE, char logbuf[128]);
   IFDEF(CONFIG_FTRACE, char ftracebuf[256]);
+  uint32_t cycles_per_exec;
 } Decode;
 
 // --- pattern matching mechanism ---

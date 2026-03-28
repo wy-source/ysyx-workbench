@@ -33,6 +33,7 @@ CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
 static bool g_print_step = false;
+uint64_t g_running_cycles = 0;
 void device_update();
 bool check_watchpointers(void);
 char* find_symbol_by_address(vaddr_t address);
@@ -145,6 +146,7 @@ static void execute(uint64_t n) {
   for (;n > 0; n --) {
     exec_once(&s, cpu.pc);
     g_nr_guest_inst ++;
+    g_running_cycles = g_running_cycles + s.cycles_per_exec;
     trace_and_difftest(&s, cpu.pc);
     if (nemu_state.state != NEMU_RUNNING) break;
     IFDEF(CONFIG_DEVICE, device_update());
@@ -156,8 +158,11 @@ static void statistic() {
 #define NUMBERIC_FMT MUXDEF(CONFIG_TARGET_AM, "%", "%'") PRIu64
   Log("host time spent = " NUMBERIC_FMT " us", g_timer);
   Log("total guest instructions = " NUMBERIC_FMT, g_nr_guest_inst);
+  Log("total cycles = " NUMBERIC_FMT, g_running_cycles);
   if (g_timer > 0) Log("simulation frequency = " NUMBERIC_FMT " inst/s", g_nr_guest_inst * 1000000 / g_timer);
   else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
+  if (g_running_cycles > 0) Log("average IPC = " "%.6f", (double)g_nr_guest_inst / g_running_cycles);
+  else Log("Finish running in less than 1 cycle and can not calculate the average IPC");
 }
 
 void assert_fail_msg() {

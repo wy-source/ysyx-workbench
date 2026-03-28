@@ -628,7 +628,6 @@ ysyx_24110012_vuart u_vuart(
   assign io_master_awid    = 4'b0;
   assign io_master_awlen   = 8'b0;
   assign io_master_awsize  = m_xbar_awsize[0];
-  //assign io_master_awsize  = 3'b010;
   assign io_master_awburst = 2'b00;
 
   // write data channel
@@ -650,7 +649,6 @@ ysyx_24110012_vuart u_vuart(
   assign io_master_arid    = 4'b0;
   assign io_master_arlen   = 8'b0;
   assign io_master_arsize  = m_xbar_arsize[0];
-//  assign io_master_arsize  = 3'b010;
   assign io_master_arburst = 2'b00;
 
   // read data channel

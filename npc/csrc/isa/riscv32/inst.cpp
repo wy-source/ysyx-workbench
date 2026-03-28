@@ -121,6 +121,7 @@ extern "C" int isa_exec_once(Decode *s) {
 #ifdef CONFIG_NVBOARD
       nvboard_update();
 #endif
+      s->cycles_per_exec++;
       s->exe_done = get_cycle_done();
       if (get_inst() != 0)
         s->isa.inst.val = get_inst();

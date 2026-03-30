@@ -163,7 +163,6 @@ static void statistic() {
   else Log("Finish running in less than 1 us and can not calculate the simulation frequency");
   if (g_running_cycles > 0) Log("average IPC = " "%.6f", (double)g_nr_guest_inst / g_running_cycles);
   else Log("Finish running in less than 1 cycle and can not calculate the average IPC");
-  perf_cnt_display();
 }
 
 void assert_fail_msg() {
@@ -200,6 +199,7 @@ void cpu_exec(uint64_t n) {
           nemu_state.halt_pc);
       log_show_iringbuf();
       isa_reg_display();
+      perf_cnt_display();
       deinit_verilator_env();
       // fall through
     case NEMU_QUIT: statistic();

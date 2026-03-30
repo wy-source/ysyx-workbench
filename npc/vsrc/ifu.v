@@ -1,4 +1,9 @@
 //`define LFSR_SIM
+`define PERF
+
+`ifdef PERF
+`include "opcode_defines.v"
+`endif
 
 module ysyx_24110012_ifu(
     input wire clk,
@@ -47,6 +52,17 @@ parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 reg jump_p, ecall_p;
 reg [31:0] npc_p, mtvec_p;
 reg pc_req;
+
+// idu/exu is combinational, so we calc their cnt here.
+`ifdef PERF
+reg [31:0] ifu_cnt = 32'b0;
+reg [31:0] idu_cnt = 32'b0;
+reg [31:0] idu_calc_cnt = 32'b0;
+reg [31:0] idu_mem_cnt = 32'b0;
+reg [31:0] idu_csr_cnt = 32'b0;
+reg [31:0] idu_br_cnt = 32'b0;
+reg [31:0] exu_cnt = 32'b0;
+`endif
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -98,6 +114,36 @@ always @(posedge clk) begin
         araddr <= 32'b0;
         instr <= rdata;
         rready <= 1'b0;
+`ifdef PERF
+        ifu_cnt <= ifu_cnt + 1'b1;
+        idu_cnt <= idu_cnt + 1'b1;
+        exu_cnt <= exu_cnt + 1'b1;
+        case (rdata[6:0])
+        `OPT_U_AUIPC,
+        `OPT_I_LOGIC,
+        `OPT_U_LUI,
+        `OPT_R_LOGIC: begin
+            idu_calc_cnt <= idu_calc_cnt + 1'b1;
+        end
+        `OPT_I_LOAD,
+        `OPT_S_STORE: begin
+            idu_mem_cnt <= idu_mem_cnt + 1'b1;
+        end
+        `OPT_I_EC: begin
+            if (rdata[14:12] != 3'b000)
+              idu_csr_cnt <= idu_csr_cnt + 1'b1;
+        end
+        `OPT_B,
+        `OPT_J_JAL,
+        `OPT_I_JALR:
+        begin
+            idu_br_cnt <= idu_br_cnt + 1'b1;
+        end
+        default: begin
+            // do nothing
+        end
+        endcase
+`endif
     end
 end
 
@@ -144,5 +190,43 @@ export "DPI-C" function get_pc_npc;
 function int get_pc_npc();
     return pc;
 endfunction
+
+`ifdef PERF
+export "DPI-C" function get_ifu_cnt;
+function int get_ifu_cnt();
+    return ifu_cnt;
+endfunction
+
+export "DPI-C" function get_idu_cnt;
+function int get_idu_cnt();
+    return idu_cnt;
+endfunction
+
+export "DPI-C" function get_exu_cnt;
+function int get_exu_cnt();
+    return exu_cnt;
+endfunction
+
+export "DPI-C" function get_idu_calc_cnt;
+function int get_idu_calc_cnt();
+    return idu_calc_cnt;
+endfunction
+
+export "DPI-C" function get_idu_mem_cnt;
+function int get_idu_mem_cnt();
+    return idu_mem_cnt;
+endfunction
+
+export "DPI-C" function get_idu_csr_cnt;
+function int get_idu_csr_cnt();
+    return idu_csr_cnt;
+endfunction
+
+export "DPI-C" function get_idu_br_cnt;
+function int get_idu_br_cnt();
+    return idu_br_cnt;
+endfunction
+
+`endif
 
 endmodule

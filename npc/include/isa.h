@@ -38,9 +38,7 @@ struct Decode;
 extern "C" {
 #endif
 
-int get_gpr_npc(int index);
-int get_csr_npc(int index);
-int get_pc_npc();
+#ifdef CONFIG_PERF
 int get_idu_cnt();
 int get_idu_calc_cnt();
 int get_idu_mem_cnt();
@@ -49,10 +47,15 @@ int get_idu_br_cnt();
 int get_ifu_cnt();
 int get_exu_cnt();
 int get_lsu_cnt();
+void perf_cnt_display();
+#endif
+
+int get_gpr_npc(int index);
+int get_csr_npc(int index);
+int get_pc_npc();
 void get_npc_gpr_regs(CPU_state *npc);
 int ext_get_gpr_npc(int index);
 void isa_reg_display();
-void perf_cnt_display();
 word_t isa_reg_str2val(const char *name, bool *success);
 
 void init_verilator_env (int argc, char *argv[]);

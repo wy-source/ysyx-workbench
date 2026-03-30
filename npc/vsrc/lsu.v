@@ -1,5 +1,6 @@
 //`define LFSR_SIM_LSU
-`define PERF
+//`define PERF
+
 import "DPI-C" function void difftest_skip_ref();
 module ysyx_24110012_lsu(
   input clk,

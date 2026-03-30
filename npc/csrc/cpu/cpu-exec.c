@@ -199,6 +199,7 @@ void cpu_exec(uint64_t n) {
           nemu_state.halt_pc);
       log_show_iringbuf();
       isa_reg_display();
+      IFDEF(CONFIG_PERF, perf_cnt_display());
       deinit_verilator_env();
       // fall through
     case NEMU_QUIT: statistic();

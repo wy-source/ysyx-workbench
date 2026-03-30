@@ -1,4 +1,6 @@
 //`define LFSR_SIM_LSU
+//`define PERF
+
 import "DPI-C" function void difftest_skip_ref();
 module ysyx_24110012_lsu(
   input clk,
@@ -40,6 +42,10 @@ reg [2:0] mem_mask_p;
 reg [31:0] mem_wdata_p;
 reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
+
+`ifdef PERF
+reg [31:0] lsu_cnt = 32'b0;
+`endif
 
 // the device(sram/flash) value is returned by 4byte aligned
 wire [4:0] offset = {araddr[1:0], 3'b000};
@@ -154,6 +160,9 @@ always@(posedge clk) begin
     mem_sign_ext_p <= 1'b0;
 `ifdef LFSR_SIM_LSU
     arvalid_start <= 1'b0;
+`endif
+`ifdef PERF
+    lsu_cnt <= lsu_cnt + 1'b1;
 `endif
   end
 end
@@ -270,5 +279,12 @@ always@(posedge clk) begin
 `endif
   end
 end
+
+`ifdef PERF
+export "DPI-C" function get_lsu_cnt;
+function int get_lsu_cnt();
+    return lsu_cnt;
+endfunction
+`endif
 
 endmodule

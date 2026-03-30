@@ -190,6 +190,12 @@ config WATCHPOINT
   help
     Enable watchpointers for NEMU which is disabled by default
 
+config PERF
+  bool "Enable PERF monitor for npc"
+  default n
+  help
+    Enable perf monitor for NPC which is disabled by default
+
 config EXPR_TEST
   bool "Enable expr unit test for NEMU"
   default n

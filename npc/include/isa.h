@@ -38,6 +38,18 @@ struct Decode;
 extern "C" {
 #endif
 
+#ifdef CONFIG_PERF
+int get_idu_cnt();
+int get_idu_calc_cnt();
+int get_idu_mem_cnt();
+int get_idu_csr_cnt();
+int get_idu_br_cnt();
+int get_ifu_cnt();
+int get_exu_cnt();
+int get_lsu_cnt();
+void perf_cnt_display();
+#endif
+
 int get_gpr_npc(int index);
 int get_csr_npc(int index);
 int get_pc_npc();

@@ -39,6 +39,11 @@ VERILATOR_FLAGS += -Wno-WIDTH
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 
+# performance counter
+ifdef CONFIG_PERF
+VERILATOR_FLAGS += -DPERF
+endif
+
 ifeq ($(CC),clang)
 CXX := clang++
 else

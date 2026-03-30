@@ -105,7 +105,7 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
 
 
 extern "C" void perf_cnt_display() {
-  setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu.ifu");
+  setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu.my_ifu");
   printf("idu_cnt: %d\n", get_idu_cnt());
   printf("exu_cnt: %d\n", get_exu_cnt());
   printf("idu_calc_cnt: %d\n", get_idu_calc_cnt());
@@ -113,6 +113,6 @@ extern "C" void perf_cnt_display() {
   printf("idu_csr_cnt: %d\n", get_idu_csr_cnt());
   printf("idu_br_cnt: %d\n", get_idu_br_cnt());
   printf("ifu_cnt: %d\n", get_ifu_cnt());
-  setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu.lsu");
+  setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu.my_lsu");
   printf("lsu_cnt: %d\n", get_lsu_cnt());
 }

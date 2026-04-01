@@ -733,7 +733,7 @@ ysyx_24110012_vuart u_vuart(
       ifu_cnt <= ifu_cnt + 1'b1;
       idu_cnt <= idu_cnt + 1'b1;
       exu_cnt <= exu_cnt + 1'b1;
-      case (inst[6:0])
+      case (ifu_rdata[6:0])
         `OPT_U_AUIPC, `OPT_I_LOGIC, `OPT_U_LUI, `OPT_R_LOGIC: begin
           idu_calc_cnt <= idu_calc_cnt + 1'b1;
         end
@@ -741,7 +741,7 @@ ysyx_24110012_vuart u_vuart(
           idu_mem_cnt <= idu_mem_cnt + 1'b1;
         end
         `OPT_I_EC: begin
-          if (inst[14:12] != 3'b000) idu_csr_cnt <= idu_csr_cnt + 1'b1;
+          if (ifu_rdata[14:12] != 3'b000) idu_csr_cnt <= idu_csr_cnt + 1'b1;
         end
         `OPT_B, `OPT_J_JAL, `OPT_I_JALR: begin
           idu_br_cnt <= idu_br_cnt + 1'b1;

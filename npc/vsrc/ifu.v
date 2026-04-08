@@ -1,5 +1,4 @@
 //`define LFSR_SIM
-//`define PERF
 
 `ifdef PERF
 `include "opcode_defines.v"

@@ -832,6 +832,27 @@ ysyx_24110012_vuart u_vuart(
   function int get_idu_br_cnt();
     return idu_br_cnt;
   endfunction
+
+  export "DPI-C" function get_calc_cycles;
+  function int get_calc_cycles();
+    return calc_cycles;
+  endfunction
+
+  export "DPI-C" function get_mem_cycles;
+  function int get_mem_cycles();
+    return mem_cycles;
+  endfunction
+
+  export "DPI-C" function get_csr_cycles;
+  function int get_csr_cycles();
+    return csr_cycles;
+  endfunction
+
+  export "DPI-C" function get_br_cycles;
+  function int get_br_cycles();
+    return br_cycles;
+  endfunction
+
 `endif
 
 endmodule

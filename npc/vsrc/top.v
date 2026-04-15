@@ -728,6 +728,16 @@ ysyx_24110012_vuart u_vuart(
   reg [31:0] idu_br_cnt = 32'b0;
   reg [31:0] exu_cnt = 32'b0;
 
+  reg [31:0] calc_cycles = 32'b0;
+  reg [31:0] mem_cycles = 32'b0;
+  reg [31:0] csr_cycles = 32'b0;
+  reg [31:0] br_cycles = 32'b0;
+
+  reg calc_busy = 1'b0;
+  reg mem_busy = 1'b0;
+  reg csr_busy = 1'b0;
+  reg br_busy = 1'b0;
+
   always @(posedge clock) begin
     if (ifu_rvalid && ifu_rready) begin
       ifu_cnt <= ifu_cnt + 1'b1;
@@ -736,15 +746,21 @@ ysyx_24110012_vuart u_vuart(
       case (ifu_rdata[6:0])
         `OPT_U_AUIPC, `OPT_I_LOGIC, `OPT_U_LUI, `OPT_R_LOGIC: begin
           idu_calc_cnt <= idu_calc_cnt + 1'b1;
+          calc_busy <= 1'b1;
         end
         `OPT_I_LOAD, `OPT_S_STORE: begin
           idu_mem_cnt <= idu_mem_cnt + 1'b1;
+          mem_busy <= 1'b1;
         end
         `OPT_I_EC: begin
-          if (ifu_rdata[14:12] != 3'b000) idu_csr_cnt <= idu_csr_cnt + 1'b1;
+          if (ifu_rdata[14:12] != 3'b000) begin
+            idu_csr_cnt <= idu_csr_cnt + 1'b1;
+            csr_busy <= 1'b1;
+          end
         end
         `OPT_B, `OPT_J_JAL, `OPT_I_JALR: begin
           idu_br_cnt <= idu_br_cnt + 1'b1;
+          br_busy <= 1'b1;
         end
         default: begin
           // do nothing
@@ -752,6 +768,28 @@ ysyx_24110012_vuart u_vuart(
       endcase
     end else if (lsu_rvalid && lsu_rready) begin
       lsu_cnt <= lsu_cnt + 1'b1;
+    end
+  end
+
+  always @(posedge clock) begin
+    if (!cycle_done) begin
+      if (calc_busy) begin
+        calc_cycles <= calc_cycles + 1'b1;
+      end
+      if (mem_busy) begin
+        mem_cycles <= mem_cycles + 1'b1;
+      end
+      if (csr_busy) begin
+        csr_cycles <= csr_cycles + 1'b1;
+      end
+      if (br_busy) begin
+        br_cycles <= br_cycles + 1'b1;
+      end
+    end else begin
+      calc_busy <= 1'b0;
+      mem_busy <= 1'b0;
+      csr_busy <= 1'b0;
+      br_busy <= 1'b0;
     end
   end
 
@@ -794,6 +832,27 @@ ysyx_24110012_vuart u_vuart(
   function int get_idu_br_cnt();
     return idu_br_cnt;
   endfunction
+
+  export "DPI-C" function get_calc_cycles;
+  function int get_calc_cycles();
+    return calc_cycles;
+  endfunction
+
+  export "DPI-C" function get_mem_cycles;
+  function int get_mem_cycles();
+    return mem_cycles;
+  endfunction
+
+  export "DPI-C" function get_csr_cycles;
+  function int get_csr_cycles();
+    return csr_cycles;
+  endfunction
+
+  export "DPI-C" function get_br_cycles;
+  function int get_br_cycles();
+    return br_cycles;
+  endfunction
+
 `endif
 
 endmodule

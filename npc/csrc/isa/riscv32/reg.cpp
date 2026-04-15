@@ -115,5 +115,9 @@ extern "C" void perf_cnt_display() {
   printf("idu_cnt: %d\n", get_idu_cnt());
   printf("ifu_cnt: %d\n", get_ifu_cnt());
   printf("exu_cnt: %d\n", get_exu_cnt());
+  printf("calc avg cycles: %d\n", get_calc_cycles() / get_idu_calc_cnt());
+  printf("mem avg cycles: %d\n", get_mem_cycles() / get_idu_mem_cnt());
+  printf("csr avg cycles: %d\n", get_csr_cycles() / get_idu_csr_cnt());
+  printf("br avg cycles: %.2f\n", (double)get_br_cycles() / get_idu_br_cnt());
 }
 #endif

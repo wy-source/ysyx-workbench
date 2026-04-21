@@ -115,7 +115,6 @@ shifter u_shifter(
 );
 
 always @(*) begin
-    alu_out = 32'b0;
     case (alu_type)
     `FUNC_ADD:
         alu_out = add_out;

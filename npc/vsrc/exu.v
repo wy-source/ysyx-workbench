@@ -29,7 +29,7 @@ reg [2:0] imm_type;
 reg [3:0] alu_type;  // alu type
 reg [31:0] alu_p1;  // alu parameter 1
 reg [31:0] alu_p2;  // alu parameter 2
-reg [31:0] alu_out; // alu output
+wire [31:0] alu_out; // alu output from submodule
 reg [31:0] imm;
 
 always @(*) begin
@@ -148,7 +148,6 @@ always @(*) begin
     alu_type = 4'b0000;
     alu_p1 = 32'b0;
     alu_p2 = 32'b0;
-    alu_out = 32'b0;
 
     case (opcode)
         `OPT_R_LOGIC: begin // R-Type

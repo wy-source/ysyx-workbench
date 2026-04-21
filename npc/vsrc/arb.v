@@ -64,20 +64,18 @@ module ysyx_24110012_arbiter #(
 
   always @(*) begin
     aw_grant_next = aw_grant;
-    for (aw_grant_i = 0; aw_grant_i < NUM_MASTERS; aw_grant_i = aw_grant_i + 1) begin
+    for (aw_grant_i = NUM_MASTERS - 1; aw_grant_i >= 0; aw_grant_i = aw_grant_i - 1) begin
       if (m_awvalid[aw_grant_i]) begin
         aw_grant_next = aw_grant_i[MASTER_INDEX_WIDTH-1:0];
-        break;
       end
     end
   end
 
   always @(*) begin
     ar_grant_next = ar_grant;
-    for (ar_grant_i = 0; ar_grant_i < NUM_MASTERS; ar_grant_i = ar_grant_i + 1) begin
+    for (ar_grant_i = NUM_MASTERS -1; ar_grant_i >= 0; ar_grant_i = ar_grant_i - 1) begin
       if (m_arvalid[ar_grant_i]) begin
         ar_grant_next = ar_grant_i[MASTER_INDEX_WIDTH-1:0];
-        break;
       end
     end
   end

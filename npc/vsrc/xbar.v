@@ -72,11 +72,11 @@ module ysyx_24110012_xbar #(
 
   // 0 -> soc, 1 -> clint
   function automatic logic addr_is_clint(input [DATA_WIDTH-1:0] addr);
-    return (addr >= P_CLINT_START) && (addr < P_CLINT_END);
+    addr_is_clint = (addr >= P_CLINT_START) && (addr < P_CLINT_END);
   endfunction
 
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
-    return (addr >= P_SOC_START) && (addr < P_SOC_END);
+    addr_is_soc = (addr >= P_SOC_START) && (addr < P_SOC_END);
   endfunction
 
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);

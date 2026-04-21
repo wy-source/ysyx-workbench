@@ -1,6 +1,9 @@
 //`define LFSR_SIM_LSU
+//`define DIFF_TEST
 
+`ifdef DIFF_TEST
 import "DPI-C" function void difftest_skip_ref();
+`endif
 module ysyx_24110012_lsu(
   input clk,
   input [31:0] mem_addr,
@@ -37,7 +40,8 @@ module ysyx_24110012_lsu(
 );
 
 reg [31:0] rdata_ext;
-reg [2:0] mem_mask_p;
+reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
+reg [2:0] mem_wmask_p;// hold this incase mem_mask changes
 reg [31:0] mem_wdata_p;
 reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
@@ -52,7 +56,7 @@ localparam SKIP_R2    = 32'h10000000;
 localparam SKIP_END   = 32'h22000000;
 
 always @(*) begin
-  case (mem_mask_p)
+  case (mem_rmask_p)
     3'b001: begin // lb
       rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
     end
@@ -78,13 +82,15 @@ reg rready_start;
 always@(posedge clk) begin
 
   // Skip difftest for memory-mapped IO
+`ifdef DIFF_TEST
   if ((araddr >= SKIP_START && araddr <= SKIP_R1) || (araddr >= SKIP_R2 && araddr <= SKIP_END)) begin
     difftest_skip_ref();
   end
+`endif
 
   if (mem_r) begin
     araddr <= mem_addr;
-    mem_mask_p <= mem_mask;
+    mem_rmask_p <= mem_mask;
     mem_sign_ext_p <= mem_sign_ext;
 `ifdef LFSR_SIM_LSU
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
@@ -151,7 +157,7 @@ always@(posedge clk) begin
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
-    mem_mask_p <= 3'b000;
+    mem_rmask_p <= 3'b000;
     mem_sign_ext_p <= 1'b0;
 `ifdef LFSR_SIM_LSU
     arvalid_start <= 1'b0;
@@ -175,15 +181,17 @@ reg bready_start;
 
 always@(posedge clk) begin
 
+`ifdef DIFF_TEST
   // Skip difftest for memory-mapped IO
   if ((awaddr >= SKIP_START && awaddr <= SKIP_R1) || (awaddr >= SKIP_R2 && awaddr <= SKIP_END)) begin
     difftest_skip_ref();
   end
+`endif
 
   if (mem_w) begin
     awaddr <= mem_addr;
     awaddr_off <= mem_addr[1:0];
-    mem_mask_p <= mem_mask;
+    mem_wmask_p <= mem_mask;
     mem_wdata_p <= mem_wdata;
 `ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
@@ -206,10 +214,10 @@ always@(posedge clk) begin
 `endif
 
   if (awready && awvalid) begin
-    wdata <= (mem_mask_p == 3'b111) ? mem_wdata_p:
+    wdata <= (mem_wmask_p == 3'b111) ? mem_wdata_p:
       (mem_wdata_p << {awaddr_off, 3'b000});
-    wstrb <= (mem_mask_p == 3'b111) ? 4'b1111 :
-      ({1'b0, mem_mask_p} << awaddr_off);
+    wstrb <= (mem_wmask_p == 3'b111) ? 4'b1111 :
+      ({1'b0, mem_wmask_p} << awaddr_off);
     awvalid <= 1'b0;
 `ifdef LFSR_SIM_LSU
     wvalid_start <= 1'b1;
@@ -232,7 +240,7 @@ always@(posedge clk) begin
 `endif
 
   if (wvalid && wready) begin
-    mem_mask_p <= 3'b000;
+    mem_wmask_p <= 3'b000;
     mem_wdata_p <= 32'b0;
     wvalid <= 1'b0;
   end

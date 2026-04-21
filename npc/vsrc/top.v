@@ -174,6 +174,7 @@ wire [31:0] s_arb_araddr, s_arb_rdata;
 wire cycle_done;
 assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done;
 
+`ifndef SYNTHESIS
 // DPI-C
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
@@ -222,6 +223,7 @@ always @(posedge clock) begin
     $fatal("AXI4 Slave Read Response Error: io_slave_rresp = %b", io_slave_rresp);
   end
 end
+`endif
 
 ysyx_24110012_ifu my_ifu(
     .clk(clock),
@@ -793,6 +795,7 @@ ysyx_24110012_vuart u_vuart(
     end
   end
 
+`ifndef SYNTHESIS
   export "DPI-C" function get_lsu_cnt;
   function int get_lsu_cnt();
     return lsu_cnt;
@@ -852,6 +855,7 @@ ysyx_24110012_vuart u_vuart(
   function int get_br_cycles();
     return br_cycles;
   endfunction
+`endif
 
 `endif
 

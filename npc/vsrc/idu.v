@@ -15,7 +15,9 @@ module ysyx_24110012_idu(
     output reg ebreak_done
 );
 
+`ifndef SYNTHESIS 
 import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
+`endif
 
 parameter MRET   = 32'h30200073;
 parameter EBREAK = 32'h00100073;
@@ -41,7 +43,9 @@ always @(*) begin
     if (inst == EBREAK) begin
         // catch ebreak
         ebreak_done = 1'b1;
+`ifndef SYNTHESIS 
         ebreak_catch(pc, rdata_x);
+`endif
     end else if (inst == ECALL) begin
         ecall = 1'b1; // ecall instruction flag
     end else if (inst == MRET) begin

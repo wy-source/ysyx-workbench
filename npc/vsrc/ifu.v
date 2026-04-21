@@ -61,8 +61,10 @@ assign bready = 1'b0;
 assign awsize = 3'b010;
 assign arsize = 3'b010;
 
+`ifndef SYNTHESIS
 assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
+`endif
 
 `ifdef LFSR_SIM
 reg [4:0] arvalid_lfsr = 5'b00101;
@@ -143,10 +145,12 @@ always @(posedge clk) begin
     end
 end
 
+`ifndef SYNTHESIS
 // Function to get PC value from C++
 export "DPI-C" function get_pc_npc;
 function int get_pc_npc();
     return pc;
 endfunction
+`endif
 
 endmodule

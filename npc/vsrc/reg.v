@@ -91,6 +91,7 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     end
   end
 
+`ifndef SYNTHESIS
   // DPI-C function to access csr
   export "DPI-C" function get_csr_npc;
 
@@ -104,7 +105,7 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       default: return 0;
     endcase
   endfunction
-
+`endif
 endmodule
 
 module ysyx_24110012_RegisterFile #(
@@ -169,6 +170,7 @@ module ysyx_24110012_RegisterFile #(
   assign rdata2 = (raddr2 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr2];
   assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
 
+`ifndef SYNTHESIS
   // DPI-C function to access rf
   export "DPI-C" function get_gpr_npc;
 
@@ -182,5 +184,6 @@ module ysyx_24110012_RegisterFile #(
       return 0; // Return 0 for invalid index
     end
   endfunction
+`endif
 
 endmodule

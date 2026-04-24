@@ -18,6 +18,7 @@
 
 // Located at src/isa/$(GUEST_ISA)/include/isa-def.h
 #include <isa-def.h>
+#include <stdint.h>
 
 // The macro `__GUEST_ISA__` is defined in $(CFLAGS).
 // It will be expanded as "x86" or "mips32" ...
@@ -39,20 +40,20 @@ extern "C" {
 #endif
 
 #ifdef CONFIG_PERF
-int get_idu_cnt();
-int get_idu_calc_cnt();
-int get_idu_mem_cnt();
-int get_idu_csr_cnt();
-int get_idu_br_cnt();
-int get_calc_cycles();
-int get_mem_cycles();
-int get_csr_cycles();
-int get_br_cycles();
-int get_ifu_cnt();
-int get_exu_cnt();
-int get_lsu_cnt();
-int get_ifu_cycles();
-int get_lsu_cycles();
+uint64_t get_idu_cnt();
+uint64_t get_idu_calc_cnt();
+uint64_t get_idu_mem_cnt();
+uint64_t get_idu_csr_cnt();
+uint64_t get_idu_br_cnt();
+uint64_t get_calc_cycles();
+uint64_t get_mem_cycles();
+uint64_t get_csr_cycles();
+uint64_t get_br_cycles();
+uint64_t get_ifu_cnt();
+uint64_t get_exu_cnt();
+uint64_t get_lsu_cnt();
+uint64_t get_ifu_cycles();
+uint64_t get_lsu_cycles();
 void perf_cnt_display();
 #endif
 

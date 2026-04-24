@@ -115,6 +115,8 @@ extern "C" void perf_cnt_display() {
   int idu_cnt = get_idu_cnt();
   int ifu_cnt = get_ifu_cnt();
   int exu_cnt = get_exu_cnt();
+  int ifu_cycles = get_ifu_cycles();
+  int lsu_cycles = get_lsu_cycles();
 
   double calc_avg = (idu_calc_cnt == 0) ? 0.0 : (double)get_calc_cycles() / idu_calc_cnt;
   double mem_avg = (idu_mem_cnt == 0) ? 0.0 : (double)get_mem_cycles() / idu_mem_cnt;
@@ -132,6 +134,8 @@ extern "C" void perf_cnt_display() {
   printf("| %-16s | %12d |\n", "idu_cnt", idu_cnt);
   printf("| %-16s | %12d |\n", "ifu_cnt", ifu_cnt);
   printf("| %-16s | %12d |\n", "exu_cnt", exu_cnt);
+  printf("| %-16s | %12d |\n", "ifu_cycles", ifu_cycles);
+  printf("| %-16s | %12d |\n", "lsu_cycles", lsu_cycles);
   printf("+------------------+--------------+\n");
   printf("| %-16s | %12.2f |\n", "calc avg cycles", calc_avg);
   printf("| %-16s | %12.2f |\n", "mem avg cycles", mem_avg);

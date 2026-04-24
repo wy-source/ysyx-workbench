@@ -51,6 +51,8 @@ int get_br_cycles();
 int get_ifu_cnt();
 int get_exu_cnt();
 int get_lsu_cnt();
+int get_ifu_cycles();
+int get_lsu_cycles();
 void perf_cnt_display();
 #endif
 

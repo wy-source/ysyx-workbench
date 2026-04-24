@@ -106,7 +106,7 @@ extern "C" int isa_exec_once(Decode *s) {
 
   setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
   if(!contextp->gotFinish()) {
-
+    s->cycles_per_exec = 0;
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
     do {

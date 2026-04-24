@@ -734,11 +734,20 @@ ysyx_24110012_vuart u_vuart(
   reg [31:0] mem_cycles = 32'b0;
   reg [31:0] csr_cycles = 32'b0;
   reg [31:0] br_cycles = 32'b0;
+  reg [31:0] ifu_cycles = 32'b0;
+  reg [31:0] lsu_cycles = 32'b0;
 
   reg calc_busy = 1'b0;
   reg mem_busy = 1'b0;
   reg csr_busy = 1'b0;
   reg br_busy = 1'b0;
+  reg ifu_busy = 1'b0;
+  reg lsu_busy = 1'b0;
+
+  wire ifu_req_fire = ifu_arvalid && ifu_arready;
+  wire ifu_rsp_fire = ifu_rvalid && ifu_rready;
+  wire lsu_req_fire = (lsu_arvalid && lsu_arready) || (lsu_awrvalid && lsu_awrready);
+  wire lsu_rsp_fire = (lsu_rvalid && lsu_rready) || (lsu_bvalid && lsu_bready);
 
   always @(posedge clock) begin
     if (ifu_rvalid && ifu_rready) begin
@@ -770,6 +779,30 @@ ysyx_24110012_vuart u_vuart(
       endcase
     end else if (lsu_rvalid && lsu_rready) begin
       lsu_cnt <= lsu_cnt + 1'b1;
+    end
+  end
+
+  always @(posedge clock) begin
+    // IFU cycles: from fetch request handshake to fetch response handshake.
+    if (ifu_busy || ifu_req_fire) begin
+      ifu_cycles <= ifu_cycles + 1'b1;
+    end
+    if (ifu_req_fire) begin
+      ifu_busy <= 1'b1;
+    end
+    if (ifu_rsp_fire) begin
+      ifu_busy <= 1'b0;
+    end
+
+    // LSU cycles: from LSU request handshake to LSU response handshake.
+    if (lsu_busy || lsu_req_fire) begin
+      lsu_cycles <= lsu_cycles + 1'b1;
+    end
+    if (lsu_req_fire) begin
+      lsu_busy <= 1'b1;
+    end
+    if (lsu_rsp_fire) begin
+      lsu_busy <= 1'b0;
     end
   end
 
@@ -854,6 +887,16 @@ ysyx_24110012_vuart u_vuart(
   export "DPI-C" function get_br_cycles;
   function int get_br_cycles();
     return br_cycles;
+  endfunction
+
+  export "DPI-C" function get_ifu_cycles;
+  function int get_ifu_cycles();
+    return ifu_cycles;
+  endfunction
+
+  export "DPI-C" function get_lsu_cycles;
+  function int get_lsu_cycles();
+    return lsu_cycles;
   endfunction
 `endif
 

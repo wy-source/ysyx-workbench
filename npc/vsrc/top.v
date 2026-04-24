@@ -721,21 +721,21 @@ ysyx_24110012_vuart u_vuart(
 
 // idu/exu is combinational, so we calc their cnt here.
 `ifdef PERF
-  reg [31:0] lsu_cnt = 32'b0;
-  reg [31:0] ifu_cnt = 32'b0;
-  reg [31:0] idu_cnt = 32'b0;
-  reg [31:0] idu_calc_cnt = 32'b0;
-  reg [31:0] idu_mem_cnt = 32'b0;
-  reg [31:0] idu_csr_cnt = 32'b0;
-  reg [31:0] idu_br_cnt = 32'b0;
-  reg [31:0] exu_cnt = 32'b0;
+  reg [63:0] lsu_cnt = 64'b0;
+  reg [63:0] ifu_cnt = 64'b0;
+  reg [63:0] idu_cnt = 64'b0;
+  reg [63:0] idu_calc_cnt = 64'b0;
+  reg [63:0] idu_mem_cnt = 64'b0;
+  reg [63:0] idu_csr_cnt = 64'b0;
+  reg [63:0] idu_br_cnt = 64'b0;
+  reg [63:0] exu_cnt = 64'b0;
 
-  reg [31:0] calc_cycles = 32'b0;
-  reg [31:0] mem_cycles = 32'b0;
-  reg [31:0] csr_cycles = 32'b0;
-  reg [31:0] br_cycles = 32'b0;
-  reg [31:0] ifu_cycles = 32'b0;
-  reg [31:0] lsu_cycles = 32'b0;
+  reg [63:0] calc_cycles = 64'b0;
+  reg [63:0] mem_cycles = 64'b0;
+  reg [63:0] csr_cycles = 64'b0;
+  reg [63:0] br_cycles = 64'b0;
+  reg [63:0] ifu_cycles = 64'b0;
+  reg [63:0] lsu_cycles = 64'b0;
 
   reg calc_busy = 1'b0;
   reg mem_busy = 1'b0;
@@ -751,26 +751,26 @@ ysyx_24110012_vuart u_vuart(
 
   always @(posedge clock) begin
     if (ifu_rvalid && ifu_rready) begin
-      ifu_cnt <= ifu_cnt + 1'b1;
-      idu_cnt <= idu_cnt + 1'b1;
-      exu_cnt <= exu_cnt + 1'b1;
+      ifu_cnt <= ifu_cnt + 64'd1;
+      idu_cnt <= idu_cnt + 64'd1;
+      exu_cnt <= exu_cnt + 64'd1;
       case (ifu_rdata[6:0])
         `OPT_U_AUIPC, `OPT_I_LOGIC, `OPT_U_LUI, `OPT_R_LOGIC: begin
-          idu_calc_cnt <= idu_calc_cnt + 1'b1;
+          idu_calc_cnt <= idu_calc_cnt + 64'd1;
           calc_busy <= 1'b1;
         end
         `OPT_I_LOAD, `OPT_S_STORE: begin
-          idu_mem_cnt <= idu_mem_cnt + 1'b1;
+          idu_mem_cnt <= idu_mem_cnt + 64'd1;
           mem_busy <= 1'b1;
         end
         `OPT_I_EC: begin
           if (ifu_rdata[14:12] != 3'b000) begin
-            idu_csr_cnt <= idu_csr_cnt + 1'b1;
+            idu_csr_cnt <= idu_csr_cnt + 64'd1;
             csr_busy <= 1'b1;
           end
         end
         `OPT_B, `OPT_J_JAL, `OPT_I_JALR: begin
-          idu_br_cnt <= idu_br_cnt + 1'b1;
+          idu_br_cnt <= idu_br_cnt + 64'd1;
           br_busy <= 1'b1;
         end
         default: begin
@@ -778,14 +778,14 @@ ysyx_24110012_vuart u_vuart(
         end
       endcase
     end else if (lsu_rvalid && lsu_rready) begin
-      lsu_cnt <= lsu_cnt + 1'b1;
+      lsu_cnt <= lsu_cnt + 64'd1;
     end
   end
 
   always @(posedge clock) begin
     // IFU cycles: from fetch request handshake to fetch response handshake.
     if (ifu_busy || ifu_req_fire) begin
-      ifu_cycles <= ifu_cycles + 1'b1;
+      ifu_cycles <= ifu_cycles + 64'd1;
     end
     if (ifu_req_fire) begin
       ifu_busy <= 1'b1;
@@ -796,7 +796,7 @@ ysyx_24110012_vuart u_vuart(
 
     // LSU cycles: from LSU request handshake to LSU response handshake.
     if (lsu_busy || lsu_req_fire) begin
-      lsu_cycles <= lsu_cycles + 1'b1;
+      lsu_cycles <= lsu_cycles + 64'd1;
     end
     if (lsu_req_fire) begin
       lsu_busy <= 1'b1;
@@ -809,16 +809,16 @@ ysyx_24110012_vuart u_vuart(
   always @(posedge clock) begin
     if (!cycle_done) begin
       if (calc_busy) begin
-        calc_cycles <= calc_cycles + 1'b1;
+        calc_cycles <= calc_cycles + 64'd1;
       end
       if (mem_busy) begin
-        mem_cycles <= mem_cycles + 1'b1;
+        mem_cycles <= mem_cycles + 64'd1;
       end
       if (csr_busy) begin
-        csr_cycles <= csr_cycles + 1'b1;
+        csr_cycles <= csr_cycles + 64'd1;
       end
       if (br_busy) begin
-        br_cycles <= br_cycles + 1'b1;
+        br_cycles <= br_cycles + 64'd1;
       end
     end else begin
       calc_busy <= 1'b0;
@@ -830,72 +830,72 @@ ysyx_24110012_vuart u_vuart(
 
 `ifndef SYNTHESIS
   export "DPI-C" function get_lsu_cnt;
-  function int get_lsu_cnt();
+  function longint unsigned get_lsu_cnt();
     return lsu_cnt;
   endfunction
 
   export "DPI-C" function get_ifu_cnt;
-  function int get_ifu_cnt();
+  function longint unsigned get_ifu_cnt();
     return ifu_cnt;
   endfunction
 
   export "DPI-C" function get_idu_cnt;
-  function int get_idu_cnt();
+  function longint unsigned get_idu_cnt();
     return idu_cnt;
   endfunction
 
   export "DPI-C" function get_exu_cnt;
-  function int get_exu_cnt();
+  function longint unsigned get_exu_cnt();
     return exu_cnt;
   endfunction
 
   export "DPI-C" function get_idu_calc_cnt;
-  function int get_idu_calc_cnt();
+  function longint unsigned get_idu_calc_cnt();
     return idu_calc_cnt;
   endfunction
 
   export "DPI-C" function get_idu_mem_cnt;
-  function int get_idu_mem_cnt();
+  function longint unsigned get_idu_mem_cnt();
     return idu_mem_cnt;
   endfunction
 
   export "DPI-C" function get_idu_csr_cnt;
-  function int get_idu_csr_cnt();
+  function longint unsigned get_idu_csr_cnt();
     return idu_csr_cnt;
   endfunction
 
   export "DPI-C" function get_idu_br_cnt;
-  function int get_idu_br_cnt();
+  function longint unsigned get_idu_br_cnt();
     return idu_br_cnt;
   endfunction
 
   export "DPI-C" function get_calc_cycles;
-  function int get_calc_cycles();
+  function longint unsigned get_calc_cycles();
     return calc_cycles;
   endfunction
 
   export "DPI-C" function get_mem_cycles;
-  function int get_mem_cycles();
+  function longint unsigned get_mem_cycles();
     return mem_cycles;
   endfunction
 
   export "DPI-C" function get_csr_cycles;
-  function int get_csr_cycles();
+  function longint unsigned get_csr_cycles();
     return csr_cycles;
   endfunction
 
   export "DPI-C" function get_br_cycles;
-  function int get_br_cycles();
+  function longint unsigned get_br_cycles();
     return br_cycles;
   endfunction
 
   export "DPI-C" function get_ifu_cycles;
-  function int get_ifu_cycles();
+  function longint unsigned get_ifu_cycles();
     return ifu_cycles;
   endfunction
 
   export "DPI-C" function get_lsu_cycles;
-  function int get_lsu_cycles();
+  function longint unsigned get_lsu_cycles();
     return lsu_cycles;
   endfunction
 `endif

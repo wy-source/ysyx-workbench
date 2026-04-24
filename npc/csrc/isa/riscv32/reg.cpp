@@ -107,17 +107,36 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
 #ifdef CONFIG_PERF
 extern "C" void perf_cnt_display() {
   setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
-  printf("%-16s : %10d\n", "lsu_cnt", get_lsu_cnt());
-  printf("%-16s : %10d\n", "idu_calc_cnt", get_idu_calc_cnt());
-  printf("%-16s : %10d\n", "idu_mem_cnt", get_idu_mem_cnt());
-  printf("%-16s : %10d\n", "idu_csr_cnt", get_idu_csr_cnt());
-  printf("%-16s : %10d\n", "idu_br_cnt", get_idu_br_cnt());
-  printf("%-16s : %10d\n", "idu_cnt", get_idu_cnt());
-  printf("%-16s : %10d\n", "ifu_cnt", get_ifu_cnt());
-  printf("%-16s : %10d\n", "exu_cnt", get_exu_cnt());
-  printf("%-16s : %10d\n", "calc avg cycles", get_calc_cycles() / get_idu_calc_cnt());
-  printf("%-16s : %10d\n", "mem avg cycles", get_mem_cycles() / get_idu_mem_cnt());
-  printf("%-16s : %10d\n", "csr avg cycles", get_csr_cycles() / get_idu_csr_cnt());
-  printf("%-16s : %10.2f\n", "br avg cycles", (double)get_br_cycles() / get_idu_br_cnt());
+  int lsu_cnt = get_lsu_cnt();
+  int idu_calc_cnt = get_idu_calc_cnt();
+  int idu_mem_cnt = get_idu_mem_cnt();
+  int idu_csr_cnt = get_idu_csr_cnt();
+  int idu_br_cnt = get_idu_br_cnt();
+  int idu_cnt = get_idu_cnt();
+  int ifu_cnt = get_ifu_cnt();
+  int exu_cnt = get_exu_cnt();
+
+  double calc_avg = (idu_calc_cnt == 0) ? 0.0 : (double)get_calc_cycles() / idu_calc_cnt;
+  double mem_avg = (idu_mem_cnt == 0) ? 0.0 : (double)get_mem_cycles() / idu_mem_cnt;
+  double csr_avg = (idu_csr_cnt == 0) ? 0.0 : (double)get_csr_cycles() / idu_csr_cnt;
+  double br_avg = (idu_br_cnt == 0) ? 0.0 : (double)get_br_cycles() / idu_br_cnt;
+
+  printf("+------------------+--------------+\n");
+  printf("| %-16s | %-12s |\n", "Metric", "Value");
+  printf("+------------------+--------------+\n");
+  printf("| %-16s | %12d |\n", "lsu_cnt", lsu_cnt);
+  printf("| %-16s | %12d |\n", "idu_calc_cnt", idu_calc_cnt);
+  printf("| %-16s | %12d |\n", "idu_mem_cnt", idu_mem_cnt);
+  printf("| %-16s | %12d |\n", "idu_csr_cnt", idu_csr_cnt);
+  printf("| %-16s | %12d |\n", "idu_br_cnt", idu_br_cnt);
+  printf("| %-16s | %12d |\n", "idu_cnt", idu_cnt);
+  printf("| %-16s | %12d |\n", "ifu_cnt", ifu_cnt);
+  printf("| %-16s | %12d |\n", "exu_cnt", exu_cnt);
+  printf("+------------------+--------------+\n");
+  printf("| %-16s | %12.2f |\n", "calc avg cycles", calc_avg);
+  printf("| %-16s | %12.2f |\n", "mem avg cycles", mem_avg);
+  printf("| %-16s | %12.2f |\n", "csr avg cycles", csr_avg);
+  printf("| %-16s | %12.2f |\n", "br avg cycles", br_avg);
+  printf("+------------------+--------------+\n");
 }
 #endif

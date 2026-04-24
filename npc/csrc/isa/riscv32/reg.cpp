@@ -107,17 +107,17 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
 #ifdef CONFIG_PERF
 extern "C" void perf_cnt_display() {
   setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
-  printf("lsu_cnt: %d\n", get_lsu_cnt());
-  printf("idu_calc_cnt: %d\n", get_idu_calc_cnt());
-  printf("idu_mem_cnt: %d\n", get_idu_mem_cnt());
-  printf("idu_csr_cnt: %d\n", get_idu_csr_cnt());
-  printf("idu_br_cnt: %d\n", get_idu_br_cnt());
-  printf("idu_cnt: %d\n", get_idu_cnt());
-  printf("ifu_cnt: %d\n", get_ifu_cnt());
-  printf("exu_cnt: %d\n", get_exu_cnt());
-  printf("calc avg cycles: %d\n", get_calc_cycles() / get_idu_calc_cnt());
-  printf("mem avg cycles: %d\n", get_mem_cycles() / get_idu_mem_cnt());
-  printf("csr avg cycles: %d\n", get_csr_cycles() / get_idu_csr_cnt());
-  printf("br avg cycles: %.2f\n", (double)get_br_cycles() / get_idu_br_cnt());
+  printf("%-16s : %10d\n", "lsu_cnt", get_lsu_cnt());
+  printf("%-16s : %10d\n", "idu_calc_cnt", get_idu_calc_cnt());
+  printf("%-16s : %10d\n", "idu_mem_cnt", get_idu_mem_cnt());
+  printf("%-16s : %10d\n", "idu_csr_cnt", get_idu_csr_cnt());
+  printf("%-16s : %10d\n", "idu_br_cnt", get_idu_br_cnt());
+  printf("%-16s : %10d\n", "idu_cnt", get_idu_cnt());
+  printf("%-16s : %10d\n", "ifu_cnt", get_ifu_cnt());
+  printf("%-16s : %10d\n", "exu_cnt", get_exu_cnt());
+  printf("%-16s : %10d\n", "calc avg cycles", get_calc_cycles() / get_idu_calc_cnt());
+  printf("%-16s : %10d\n", "mem avg cycles", get_mem_cycles() / get_idu_mem_cnt());
+  printf("%-16s : %10d\n", "csr avg cycles", get_csr_cycles() / get_idu_csr_cnt());
+  printf("%-16s : %10.2f\n", "br avg cycles", (double)get_br_cycles() / get_idu_br_cnt());
 }
 #endif

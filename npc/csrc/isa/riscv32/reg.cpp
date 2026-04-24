@@ -126,26 +126,27 @@ extern "C" void perf_cnt_display() {
   double ifu_avg = (ifu_cnt == 0) ? 0.0 : (double)ifu_cycles / ifu_cnt;
   double lsu_avg = (lsu_cnt == 0) ? 0.0 : (double)lsu_cycles / lsu_cnt;
 
-  printf("+------------------+--------------+\n");
-  printf("| %-16s | %-12s |\n", "Metric", "Value");
-  printf("+------------------+--------------+\n");
-  printf("| %-16s | %12llu |\n", "lsu_cnt", (unsigned long long)lsu_cnt);
-  printf("| %-16s | %12llu |\n", "idu_calc_cnt", (unsigned long long)idu_calc_cnt);
-  printf("| %-16s | %12llu |\n", "idu_mem_cnt", (unsigned long long)idu_mem_cnt);
-  printf("| %-16s | %12llu |\n", "idu_csr_cnt", (unsigned long long)idu_csr_cnt);
-  printf("| %-16s | %12llu |\n", "idu_br_cnt", (unsigned long long)idu_br_cnt);
-  printf("| %-16s | %12llu |\n", "idu_cnt", (unsigned long long)idu_cnt);
-  printf("| %-16s | %12llu |\n", "ifu_cnt", (unsigned long long)ifu_cnt);
-  printf("| %-16s | %12llu |\n", "exu_cnt", (unsigned long long)exu_cnt);
-  printf("| %-16s | %12llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
-  printf("| %-16s | %12llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
-  printf("+------------------+--------------+\n");
-  printf("| %-16s | %12.2f |\n", "calc avg cycles", calc_avg);
-  printf("| %-16s | %12.2f |\n", "mem avg cycles", mem_avg);
-  printf("| %-16s | %12.2f |\n", "csr avg cycles", csr_avg);
-  printf("| %-16s | %12.2f |\n", "br avg cycles", br_avg);
-  printf("| %-16s | %12.2f |\n", "ifu avg cycles", ifu_avg);
-  printf("| %-16s | %12.2f |\n", "lsu avg cycles", lsu_avg);
-  printf("+------------------+--------------+\n");
+  printf("+----------------------+--------------------+\n");
+  printf("| %-20s | %-18s |\n", "Metric", "Value");
+  printf("+----------------------+--------------------+\n");
+  printf("| %-20s | %18llu |\n", "lsu_cnt", (unsigned long long)lsu_cnt);
+  printf("| %-20s | %18llu |\n", "idu_calc_cnt", (unsigned long long)idu_calc_cnt);
+  printf("| %-20s | %18llu |\n", "idu_mem_cnt", (unsigned long long)idu_mem_cnt);
+  printf("| %-20s | %18llu |\n", "idu_csr_cnt", (unsigned long long)idu_csr_cnt);
+  printf("| %-20s | %18llu |\n", "idu_br_cnt", (unsigned long long)idu_br_cnt);
+  printf("| %-20s | %18llu |\n", "idu_cnt", (unsigned long long)idu_cnt);
+  printf("| %-20s | %18llu |\n", "ifu_cnt", (unsigned long long)ifu_cnt);
+  printf("| %-20s | %18llu |\n", "exu_cnt", (unsigned long long)exu_cnt);
+  printf("+----------------------+--------------------+\n");
+  printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
+  printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
+  printf("+----------------------+--------------------+\n");
+  printf("| %-20s | %18.2f |\n", "calc avg cycles", calc_avg);
+  printf("| %-20s | %18.2f |\n", "mem avg cycles", mem_avg);
+  printf("| %-20s | %18.2f |\n", "csr avg cycles", csr_avg);
+  printf("| %-20s | %18.2f |\n", "br avg cycles", br_avg);
+  printf("| %-20s | %18.2f |\n", "ifu avg cycles", ifu_avg);
+  printf("| %-20s | %18.2f |\n", "lsu avg cycles", lsu_avg);
+  printf("+----------------------+--------------------+\n");
 }
 #endif

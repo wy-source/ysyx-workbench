@@ -122,6 +122,8 @@ extern "C" void perf_cnt_display() {
   double mem_avg = (idu_mem_cnt == 0) ? 0.0 : (double)get_mem_cycles() / idu_mem_cnt;
   double csr_avg = (idu_csr_cnt == 0) ? 0.0 : (double)get_csr_cycles() / idu_csr_cnt;
   double br_avg = (idu_br_cnt == 0) ? 0.0 : (double)get_br_cycles() / idu_br_cnt;
+  double ifu_avg = (ifu_cnt == 0) ? 0.0 : (double)ifu_cycles / ifu_cnt;
+  double lsu_avg = (lsu_cnt == 0) ? 0.0 : (double)lsu_cycles / lsu_cnt;
 
   printf("+------------------+--------------+\n");
   printf("| %-16s | %-12s |\n", "Metric", "Value");
@@ -141,6 +143,8 @@ extern "C" void perf_cnt_display() {
   printf("| %-16s | %12.2f |\n", "mem avg cycles", mem_avg);
   printf("| %-16s | %12.2f |\n", "csr avg cycles", csr_avg);
   printf("| %-16s | %12.2f |\n", "br avg cycles", br_avg);
+  printf("| %-16s | %12.2f |\n", "ifu avg cycles", ifu_avg);
+  printf("| %-16s | %12.2f |\n", "lsu avg cycles", lsu_avg);
   printf("+------------------+--------------+\n");
 }
 #endif

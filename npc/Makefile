@@ -69,3 +69,9 @@ endif
 
 count:
 	@find . -name "*.c" -o -name "*.h" | xargs grep -v '^[[:space:]]*$$' | wc -l | xargs echo "Total non-empty lines in .c and .h files:"
+
+perf:
+	cd ../yosys-sta
+	make sta
+	cd ../am-kernels/benchmarks/microbench
+	make ARCH=riscv32e-ysyxsoc mainargs=train run

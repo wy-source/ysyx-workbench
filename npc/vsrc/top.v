@@ -821,6 +821,9 @@ ysyx_24110012_vuart u_vuart(
         br_cycles <= br_cycles + 64'd1;
       end
     end else begin
+     if (br_busy) begin
+        br_cycles <= br_cycles + 64'd1;
+      end
       calc_busy <= 1'b0;
       mem_busy <= 1'b0;
       csr_busy <= 1'b0;

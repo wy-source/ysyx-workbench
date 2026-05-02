@@ -807,21 +807,20 @@ ysyx_24110012_vuart u_vuart(
   end
 
   always @(posedge clock) begin
-
-    if (calc_busy) begin
-      calc_cycles <= calc_cycles + 64'd1;
-    end
-    if (mem_busy) begin
-      mem_cycles <= mem_cycles + 64'd1;
-    end
-    if (csr_busy) begin
-      csr_cycles <= csr_cycles + 64'd1;
-    end
-    if (br_busy) begin
-      br_cycles <= br_cycles + 64'd1;
-    end
-
     if (!cycle_done) begin
+      if (calc_busy) begin
+        calc_cycles <= calc_cycles + 64'd1;
+      end
+      if (mem_busy) begin
+        mem_cycles <= mem_cycles + 64'd1;
+      end
+      if (csr_busy) begin
+        csr_cycles <= csr_cycles + 64'd1;
+      end
+      if (br_busy) begin
+        br_cycles <= br_cycles + 64'd1;
+      end
+    end else begin
       calc_busy <= 1'b0;
       mem_busy <= 1'b0;
       csr_busy <= 1'b0;

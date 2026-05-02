@@ -21,7 +21,7 @@ NPCFLAGS += -e $(IMAGE).elf
 NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
-CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
+CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 .PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c
 

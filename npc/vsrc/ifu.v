@@ -43,9 +43,9 @@ module ysyx_24110012_ifu(
 
 parameter RESET_PC_MROM = 32'h20000000;
 parameter RESET_PC_FLASH = 32'h30000000;
-parameter RESET_PSRAM = 32'h80000000;
+parameter RESET_BASE = 32'h80000000;
 `ifdef NPC
-parameter RESET_PC = RESET_PSRAM; // Initial PC value
+parameter RESET_PC = RESET_BASE; // Initial PC value
 `else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif

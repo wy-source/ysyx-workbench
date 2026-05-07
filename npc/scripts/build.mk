@@ -44,6 +44,10 @@ ifdef CONFIG_PERF
 VERILATOR_FLAGS += -DPERF
 endif
 
+ifdef CONFIG_NPC
+VERILATOR_FLAGS += -DNPC
+endif
+
 ifeq ($(CC),clang)
 CXX := clang++
 else

@@ -903,3 +903,25 @@ ysyx_24110012_vuart u_vuart(
 `endif
 
 endmodule
+
+`ifdef NPC
+  ysyx_24110012_mem my_mem(
+    .clk(clock),
+    .araddr(io_master_araddr),
+    .arvalid(io_master_arvalid),
+    .arready(io_master_arready),
+    .rdata(io_master_rdata),
+    .rvalid(io_master_rvalid),
+    .rready(io_master_rready),
+    .awaddr(io_master_awaddr),
+    .awvalid(io_master_awvalid),
+    .awready(io_master_awready),
+    .wdata(io_master_wdata),
+    .wstrb(io_master_wstrb),
+    .wvalid(io_master_wvalid),
+    .wready(io_master_wready),
+    .bresp(io_master_bresp),
+    .bvalid(io_master_bvalid),
+    .bready(io_master_bready)
+);
+`endif

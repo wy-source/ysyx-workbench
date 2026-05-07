@@ -34,8 +34,10 @@ FILELIST_MK = $(shell find -L ./csrc -name "filelist.mk")
 # Include filelist.mk for RTL code
 FILELIST_MK += $(shell find -L ./vsrc -name "filelist.mk")
 
+ifndef CONFIG_NPC
 # soc filelist
 FILELIST_MK += soc_filelist.mk
+endif
 
 include $(FILELIST_MK)
 

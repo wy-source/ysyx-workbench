@@ -68,6 +68,15 @@ config TARGET_AM
   bool "Application on Abstract-Machine (DON'T CHOOSE)"
 endchoice
 
+choice
+  prompt "Platform type"
+  default SOC
+config NPC
+  bool "emulated devices"
+config SOC
+  bool "SOC devices"
+endchoice
+
 menu "Build Options"
 choice
   prompt "Compiler"
@@ -185,10 +194,10 @@ config DIFFTEST
     Note that this will significantly reduce the performance of NEMU.
 
 config WATCHPOINT
-  bool "Enable watchpointers for NEMU"
+  bool "Enable watchpointers for NPC"
   default n
   help
-    Enable watchpointers for NEMU which is disabled by default
+    Enable watchpointers for NPC which is disabled by default
 
 config PERF
   bool "Enable PERF monitor for npc"

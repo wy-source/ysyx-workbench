@@ -5,7 +5,7 @@ import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 `endif
 
-module mem (
+module ysyx_24110012_mem (
   input clk,
 
   // AR

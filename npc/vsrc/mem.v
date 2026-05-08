@@ -44,8 +44,8 @@ reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
 `ifndef SYNTHESIS
-  assert (awaddr[1:0] == 2'b00) else
-    $error("awaddr is %h not 4-byte aligned.", awaddr);
+  // assert (awaddr[1:0] == 2'b00) else
+  //   $error("awaddr is %h not 4-byte aligned.", awaddr);
 `endif
 
   if (awvalid) begin

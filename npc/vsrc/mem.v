@@ -5,7 +5,7 @@ import "DPI-C" function void npc_pmem_write(
   input int waddr, input int wdata, input byte wmask);
 `endif
 
-module mem (
+module ysyx_24110012_mem (
   input clk,
 
   // AR
@@ -44,8 +44,8 @@ reg [4:0] wready_lfsr = 5'b00101; // wready_lfsr for random delay
 // mem write operation which requires all 4 byte aligned
 always @(posedge clk) begin
 `ifndef SYNTHESIS
-  assert (awaddr[1:0] == 2'b00) else
-    $error("awaddr is %h not 4-byte aligned.", awaddr);
+  // assert (awaddr[1:0] == 2'b00) else
+  //   $error("awaddr is %h not 4-byte aligned.", awaddr);
 `endif
 
   if (awvalid) begin

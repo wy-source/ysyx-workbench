@@ -1,9 +1,22 @@
 #include "svdpi.h"
 
+#include <cstdio>
+
 static void setup_scope(const char *name) {
-  svScope scope = svGetScopeFromName(name);
+  const char *scope_prefix;
+  char scope_name[128];
+
+#ifdef CONFIG_NPC
+  scope_prefix = "TOP.ysyxSoCFull.";
+#else
+  scope_prefix = "TOP.ysyxSoCFull.asic.cpu.";
+#endif
+
+  snprintf(scope_name, sizeof(scope_name), "%s%s", scope_prefix, name);
+
+  svScope scope = svGetScopeFromName(scope_name);
   if (scope == NULL) {
-    printf("Error: Failed to find scope '%s'\n", name);
+    printf("Error: Failed to find scope '%s'\n", scope_name);
     return;
   }
   svSetScope(scope);

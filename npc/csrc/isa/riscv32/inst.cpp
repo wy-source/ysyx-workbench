@@ -104,7 +104,7 @@ extern "C" void deinit_verilator_env () {
 
 extern "C" int isa_exec_once(Decode *s) {
 
-  setup_scope("TOP.ysyxSoCFull.asic.cpu.cpu");
+  setup_scope("cpu");
   if(!contextp->gotFinish()) {
     s->cycles_per_exec = 0;
     /* for single-cycle cpu, the pc is got from

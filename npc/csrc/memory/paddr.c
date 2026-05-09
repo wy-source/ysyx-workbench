@@ -116,8 +116,6 @@ void npc_pmem_write(int waddr, int wdata, unsigned char wmask) {
     if (wmask & 0x8u) pmem_write(base_addr + 3, 1, (wdata >> 24) & 0xFFu);
     return;
   }
-  if (waddr == 0xa0000104 || waddr == 0xa0000102 || waddr == 0xa0000100)
-      printf("write to addr 0x%08x, data 0x%08x, wmask 0x%02x\n", waddr, wdata, wmask);
   IFDEF(CONFIG_DEVICE, 
     paddr_t base_addr = waddr & ~0x3u;
     if (wmask & 0x1u) mmio_write(base_addr + 0, 1, (wdata >> 0) & 0xFFu);

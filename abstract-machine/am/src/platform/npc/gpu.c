@@ -1,6 +1,5 @@
 #include <am.h>
 #include <npc.h>
-#include <klib.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
 int screen_width;

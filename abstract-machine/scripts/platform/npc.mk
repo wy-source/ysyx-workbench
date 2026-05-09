@@ -19,7 +19,6 @@ NPCFLAGS += -m $(shell dirname $(IMAGE).elf)/npc-log-mem.txt
 NPCFLAGS += -f $(shell dirname $(IMAGE).elf)/npc-log-func.txt
 NPCFLAGS += -x $(shell dirname $(IMAGE).elf)/npc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
-
 # batch mode
 NPCFLAGS += -b
 

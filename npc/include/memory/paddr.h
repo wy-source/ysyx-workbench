@@ -28,7 +28,12 @@
 #define FLASH_SIZE (16 * 1024 *1024)
 
 // define RESET_VECTOR to FLASH location
+
+#ifdef CONFIG_NPC
+#define RESET_VECTOR (PMEM_LEFT + CONFIG_PC_RESET_OFFSET)
+#else
 #define RESET_VECTOR (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
+#endif
 
 /* convert the guest physical address in the guest program to host virtual
  * address in NPC */

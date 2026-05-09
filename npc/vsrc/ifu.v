@@ -1,9 +1,5 @@
 //`define LFSR_SIM
 
-`ifdef PERF
-`include "opcode_defines.v"
-`endif
-
 module ysyx_24110012_ifu(
     input wire clk,
     input wire reset,
@@ -47,7 +43,12 @@ module ysyx_24110012_ifu(
 
 parameter RESET_PC_MROM = 32'h20000000;
 parameter RESET_PC_FLASH = 32'h30000000;
+parameter RESET_BASE = 32'h80000000;
+`ifdef NPC
+parameter RESET_PC = RESET_BASE; // Initial PC value
+`else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
+`endif
 reg jump_p, ecall_p;
 reg [31:0] npc_p, mtvec_p;
 reg pc_req;

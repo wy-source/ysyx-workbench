@@ -14,11 +14,14 @@ CFLAGS    += -fdata-sections -ffunction-sections
 LDFLAGS   += -T $(AM_HOME)/scripts/linker-npc.ld \
 						 --defsym=_pmem_start=0x80000000 --defsym=_entry_offset=0x0
 LDFLAGS   += --gc-sections -e _start
-NPCFLAGS += -l $(shell dirname $(IMAGE).elf)/npc-log.txt
-NPCFLAGS += -m $(shell dirname $(IMAGE).elf)/npc-log-mem.txt
-NPCFLAGS += -f $(shell dirname $(IMAGE).elf)/npc-log-func.txt
-NPCFLAGS += -x $(shell dirname $(IMAGE).elf)/npc-log-devmem.txt
+
+IMAGE_ELF_DIR := $(patsubst %/,%,$(dir $(IMAGE).elf))
+NPCFLAGS += -l $(IMAGE_ELF_DIR)/npc-log.txt
+NPCFLAGS += -m $(IMAGE_ELF_DIR)/npc-log-mem.txt
+NPCFLAGS += -f $(IMAGE_ELF_DIR)/npc-log-func.txt
+NPCFLAGS += -x $(IMAGE_ELF_DIR)/npc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
+
 # batch mode
 NPCFLAGS += -b
 
@@ -37,3 +40,6 @@ run: image
 
 gdb:
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
+
+plot:
+	python3 $(AM_HOME)/tools/plot_mem_trace.py $(IMAGE_ELF_DIR)/npc-log-mem.txt --output-dir $(IMAGE_ELF_DIR)/../plots

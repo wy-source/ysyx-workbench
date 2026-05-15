@@ -53,14 +53,14 @@ module ysyx_24110012_arbiter #(
 
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
 
-  reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant, r_grant;
+  reg [MASTER_INDEX_WIDTH-1:0] aw_grant, ar_grant;
   reg [MASTER_INDEX_WIDTH-1:0] aw_grant_next, ar_grant_next;
-  reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh, r_grant_oh;  // one-hot
+  reg [NUM_MASTERS-1:0] aw_grant_oh, ar_grant_oh;  // one-hot
   reg ar_active, aw_active;
   integer aw_grant_i, ar_grant_i;
 
-  // Use the latched read owner while a read response is outstanding.
-  assign mem_r_grant = ar_active ? r_grant : ar_grant;
+  // ar_grant to know which host is using mem and send to regfile to use
+  assign mem_r_grant = ar_grant;
 
   always @(*) begin
     aw_grant_next = aw_grant;
@@ -84,13 +84,11 @@ module ysyx_24110012_arbiter #(
     if (reset) begin
       ar_active <= 1'b0;
       aw_active <= 1'b0;
-      r_grant <= 0;
       io_w_done <= 1'b0;
       io_r_done <= 1'b0;
     end else begin
       if (s_arvalid && s_arready && !ar_active) begin
         ar_active <= 1'b1;
-        r_grant <= ar_grant;
       end else if (s_rvalid && s_rready && ar_active) begin
         ar_active <= 1'b0;
       end
@@ -135,10 +133,8 @@ module ysyx_24110012_arbiter #(
   always @(*) begin
     aw_grant_oh = 0;
     ar_grant_oh = 0;
-    r_grant_oh = 0;
     aw_grant_oh[aw_grant] = 1'b1;
     ar_grant_oh[ar_grant] = 1'b1;
-    r_grant_oh[r_grant] = 1'b1;
   end
 
   assign s_awaddr  = m_awaddr[aw_grant];
@@ -191,11 +187,11 @@ module ysyx_24110012_arbiter #(
   generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_r_channel
       assign m_rdata[i]  = s_rdata;
-      assign m_rvalid[i] = r_grant_oh[i] & s_rvalid;
+      assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
     end
   endgenerate
 
-  assign s_rready = m_rready[r_grant];
+  assign s_rready = m_rready[ar_grant];
 
   // function [MASTER_INDEX_WIDTH-1:0] priority_arbiter;
   //     input [NUM_MASTERS-1:0] req;

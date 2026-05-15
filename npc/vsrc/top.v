@@ -118,12 +118,20 @@ wire [31:0] ifu_araddr, ifu_rdata;
 wire ifu_arvalid, ifu_arready, ifu_rvalid, ifu_rready;
 wire [2:0] ifu_arsize;
 
+// ICACHE <-> MEM AR/R
+wire [31:0] icache_araddr, icache_rdata;
+wire icache_arvalid, icache_arready, icache_rvalid, icache_rready;
+wire [2:0] icache_arsize;
+
 // IFU AW/W/B
 wire [31:0] ifu_awaddr,ifu_wdata;
 wire ifu_awvalid, ifu_awready, ifu_wvalid, ifu_wready, ifu_bvalid, ifu_bready;
 wire [3:0] ifu_wstrb;
 wire [1:0] ifu_bresp;
 wire [2:0] ifu_awsize;
+
+localparam integer ICACHE_BLOCK_BYTES = 4;
+localparam integer ICACHE_NUM_LINES   = 16;
 
 parameter MRET   = 32'h30200073;
 
@@ -153,13 +161,14 @@ assign {ifu_bvalid, lsu_bvalid} = m_arb_bvalid;
 assign {ifu_bresp, lsu_bresp} = m_arb_bresp;
 assign m_arb_bready = {ifu_bready, lsu_bready};
 
-assign m_arb_arvalid = {ifu_arvalid, lsu_arvalid};
-assign m_arb_arsize = {ifu_arsize, lsu_arsize};
-assign {ifu_arready, lsu_arready} = m_arb_arready;
-assign m_arb_araddr = {ifu_araddr, lsu_araddr};
-assign {ifu_rvalid, lsu_rvalid} = m_arb_rvalid;
-assign m_arb_rready = {ifu_rready, lsu_rready};
-assign {ifu_rdata, lsu_rdata} = m_arb_rdata;
+// read channel go with icache first
+assign m_arb_arvalid = {icache_arvalid, lsu_arvalid};
+assign m_arb_arsize = {icache_arsize, lsu_arsize};
+assign {icache_arready, lsu_arready} = m_arb_arready;
+assign m_arb_araddr = {icache_araddr, lsu_araddr};
+assign {icache_rvalid, lsu_rvalid} = m_arb_rvalid;
+assign m_arb_rready = {icache_rready, lsu_rready};
+assign {icache_rdata, lsu_rdata} = m_arb_rdata;
 
 
 wire s_arb_awvalid, s_arb_awready, s_arb_wvalid, s_arb_wready, s_arb_bvalid, s_arb_bready;
@@ -256,6 +265,27 @@ ysyx_24110012_ifu my_ifu(
     .bresp(ifu_bresp),
     .bvalid(ifu_bvalid),
     .bready(ifu_bready)
+);
+
+ysyx_24110012_icache #(
+  .BLOCK_BYTES(ICACHE_BLOCK_BYTES),
+  .NUM_LINES  (ICACHE_NUM_LINES)
+  ) my_icache (
+  .clk           (clock),
+  .reset         (reset),
+  .ifu_req_valid (ifu_arvalid),
+  .ifu_req_ready (ifu_arready),
+  .ifu_req_addr  (ifu_araddr),
+  .ifu_resp_valid(ifu_rvalid),
+  .ifu_resp_ready(ifu_rready),
+  .ifu_resp_data (ifu_rdata),
+  .mem_araddr    (icache_araddr),
+  .mem_arvalid   (icache_arvalid),
+  .mem_arsize    (icache_arsize),
+  .mem_arready   (icache_arready),
+  .mem_rdata     (icache_rdata),
+  .mem_rvalid    (icache_rvalid),
+  .mem_rready    (icache_rready)
 );
 
 ysyx_24110012_CSRFile #(12, 32) csrfile(

@@ -105,7 +105,7 @@ extern struct inst_ringbuf iringbuf;
     extern FILE* log_fp_mem; \
     extern bool log_enable(); \
     if (log_enable()) { \
-      if (! type) fprintf(log_fp_mem, "read mem 0x%x mask %d\n", addr, len); \
+      if (! type) fprintf(log_fp_mem, "read mem 0x%x mask %d, data 0x%x\n", addr, len, data); \
       else fprintf(log_fp_mem, "write mem 0x%x mask %d, data 0x%x\n", addr, len, data); \
       fflush(log_fp_mem); \
     } \

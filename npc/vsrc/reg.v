@@ -138,7 +138,7 @@ module ysyx_24110012_RegisterFile #(
         rf[waddr] <= 32'b0;
         reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
-         if (mem_r_grant == 1'b1) begin
+         if (io_r_done == 1'b0) begin
              wen_p <= 1'b1;
              wb_sel_p <= 1'b1;
              waddr_p <= waddr;

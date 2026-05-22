@@ -20,10 +20,12 @@
 
 // CSR
 enum {
-MSTATUS = 0x300,
-MTVEC   = 0x305,
-MEPC    = 0x341,
-MCAUSE  = 0x342
+  MSTATUS   = 0x300,
+  MTVEC     = 0x305,
+  MEPC      = 0x341,
+  MCAUSE    = 0x342,
+  MVENDORID = 0xf11,
+  MARCHID   = 0xf12
 };
 
 static inline int check_reg_idx(int idx) {

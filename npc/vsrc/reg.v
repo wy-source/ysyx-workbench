@@ -122,7 +122,7 @@ module ysyx_24110012_RegisterFile #(
   input wb_sel,
   input csr_wen,
   input io_r_done,
-  input wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
+  input wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,  // do we still need this?
   input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
   output reg reg_done
@@ -139,6 +139,8 @@ module ysyx_24110012_RegisterFile #(
         reg_done <= 1'b1;
       end else if (wb_sel == 1'b1) begin
          if (io_r_done == 1'b0) begin
+             // wb_sel means write back from mem, but io_r_done is not ready,
+             // so here we need to wait for mem read to complete.
              wen_p <= 1'b1;
              wb_sel_p <= 1'b1;
              waddr_p <= waddr;

@@ -7,3 +7,6 @@
 [submodule "am-kernels"]
 	path = am-kernels
 	url = git@github.com:wy-source/am-kernels.git
+[submodule "yosys-sta"]
+	path = yosys-sta
+	url = git@github.com:wy-source/yosys-sta.git

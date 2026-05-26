@@ -208,4 +208,40 @@ module ysyx_24110012_icache #(
     end
   end
 
+`ifdef FORMAL
+  reg f_past_valid = 1'b0;
+
+  always @(posedge clk) begin
+    f_past_valid <= 1'b1;
+
+    if (f_past_valid && $past(reset)) begin
+      assert(state == STATE_IDLE);
+      assert(!ifu_resp_valid);
+      assert(!mem_arvalid);
+      assert(!mem_rready);
+    end
+
+    if (f_past_valid && !$past(reset)) begin
+      assert(ifu_req_ready == (state == STATE_IDLE && !ifu_resp_valid));
+      assert(mem_arsize == 3'b010);
+      assert(state == STATE_IDLE || state == STATE_MISS_AR || state == STATE_MISS_R ||
+             state == STATE_UNCACHED_AR || state == STATE_UNCACHED_R);
+      assert(!mem_rready || state == STATE_MISS_R || state == STATE_UNCACHED_R);
+    end
+
+    if (f_past_valid && !$past(reset) &&
+        $past(state == STATE_IDLE && ifu_req_valid && ifu_req_ready && uncached)) begin
+      assert(state == STATE_UNCACHED_AR);
+      assert(mem_arvalid);
+      assert(mem_araddr == $past(ifu_req_addr));
+    end
+
+    if (f_past_valid && !$past(reset) &&
+        $past(state == STATE_IDLE && ifu_req_valid && ifu_req_ready && hit)) begin
+      assert(ifu_resp_valid);
+      assert(ifu_resp_data == $past(hit_word));
+    end
+  end
+`endif
+
 endmodule

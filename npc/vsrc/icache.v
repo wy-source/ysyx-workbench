@@ -208,6 +208,10 @@ module ysyx_24110012_icache #(
     end
   end
 
+`ifdef PERF
+`include "icache_perf.vh"
+`endif
+
 `ifdef FORMAL
   reg f_past_valid = 1'b0;
 

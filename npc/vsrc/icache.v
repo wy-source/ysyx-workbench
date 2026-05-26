@@ -30,11 +30,13 @@ module ysyx_24110012_icache #(
   localparam integer WORD_OFFSET_BITS = (WORDS_PER_LINE <= 1) ? 1 : $clog2(WORDS_PER_LINE);
   localparam integer TAG_BITS = 32 - OFFSET_BITS - INDEX_BITS;
 
-  localparam logic [1:0] STATE_IDLE = 2'b00;
-  localparam logic [1:0] STATE_MISS_AR = 2'b01;
-  localparam logic [1:0] STATE_MISS_R = 2'b10;
+  localparam logic [2:0] STATE_IDLE = 3'b000;
+  localparam logic [2:0] STATE_MISS_AR = 3'b001;
+  localparam logic [2:0] STATE_MISS_R = 3'b010;
+  localparam logic [2:0] STATE_UNCACHED_AR = 3'b011;
+  localparam logic [2:0] STATE_UNCACHED_R = 3'b100;
 
-  reg     [                 1:0] state;
+  reg     [                 2:0] state;
 
   reg     [        TAG_BITS-1:0] tag_array          [NUM_LINES];
   reg                            valid_array        [NUM_LINES];
@@ -52,6 +54,7 @@ module ysyx_24110012_icache #(
   wire    [        TAG_BITS-1:0] req_tag;
   wire    [WORD_OFFSET_BITS-1:0] req_word_off;
   wire                           hit;
+  wire                           uncached;
   wire    [                31:0] hit_word;
 
   integer                        i;
@@ -78,6 +81,10 @@ module ysyx_24110012_icache #(
 
   assign hit = valid_array[req_index] && (tag_array[req_index] == req_tag);
   assign hit_word = data_array[req_index][req_word_off];
+
+  // SRAM don't need to be cached which start from 0x0f000000;
+  localparam logic [31:0] UNCACHED_BASE = 32'h0f000000;
+  assign uncached = (ifu_req_addr & 32'hffffe000) == UNCACHED_BASE;
 
   assign ifu_req_ready = (state == STATE_IDLE) && !ifu_resp_valid;
 
@@ -117,7 +124,11 @@ module ysyx_24110012_icache #(
           mem_rready  <= 1'b0;
 
           if (ifu_req_valid && ifu_req_ready) begin
-            if (hit) begin
+            if (uncached) begin
+              mem_araddr  <= ifu_req_addr;
+              mem_arvalid <= 1'b1;
+              state       <= STATE_UNCACHED_AR;
+            end else if (hit) begin
               ifu_resp_data  <= hit_word;
               ifu_resp_valid <= 1'b1;
             end else begin
@@ -174,6 +185,21 @@ module ysyx_24110012_icache #(
             end
           end
         end
+        STATE_UNCACHED_AR: begin
+          if (mem_arvalid && mem_arready) begin
+            mem_arvalid <= 1'b0;
+            mem_rready  <= 1'b1;
+            state       <= STATE_UNCACHED_R;
+          end
+        end
+
+        STATE_UNCACHED_R: begin
+          if (mem_rvalid && mem_rready) begin
+            ifu_resp_data  <= mem_rdata;
+            ifu_resp_valid <= 1'b1;
+            mem_rready     <= 1'b0;
+          end
+        end
 
         default: begin
           state <= STATE_IDLE;
@@ -181,5 +207,45 @@ module ysyx_24110012_icache #(
       endcase
     end
   end
+
+`ifdef PERF
+`include "icache_perf.vh"
+`endif
+
+`ifdef FORMAL
+  reg f_past_valid = 1'b0;
+
+  always @(posedge clk) begin
+    f_past_valid <= 1'b1;
+
+    if (f_past_valid && $past(reset)) begin
+      assert(state == STATE_IDLE);
+      assert(!ifu_resp_valid);
+      assert(!mem_arvalid);
+      assert(!mem_rready);
+    end
+
+    if (f_past_valid && !$past(reset)) begin
+      assert(ifu_req_ready == (state == STATE_IDLE && !ifu_resp_valid));
+      assert(mem_arsize == 3'b010);
+      assert(state == STATE_IDLE || state == STATE_MISS_AR || state == STATE_MISS_R ||
+             state == STATE_UNCACHED_AR || state == STATE_UNCACHED_R);
+      assert(!mem_rready || state == STATE_MISS_R || state == STATE_UNCACHED_R);
+    end
+
+    if (f_past_valid && !$past(reset) &&
+        $past(state == STATE_IDLE && ifu_req_valid && ifu_req_ready && uncached)) begin
+      assert(state == STATE_UNCACHED_AR);
+      assert(mem_arvalid);
+      assert(mem_araddr == $past(ifu_req_addr));
+    end
+
+    if (f_past_valid && !$past(reset) &&
+        $past(state == STATE_IDLE && ifu_req_valid && ifu_req_ready && hit)) begin
+      assert(ifu_resp_valid);
+      assert(ifu_resp_data == $past(hit_word));
+    end
+  end
+`endif
 
 endmodule

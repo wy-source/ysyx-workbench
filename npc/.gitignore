@@ -11,6 +11,8 @@
 !.gitignore
 !README.md
 !Kconfig
+!formal/*
+!*.vh
 build/
 include/config/
 include/generated

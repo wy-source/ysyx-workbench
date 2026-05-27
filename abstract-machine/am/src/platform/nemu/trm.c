@@ -82,7 +82,7 @@ __attribute__((section(".ssboot"))) static void ssbootloader() {
 __attribute__((section(".ssboot"))) void _trm_init() {
 
   ssbootloader();
-  ioe_init();
+  //ioe_init();
 
   uint32_t mvendorid, marchid;
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));

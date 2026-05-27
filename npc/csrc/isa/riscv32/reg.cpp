@@ -126,17 +126,21 @@ extern "C" void perf_cnt_display() {
   double lsu_avg = (lsu_cnt == 0) ? 0.0 : (double)lsu_cycles / lsu_cnt;
 
   setup_scope("cpu.my_icache");
-  uint64_t ihit_cnt = get_ihit_cnt();
-  uint64_t imiss_cnt = get_imiss_cnt();
-  uint64_t ihit_lat_cycles = get_ihit_lat_cycles();
+  uint64_t ihit_cnt         = get_ihit_cnt();
+  uint64_t imiss_cnt        = get_imiss_cnt();
+  uint64_t ihit_lat_cycles  = get_ihit_lat_cycles();
   uint64_t imiss_lat_cycles = get_imiss_lat_cycles();
 
   uint64_t icache_access_cnt = ihit_cnt + imiss_cnt;
   double ihit_avg = (ihit_cnt == 0) ? 0.0 : (double)ihit_lat_cycles / ihit_cnt;
-  double imiss_avg = (imiss_cnt == 0) ? 0.0 : (double)imiss_lat_cycles / imiss_cnt;
-  double imiss_rate = (icache_access_cnt == 0) ? 0.0 : (double)imiss_cnt / icache_access_cnt;
-  double amat = (icache_access_cnt == 0) ? 0.0 :
-                (double)(ihit_lat_cycles + imiss_lat_cycles) / icache_access_cnt;
+  double imiss_avg =
+      (imiss_cnt == 0) ? 0.0 : (double)imiss_lat_cycles / imiss_cnt;
+  double imiss_rate =
+      (icache_access_cnt == 0) ? 0.0 : (double)imiss_cnt / icache_access_cnt;
+  double amat =
+      (icache_access_cnt == 0)
+          ? 0.0
+          : (double)(ihit_lat_cycles + imiss_lat_cycles) / icache_access_cnt;
 
   printf("+----------------------+--------------------+\n");
   printf("| %-20s | %-18s |\n", "Metric", "Value");
@@ -154,8 +158,10 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
   printf("| %-20s | %18llu |\n", "ihit_cnt", (unsigned long long)ihit_cnt);
   printf("| %-20s | %18llu |\n", "imiss_cnt", (unsigned long long)imiss_cnt);
-  printf("| %-20s | %18llu |\n", "ihit_lat_cycles", (unsigned long long)ihit_lat_cycles);
-  printf("| %-20s | %18llu |\n", "imiss_lat_cycles", (unsigned long long)imiss_lat_cycles);
+  printf("| %-20s | %18llu |\n", "ihit_lat_cycles",
+         (unsigned long long)ihit_lat_cycles);
+  printf("| %-20s | %18llu |\n", "imiss_lat_cycles",
+         (unsigned long long)imiss_lat_cycles);
   printf("+----------------------+--------------------+\n");
   printf("| %-20s | %18.2f |\n", "calc avg cycles", calc_avg);
   printf("| %-20s | %18.2f |\n", "mem avg cycles", mem_avg);

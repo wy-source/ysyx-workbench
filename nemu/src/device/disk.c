@@ -15,5 +15,15 @@
 
 #include <device/map.h>
 
+static uint8_t *disk_ctl_base = NULL;
+
+static void disk_ctl_io_handler(uint32_t offset, int len, bool is_write) {}
+
 void init_disk() {
+  disk_ctl_base = new_space(64);
+#ifdef CONFIG_HAS_PORT_IO
+  add_pio_map("disk", CONFIG_DISK_CTL_PORT, disk_ctl_base, 64, disk_ctl_io_handler);
+#else
+  add_mmio_map("disk", CONFIG_DISK_CTL_MMIO, disk_ctl_base, 64, disk_ctl_io_handler);
+#endif
 }

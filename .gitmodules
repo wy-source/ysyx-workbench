@@ -10,3 +10,6 @@
 [submodule "yosys-sta"]
 	path = yosys-sta
 	url = git@github.com:wy-source/yosys-sta.git
+[submodule "cachesim"]
+	path = cachesim
+	url = https://github.com/wy-source/cachesim.git

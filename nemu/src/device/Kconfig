@@ -24,7 +24,7 @@ config SERIAL_PORT
 
 config SERIAL_MMIO
   hex "MMIO address of the serial controller"
-  default 0x10000000 if CACHE_SIM
+  default 0x10000000 if CACHESIM
   default 0xa00003f8
 
 config SERIAL_INPUT_FIFO
@@ -44,7 +44,7 @@ config RTC_PORT
 
 config RTC_MMIO
   hex "MMIO address of the timer"
-  default 0x02000000 if CACHE_SIM
+  default 0x02000000 if CACHESIM
   default 0xa0000048
 endif # HAS_TIMER
 
@@ -79,7 +79,7 @@ config VGA_CTL_PORT
 
 config VGA_CTL_MMIO
   hex "MMIO address of the VGA controller"
-  default 0x21000000 if CACHE_SIM
+  default 0x21000000 if CACHESIM
   default 0xa0000100
 
 config VGA_SHOW_SCREEN
@@ -132,7 +132,7 @@ config DISK_CTL_PORT
 
 config DISK_CTL_MMIO
   hex "MMIO address of the disk controller"
-  default 0x10001000  if CACHE_SIM
+  default 0x10001000  if CACHESIM
   default 0xa0000300
 
 config DISK_IMG_PATH

@@ -160,7 +160,7 @@ char psram_read_byte(int32_t addr) {
 // 32MB SDRAM = 4 Banks * 8192 Rows * 512 Columns * 16 bits
 // Total elements = 4 * 8192 * 512 = 16,777,216 (16M words)
 #define SDRAM_SIZE (4 * 8192 * 512)
-uint16_t *sdram_ptr[2] = {NULL, NULL};
+uint16_t *sdram_ptr[4] = {NULL, NULL, NULL, NULL}; // 4 banks of SDRAM
 
 void init_sdram() {
   int id;

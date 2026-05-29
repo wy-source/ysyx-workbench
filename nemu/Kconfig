@@ -179,6 +179,14 @@ config DIFFTEST
     Enable differential testing with a reference design.
     Note that this will significantly reduce the performance of NEMU.
 
+config CACHESIM
+  depends on TARGET_NATIVE_ELF
+  bool "Enable cache simulation"
+  default n
+  help
+    Enable cachesim which updates the device io range to soc device range.
+
+
 config WATCHPOINT
   bool "Enable watchpointers for NEMU"
   default n

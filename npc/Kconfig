@@ -201,7 +201,7 @@ config WATCHPOINT
 
 config PERF
   bool "Enable PERF monitor for npc"
-  default n
+  default y
   help
     Enable perf monitor for NPC which is disabled by default
 

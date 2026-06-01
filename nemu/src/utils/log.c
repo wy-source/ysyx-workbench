@@ -29,8 +29,7 @@ struct inst_ringbuf iringbuf;
 void init_log(const char *log_file) {
   log_fp = stdout;
   if (log_file != NULL) {
-    FILE *fp = fopen(log_file,
-        MUXDEF(CONFIG_ITRACE_COMPRESS, "wb", "w"));
+    FILE *fp = fopen(log_file, MUXDEF(CONFIG_ITRACE_COMPRESS, "wb", "w"));
     Assert(fp, "Can not open '%s'", log_file);
     log_fp = fp;
   }

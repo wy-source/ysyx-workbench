@@ -85,10 +85,12 @@ static bool decode_jal_jalr_func(Decode *_this) {
 
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
-  if (ITRACE_COND) {
+#ifndef CONFIG_ITRACE_COMPRESS
     log_write("%s\n", _this->logbuf);
+#else
+    log_pc(_this->pc);
+#endif
     log_wr_iringbuf("%s", _this->logbuf);
-  }
 #endif
 #ifdef CONFIG_FTRACE
   if (decode_jal_jalr_func(_this)) log_ftrace("%s", _this->ftracebuf);

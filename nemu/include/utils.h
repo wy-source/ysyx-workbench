@@ -141,7 +141,7 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
-#ifndef CONFIG_TRACE_COMPRESS
+#ifndef CONFIG_ITRACE_COMPRESS
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \

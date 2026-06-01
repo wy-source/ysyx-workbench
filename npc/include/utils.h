@@ -138,7 +138,7 @@ extern struct inst_ringbuf iringbuf;
   do { \
     printf(__VA_ARGS__); \
     log_write(__VA_ARGS__); \
-  } while (0asas)
+  } while (0)
 
 
 #endif

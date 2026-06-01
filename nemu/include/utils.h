@@ -65,13 +65,8 @@ uint64_t get_time();
 )
 
 #ifdef CONFIG_ITRACE_COMPRESS
-#define log_pc(pc_val) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
-  do { \
-    extern FILE* log_fp; \
-      uint32_t __pc = (uint32_t)(pc_val); \
-      fwrite(&__pc, sizeof(__pc), 1, log_fp); \
-  } while (0) \
-)
+void log_pc(vaddr_t pc_val);
+void log_pc_flush(void);
 #endif
 
 #define RING_SIZE 16

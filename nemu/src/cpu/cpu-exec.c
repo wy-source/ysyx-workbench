@@ -158,6 +158,7 @@ static void statistic() {
 }
 
 void assert_fail_msg() {
+  IFDEF(CONFIG_ITRACE_COMPRESS, log_pc_flush());
   isa_reg_display();
   log_show_iringbuf();
   statistic();
@@ -176,6 +177,7 @@ void cpu_exec(uint64_t n) {
   uint64_t timer_start = get_time();
 
   execute(n);
+  IFDEF(CONFIG_ITRACE_COMPRESS, log_pc_flush());
 
   uint64_t timer_end = get_time();
   g_timer += timer_end - timer_start;

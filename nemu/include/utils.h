@@ -64,16 +64,6 @@ uint64_t get_time();
   } while (0) \
 )
 
-#ifdef CONFIG_ITRACE_COMPRESS
-#define log_pc(pc_val) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
-  do { \
-    extern FILE* log_fp; \
-      uint32_t __pc = (uint32_t)(pc_val); \
-      fwrite(&__pc, sizeof(__pc), 1, log_fp); \
-  } while (0) \
-)
-#endif
-
 #define RING_SIZE 16
 #define BUF_SIZE 256
 struct inst_ringbuf {
@@ -141,18 +131,11 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
-#ifndef CONFIG_ITRACE_COMPRESS
 #define _Log(...) \
   do { \
     printf(__VA_ARGS__); \
     log_write(__VA_ARGS__); \
   } while (0)
-#else
-#define _Log(...) \
-  do { \
-    printf(__VA_ARGS__); \
-  } while (0)
-#endif
 
 
 #endif

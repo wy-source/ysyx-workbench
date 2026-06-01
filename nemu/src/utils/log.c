@@ -29,13 +29,15 @@ struct inst_ringbuf iringbuf;
 void init_log(const char *log_file) {
   log_fp = stdout;
   if (log_file != NULL) {
-    FILE *fp = fopen(log_file, "w");
+    FILE *fp = fopen(log_file,
+        MUXDEF(CONFIG_ITRACE_COMPRESS, "wb", "w"));
     Assert(fp, "Can not open '%s'", log_file);
     log_fp = fp;
   }
   iringbuf.head = 0;
   iringbuf.tail = 0;
-  Log("Log is written to %s", log_file ? log_file : "stdout");
+  Log("Log is written to %s%s", log_file ? log_file : "stdout",
+      MUXDEF(CONFIG_ITRACE_COMPRESS, " (binary pc trace)", ""));
 }
 
 void init_log_mem(const char *log_file) {

@@ -26,6 +26,71 @@ FILE *log_fp_except = NULL;
 
 struct inst_ringbuf iringbuf;
 
+bool log_enable(void);
+
+#ifdef CONFIG_ITRACE_COMPRESS
+typedef struct {
+  bool valid;
+  uint32_t start;
+  uint32_t last;
+  uint32_t len;
+} PcLogState;
+
+static PcLogState pc_log = {0};
+
+static void flush_pc_log(void) {
+  if (!pc_log.valid || log_fp == NULL) {
+    return;
+  }
+
+  // Stream format: base PC (even token), then optional odd token ((run_len - 1) << 1) | 1.
+  fwrite(&pc_log.start, sizeof(pc_log.start), 1, log_fp);
+  if (pc_log.len > 1) {
+    uint32_t marker = ((pc_log.len - 1) << 1) | 1u;
+    fwrite(&marker, sizeof(marker), 1, log_fp);
+  }
+
+  pc_log.valid = false;
+  pc_log.len = 0;
+}
+
+void log_pc(vaddr_t pc_val) {
+  if (!log_enable()) {
+    return;
+  }
+
+  uint32_t pc = (uint32_t)pc_val;
+  Assert((pc & 1u) == 0, "pc token format requires bit0 = 0, got 0x%x", pc);
+
+  if (!pc_log.valid) {
+    pc_log.valid = true;
+    pc_log.start = pc;
+    pc_log.last = pc;
+    pc_log.len = 1;
+    return;
+  }
+
+  if (pc == pc_log.last + 4) {
+    pc_log.last = pc;
+    pc_log.len++;
+    return;
+  }
+
+  flush_pc_log();
+  pc_log.valid = true;
+  pc_log.start = pc;
+  pc_log.last = pc;
+  pc_log.len = 1;
+}
+
+void log_pc_flush(void) {
+  flush_pc_log();
+  if (log_fp != NULL) {
+    fflush(log_fp);
+  }
+}
+#endif
+
 void init_log(const char *log_file) {
   log_fp = stdout;
   if (log_file != NULL) {

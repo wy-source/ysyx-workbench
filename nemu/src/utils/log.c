@@ -30,7 +30,7 @@ bool log_enable(void);
 
 #ifdef CONFIG_ITRACE_COMPRESS
 typedef struct {
-  bool valid;
+  bool     valid;
   uint32_t start;
   uint32_t last;
   uint32_t len;
@@ -43,7 +43,8 @@ static void flush_pc_log(void) {
     return;
   }
 
-  // Stream format: base PC (even token), then optional odd token ((run_len - 1) << 1) | 1.
+  // Stream format: base PC (even token), then optional odd token ((run_len - 1)
+  // << 1) | 1.
   fwrite(&pc_log.start, sizeof(pc_log.start), 1, log_fp);
   if (pc_log.len > 1) {
     uint32_t marker = ((pc_log.len - 1) << 1) | 1u;
@@ -51,7 +52,7 @@ static void flush_pc_log(void) {
   }
 
   pc_log.valid = false;
-  pc_log.len = 0;
+  pc_log.len   = 0;
 }
 
 void log_pc(vaddr_t pc_val) {
@@ -65,8 +66,8 @@ void log_pc(vaddr_t pc_val) {
   if (!pc_log.valid) {
     pc_log.valid = true;
     pc_log.start = pc;
-    pc_log.last = pc;
-    pc_log.len = 1;
+    pc_log.last  = pc;
+    pc_log.len   = 1;
     return;
   }
 
@@ -79,8 +80,8 @@ void log_pc(vaddr_t pc_val) {
   flush_pc_log();
   pc_log.valid = true;
   pc_log.start = pc;
-  pc_log.last = pc;
-  pc_log.len = 1;
+  pc_log.last  = pc;
+  pc_log.len   = 1;
 }
 
 void log_pc_flush(void) {

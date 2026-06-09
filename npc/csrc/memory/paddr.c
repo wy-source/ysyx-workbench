@@ -212,6 +212,7 @@ uint16_t sdram_read(int bank, int row, int col, int chip_id) {
   if (sdram_ptr[chip_id] == NULL)
     init_sdram();
   uint32_t addr = get_addr(bank, row, col);
+  printf("sdram read addr 0x%x, bank %d, row %d, col %d\n", addr, bank, row, col);
 #if defined(CONFIG_STORAGE_LOG)
   static int read_count = 0;
   read_count++;

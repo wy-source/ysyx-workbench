@@ -240,6 +240,7 @@ always@(posedge clk) begin
 
   if (wvalid && wready) begin
     wvalid <= 1'b0;
+    wstrb <= 4'b0;  // prevent continuous writing
   end
 
   if (bvalid) begin

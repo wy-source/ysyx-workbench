@@ -47,8 +47,6 @@ reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
 
 // the device(sram/flash) value is returned by 4byte aligned
-// Also let sdram return 4 byte aligned data.
-
 wire [4:0] offset = {araddr[1:0], 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 

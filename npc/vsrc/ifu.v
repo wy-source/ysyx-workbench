@@ -99,10 +99,10 @@ always @(posedge clk) begin
 `endif
     if (arvalid && arready) begin
         rready <= 1'b1;
+        arvalid <= 1'b0;
     end
     if (rvalid && rready) begin
         araddr <= 32'b0;
-        arvalid <= 1'b0;
         instr <= rdata;
         rready <= 1'b0;
     end

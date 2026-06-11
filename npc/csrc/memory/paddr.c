@@ -201,9 +201,9 @@ void sdram_write(int bank, int row, int col, uint16_t data, int dqm_low,
     static int write_count = 0;
     write_count++;
     //if (write_count % 10000 == 0)
-      printf(" sdram write addr 0x%x, data 0x%04x new data 0x%04x(old data "
+      printf(" sdram write chipid %d addr 0x%x, data 0x%04x new data 0x%04x(old data "
              "0x%04x, dqm_low %d, dqm_high %d)\n ",
-             addr, data, new_data, old_data, dqm_low, dqm_high);
+             chip_id, addr, data, new_data, old_data, dqm_low, dqm_high);
 #endif
   }
 }
@@ -216,7 +216,7 @@ uint16_t sdram_read(int bank, int row, int col, int chip_id) {
   static int read_count = 0;
   read_count++;
   //if (read_count % 10000 == 0)
-    printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
+    printf(" sdram read chipid %d addr 0x%x, sdram_ptr content 0x%04x\n ", chip_id, addr,
            sdram_ptr[chip_id][addr]);
 #endif
   if (addr < SDRAM_SIZE)

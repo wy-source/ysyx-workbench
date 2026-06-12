@@ -43,7 +43,6 @@ reg [31:0] rdata_ext;
 reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
 reg [2:0] mem_wmask_p;// hold this incase mem_mask changes
 reg [31:0] mem_wdata_p;
-reg [1:0] awaddr_off;
 reg mem_sign_ext_p;
 
 // the device(sram/flash) value is returned by 4byte aligned
@@ -190,20 +189,16 @@ always@(posedge clk) begin
 
   if (mem_w) begin
     awaddr <= mem_addr;
-    awaddr_off <= mem_addr[1:0];
-    // mem_wmask_p <= mem_mask;
-    // mem_wdata_p <= mem_wdata;
+    awvalid <= 1'b1;
     wdata <= (mem_mask == 3'b111) ? mem_wdata:
-      (mem_wdata << {awaddr_off, 3'b000});
+      (mem_wdata << {mem_addr[1:0], 3'b000});
     wstrb <= (mem_mask == 3'b111) ? 4'b1111 :
-      ({1'b0, mem_mask} << awaddr_off);
+      ({1'b0, mem_mask} << mem_addr[1:0]);
+
 `ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
     awvalid_start <= 1'b1;
     awvalid_delay_cnt <= 5'b0;
-`else
-    awvalid <= 1'b1;
-    wvalid <= 1'b1;
 `endif
   end
 
@@ -217,6 +212,10 @@ always@(posedge clk) begin
     end
   end
 `endif
+
+  if (awvalid) begin
+   wvalid <= 1'b1;
+  end
 
   if (awready && awvalid) begin
     awvalid <= 1'b0;
@@ -271,7 +270,6 @@ always@(posedge clk) begin
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
-    awaddr_off <= 2'b0;
 `ifdef LFSR_SIM_LSU
     awvalid_start <= 1'b0;
 `endif

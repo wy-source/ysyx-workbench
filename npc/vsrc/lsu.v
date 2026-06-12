@@ -199,7 +199,6 @@ always@(posedge clk) begin
     awvalid_delay_cnt <= 5'b0;
 `else
     awvalid <= 1'b1;
-    wvalid <= 1'b1;
 `endif
   end
 
@@ -224,6 +223,8 @@ always@(posedge clk) begin
     wvalid_start <= 1'b1;
     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_delay_cnt <= 5'b0;
+`else
+    wvalid <= 1'b1;
 `endif
   end
 

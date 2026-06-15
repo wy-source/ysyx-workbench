@@ -16,11 +16,14 @@ module ysyx_24110012_icache #(
   // Downstream memory read channel (AXI-lite style AR/R subset)
   output reg  [31:0] mem_araddr,
   output reg         mem_arvalid,
+  output reg  [ 1:0] mem_arburst,
+  output reg  [ 7:0] mem_arlen,
   output wire [ 2:0] mem_arsize,
   input  wire        mem_arready,
 
   input  wire [31:0] mem_rdata,
   input  wire        mem_rvalid,
+  input  wire        mem_rlast,
   output reg         mem_rready
 );
 
@@ -61,6 +64,8 @@ module ysyx_24110012_icache #(
   integer                        j;
 
   assign mem_arsize = 3'b010;
+  assign mem_arburst = 2'b10; // WRAP burst
+  assign mem_arlen = 8'b0;
 
   // Address breakdown for cache indexing and tag comparison
   // 31    m+n m+n-1   m m-1    0

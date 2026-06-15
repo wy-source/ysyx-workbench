@@ -21,9 +21,12 @@ module ysyx_24110012_xbar #(
     output reg s_arready,
     input wire [ADDR_WIDTH-1:0] s_araddr,
     input wire [2:0] s_arsize,
+    input wire [1:0] s_arburst,
+    input wire [7:0] s_arlen,
     output wire s_rvalid,
     input wire s_rready,
     output wire [DATA_WIDTH-1:0] s_rdata,
+    output wire s_rlast,
 
     // master interface
     output wire [NUM_MASTERS-1:0] m_awvalid,
@@ -41,9 +44,12 @@ module ysyx_24110012_xbar #(
     input reg [NUM_MASTERS-1:0] m_arready,
     output wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
     output wire [NUM_MASTERS-1:0] [2:0] m_arsize,
+    output wire [NUM_MASTERS-1:0] [1:0] m_arburst,
+    output wire [NUM_MASTERS-1:0] [7:0] m_arlen,
     input wire [NUM_MASTERS-1:0] m_rvalid,
     output wire [NUM_MASTERS-1:0] m_rready,
-    input wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata
+    input wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
+    input wire [NUM_MASTERS-1:0] m_rlast
 
 );
 

@@ -63,9 +63,13 @@ module ysyx_24110012_icache #(
   integer                        i;
   integer                        j;
 
-  assign mem_arsize = 3'b010;
-  assign mem_arburst = 2'b10; // WRAP burst
-  assign mem_arlen = 8'b0;
+  // SRAM don't need to be cached which start from 0x0f000000;
+  // FLASH also don't need to be cached which start from 0x30000000 in 256M;
+  localparam logic [31:0] SRAM_BASE = 32'h0f000000;
+  localparam logic [31:0] FLASH_BASE = 32'h30000000;
+  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
+
+  assign mem_arsize = 3'b010; // 4 bytes (32 bits) per beat
 
   // Address breakdown for cache indexing and tag comparison
   // 31    m+n m+n-1   m m-1    0
@@ -87,10 +91,6 @@ module ysyx_24110012_icache #(
   assign hit = valid_array[req_index] && (tag_array[req_index] == req_tag);
   assign hit_word = data_array[req_index][req_word_off];
 
-  // SRAM don't need to be cached which start from 0x0f000000;
-  localparam logic [31:0] UNCACHED_BASE = 32'h0f000000;
-  assign uncached = (ifu_req_addr & 32'hffffe000) == UNCACHED_BASE;
-
   assign ifu_req_ready = (state == STATE_IDLE) && !ifu_resp_valid;
 
   always @(posedge clk) begin
@@ -101,6 +101,8 @@ module ysyx_24110012_icache #(
 
       mem_araddr         <= 32'b0;
       mem_arvalid        <= 1'b0;
+      mem_arlen          <= 8'b0;
+      mem_arburst        <= 2'b00;
       mem_rready         <= 1'b0;
 
       miss_addr          <= 32'b0;
@@ -127,6 +129,8 @@ module ysyx_24110012_icache #(
         STATE_IDLE: begin
           mem_arvalid <= 1'b0;
           mem_rready  <= 1'b0;
+          mem_arlen   <= uncached ? 0 : WORDS_PER_LINE - 1;  // Number of beats in a burst (0-based)
+          mem_arburst <= uncached ? 2'b00 : 2'b10;           // WRAP burst
 
           if (ifu_req_valid && ifu_req_ready) begin
             if (uncached) begin
@@ -168,7 +172,9 @@ module ysyx_24110012_icache #(
               miss_req_word_data <= mem_rdata;
             end
 
-            mem_rready <= 1'b0;
+            if (mem_rlast || mem_arlen == 0) begin
+              mem_rready <= 1'b0;
+            end
 
             // WORDS_PER_LINE perhaps bigger than 1 so need loop here
             if (miss_fill_cnt == WORDS_PER_LINE - 1) begin
@@ -181,6 +187,9 @@ module ysyx_24110012_icache #(
               end
               ifu_resp_valid <= 1'b1;
               state          <= STATE_IDLE;
+            end else if (mem_arlen > 0) begin
+              miss_fill_cnt <= miss_fill_cnt + 1'b1;
+              state <= STATE_MISS_R;
             end else begin
               miss_fill_cnt <= miss_fill_cnt + 1'b1;
               mem_araddr <= miss_base_addr +

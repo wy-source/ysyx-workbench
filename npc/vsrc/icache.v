@@ -88,8 +88,10 @@ module ysyx_24110012_icache #(
   assign hit_word = data_array[req_index][req_word_off];
 
   // SRAM don't need to be cached which start from 0x0f000000;
-  localparam logic [31:0] UNCACHED_BASE = 32'h0f000000;
-  assign uncached = (ifu_req_addr & 32'hffffe000) == UNCACHED_BASE;
+  // FLASH also don't need to be cached which start from 0x30000000 in 256M;
+  localparam logic [31:0] SRAM_BASE = 32'h0f000000;
+  localparam logic [31:0] FLASH_BASE = 32'h30000000;
+  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
 
   assign ifu_req_ready = (state == STATE_IDLE) && !ifu_resp_valid;
 

@@ -63,9 +63,9 @@ module ysyx_24110012_icache #(
   integer                        i;
   integer                        j;
 
-  assign mem_arsize = 3'b010;
+  assign mem_arsize = 3'b010; // 4 bytes (32 bits) per beat
   assign mem_arburst = 2'b10; // WRAP burst
-  assign mem_arlen = 8'b0;
+  assign mem_arlen = WORDS_PER_LINE - 1; // Number of beats in a burst (0-based)
 
   // Address breakdown for cache indexing and tag comparison
   // 31    m+n m+n-1   m m-1    0
@@ -168,7 +168,9 @@ module ysyx_24110012_icache #(
               miss_req_word_data <= mem_rdata;
             end
 
-            mem_rready <= 1'b0;
+            if (mem_rlast || mem_arlen == 0) begin
+              mem_rready <= 1'b0;
+            end
 
             // WORDS_PER_LINE perhaps bigger than 1 so need loop here
             if (miss_fill_cnt == WORDS_PER_LINE - 1) begin
@@ -181,6 +183,9 @@ module ysyx_24110012_icache #(
               end
               ifu_resp_valid <= 1'b1;
               state          <= STATE_IDLE;
+            end else if (mem_arlen > 0) begin
+              miss_fill_cnt <= miss_fill_cnt + 1'b1;
+              state <= STATE_MISS_R;
             end else begin
               miss_fill_cnt <= miss_fill_cnt + 1'b1;
               mem_araddr <= miss_base_addr +

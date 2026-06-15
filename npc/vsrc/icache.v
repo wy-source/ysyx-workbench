@@ -63,9 +63,15 @@ module ysyx_24110012_icache #(
   integer                        i;
   integer                        j;
 
+  // SRAM don't need to be cached which start from 0x0f000000;
+  // FLASH also don't need to be cached which start from 0x30000000 in 256M;
+  localparam logic [31:0] SRAM_BASE = 32'h0f000000;
+  localparam logic [31:0] FLASH_BASE = 32'h30000000;
+  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
+
   assign mem_arsize = 3'b010; // 4 bytes (32 bits) per beat
   assign mem_arburst = 2'b10; // WRAP burst
-  assign mem_arlen = WORDS_PER_LINE - 1; // Number of beats in a burst (0-based)
+  assign mem_arlen = uncached ? 0 : WORDS_PER_LINE - 1; // Number of beats in a burst (0-based)
 
   // Address breakdown for cache indexing and tag comparison
   // 31    m+n m+n-1   m m-1    0
@@ -86,12 +92,6 @@ module ysyx_24110012_icache #(
 
   assign hit = valid_array[req_index] && (tag_array[req_index] == req_tag);
   assign hit_word = data_array[req_index][req_word_off];
-
-  // SRAM don't need to be cached which start from 0x0f000000;
-  // FLASH also don't need to be cached which start from 0x30000000 in 256M;
-  localparam logic [31:0] SRAM_BASE = 32'h0f000000;
-  localparam logic [31:0] FLASH_BASE = 32'h30000000;
-  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
 
   assign ifu_req_ready = (state == STATE_IDLE) && !ifu_resp_valid;
 

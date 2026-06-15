@@ -70,8 +70,6 @@ module ysyx_24110012_icache #(
   assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
 
   assign mem_arsize = 3'b010; // 4 bytes (32 bits) per beat
-  assign mem_arburst = uncached ? 2'b00 : 2'b10; // WRAP burst
-  assign mem_arlen = uncached ? 0 : WORDS_PER_LINE - 1; // Number of beats in a burst (0-based)
 
   // Address breakdown for cache indexing and tag comparison
   // 31    m+n m+n-1   m m-1    0
@@ -103,6 +101,8 @@ module ysyx_24110012_icache #(
 
       mem_araddr         <= 32'b0;
       mem_arvalid        <= 1'b0;
+      mem_arlen          <= 8'b0;
+      mem_arburst        <= 2'b00;
       mem_rready         <= 1'b0;
 
       miss_addr          <= 32'b0;
@@ -129,6 +129,8 @@ module ysyx_24110012_icache #(
         STATE_IDLE: begin
           mem_arvalid <= 1'b0;
           mem_rready  <= 1'b0;
+          mem_arlen   <= uncached ? 0 : WORDS_PER_LINE - 1;  // Number of beats in a burst (0-based)
+          mem_arburst <= uncached ? 2'b00 : 2'b10;           // WRAP burst
 
           if (ifu_req_valid && ifu_req_ready) begin
             if (uncached) begin

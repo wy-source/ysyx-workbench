@@ -181,6 +181,8 @@ module ysyx_24110012_arbiter #(
   assign s_araddr  = m_araddr[ar_grant];
   assign s_arsize  = m_arsize[ar_grant];
   assign s_arvalid = m_arvalid[ar_grant];
+  assign s_arburst = m_arburst[ar_grant];
+  assign s_arlen   = m_arlen[ar_grant];
 
   // arready signal distribution
   generate
@@ -194,6 +196,7 @@ module ysyx_24110012_arbiter #(
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_r_channel
       assign m_rdata[i]  = s_rdata;
       assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
+      assign m_rlast[i] = ar_grant_oh[i] & s_rlast;
     end
   endgenerate
 

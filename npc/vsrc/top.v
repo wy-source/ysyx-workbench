@@ -120,8 +120,11 @@ wire [2:0] ifu_arsize;
 
 // ICACHE <-> MEM AR/R
 wire [31:0] icache_araddr, icache_rdata;
-wire icache_arvalid, icache_arready, icache_rvalid, icache_rready;
+wire icache_arvalid, icache_arready, icache_rvalid, icache_rready, icache_rlast;
 wire [2:0] icache_arsize;
+wire [1:0] icache_arburst;
+wire [7:0] icache_arlen;
+
 
 // IFU AW/W/B
 wire [31:0] ifu_awaddr,ifu_wdata;
@@ -146,8 +149,11 @@ wire [NUM_MASTERS-1:0] [1:0] m_arb_bresp;
 wire [NUM_MASTERS-1:0] [31:0] m_arb_awaddr, m_arb_wdata;
 wire [NUM_MASTERS-1:0] [3:0] m_arb_wstrb;
 wire [NUM_MASTERS-1:0] m_arb_arvalid, m_arb_arready, m_arb_rvalid, m_arb_rready;
-wire [NUM_MASTERS-1:0] [2:0] m_arb_arsize, m_arb_awsize;
 wire [NUM_MASTERS-1:0] [31:0] m_arb_araddr, m_arb_rdata;
+wire [NUM_MASTERS-1:0] [2:0] m_arb_arsize, m_arb_awsize;
+wire [NUM_MASTERS-1:0] [1:0] m_arb_arburst;
+wire [NUM_MASTERS-1:0] [7:0] m_arb_arlen;
+wire [NUM_MASTERS-1:0] m_arb_rlast;
 
 assign m_arb_awvalid = {ifu_awvalid, lsu_awrvalid};
 assign m_arb_awsize = {ifu_awsize, lsu_awsize};
@@ -164,6 +170,9 @@ assign m_arb_bready = {ifu_bready, lsu_bready};
 // read channel go with icache first
 assign m_arb_arvalid = {icache_arvalid, lsu_arvalid};
 assign m_arb_arsize = {icache_arsize, lsu_arsize};
+assign m_arb_arburst = {icache_arburst, 2'b00}; // Only icache uses burst
+assign m_arb_arlen = {icache_arlen, 8'b0}; // Only icache uses burst
+assign icache_rlast = m_arb_rlast[1];
 assign {icache_arready, lsu_arready} = m_arb_arready;
 assign m_arb_araddr = {icache_araddr, lsu_araddr};
 assign {icache_rvalid, lsu_rvalid} = m_arb_rvalid;
@@ -176,7 +185,9 @@ wire [1:0] s_arb_bresp;
 wire [31:0] s_arb_awaddr, s_arb_wdata;
 wire [3:0] s_arb_wstrb;
 wire [2:0] s_arb_awsize, s_arb_arsize;
-wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready;
+wire [1:0] s_arb_arburst;
+wire [7:0] s_arb_arlen;
+wire s_arb_arvalid, s_arb_arready, s_arb_rvalid, s_arb_rready, s_arb_rlast;
 wire [31:0] s_arb_araddr, s_arb_rdata;
 
 
@@ -281,10 +292,13 @@ ysyx_24110012_icache #(
   .ifu_resp_data (ifu_rdata),
   .mem_araddr    (icache_araddr),
   .mem_arvalid   (icache_arvalid),
+  .mem_arburst   (icache_arburst),
+  .mem_arlen     (icache_arlen),
   .mem_arsize    (icache_arsize),
   .mem_arready   (icache_arready),
   .mem_rdata     (icache_rdata),
   .mem_rvalid    (icache_rvalid),
+  .mem_rlast     (icache_rlast),
   .mem_rready    (icache_rready)
 );
 
@@ -410,11 +424,14 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .m_bready(m_arb_bready),
   .m_arvalid(m_arb_arvalid),
   .m_arsize(m_arb_arsize),
+  .m_arburst(m_arb_arburst),
+  .m_arlen(m_arb_arlen),
   .m_arready(m_arb_arready),
   .m_araddr(m_arb_araddr),
   .m_rvalid(m_arb_rvalid),
   .m_rready(m_arb_rready),
   .m_rdata(m_arb_rdata),
+  .m_rlast(m_arb_rlast),
   .s_awvalid(s_arb_awvalid),
   .s_awsize(s_arb_awsize),
   .s_awready(s_arb_awready),
@@ -428,11 +445,14 @@ ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter(
   .s_bready(s_arb_bready),
   .s_arvalid(s_arb_arvalid),
   .s_arsize(s_arb_arsize),
+  .s_arburst(s_arb_arburst),
+  .s_arlen(s_arb_arlen),
   .s_arready(s_arb_arready),
   .s_araddr(s_arb_araddr),
   .s_rvalid(s_arb_rvalid),
   .s_rready(s_arb_rready),
-  .s_rdata(s_arb_rdata)
+  .s_rdata(s_arb_rdata),
+  .s_rlast(s_arb_rlast)
 );
 
 // let SOC to handle it
@@ -651,6 +671,9 @@ ysyx_24110012_vuart u_vuart(
   wire [NUM_XBAR_MASTERS-1:0][2:0] m_xbar_awsize, m_xbar_arsize;
   wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
   wire [NUM_XBAR_MASTERS-1:0][31:0] m_xbar_araddr, m_xbar_rdata;
+  wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_arburst;
+  wire [NUM_XBAR_MASTERS-1:0][7:0] m_xbar_arlen;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_rlast;
   // XBAR end
 
   // write address channel
@@ -679,14 +702,15 @@ ysyx_24110012_vuart u_vuart(
   assign io_master_arvalid = m_xbar_arvalid[0];
   assign io_master_araddr  = m_xbar_araddr[0];
   assign io_master_arid    = 4'b0;
-  assign io_master_arlen   = 8'b0;
+  assign io_master_arlen   = m_xbar_arlen[0];
   assign io_master_arsize  = m_xbar_arsize[0];
-  assign io_master_arburst = 2'b00;
+  assign io_master_arburst = m_xbar_arburst[0];
 
   // read data channel
   assign io_master_rready  = m_xbar_rready[0];
   assign m_xbar_rvalid[0]  = io_master_rvalid;
   assign m_xbar_rdata[0]   = io_master_rdata;
+  assign m_xbar_rlast[0]   = io_master_rlast;
   // AXI arbiter end
 
   ysyx_24110012_xbar #(32, 32, 2) u_xbar (
@@ -704,11 +728,14 @@ ysyx_24110012_vuart u_vuart(
   .s_bready (s_arb_bready),
   .s_arvalid(s_arb_arvalid),
   .s_arsize (s_arb_arsize),
+  .s_arburst(s_arb_arburst),
+  .s_arlen  (s_arb_arlen),
   .s_arready(s_arb_arready),
   .s_araddr (s_arb_araddr),
   .s_rvalid (s_arb_rvalid),
   .s_rready (s_arb_rready),
   .s_rdata  (s_arb_rdata),
+  .s_rlast  (s_arb_rlast),
   .m_awvalid(m_xbar_awvalid),
   .m_awready(m_xbar_awready),
   .m_awaddr (m_xbar_awaddr),
@@ -724,9 +751,12 @@ ysyx_24110012_vuart u_vuart(
   .m_arready(m_xbar_arready),
   .m_araddr (m_xbar_araddr),
   .m_arsize (m_xbar_arsize),
+  .m_arburst(m_xbar_arburst),
+  .m_arlen  (m_xbar_arlen),
   .m_rvalid (m_xbar_rvalid),
   .m_rready (m_xbar_rready),
-  .m_rdata  (m_xbar_rdata)
+  .m_rdata  (m_xbar_rdata),
+  .m_rlast  (m_xbar_rlast)
   );
 
   ysyx_24110012_vclint u_vclint (

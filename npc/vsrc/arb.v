@@ -25,11 +25,14 @@ module ysyx_24110012_arbiter #(
     input wire [NUM_MASTERS-1:0] m_bready,
     input wire [NUM_MASTERS-1:0] m_arvalid,
     input wire [NUM_MASTERS-1:0] [2:0] m_arsize,
+    input wire [NUM_MASTERS-1:0] [1:0] m_arburst,
+    input wire [NUM_MASTERS-1:0] [7:0] m_arlen,
     output reg [NUM_MASTERS-1:0] m_arready,
     input wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
     output wire [NUM_MASTERS-1:0] m_rvalid,
     input wire [NUM_MASTERS-1:0] m_rready,
     output wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_rdata,
+    output wire [NUM_MASTERS-1:0] m_rlast,
 
     output wire                    s_awvalid,
     output wire [             2:0] s_awsize,
@@ -44,11 +47,14 @@ module ysyx_24110012_arbiter #(
     output reg                     s_bready,
     output reg                     s_arvalid,
     output wire [             2:0] s_arsize,
+    output wire [             1:0] s_arburst,
+    output wire [             7:0] s_arlen,
     input  wire                    s_arready,
     output reg  [  ADDR_WIDTH-1:0] s_araddr,
     input  wire                    s_rvalid,
     output reg                     s_rready,
-    input  wire [  DATA_WIDTH-1:0] s_rdata
+    input  wire [  DATA_WIDTH-1:0] s_rdata,
+    input  wire                    s_rlast
 );
 
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);

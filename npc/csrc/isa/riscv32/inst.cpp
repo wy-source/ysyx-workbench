@@ -91,7 +91,12 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
   signal(SIGINT,  verilator_signal_handler);
 }
 
-extern "C" void deinit_verilator_env () {
+extern "C" void deinit_verilator_env() {
+  static bool deinited = false;
+  if (deinited)
+    return;
+  deinited = true;
+
   top->final();
 #ifdef CONFIG_WTRACE
   tfp->flush();

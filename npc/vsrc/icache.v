@@ -212,6 +212,7 @@ module ysyx_24110012_icache #(
             ifu_resp_data  <= mem_rdata;
             ifu_resp_valid <= 1'b1;
             mem_rready     <= 1'b0;
+            state <= STATE_IDLE;
           end
         end
 

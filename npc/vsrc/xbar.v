@@ -135,6 +135,8 @@ module ysyx_24110012_xbar #(
       assign m_arsize[i_ar]  = (i_ar == master_index_ar) ? s_arsize : '0;
       assign m_arvalid[i_ar] = (i_ar == master_index_ar) ? s_arvalid : 1'b0;
       assign m_rready[i_ar]  = (i_ar == master_index_ar) ? s_rready : 1'b0;
+      assign m_arburst[i_ar]  = (i_ar == master_index_ar) ? s_arburst : 2'b0;
+      assign m_arlen[i_ar]  = (i_ar == master_index_ar) ? s_arlen : 8'b0;
     end
   endgenerate
 

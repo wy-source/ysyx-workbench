@@ -67,7 +67,8 @@ module ysyx_24110012_icache #(
   // FLASH also don't need to be cached which start from 0x30000000 in 256M;
   localparam logic [31:0] SRAM_BASE = 32'h0f000000;
   localparam logic [31:0] FLASH_BASE = 32'h30000000;
-  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
+  //assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE || (ifu_req_addr & 32'hf0000000) == FLASH_BASE;
+  assign uncached = (ifu_req_addr & 32'hffffe000) == SRAM_BASE;
 
   assign mem_arsize = 3'b010; // 4 bytes (32 bits) per beat
 

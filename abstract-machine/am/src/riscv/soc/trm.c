@@ -45,27 +45,8 @@ Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #endif
 static const char mainargs[] = MAINARGS;
 
-#define COPY_SECTION_BODY                                                       \
-  do {                                                                          \
-    uint32_t *__dst = (dst);                                                    \
-    uint32_t *__src = (src);                                                    \
-    uint32_t __len = (len);                                                     \
-    /* Align the hot loop head to a 16-byte icache boundary on RISC-V. */      \
-    __asm__ volatile (                                                          \
-      "beqz %[n], 2f\n\t"                                                   \
-      ".p2align 4\n\t"                                                      \
-      "1:\n\t"                                                              \
-      "lw t0, 0(%[s])\n\t"                                                  \
-      "addi %[s], %[s], 4\n\t"                                              \
-      "sw t0, 0(%[d])\n\t"                                                  \
-      "addi %[d], %[d], 4\n\t"                                              \
-      "addi %[n], %[n], -1\n\t"                                             \
-      "bnez %[n], 1b\n\t"                                                   \
-      "2:\n\t"                                                              \
-        : [d] "+r"(__dst), [s] "+r"(__src), [n] "+r"(__len)                  \
-        :                                                                        \
-        : "t0", "memory");                                                     \
-  } while (0);
+#define COPY_SECTION_BODY \
+  for (uint32_t i = 0; i < len; ++i) dst[i] = src[i];
 
 __attribute__((section(".fsboot"))) static void
 copy_section_fs(uint32_t *dst, uint32_t *src, uint32_t len) {
@@ -88,7 +69,7 @@ void halt(int code) {
 }
 
 // bootloader: copy .text and .rodata from FLASH to SRAM
-__attribute__((section(".ssboot"))) static void
+__attribute__((section(".ssboot"), noinline, aligned(16))) static void
 copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
   COPY_SECTION_BODY
 }

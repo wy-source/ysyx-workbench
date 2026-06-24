@@ -48,7 +48,7 @@ static const char mainargs[] = MAINARGS;
 #define COPY_SECTION_BODY \
   for (uint32_t i = 0; i < len; ++i) dst[i] = src[i];
 
-__attribute__((section(".fsboot"))) static void
+__attribute__((section(".fsboot") , noinline, aligned(16))) static void
 copy_section_fs(uint32_t *dst, uint32_t *src, uint32_t len) {
   COPY_SECTION_BODY
 }

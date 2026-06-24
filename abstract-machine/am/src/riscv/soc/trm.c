@@ -69,7 +69,7 @@ void halt(int code) {
 }
 
 // bootloader: copy .text and .rodata from FLASH to SRAM
-__attribute__((section(".ssboot"), noinline, aligned(16))) static void
+__attribute__((section(".ssboot"))) static void
 copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
   COPY_SECTION_BODY
 }

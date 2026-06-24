@@ -22,10 +22,10 @@ SECTIONS {
     . = ALIGN(4);
   } > FLASH : fsboot
 
-  .ssboot : ALIGN(16) {
+  .ssboot : ALIGN(4) {
     _ssboot_start = .;
     KEEP(*(.ssboot))
-    . = ALIGN(16);
+    . = ALIGN(4);
     _essboot = .;
     _ssboot_lma = LOADADDR(.ssboot);
   }> SDRAM AT > FLASH : ssboot

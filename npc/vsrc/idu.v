@@ -7,7 +7,6 @@ module ysyx_24110012_idu #(
     output reg [6:0] opcode,
     output reg [ADDR_WIDTH-1:0] addr_rs1,
     output reg [ADDR_WIDTH-1:0] addr_rs2,
-    output reg [ADDR_WIDTH-1:0] addr_x,
     output reg [ADDR_WIDTH-1:0] addr_rd,
     output reg [2:0] func3,
     output reg [6:0] func7,
@@ -34,7 +33,6 @@ always @(*) begin
     func3    = inst[14:12];                           // func3 for R/I/S/B
     func7    = inst[31:25];                           // func7 for I type
     csr_addr = (inst == MRET) ? MEPC : inst[31:20];   // CSR address for CSR instructions
-    addr_x   = 4'b1010;                              // x10 regitser aka a0
 end
 
 // handle ebreak

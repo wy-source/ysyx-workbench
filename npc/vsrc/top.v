@@ -87,7 +87,7 @@ module ysyx_24110012 (
 wire [31:0] pc, npc;
 
 wire [6:0] opcode;
-wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
+wire [4:0] addr_rs1, addr_rs2, addr_rd;
 wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
@@ -326,10 +326,8 @@ ysyx_24110012_RegisterFile #(4, 32) regfile(
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .io_r_done(io_r_done),
-    .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
-    .raddr_x(addr_reg_x),
     .rdata1(rs1),
     .rdata2(rs2),
     .rdata_x(reg_x),
@@ -345,7 +343,6 @@ ysyx_24110012_idu my_idu(
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
-    .addr_x(addr_reg_x),
     .addr_rd(addr_rd),
     .func3(func3),
     .func7(func7),

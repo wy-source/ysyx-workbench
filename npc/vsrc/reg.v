@@ -120,8 +120,7 @@ module ysyx_24110012_RegisterFile #(
   input wb_sel,
   input csr_wen,
   input io_r_done,
-  input wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,  // do we still need this?
-  input [ADDR_WIDTH-1:0] raddr1, raddr2, raddr_x,
+  input [ADDR_WIDTH-1:0] raddr1, raddr2,
   output [DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
   output reg reg_done
 );
@@ -168,7 +167,7 @@ module ysyx_24110012_RegisterFile #(
   // read
   assign rdata1 = (raddr1 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr1];
   assign rdata2 = (raddr2 == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr2];
-  assign rdata_x = (raddr_x == 0) ? {DATA_WIDTH{1'b0}} : rf[raddr_x];
+  assign rdata_x = rf[10];
 
 `ifndef SYNTHESIS
   // DPI-C function to access rf

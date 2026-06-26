@@ -133,8 +133,8 @@ wire [3:0] ifu_wstrb;
 wire [1:0] ifu_bresp;
 wire [2:0] ifu_awsize;
 
-localparam integer ICACHE_BLOCK_BYTES = 16;
-localparam integer ICACHE_NUM_LINES   = 16;
+localparam integer ICACHE_BLOCK_BYTES = 8;
+localparam integer ICACHE_NUM_LINES   = 4;
 
 parameter MRET   = 32'h30200073;
 

@@ -56,6 +56,8 @@ module ysyx_24110012_icache #(
   wire    [      INDEX_BITS-1:0] req_index;
   wire    [        TAG_BITS-1:0] req_tag;
   wire    [WORD_OFFSET_BITS-1:0] req_word_off;
+  wire    [WORD_OFFSET_BITS-1:0] miss_fill_cnt_next;
+  wire    [                31:0] miss_next_araddr;
   wire                           hit;
   wire                           uncached;
   wire    [                31:0] hit_word;
@@ -91,6 +93,9 @@ module ysyx_24110012_icache #(
 
   assign hit = valid_array[req_index] && (tag_array[req_index] == req_tag);
   assign hit_word = data_array[req_index][req_word_off];
+  assign miss_fill_cnt_next = miss_fill_cnt + {{(WORD_OFFSET_BITS-1){1'b0}}, 1'b1};
+  assign miss_next_araddr = miss_base_addr +
+                            {{(32-WORD_OFFSET_BITS-2){1'b0}}, miss_fill_cnt_next, 2'b00};
 
   assign ifu_req_ready = (state == STATE_IDLE) && !ifu_resp_valid;
 
@@ -192,9 +197,8 @@ module ysyx_24110012_icache #(
               miss_fill_cnt <= miss_fill_cnt + 1'b1;
               state <= STATE_MISS_R;
             end else begin
-              miss_fill_cnt <= miss_fill_cnt + 1'b1;
-              mem_araddr <= miss_base_addr +
-              {{(32 - WORD_OFFSET_BITS) {1'b0}}, (miss_fill_cnt + 1'b1)} * 32'd4;
+              miss_fill_cnt <= miss_fill_cnt_next;
+              mem_araddr <= miss_next_araddr;
               mem_arvalid <= 1'b1;
               state <= STATE_MISS_AR;
             end

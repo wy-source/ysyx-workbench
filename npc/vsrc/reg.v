@@ -31,9 +31,9 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
   parameter CSR_MEPC    = 12'h341;
   parameter CSR_MCAUSE  = 12'h342;
   parameter CSR_MSTATUS_DIFF = 32'h00001800;
+  parameter [DATA_WIDTH-1:0] CSR_MVENDORID_VAL = 32'h79737978;
+  parameter [DATA_WIDTH-1:0] CSR_MARCHID_VAL = 32'h24110012;
 
-  reg [DATA_WIDTH-1:0] csr_mvendorid;
-  reg [DATA_WIDTH-1:0] csr_marchid;
   reg [DATA_WIDTH-1:0] csr_mstatus;
   reg [DATA_WIDTH-1:0] csr_mtvec;
   reg [DATA_WIDTH-1:0] csr_mepc;
@@ -46,8 +46,6 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
     if (reset) begin
       csr_mstatus   <= CSR_MSTATUS_DIFF;
       csr_w_done    <= 1'b0;
-      csr_mvendorid <= 32'h79737978;  // ysyx ascii
-      csr_marchid   <= 32'h24110012;  // student id: 24110012
     end else begin
       csr_w_done <= 1'b0;
       if (ecall) begin
@@ -83,8 +81,8 @@ module ysyx_24110012_CSRFile #(ADDR_WIDTH = 1, DATA_WIDTH = 1) (
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;
       CSR_MCAUSE : csr_rdata = csr_mcause;
-      CSR_MVENDORID : csr_rdata = csr_mvendorid;
-      CSR_MARCHID : csr_rdata = csr_marchid;
+      CSR_MVENDORID : csr_rdata = CSR_MVENDORID_VAL;
+      CSR_MARCHID : csr_rdata = CSR_MARCHID_VAL;
       default    : csr_rdata = {DATA_WIDTH{1'b0}};
     endcase
     csr_r_done = 1'b1;

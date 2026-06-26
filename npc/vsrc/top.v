@@ -316,7 +316,7 @@ ysyx_24110012_CSRFile #(12, 32) csrfile(
     .csr_r_done   (csr_r_done   )
 );
 
-ysyx_24110012_RegisterFile #(5, 32) regfile(
+ysyx_24110012_RegisterFile #(4, 32) regfile(
     .clk(clock),
     .waddr(addr_rd),
     .w_from_exu(exu_out),

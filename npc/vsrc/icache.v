@@ -2,8 +2,10 @@ module ysyx_24110012_icache #(
   parameter integer BLOCK_BYTES = 4,
   parameter integer NUM_LINES   = 16
 ) (
-  input wire clk,
-  input wire reset,
+  input  wire clk,
+  input  wire reset,
+  input  wire flush,
+  output reg flush_done,
 
   // IFU side request/response
   input  wire        ifu_req_valid,
@@ -65,6 +67,18 @@ module ysyx_24110012_icache #(
   integer                        i;
   integer                        j;
 
+  task automatic invalidate_cache_arrays;
+    begin
+      for (i = 0; i < NUM_LINES; i = i + 1) begin
+        valid_array[i] <= 1'b0;
+        tag_array[i]   <= {TAG_BITS{1'b0}};
+        for (j = 0; j < WORDS_PER_LINE; j = j + 1) begin
+          data_array[i][j] <= 32'b0;
+        end
+      end
+    end
+  endtask
+
   // SRAM don't need to be cached which start from 0x0f000000;
   // FLASH also don't need to be cached which start from 0x30000000 in 256M;
   localparam logic [31:0] SRAM_BASE = 32'h0f000000;
@@ -119,13 +133,11 @@ module ysyx_24110012_icache #(
       miss_base_addr     <= 32'b0;
       miss_req_word_data <= 32'b0;
 
-      for (i = 0; i < NUM_LINES; i = i + 1) begin
-        valid_array[i] <= 1'b0;
-        tag_array[i]   <= {TAG_BITS{1'b0}};
-        for (j = 0; j < WORDS_PER_LINE; j = j + 1) begin
-          data_array[i][j] <= 32'b0;
-        end
-      end
+      invalidate_cache_arrays();
+    end else if (flush) begin
+      state <= STATE_IDLE;
+      invalidate_cache_arrays();
+      flush_done <= 1'b1;
     end else begin
       if (ifu_resp_valid && ifu_resp_ready) begin
         ifu_resp_valid <= 1'b0;

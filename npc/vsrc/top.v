@@ -102,7 +102,7 @@ wire io_w_done, io_r_done;
 wire br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 wire ebreak_done;
 
-wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
+wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret, fencei;
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
@@ -124,6 +124,7 @@ wire icache_arvalid, icache_arready, icache_rvalid, icache_rready, icache_rlast;
 wire [2:0] icache_arsize;
 wire [1:0] icache_arburst;
 wire [7:0] icache_arlen;
+wire icache_flush_done;
 
 
 // IFU AW/W/B
@@ -192,7 +193,7 @@ wire [31:0] s_arb_araddr, s_arb_rdata;
 
 
 wire cycle_done;
-assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done;
+assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done || icache_flush_done;
 
 `ifndef SYNTHESIS
 // DPI-C
@@ -284,6 +285,8 @@ ysyx_24110012_icache #(
   ) my_icache (
   .clk           (clock),
   .reset         (reset),
+  .flush         (fencei),
+  .flush_done    (icache_flush_done),
   .ifu_req_valid (ifu_arvalid),
   .ifu_req_ready (ifu_arready),
   .ifu_req_addr  (ifu_araddr),
@@ -349,6 +352,7 @@ ysyx_24110012_idu my_idu(
     .csr_addr(addr_csr),
     .ecall(ecall),
     .mret(mret),
+    .fencei(fencei),
     .ebreak_done(ebreak_done)
 );
 

@@ -13,6 +13,7 @@ module ysyx_24110012_idu #(
     output reg [11:0] csr_addr,
     output reg ecall,
     output reg mret,
+    output reg fencei,
     output reg ebreak_done
 );
 
@@ -24,6 +25,7 @@ parameter MRET   = 32'h30200073;
 parameter EBREAK = 32'h00100073;
 parameter ECALL  = 32'h00000073;
 parameter MEPC   = 12'h341;
+parameter FENCEI = 32'h0000100f;
 
 always @(*) begin
     opcode   = inst[6:0];
@@ -39,6 +41,7 @@ end
 always @(*) begin
     ecall = 1'b0; // default no ecall
     mret  = 1'b0;
+    fencei = 1'b0;
     ebreak_done = 1'b0;
     if (inst == EBREAK) begin
         // catch ebreak
@@ -50,6 +53,8 @@ always @(*) begin
         ecall = 1'b1; // ecall instruction flag
     end else if (inst == MRET) begin
         mret = 1'b1; // mret instruction flag
+    end else if (inst == FENCEI) begin
+        fencei = 1'b1; // fence.i instruction flag
     end
     // others handled by 1st always block
 end

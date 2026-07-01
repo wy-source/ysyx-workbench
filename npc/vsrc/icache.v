@@ -139,6 +139,7 @@ module ysyx_24110012_icache #(
       invalidate_cache_arrays();
       flush_done <= 1'b1;
     end else begin
+      flush_done <= 1'b0;
       if (ifu_resp_valid && ifu_resp_ready) begin
         ifu_resp_valid <= 1'b0;
       end

@@ -1,6 +1,7 @@
 ENTRY(_start)
 PHDRS {
   fsboot PT_LOAD;
+  nopsection PT_LOAD;
   ssboot PT_LOAD;
   text PT_LOAD;
   rodata PT_LOAD;
@@ -21,6 +22,13 @@ SECTIONS {
     KEEP(*(.fsboot))
     . = ALIGN(4);
   } > FLASH : fsboot
+
+  .nopsection : ALIGN(4) {
+    _nopsection_start = .;
+    KEEP(*(.nopsection))
+    . = ALIGN(4);
+    _nopsection_end = .;
+  } > FLASH : nopsection
 
   .ssboot : ALIGN(4) {
     _ssboot_start = .;

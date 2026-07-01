@@ -137,6 +137,11 @@ wire [2:0] ifu_awsize;
 localparam integer ICACHE_BLOCK_BYTES = 8;
 localparam integer ICACHE_NUM_LINES   = 4;
 
+`ifdef CONFIG_ICACHE_TEST
+localparam integer ICACHE_BLOCK_BYTES = 16;
+localparam integer ICACHE_NUM_LINES   = 64;
+`endif
+
 parameter MRET   = 32'h30200073;
 
 // AXI arbiter

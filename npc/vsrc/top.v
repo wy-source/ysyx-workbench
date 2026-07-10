@@ -87,7 +87,7 @@ module ysyx_24110012 (
 wire [31:0] pc, npc;
 
 wire [6:0] opcode;
-wire [4:0] addr_rs1, addr_rs2, addr_reg_x, addr_rd;
+wire [4:0] addr_rs1, addr_rs2, addr_rd;
 wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
@@ -102,7 +102,7 @@ wire io_w_done, io_r_done;
 wire br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
 wire ebreak_done;
 
-wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret;
+wire jump, branch, reg_w, mem_r, mem_w, wb_sel, csr_wen, ecall, mret, fencei;
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
@@ -124,6 +124,7 @@ wire icache_arvalid, icache_arready, icache_rvalid, icache_rready, icache_rlast;
 wire [2:0] icache_arsize;
 wire [1:0] icache_arburst;
 wire [7:0] icache_arlen;
+wire icache_flush_done;
 
 
 // IFU AW/W/B
@@ -133,8 +134,13 @@ wire [3:0] ifu_wstrb;
 wire [1:0] ifu_bresp;
 wire [2:0] ifu_awsize;
 
+localparam integer ICACHE_BLOCK_BYTES = 8;
+localparam integer ICACHE_NUM_LINES   = 4;
+
+`ifdef CONFIG_ICACHE_TEST
 localparam integer ICACHE_BLOCK_BYTES = 16;
-localparam integer ICACHE_NUM_LINES   = 16;
+localparam integer ICACHE_NUM_LINES   = 64;
+`endif
 
 parameter MRET   = 32'h30200073;
 
@@ -192,7 +198,7 @@ wire [31:0] s_arb_araddr, s_arb_rdata;
 
 
 wire cycle_done;
-assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done;
+assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done || icache_flush_done;
 
 `ifndef SYNTHESIS
 // DPI-C
@@ -284,6 +290,8 @@ ysyx_24110012_icache #(
   ) my_icache (
   .clk           (clock),
   .reset         (reset),
+  .flush         (fencei),
+  .flush_done    (icache_flush_done),
   .ifu_req_valid (ifu_arvalid),
   .ifu_req_ready (ifu_arready),
   .ifu_req_addr  (ifu_araddr),
@@ -316,7 +324,7 @@ ysyx_24110012_CSRFile #(12, 32) csrfile(
     .csr_r_done   (csr_r_done   )
 );
 
-ysyx_24110012_RegisterFile #(5, 32) regfile(
+ysyx_24110012_RegisterFile #(4, 32) regfile(
     .clk(clock),
     .waddr(addr_rd),
     .w_from_exu(exu_out),
@@ -326,10 +334,8 @@ ysyx_24110012_RegisterFile #(5, 32) regfile(
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .io_r_done(io_r_done),
-    .mem_r_grant(mem_r_grant),
     .raddr1(addr_rs1),
     .raddr2(addr_rs2),
-    .raddr_x(addr_reg_x),
     .rdata1(rs1),
     .rdata2(rs2),
     .rdata_x(reg_x),
@@ -345,13 +351,13 @@ ysyx_24110012_idu my_idu(
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
-    .addr_x(addr_reg_x),
     .addr_rd(addr_rd),
     .func3(func3),
     .func7(func7),
     .csr_addr(addr_csr),
     .ecall(ecall),
     .mret(mret),
+    .fencei(fencei),
     .ebreak_done(ebreak_done)
 );
 

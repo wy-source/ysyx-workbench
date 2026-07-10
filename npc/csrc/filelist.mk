@@ -19,7 +19,11 @@ DIRS-$(CONFIG_MODE_SYSTEM) += csrc/memory
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += csrc/monitor/sdb
 
 SHARE = $(if $(CONFIG_TARGET_SHARE),1,0)
-LIBS += $(if $(CONFIG_TARGET_NATIVE_ELF),-lreadline -ldl -pie,)
+ifneq ($(CONFIG_TARGET_NATIVE_ELF),)
+CFLAGS += -fPIE
+CXXFLAGS += -fPIE
+LIBS += -lreadline -ldl -pie
+endif
 
 SRCS-$(CONFIG_TARGET_AM) += csrc/am-bin.S
 .PHONY: csrc/am-bin.S

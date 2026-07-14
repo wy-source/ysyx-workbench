@@ -102,16 +102,18 @@ void init_log(const char *log_file) {
   iringbuf.head = 0;
   iringbuf.tail = 0;
   Log("Log is written to %s%s", log_file ? log_file : "stdout",
-      MUXDEF(CONFIG_ITRACE_COMPRESS, " (binary pc trace)", ""));
+      MUXDEF(CONFIG_ITRACE_COMPRESS, " (binary pc trace)", "normal pc trace"));
 }
 
 void init_log_mem(const char *log_file) {
   if (log_file != NULL) {
-    FILE *fp = fopen(log_file, "w");
+    FILE *fp = fopen(log_file, MUXDEF(CONFIG_MTRACE_COMPRESS, "wb", "w"));
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_mem = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Mem Log is written to %s%s", log_file ? log_file : "stdout",
+      MUXDEF(CONFIG_MTRACE_COMPRESS, " (binary mem trace)",
+             "normal mem trace"));
 }
 
 void init_log_func(const char *log_file) {
@@ -120,7 +122,7 @@ void init_log_func(const char *log_file) {
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_func = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Func Log is written to %s", log_file? log_file : "stdout");
 }
 
 void init_log_dev(const char *log_file) {
@@ -129,7 +131,7 @@ void init_log_dev(const char *log_file) {
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_dev = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Dev Log is written to %s", log_file? log_file : "stdout");
 }
 
 void init_log_except(const char *log_file) {

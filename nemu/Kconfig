@@ -162,6 +162,11 @@ config MTRACE
   bool "Enable memory access tracer"
   default n
 
+config MTRACE_COMPRESS
+  depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
+  bool "Enable memory access tracer compression"
+  default n
+
 config FTRACE
   depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
   bool "Enable function call tracer"

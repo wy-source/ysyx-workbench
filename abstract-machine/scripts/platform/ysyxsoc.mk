@@ -38,4 +38,9 @@ gdb:
 
 sim: image
 	$(MAKE) -C $(NEMU_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
+ifdef CONFIG_ITRACE_COMPRESS
 	$(NEMU_HOME)/../cachesim/cachesim build/soc-log.txt 16 1 4 --policy=fifo --bin
+endif
+ifdef CONFIG_MTRACE_COMPRESS
+	$(NEMU_HOME)/../cachesim/cachesim build/soc-log-mem.txt 16 1 4 --policy=fifo --bin
+endif

@@ -92,6 +92,70 @@ void log_pc_flush(void) {
 }
 #endif
 
+#ifdef CONFIG_MTRACE_COMPRESS
+typedef struct {
+  bool     valid;
+  uint32_t start;
+  uint32_t last;
+  uint32_t len;
+} DaLogState;
+
+static DaLogState da_log = {false, 0, 0, 0};
+
+static void flush_da_log(void) {
+  if (!da_log.valid || log_fp == NULL) {
+    return;
+  }
+
+  // Stream format: base da (even token), then optional odd token ((run_len - 1)
+  // << 1) | 1.
+  fwrite(&da_log.start, sizeof(da_log.start), 1, log_fp_mem);
+  if (da_log.len > 1) {
+    uint32_t marker = ((da_log.len - 1) << 1) | 1u;
+    fwrite(&marker, sizeof(marker), 1, log_fp_mem);
+  }
+
+  da_log.valid = false;
+  da_log.len   = 0;
+}
+
+void log_da(vaddr_t da_val) {
+  if (!log_enable()) {
+    return;
+  }
+
+  uint32_t da = (uint32_t)da_val;
+  Assert((da & 1u) == 0, "da token format requires bit0 = 0, got 0x%x", da);
+
+  if (!da_log.valid) {
+    da_log.valid = true;
+    da_log.start = da;
+    da_log.last  = da;
+    da_log.len   = 1;
+    return;
+  }
+
+  if (da == da_log.last + 4) {
+    da_log.last = da;
+    da_log.len++;
+    return;
+  }
+
+  flush_da_log();
+  da_log.valid = true;
+  da_log.start = da;
+  da_log.last  = da;
+  da_log.len   = 1;
+}
+
+void log_da_flush(void) {
+  flush_da_log();
+  if (log_fp != NULL) {
+    fflush(log_fp);
+  }
+}
+#endif
+
 void init_log(const char *log_file) {
   log_fp = stdout;
   if (log_file != NULL) {
@@ -102,16 +166,18 @@ void init_log(const char *log_file) {
   iringbuf.head = 0;
   iringbuf.tail = 0;
   Log("Log is written to %s%s", log_file ? log_file : "stdout",
-      MUXDEF(CONFIG_ITRACE_COMPRESS, " (binary pc trace)", ""));
+      MUXDEF(CONFIG_ITRACE_COMPRESS, " (binary pc trace)", "normal pc trace"));
 }
 
 void init_log_mem(const char *log_file) {
   if (log_file != NULL) {
-    FILE *fp = fopen(log_file, "w");
+    FILE *fp = fopen(log_file, MUXDEF(CONFIG_MTRACE_COMPRESS, "wb", "w"));
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_mem = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Mem Log is written to %s%s", log_file ? log_file : "stdout",
+      MUXDEF(CONFIG_MTRACE_COMPRESS, " (binary mem trace)",
+             "normal mem trace"));
 }
 
 void init_log_func(const char *log_file) {
@@ -120,7 +186,7 @@ void init_log_func(const char *log_file) {
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_func = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Func Log is written to %s", log_file? log_file : "stdout");
 }
 
 void init_log_dev(const char *log_file) {
@@ -129,7 +195,7 @@ void init_log_dev(const char *log_file) {
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_dev = fp;
   }
-  Log("Mem Log is written to %s", log_file? log_file : "stdout");
+  Log("Dev Log is written to %s", log_file? log_file : "stdout");
 }
 
 void init_log_except(const char *log_file) {

@@ -24,6 +24,8 @@ CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 .PHONY: $(AM_HOME)/am/src/riscv/soc/trm.c
 
+CONFIG_MTRACE_COMPRESS := y
+
 image: $(IMAGE).elf
 	$(OBJDUMP) -d $(IMAGE).elf > $(IMAGE).txt
 	$(OBJDUMP) -S $(IMAGE).elf > $(IMAGE)_s.txt

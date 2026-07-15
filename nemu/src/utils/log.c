@@ -123,7 +123,7 @@ void log_da(vaddr_t da_val) {
 
   uint32_t da = (uint32_t)da_val;
   
-  printf("log_da: addr = 0x%lx\n", da);
+  printf("log_da: addr = 0x%x\n", da);
 
   if ((da & 1u) != 0) {
     printf("da token format assumes bit0 = 0 for memory access, got 0x%x\n",

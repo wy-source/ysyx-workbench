@@ -24,6 +24,8 @@ CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/soc/include
 .PHONY: $(AM_HOME)/am/src/riscv/soc/trm.c
 
+CONFIG_MTRACE_COMPRESS := y
+
 image: $(IMAGE).elf
 	$(OBJDUMP) -d $(IMAGE).elf > $(IMAGE).txt
 	$(OBJDUMP) -S $(IMAGE).elf > $(IMAGE)_s.txt
@@ -42,5 +44,5 @@ ifdef CONFIG_ITRACE_COMPRESS
 	$(NEMU_HOME)/../cachesim/cachesim build/soc-log.txt 16 1 4 --policy=fifo --bin
 endif
 ifdef CONFIG_MTRACE_COMPRESS
-	$(NEMU_HOME)/../cachesim/cachesim build/soc-log-mem.txt 16 1 4 --policy=fifo --bin
+	$(NEMU_HOME)/../cachesim/cachesim build/soc-log-mem.txt 16 16 4 --policy=fifo --bin
 endif

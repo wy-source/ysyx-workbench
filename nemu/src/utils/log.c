@@ -120,15 +120,14 @@ static void flush_da_log(void) {
 }
 
 void log_da(vaddr_t da_val) {
-  if (!log_enable()) {
-    return;
-  }
 
   uint32_t da = (uint32_t)da_val;
 
   if ((da & 1u) != 0) {
-    printf("da token format assumes bit0 = 0 for memory access, got 0x%x\n",
+    printf("da token format assumes bit0 = 0 for memory access, got 0x%x, "
+           "align it\n",
            da);
+    da &= ~3u;
   }
 
   if (!da_log.valid) {
@@ -154,8 +153,8 @@ void log_da(vaddr_t da_val) {
 
 void log_da_flush(void) {
   flush_da_log();
-  if (log_fp != NULL) {
-    fflush(log_fp);
+  if (log_fp_mem != NULL) {
+    fflush(log_fp_mem);
   }
 }
 #endif

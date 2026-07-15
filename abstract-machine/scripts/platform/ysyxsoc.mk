@@ -44,5 +44,5 @@ ifdef CONFIG_ITRACE_COMPRESS
 	$(NEMU_HOME)/../cachesim/cachesim build/soc-log.txt 16 1 4 --policy=fifo --bin
 endif
 ifdef CONFIG_MTRACE_COMPRESS
-	$(NEMU_HOME)/../cachesim/cachesim build/soc-log-mem.txt 64 16 4 --policy=fifo --bin
+	$(NEMU_HOME)/../cachesim/cachesim build/soc-log-mem.txt 64 1 4 --policy=fifo --bin
 endif

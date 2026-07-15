@@ -69,6 +69,11 @@ void log_pc(vaddr_t pc_val);
 void log_pc_flush(void);
 #endif
 
+#ifdef CONFIG_MTRACE_COMPRESS
+void log_da(vaddr_t da_val);
+void log_da_flush(void);
+#endif
+
 #define RING_SIZE 16
 #define BUF_SIZE 256
 struct inst_ringbuf {

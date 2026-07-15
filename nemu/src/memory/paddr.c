@@ -57,6 +57,7 @@ paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
 static word_t pmem_read(paddr_t addr, int len) {
   IFDEF(CONFIG_MTRACE, log_mtrace(addr, len, 0));
+  IFDEF(CONFIG_MTRACE_COMPRESS, log_da(addr));
   word_t ret = host_read(guest_to_host(addr), len);
   return ret;
 }

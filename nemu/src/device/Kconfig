@@ -60,6 +60,7 @@ config I8042_DATA_PORT
 
 config I8042_DATA_MMIO
   hex "MMIO address of the keyboard controller"
+  default 0x10011000 if CACHESIM
   default 0xa0000060
 endif # HAS_KEYBOARD
 

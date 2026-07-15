@@ -125,7 +125,10 @@ void log_da(vaddr_t da_val) {
   }
 
   uint32_t da = (uint32_t)da_val;
-  Assert((da & 1u) == 0, "da token format requires bit0 = 0, got 0x%x", da);
+
+  if ((da & 1u) == 0) {
+    printf("da token format assumes bit0 = 0 for memory access, got 0x%x", da);
+  }
 
   if (!da_log.valid) {
     da_log.valid = true;

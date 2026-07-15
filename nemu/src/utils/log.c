@@ -120,9 +120,6 @@ static void flush_da_log(void) {
 }
 
 void log_da(vaddr_t da_val) {
-  if (!log_enable()) {
-    return;
-  }
 
   uint32_t da = (uint32_t)da_val;
   

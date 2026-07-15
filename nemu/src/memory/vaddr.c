@@ -21,6 +21,7 @@ word_t vaddr_ifetch(vaddr_t addr, int len) {
 }
 
 word_t vaddr_read(vaddr_t addr, int len) {
+  IFDEF(CONFIG_MTRACE_COMPRESS, log_da(addr));
   return paddr_read(addr, len);
 }
 

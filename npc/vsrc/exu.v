@@ -8,6 +8,9 @@ module ysyx_24110012_exu (
     input [31:0] rs1,
     input [31:0] rs2,
 
+    input wire idu_exu_valid,
+    output wire exu_idu_ready,
+
     // output
     output reg       reg_w, // whether write reg
     output reg       mem_w, // whether write mem
@@ -21,7 +24,10 @@ module ysyx_24110012_exu (
     output reg       br_done,
     output wire      wb_sel,    // 1 for mem, 0 for ALU
     output reg       csr_wen,   // CSR write enable
-    output reg [31:0] npc
+    output reg [31:0] npc,
+
+    output wire exu_lsu_valid,
+    input wire lsu_exu_ready
 );
 
 // imm type for 000=I, 001=S, 010=B, 011=U, 100=J

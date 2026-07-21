@@ -4,6 +4,10 @@ module ysyx_24110012_idu #(
     input [31:0] inst,
     input [31:0] rdata_x,
     input [31:0] pc,
+
+    input wire ifu_idu_valid,
+    output wire idu_ifu_ready,
+
     output reg [6:0] opcode,
     output reg [ADDR_WIDTH-1:0] addr_rs1,
     output reg [ADDR_WIDTH-1:0] addr_rs2,
@@ -14,7 +18,10 @@ module ysyx_24110012_idu #(
     output reg ecall,
     output reg mret,
     output reg fencei,
-    output reg ebreak_done
+    output reg ebreak_done,
+
+    output wire idu_exu_valid,
+    input wire exu_idu_ready
 );
 
 `ifndef SYNTHESIS 

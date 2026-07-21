@@ -96,6 +96,11 @@ wire [31:0] inst;
 
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
 
+// pipeline stage handshake
+wire ifu_idu_valid, idu_ifu_ready;
+wire idu_exu_valid, exu_idu_ready;
+wire exu_lsu_valid, lsu_exu_ready;
+
 wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire io_w_done, io_r_done;
@@ -264,6 +269,8 @@ ysyx_24110012_ifu my_ifu(
     .pc(pc),
     .cycle_done(cycle_done),
     .instr(inst),
+    .ifu_idu_valid(ifu_idu_valid),
+    .idu_ifu_ready(idu_ifu_ready),
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
     .arsize(ifu_arsize),
@@ -348,6 +355,8 @@ ysyx_24110012_idu my_idu(
     .inst(inst),
     .rdata_x(reg_x),
     .pc(pc),
+    .ifu_idu_valid(ifu_idu_valid),
+    .idu_ifu_ready(idu_ifu_ready),
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
@@ -358,7 +367,9 @@ ysyx_24110012_idu my_idu(
     .ecall(ecall),
     .mret(mret),
     .fencei(fencei),
-    .ebreak_done(ebreak_done)
+    .ebreak_done(ebreak_done),
+    .idu_exu_valid(idu_exu_valid),
+    .exu_idu_ready(exu_idu_ready)
 );
 
 ysyx_24110012_exu my_exu(
@@ -368,6 +379,8 @@ ysyx_24110012_exu my_exu(
     .func3(func3),
     .rs1(rs1),
     .rs2(rs2),
+    .idu_exu_valid(idu_exu_valid),
+    .exu_idu_ready(exu_idu_ready),
     .reg_w(reg_w),
     .mem_w(mem_w),
     .mem_r(mem_r),
@@ -379,7 +392,9 @@ ysyx_24110012_exu my_exu(
     .br_done(br_done),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
-    .npc(npc)
+    .npc(npc),
+    .exu_lsu_valid(exu_lsu_valid),
+    .lsu_exu_ready(lsu_exu_ready)
 );
 
 ysyx_24110012_lsu my_lsu(
@@ -388,6 +403,8 @@ ysyx_24110012_lsu my_lsu(
     .mem_mask(mem_mask),
     .mem_r(mem_r),
     .mem_sign_ext(mem_sign_ext),
+    .exu_lsu_valid(exu_lsu_valid),
+    .lsu_exu_ready(lsu_exu_ready),
     .mem_rdata(mem_rdata),
     .mem_w(mem_w),
     .mem_wdata(rs2),

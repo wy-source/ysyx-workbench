@@ -13,6 +13,10 @@ module ysyx_24110012_ifu(
     input wire [31:0] mepc,
     output reg [31:0] pc,
     output reg [31:0] instr,
+
+    output wire ifu_idu_valid,
+    input wire idu_ifu_ready,
+
     // AR
     output reg [31:0] araddr,
     output reg arvalid,

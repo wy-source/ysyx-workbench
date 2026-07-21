@@ -317,36 +317,34 @@ ysyx_24110012_icache #(
   .mem_rready    (icache_rready)
 );
 
-ysyx_24110012_CSRFile #(12, 32) csrfile(
-    .clk       	(clock        ),
-    .reset      (reset      ),
-    .csr_addr  	(addr_csr   ),
-    .csr_wdata 	(rs1        ),
-    .epc        (pc         ),
-    .func3      (func3      ),
-    .csr_wen   	(csr_wen    ),
-    .ecall      (ecall      ),
-    .csr_rdata 	(csr_rdata  ),
-    .csr_w_done   (csr_w_done   ),
-    .csr_r_done   (csr_r_done   )
-);
+ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
+  .clk  (clock),
+  .reset(reset),
+  .csr_wen   (csr_wen),
 
-ysyx_24110012_RegisterFile #(4, 32) regfile(
-    .clk(clock),
-    .waddr(addr_rd),
-    .w_from_exu(exu_out),
-    .w_from_mem(mem_rdata),
-    .w_from_csr(csr_rdata),
-    .wen(reg_w),
-    .wb_sel(wb_sel),
-    .csr_wen(csr_wen),
-    .io_r_done(io_r_done),
-    .raddr1(addr_rs1),
-    .raddr2(addr_rs2),
-    .rdata1(rs1),
-    .rdata2(rs2),
-    .rdata_x(reg_x),
-    .reg_done(reg_done)
+  .waddr     (addr_rd),
+  .w_from_exu(exu_out),
+  .w_from_mem(mem_rdata),
+  .w_from_csr(csr_rdata),
+  .wen       (reg_w),
+  .wb_sel    (wb_sel),
+  .io_r_done (io_r_done),
+  .raddr1    (addr_rs1),
+  .raddr2    (addr_rs2),
+  .rdata1    (rs1),
+  .rdata2    (rs2),
+  .rdata_x   (reg_x),
+  .reg_done  (reg_done),
+
+  .csr_addr  (addr_csr),
+  .csr_wdata (rs1),
+  .epc       (pc),
+  .func3     (func3),
+  .ecall     (ecall),
+  .csr_rdata (csr_rdata),
+  .csr_w_done(csr_w_done),
+  .csr_r_done(csr_r_done)
+
 );
 
 /* generate addr for rs1 rs2 rd and

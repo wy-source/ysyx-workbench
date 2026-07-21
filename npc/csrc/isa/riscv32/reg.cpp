@@ -64,7 +64,6 @@ extern "C" void isa_reg_display() {
     if (i % 4 == 0)
       printf("\n");
   }
-  setup_scope("cpu.csrfile");
   for (i = 0; i < sizeof(csr_names)/sizeof(csr_names[0]); i++) {
     printf("Index.%d reg %-4s value 0x%08x\t", i, csr_names[i], get_csr_npc(i));
     if (i % 4 == 0)

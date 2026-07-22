@@ -6,18 +6,18 @@ import "DPI-C" function void difftest_skip_ref();
 `endif
 module ysyx_24110012_lsu(
   input clk,
-  input [31:0] mem_addr,
-  input [2:0] mem_mask,
-  input mem_sign_ext,
+
+  input [31:0] exu_lsu_mem_addr,
+  input [2:0] exu_lsu_mem_mask,
+  input exu_lsu_mem_sign_ext,
+  input exu_lsu_mem_r,
+  input exu_lsu_mem_w,
+  input [31:0] mem_wdata,
 
   input wire exu_lsu_valid,
   output wire lsu_exu_ready,
 
-  input mem_r,
-  output reg [31:0] mem_rdata,
-
-  input mem_w,
-  input [31:0] mem_wdata,
+  output reg [31:0] lsu_wbu_mem_rdata,
 
   output wire lsu_wbu_valid,
   output wire wbu_lsu_ready,
@@ -95,17 +95,17 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (mem_r) begin
-    araddr <= mem_addr;
-    mem_rmask_p <= mem_mask;
-    mem_sign_ext_p <= mem_sign_ext;
+  if (exu_lsu_mem_r) begin
+    araddr <= exu_lsu_mem_addr;
+    mem_rmask_p <= exu_lsu_mem_mask;
+    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
 `ifdef LFSR_SIM_LSU
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
     arvalid_start <= 1'b1;
     arvalid_delay_cnt <= 5'b0;
 `else
     arvalid <= 1'b1;
-    case (mem_mask)
+    case (exu_lsu_mem_mask)
       3'b001: begin  // lb
         awsize    = 3'b000;
         arsize    = 3'b000;
@@ -138,7 +138,7 @@ always@(posedge clk) begin
   end
 
   if (rvalid) begin
-    mem_rdata <= rdata_ext;
+    lsu_wbu_mem_rdata <= rdata_ext;
     arvalid <= 1'b0;
 `ifdef LFSR_SIM_LSU
     if (rready_start == 1'b0) begin
@@ -195,13 +195,13 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (mem_w) begin
-    awaddr <= mem_addr;
+  if (exu_lsu_mem_w) begin
+    awaddr <= exu_lsu_mem_addr;
     awvalid <= 1'b1;
-    wdata <= (mem_mask == 3'b111) ? mem_wdata:
-      (mem_wdata << {mem_addr[1:0], 3'b000});
-    wstrb <= (mem_mask == 3'b111) ? 4'b1111 :
-      ({1'b0, mem_mask} << mem_addr[1:0]);
+    wdata <= (exu_lsu_mem_mask == 3'b111) ? mem_wdata:
+      (mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
+    wstrb <= (exu_lsu_mem_mask == 3'b111) ? 4'b1111 :
+      ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
 
 `ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};

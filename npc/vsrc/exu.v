@@ -13,12 +13,12 @@ module ysyx_24110012_exu (
     output wire exu_idu_ready,
 
     // output
-    output reg       reg_w, // whether write reg
-    output reg       mem_w, // whether write mem
-    output reg       mem_r,  // whether read mem
-    output reg       mem_sign_ext, // whether sign extend for mem read
-    output reg [2:0] mem_mask,  // mem width for read/write
-    output reg [31:0] exu_out,
+    output reg       exu_lsu_reg_w, // whether write reg
+    output reg       exu_lsu_mem_w, // whether write mem
+    output reg       exu_lsu_mem_r,  // whether read mem
+    output reg       exu_lsu_mem_sign_ext, // whether sign extend for mem read
+    output reg [2:0] exu_lsu_mem_mask,  // mem width for read/write
+    output reg [31:0] exu_lsu_result,
 
     output reg       branch,    // whether branch instruction
     output reg       jump,      // whether JAL/JALR 
@@ -41,11 +41,12 @@ wire [31:0] alu_out; // alu output from submodule
 always @(*) begin
 
     // provide default value
-    reg_w = 1'b0;
-    mem_w = 1'b0;
-    mem_r  = 1'b0;
-    mem_mask = 3'b000;
-    mem_sign_ext = 1'b0;
+    exu_lsu_reg_w = 1'b0;
+    exu_lsu_mem_w = 1'b0;
+    exu_lsu_mem_r  = 1'b0;
+    exu_lsu_mem_mask = 3'b000;
+    exu_lsu_mem_sign_ext = 1'b0;
+
     branch   = 1'b0;
     jump     = 1'b0;
     wb_sel   = 1'b0;
@@ -53,26 +54,26 @@ always @(*) begin
 
     case (idu_exu_opcode)
         `OPT_R_LOGIC: begin // R-Type
-            reg_w = 1;
+            exu_lsu_reg_w = 1;
         end
         `OPT_I_LOGIC: begin // I-Type (addi)
-            reg_w = 1;
+            exu_lsu_reg_w = 1;
         end
         `OPT_I_LOAD: begin // I-Type (lw)
-            reg_w = 1;
-            mem_r = 1; // read result from memory
+            exu_lsu_reg_w = 1;
+            exu_lsu_mem_r = 1; // read result from memory
             case (idu_exu_func3)
-                3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
-                3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
-                3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
-                3'b100: mem_mask = 3'b001; // lbu
-                3'b101: mem_mask = 3'b011; // lhu
-                default: begin mem_mask =3'b000; mem_sign_ext = 1'b0; end // default to lb
+                3'b000: begin exu_lsu_mem_mask = 3'b001; exu_lsu_mem_sign_ext = 1'b1; end // lb
+                3'b001: begin exu_lsu_mem_mask = 3'b011; exu_lsu_mem_sign_ext = 1'b1; end // lh
+                3'b010: begin exu_lsu_mem_mask = 3'b111; exu_lsu_mem_sign_ext = 1'b1; end // lw
+                3'b100: exu_lsu_mem_mask = 3'b001; // lbu
+                3'b101: exu_lsu_mem_mask = 3'b011; // lhu
+                default: begin exu_lsu_mem_mask =3'b000; exu_lsu_mem_sign_ext = 1'b0; end // default to lb
             endcase
             wb_sel   = 1; // mem result
         end
         `OPT_I_JALR: begin // I-Type (jalr)
-            reg_w = 1;
+            exu_lsu_reg_w = 1;
             jump     = 1; // jalr
         end
         `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
@@ -80,30 +81,30 @@ always @(*) begin
               csr_wen = 1'b1;
         end
         `OPT_S_STORE: begin // S-Type (sw)
-            mem_w = 1;
+            exu_lsu_mem_w = 1;
             case (idu_exu_func3)
-                3'b000: mem_mask =3'b001; // sb
-                3'b001: mem_mask =3'b011; // sh
-                3'b010: mem_mask =3'b111; // sw
-                default: mem_mask = 3'b000; // default to sb
+                3'b000: exu_lsu_mem_mask =3'b001; // sb
+                3'b001: exu_lsu_mem_mask =3'b011; // sh
+                3'b010: exu_lsu_mem_mask =3'b111; // sw
+                default: exu_lsu_mem_mask = 3'b000; // default to sb
             endcase
         end
         `OPT_B: begin // B-Type (beq, bne)
             // let it be decided later with alu result
         end
         `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
-            reg_w = 1;
+            exu_lsu_reg_w = 1;
         end
         `OPT_J_JAL: begin // J-Type (jal)
-            reg_w = 1;
+            exu_lsu_reg_w = 1;
             jump     = 1;
         end
         default: begin
-            reg_w = 1'b0;
-            mem_w = 1'b0;
-            mem_r  = 1'b0;
-            mem_mask = 3'b000;
-            mem_sign_ext = 1'b0;
+            exu_lsu_reg_w = 1'b0;
+            exu_lsu_mem_w = 1'b0;
+            exu_lsu_mem_r  = 1'b0;
+            exu_lsu_mem_mask = 3'b000;
+            exu_lsu_mem_sign_ext = 1'b0;
             branch   = 1'b0;
             jump     = 1'b0;
             wb_sel   = 1'b0;
@@ -227,7 +228,7 @@ ysyx_24110012_alu u_alu (
     .alu_out(alu_out)
 );
 
-assign exu_out = alu_out;
+assign exu_lsu_result = alu_out;
 
 // update dynamic next pc
 always @(*) begin

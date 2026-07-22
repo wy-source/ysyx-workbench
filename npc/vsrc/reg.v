@@ -29,11 +29,11 @@ module ysyx_24110012_GPR_CSR_File #(
   input wen,
   input wb_sel,
   input io_r_done,
-  input [GPR_ADDR_WIDTH-1:0] raddr1, raddr2,
-  output [GPR_DATA_WIDTH-1:0] rdata1, rdata2, rdata_x,
+  input [GPR_ADDR_WIDTH-1:0] rs1_idx, rs2_idx,
+  output [GPR_DATA_WIDTH-1:0] rs1, rs2, rdata_x,
   output reg reg_done,
 
-  input [CSR_ADDR_WIDTH-1:0] csr_addr,
+  input [CSR_ADDR_WIDTH-1:0] csr_idx,
   input [CSR_DATA_WIDTH-1:0] csr_wdata,
   input [CSR_DATA_WIDTH-1:0] epc,
   input [2:0] func3,
@@ -87,9 +87,9 @@ module ysyx_24110012_GPR_CSR_File #(
   end
 
   // read
-  assign rdata1 = (raddr1 == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[raddr1];
-  assign rdata2 = (raddr2 == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[raddr2];
-  assign rdata_x = rf[{GPR_ADDR_WIDTH{1'b0}} + 10];
+  assign rs1     = (rs1_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs1_idx];
+  assign rs2     = (rs2_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs2_idx];
+  assign rdata_x = rf[{GPR_ADDR_WIDTH{1'b0}}+10];
 
 
   // CSR registers
@@ -122,7 +122,7 @@ module ysyx_24110012_GPR_CSR_File #(
         csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
         csr_w_done <= 1'b1;
       end else if (csr_wen) begin
-      case (csr_addr)
+      case (csr_idx)
         CSR_MSTATUS: begin
           csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
         end
@@ -145,7 +145,7 @@ module ysyx_24110012_GPR_CSR_File #(
       csr_rdata = csr_mtvec;
       csr_r_done = 1'b0;
     end else begin
-    case (csr_addr)
+    case (csr_idx)
       CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;

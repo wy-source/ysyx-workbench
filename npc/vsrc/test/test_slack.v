@@ -28,10 +28,10 @@ module regfile_read_top (
         .wb_sel(noise_reg[97]),
         .csr_wen(noise_reg[98]),
         .io_r_done(noise_reg[99]),
-        .raddr1(noise_reg[105:101]),
-        .raddr2(noise_reg[110:106]),
-        .rdata1(rd1),
-        .rdata2(rd2),
+        .rs1_idx(noise_reg[105:101]),
+        .rs2_idx(noise_reg[110:106]),
+        .rs1(rd1),
+        .rs2(rd2),
         .rdata_x(rdx),
         .reg_done(done)
     );

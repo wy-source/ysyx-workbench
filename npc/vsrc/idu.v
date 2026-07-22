@@ -16,7 +16,6 @@ module ysyx_24110012_idu #(
     output reg [ADDR_WIDTH-1:0] addr_rd,
     output reg [2:0] func3,
     output reg [6:0] func7,
-    output wire [2:0] imm_type,
     output wire [31:0] imm,
     output reg [11:0] csr_addr,
     output reg ecall,
@@ -37,6 +36,8 @@ parameter EBREAK = 32'h00100073;
 parameter ECALL  = 32'h00000073;
 parameter MEPC   = 12'h341;
 parameter FENCEI = 32'h0000100f;
+
+reg [2:0] imm_type;
 
 always @(*) begin
     opcode   = ifu_idu_inst[6:0];

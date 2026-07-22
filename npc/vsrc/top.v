@@ -377,10 +377,10 @@ ysyx_24110012_idu my_idu(
 );
 
 ysyx_24110012_exu my_exu(
-    .inst(inst),
     .pc(pc),
     .opcode(opcode),
     .func3(func3),
+    .func7(func7),
     .imm(imm),
     .rs1(rs1),
     .rs2(rs2),

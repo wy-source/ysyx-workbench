@@ -90,8 +90,8 @@ wire [6:0] idu_exu_opcode;
 wire [2:0] idu_exu_rf_func3;
 wire [6:0] idu_exu_func7;
 
-wire [4:0] addr_rs1, addr_rs2, addr_rd;
-wire [11:0] addr_csr;
+wire [4:0] rs1_idx, rs2_idx, rd_idx;
+wire [11:0] idu_rf_csr_idx;
 wire [31:0] idu_exu_imm;
 wire [31:0] inst;
 
@@ -326,21 +326,21 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .reset(reset),
   .csr_wen   (csr_wen),
 
-  .waddr     (addr_rd),
+  .waddr     (rd_idx),
   .w_from_exu(exu_out),
   .w_from_mem(mem_rdata),
   .w_from_csr(csr_rdata),
   .wen       (reg_w),
   .wb_sel    (wb_sel),
   .io_r_done (io_r_done),
-  .raddr1    (addr_rs1),
-  .raddr2    (addr_rs2),
+  .raddr1    (rs1_idx),
+  .raddr2    (rs2_idx),
   .rdata1    (rs1),
   .rdata2    (rs2),
   .rdata_x   (reg_x),
   .reg_done  (reg_done),
 
-  .csr_addr  (addr_csr),
+  .csr_addr  (idu_rf_csr_idx),
   .csr_wdata (rs1),
   .epc       (pc),
   .func3     (idu_exu_rf_func3),
@@ -364,11 +364,12 @@ ysyx_24110012_idu my_idu(
     .idu_exu_func7(idu_exu_func7),
     .idu_exu_imm(idu_exu_imm),
 
+    .idu_rf_rs1_idx(rs1_idx),
+    .idu_rf_rs2_idx(rs2_idx),
+    .idu_rf_rd_idx(rd_idx),
+    .idu_rf_csr_idx(idu_rf_csr_idx),
+
     .rdata_x(reg_x),
-    .addr_rs1(addr_rs1),
-    .addr_rs2(addr_rs2),
-    .addr_rd(addr_rd),
-    .csr_addr(addr_csr),
     .ecall(ecall),
     .mret(mret),
     .fencei(fencei),

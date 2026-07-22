@@ -11,8 +11,9 @@ module ysyx_24110012_ifu(
     input wire [31:0] npc,
     input wire [31:0] mtvec,
     input wire [31:0] mepc,
-    output reg [31:0] pc,
-    output reg [31:0] instr,
+
+    output reg [31:0] ifu_idu_pc,
+    output reg [31:0] ifu_idu_instr,
 
     output wire ifu_idu_valid,
     input wire idu_ifu_ready,
@@ -78,9 +79,9 @@ reg arvalid_start;
 `endif
 
 always @(posedge clk) begin
-    instr <= 32'b0;
+    ifu_idu_instr <= 32'b0;
     if (pc_req) begin
-       araddr <= pc;
+       araddr <= ifu_idu_pc;
 `ifdef LFSR_SIM
        if (arvalid_start == 1'b0) begin
        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
@@ -107,14 +108,14 @@ always @(posedge clk) begin
     end
     if (rvalid && rready) begin
         araddr <= 32'b0;
-        instr <= rdata;
+        ifu_idu_instr <= rdata;
         rready <= 1'b0;
     end
 end
 
 always @(posedge clk) begin
     if (reset) begin
-        pc <= RESET_PC;
+        ifu_idu_pc <= RESET_PC;
         pc_req <= 1'b1;
         jump_p <= 1'b0;
         ecall_p <= 1'b0;
@@ -130,17 +131,17 @@ always @(posedge clk) begin
 
         if (cycle_done) begin
             if (ecall_p) begin
-                pc <= mtvec_p;
+                ifu_idu_pc <= mtvec_p;
                 ecall_p <= 1'b0;
             end else if (mret) begin
-                pc <= mepc;
+                ifu_idu_pc <= mepc;
             end else if (jump_p) begin
-                pc <= npc_p;
+                ifu_idu_pc <= npc_p;
                 jump_p <= 1'b0;
             end else if (branch) begin
-                pc <= npc;
+                ifu_idu_pc <= npc;
             end else begin
-                pc <= pc + 4;
+                ifu_idu_pc <= ifu_idu_pc + 4;
             end
             pc_req <= 1'b1;
         end else begin
@@ -154,7 +155,7 @@ end
 // Function to get PC value from C++
 export "DPI-C" function get_pc_npc;
 function int get_pc_npc();
-    return pc;
+    return ifu_idu_pc;
 endfunction
 `endif
 

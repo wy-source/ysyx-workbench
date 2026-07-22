@@ -267,11 +267,13 @@ ysyx_24110012_ifu my_ifu(
     .mtvec(csr_rdata),
     .mepc(csr_rdata),
     .npc(npc),
-    .pc(pc),
     .cycle_done(cycle_done),
-    .instr(inst),
+
+    .ifu_idu_pc(pc),
+    .ifu_idu_instr(inst),
     .ifu_idu_valid(ifu_idu_valid),
     .idu_ifu_ready(idu_ifu_ready),
+
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
     .arsize(ifu_arsize),
@@ -351,11 +353,12 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 ysyx_24110012_idu my_idu(
-    .inst(inst),
-    .rdata_x(reg_x),
-    .pc(pc),
+    .ifu_idu_pc(pc),
+    .ifu_idu_inst(inst),
     .ifu_idu_valid(ifu_idu_valid),
     .idu_ifu_ready(idu_ifu_ready),
+
+    .rdata_x(reg_x),
     .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
@@ -367,6 +370,7 @@ ysyx_24110012_idu my_idu(
     .mret(mret),
     .fencei(fencei),
     .ebreak_done(ebreak_done),
+
     .idu_exu_valid(idu_exu_valid),
     .exu_idu_ready(exu_idu_ready)
 );

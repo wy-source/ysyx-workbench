@@ -13,11 +13,12 @@ module ysyx_24110012_idu #(
     output reg [6:0] idu_exu_func7,
     output wire [31:0] idu_exu_imm,
 
+    output reg [ADDR_WIDTH-1:0] idu_rf_rs1_idx,
+    output reg [ADDR_WIDTH-1:0] idu_rf_rs2_idx,
+    output reg [ADDR_WIDTH-1:0] idu_rf_rd_idx,
+    output reg [11:0] idu_rf_csr_idx,
+
     input [31:0] rdata_x,
-    output reg [ADDR_WIDTH-1:0] addr_rs1,
-    output reg [ADDR_WIDTH-1:0] addr_rs2,
-    output reg [ADDR_WIDTH-1:0] addr_rd,
-    output reg [11:0] csr_addr,
     output reg ecall,
     output reg mret,
     output reg fencei,
@@ -41,12 +42,12 @@ reg [2:0] imm_type;
 
 always @(*) begin
     idu_exu_opcode   = ifu_idu_inst[6:0];
-    addr_rs1 = ifu_idu_inst[18:15];                           // rs1 index
-    addr_rs2 = ifu_idu_inst[23:20];                           // rs2 index（only R/S/B type）
-    addr_rd  = ifu_idu_inst[10:7];                            // rd index（R/I/U/J type）
+    idu_rf_rs1_idx = ifu_idu_inst[18:15];                           // rs1 index
+    idu_rf_rs2_idx = ifu_idu_inst[23:20];                           // rs2 index（only R/S/B type）
+    idu_rf_rd_idx  = ifu_idu_inst[10:7];                            // rd index（R/I/U/J type）
     idu_exu_func3    = ifu_idu_inst[14:12];                           // func3 for R/I/S/B
     idu_exu_func7    = ifu_idu_inst[31:25];                           // func7 for I type
-    csr_addr = (ifu_idu_inst == MRET) ? MEPC : ifu_idu_inst[31:20];   // CSR address for CSR instructions
+    idu_rf_csr_idx = (ifu_idu_inst == MRET) ? MEPC : ifu_idu_inst[31:20];   // CSR address for CSR instructions
 end
 
 always @(*) begin

@@ -1,3 +1,4 @@
+`include "opcode_defines.v"
 module ysyx_24110012_idu #(
   ADDR_WIDTH = 4
 ) (
@@ -15,6 +16,8 @@ module ysyx_24110012_idu #(
     output reg [ADDR_WIDTH-1:0] addr_rd,
     output reg [2:0] func3,
     output reg [6:0] func7,
+    output wire [2:0] imm_type,
+    output wire [31:0] imm,
     output reg [11:0] csr_addr,
     output reg ecall,
     output reg mret,
@@ -43,6 +46,40 @@ always @(*) begin
     func3    = ifu_idu_inst[14:12];                           // func3 for R/I/S/B
     func7    = ifu_idu_inst[31:25];                           // func7 for I type
     csr_addr = (ifu_idu_inst == MRET) ? MEPC : ifu_idu_inst[31:20];   // CSR address for CSR instructions
+end
+
+always @(*) begin
+    imm_type  = 3'b000;
+    case (opcode)
+        `OPT_R_LOGIC: imm_type = 3'b000; // R-Type
+        `OPT_I_LOGIC: imm_type = 3'b000; // I-Type
+        `OPT_S_STORE: imm_type = 3'b001; // S-Type
+        `OPT_B:       imm_type = 3'b010; // B-Type
+        `OPT_U_LUI,
+        `OPT_U_AUIPC:   imm_type = 3'b011; // U-Type
+        `OPT_J_JAL:   imm_type = 3'b100; // J-Type
+        default:      imm_type = 3'b000; // Default value
+    endcase
+end
+
+// imm generation
+always @(*) begin
+    case (imm_type)
+        3'b000: begin  // I-Type
+            if (opcode == `OPT_I_LOGIC && (func3 == 3'b001 || func3 == 3'b101)) begin
+                // For shift instructions (slli, srli, srai)
+                imm = {27'b0, ifu_idu_inst[24:20]};  // only use shamt field
+            end else begin
+                // For other I-Type instructions
+                imm = {{20{ifu_idu_inst[31]}}, ifu_idu_inst[31:20]};
+            end
+        end
+        3'b001: imm = {{20{ifu_idu_inst[31]}}, ifu_idu_inst[31:25], ifu_idu_inst[11:7]};  // S-Type（sw, sb, sh）
+        3'b010: imm = {{19{ifu_idu_inst[31]}}, ifu_idu_inst[31], ifu_idu_inst[7], ifu_idu_inst[30:25], ifu_idu_inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
+        3'b011: imm = {ifu_idu_inst[31:12], 12'b0};  // U-Type（lui, auipc）
+        3'b100: imm = {{12{ifu_idu_inst[31]}}, ifu_idu_inst[19:12], ifu_idu_inst[20], ifu_idu_inst[30:21], 1'b0};  // J-Type（jal）
+        default: imm = 32'b0;
+    endcase
 end
 
 // handle ebreak

@@ -53,7 +53,7 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 `else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
-reg jump_p, ecall_p;
+reg ecall_p;
 reg [31:0] npc_p, mtvec_p;
 reg pc_req;
 
@@ -116,17 +116,17 @@ always @(posedge clk) begin
     if (reset) begin
         pc <= RESET_PC;
         pc_req <= 1'b1;
-        jump_p <= 1'b0;
+        // jump_p <= 1'b0;
         ecall_p <= 1'b0;
     end else begin
         if (ecall) begin
             ecall_p <= 1'b1;
             mtvec_p <= mtvec;
         end
-        if (jump) begin
-            jump_p <= 1'b1;
-            npc_p <= npc;
-        end
+        // if (jump) begin
+        //     jump_p <= 1'b1;
+        //     npc_p <= npc;
+        // end
 
         if (cycle_done) begin
             if (ecall_p) begin
@@ -134,9 +134,8 @@ always @(posedge clk) begin
                 ecall_p <= 1'b0;
             end else if (mret) begin
                 pc <= mepc;
-            end else if (jump_p) begin
-                pc <= npc_p;
-                jump_p <= 1'b0;
+            end else if (jump) begin
+                pc <= npc;
             end else if (branch) begin
                 pc <= npc;
             end else begin

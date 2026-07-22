@@ -91,7 +91,6 @@ wire [4:0] addr_rs1, addr_rs2, addr_rd;
 wire [11:0] addr_csr;
 wire [2:0] func3;
 wire [6:0] func7;
-wire [2:0] imm_type;
 wire [31:0] imm;
 wire [31:0] inst;
 
@@ -366,7 +365,6 @@ ysyx_24110012_idu my_idu(
     .addr_rd(addr_rd),
     .func3(func3),
     .func7(func7),
-    .imm_type(imm_type),
     .imm(imm),
     .csr_addr(addr_csr),
     .ecall(ecall),
@@ -383,7 +381,6 @@ ysyx_24110012_exu my_exu(
     .pc(pc),
     .opcode(opcode),
     .func3(func3),
-    .imm_type(imm_type),
     .imm(imm),
     .rs1(rs1),
     .rs2(rs2),

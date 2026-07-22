@@ -5,7 +5,6 @@ module ysyx_24110012_exu (
     input  wire [31:0] pc,      // program counter
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
-    input  wire [2:0] imm_type, // imm type
     input  wire [31:0] imm,
     input  wire [31:0] rs1,
     input  wire [31:0] rs2,

@@ -1,10 +1,10 @@
 `include "opcode_defines.v"
 module ysyx_24110012_exu (
     // input
-    input  wire [31:0] inst,
     input  wire [31:0] pc,      // program counter
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
+    input  wire [6:0] func7,    // func7
     input  wire [31:0] imm,
     input  wire [31:0] rs1,
     input  wire [31:0] rs2,
@@ -125,7 +125,7 @@ always @(*) begin
             alu_p2 = rs2;
             if (func3 == 3'b000) begin
                 alu_type = `FUNC_ADD; // add
-                if (inst[30]) begin // sub
+                if (func7[5]) begin // sub
                     alu_p2 = ~rs2 + 1;
                 end
             end else if (func3 == 3'b001) begin
@@ -138,7 +138,7 @@ always @(*) begin
                 alu_type = `FUNC_XOR; // xor
             end else if (func3 == 3'b101) begin
                 alu_type = `FUNC_SH_R; // srl/sra
-                if (inst[30]) begin // sra
+                if (func7[5]) begin // sra
                     alu_type = `FUNC_SH_AR;
                 end
             end else if (func3 == 3'b110) begin
@@ -160,7 +160,7 @@ always @(*) begin
             3'b001: alu_type = `FUNC_SH_L; // slli
             3'b101: begin
                 alu_type = `FUNC_SH_R; // srli
-                if (inst[30] == 1'b1) // srai
+                if (func7[5] == 1'b1) // srai
                     alu_type = `FUNC_SH_AR;
             end
             endcase

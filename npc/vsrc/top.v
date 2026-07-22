@@ -87,8 +87,8 @@ module ysyx_24110012 (
 wire [31:0] pc, npc;
 
 wire [6:0] idu_exu_opcode;
-wire [2:0] func3;
-wire [6:0] func7;
+wire [2:0] idu_exu_rf_func3;
+wire [6:0] idu_exu_func7;
 
 wire [4:0] addr_rs1, addr_rs2, addr_rd;
 wire [11:0] addr_csr;
@@ -343,7 +343,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_addr  (addr_csr),
   .csr_wdata (rs1),
   .epc       (pc),
-  .func3     (func3),
+  .func3     (idu_exu_rf_func3),
   .ecall     (ecall),
   .csr_rdata (csr_rdata),
   .csr_w_done(csr_w_done),
@@ -360,8 +360,8 @@ ysyx_24110012_idu my_idu(
     .idu_ifu_ready(idu_ifu_ready),
 
     .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(func3),
-    .idu_exu_func7(func7),
+    .idu_exu_func3(idu_exu_rf_func3),
+    .idu_exu_func7(idu_exu_func7),
     .idu_exu_imm(idu_exu_imm),
 
     .rdata_x(reg_x),
@@ -381,8 +381,8 @@ ysyx_24110012_idu my_idu(
 ysyx_24110012_exu my_exu(
     .idu_exu_pc(pc),
     .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(func3),
-    .idu_exu_func7(func7),
+    .idu_exu_func3(idu_exu_rf_func3),
+    .idu_exu_func7(idu_exu_func7),
     .idu_exu_imm(idu_exu_imm),
     .rs1(rs1),
     .rs2(rs2),

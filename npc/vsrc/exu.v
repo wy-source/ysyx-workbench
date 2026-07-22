@@ -1,13 +1,13 @@
 `include "opcode_defines.v"
 module ysyx_24110012_exu (
     // input
-    input  wire [31:0] pc,      // program counter
-    input  wire [6:0] opcode,   // opcode
-    input  wire [2:0] func3,    // func3
-    input  wire [6:0] func7,    // func7
-    input  wire [31:0] imm,
-    input  wire [31:0] rs1,
-    input  wire [31:0] rs2,
+    input wire [31:0] idu_exu_pc,      // program counter
+    input wire [ 6:0] idu_exu_opcode,  // opcode
+    input wire [ 2:0] idu_exu_func3,   // func3
+    input wire [ 6:0] idu_exu_func7,   // func7
+    input wire [31:0] idu_exu_imm,
+    input wire [31:0] rs1,
+    input wire [31:0] rs2,
 
     input wire idu_exu_valid,
     output wire exu_idu_ready,
@@ -51,7 +51,7 @@ always @(*) begin
     wb_sel   = 1'b0;
     csr_wen  = 1'b0;
 
-    case (opcode)
+    case (idu_exu_opcode)
         `OPT_R_LOGIC: begin // R-Type
             reg_w = 1;
         end
@@ -61,7 +61,7 @@ always @(*) begin
         `OPT_I_LOAD: begin // I-Type (lw)
             reg_w = 1;
             mem_r = 1; // read result from memory
-            case (func3)
+            case (idu_exu_func3)
                 3'b000: begin mem_mask = 3'b001; mem_sign_ext = 1'b1; end // lb
                 3'b001: begin mem_mask = 3'b011; mem_sign_ext = 1'b1; end // lh
                 3'b010: begin mem_mask = 3'b111; mem_sign_ext = 1'b1; end // lw
@@ -76,12 +76,12 @@ always @(*) begin
             jump     = 1; // jalr
         end
         `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
-            if (func3 != 3'b000)
+            if (idu_exu_func3 != 3'b000)
               csr_wen = 1'b1;
         end
         `OPT_S_STORE: begin // S-Type (sw)
             mem_w = 1;
-            case (func3)
+            case (idu_exu_func3)
                 3'b000: mem_mask =3'b001; // sb
                 3'b001: mem_mask =3'b011; // sh
                 3'b010: mem_mask =3'b111; // sw
@@ -119,38 +119,38 @@ always @(*) begin
     alu_p1 = 32'b0;
     alu_p2 = 32'b0;
 
-    case (opcode)
+    case (idu_exu_opcode)
         `OPT_R_LOGIC: begin // R-Type
             alu_p1 = rs1;
             alu_p2 = rs2;
-            if (func3 == 3'b000) begin
+            if (idu_exu_func3 == 3'b000) begin
                 alu_type = `FUNC_ADD; // add
-                if (func7[5]) begin // sub
+                if (idu_exu_func7[5]) begin // sub
                     alu_p2 = ~rs2 + 1;
                 end
-            end else if (func3 == 3'b001) begin
+            end else if (idu_exu_func3 == 3'b001) begin
                 alu_type = `FUNC_SH_L; // sll
-            end else if (func3 == 3'b010) begin
+            end else if (idu_exu_func3 == 3'b010) begin
                 alu_type = `FUNC_LESS_SIGN; // slt
-            end else if (func3 == 3'b011) begin
+            end else if (idu_exu_func3 == 3'b011) begin
                 alu_type = `FUNC_LESS; // sltu
-            end else if (func3 == 3'b100) begin
+            end else if (idu_exu_func3 == 3'b100) begin
                 alu_type = `FUNC_XOR; // xor
-            end else if (func3 == 3'b101) begin
+            end else if (idu_exu_func3 == 3'b101) begin
                 alu_type = `FUNC_SH_R; // srl/sra
-                if (func7[5]) begin // sra
+                if (idu_exu_func7[5]) begin // sra
                     alu_type = `FUNC_SH_AR;
                 end
-            end else if (func3 == 3'b110) begin
+            end else if (idu_exu_func3 == 3'b110) begin
                 alu_type = `FUNC_OR; // or
-            end else if (func3 == 3'b111) begin
+            end else if (idu_exu_func3 == 3'b111) begin
                 alu_type = `FUNC_AND; // and
             end
         end
         `OPT_I_LOGIC: begin // I-Type
             alu_p1 = rs1;
-            alu_p2 = imm;
-            case (func3)
+            alu_p2 = idu_exu_imm;
+            case (idu_exu_func3)
             3'b000: alu_type = `FUNC_ADD; // addi
             3'b010: alu_type = `FUNC_LESS_SIGN; // slti
             3'b011: alu_type = `FUNC_LESS; // sltiu
@@ -160,30 +160,30 @@ always @(*) begin
             3'b001: alu_type = `FUNC_SH_L; // slli
             3'b101: begin
                 alu_type = `FUNC_SH_R; // srli
-                if (func7[5] == 1'b1) // srai
+                if (idu_exu_func7[5] == 1'b1) // srai
                     alu_type = `FUNC_SH_AR;
             end
             endcase
         end
         `OPT_I_LOAD: begin // I-load Type
             alu_p1 = rs1;
-            alu_p2 = imm;
+            alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
         `OPT_I_JALR: begin // I-jalr Type
-            alu_p1 = pc;
+            alu_p1 = idu_exu_pc;
             alu_p2 = 32'h4;
             alu_type = `FUNC_ADD;
         end
         `OPT_S_STORE: begin // S-Type
             alu_p1 = rs1;
-            alu_p2 = imm;
+            alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
         `OPT_B: begin // B-Type
             alu_p1 = rs1;
             alu_p2 = rs2;
-            case (func3)
+            case (idu_exu_func3)
             3'b000: alu_type = `FUNC_EQ; // beq
             3'b001: alu_type = `FUNC_NEQ; // bne
             3'b100: alu_type = `FUNC_LESS_SIGN; // blt
@@ -198,17 +198,17 @@ always @(*) begin
             endcase
         end
         `OPT_U_LUI: begin // U-Type, use add to implement lui
-            alu_p1 = imm;
+            alu_p1 = idu_exu_imm;
             alu_p2 = 32'b0;
             alu_type = `FUNC_ADD;
         end
         `OPT_U_AUIPC: begin // U-Type
-            alu_p1 = pc;
-            alu_p2 = imm;
+            alu_p1 = idu_exu_pc;
+            alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
         `OPT_J_JAL: begin // J-Type
-            alu_p1 = pc;
+            alu_p1 = idu_exu_pc;
             alu_p2 = 32'h4;
             alu_type = `FUNC_ADD;
         end
@@ -232,24 +232,24 @@ assign exu_out = alu_out;
 // update dynamic next pc
 always @(*) begin
     br_done = 1'b0;
-    case (opcode)
+    case (idu_exu_opcode)
     `OPT_B: begin // B-Type
         if (alu_out == 32'b1)
             branch = 1; // branch taken
         else
             branch = 0; // branch not taken
-        npc = pc + imm;
+        npc = idu_exu_pc + idu_exu_imm;
         br_done = 1'b1;
     end
     `OPT_I_JALR: begin
-        npc = (rs1 + imm) & ~32'h1; // jalr, align to 2-byte boundary
+        npc = (rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
     end
     `OPT_J_JAL: begin
-        npc = pc + imm; // jal, jump to target address
+        npc = idu_exu_pc + idu_exu_imm; // jal, jump to target address
     end
     default: begin
         branch = 0; // not a branch instruction
-        npc = pc + 32'h4; // default next pc is pc + 4
+        npc = idu_exu_pc + 32'h4; // default next pc is pc + 4
     end
     endcase
 end

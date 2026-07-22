@@ -86,12 +86,13 @@ module ysyx_24110012 (
 
 wire [31:0] pc, npc;
 
-wire [6:0] opcode;
-wire [4:0] addr_rs1, addr_rs2, addr_rd;
-wire [11:0] addr_csr;
+wire [6:0] idu_exu_opcode;
 wire [2:0] func3;
 wire [6:0] func7;
-wire [31:0] imm;
+
+wire [4:0] addr_rs1, addr_rs2, addr_rd;
+wire [11:0] addr_csr;
+wire [31:0] idu_exu_imm;
 wire [31:0] inst;
 
 wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rdata;
@@ -358,14 +359,15 @@ ysyx_24110012_idu my_idu(
     .ifu_idu_valid(ifu_idu_valid),
     .idu_ifu_ready(idu_ifu_ready),
 
+    .idu_exu_opcode(idu_exu_opcode),
+    .idu_exu_func3(func3),
+    .idu_exu_func7(func7),
+    .idu_exu_imm(idu_exu_imm),
+
     .rdata_x(reg_x),
-    .opcode(opcode),
     .addr_rs1(addr_rs1),
     .addr_rs2(addr_rs2),
     .addr_rd(addr_rd),
-    .func3(func3),
-    .func7(func7),
-    .imm(imm),
     .csr_addr(addr_csr),
     .ecall(ecall),
     .mret(mret),
@@ -377,11 +379,11 @@ ysyx_24110012_idu my_idu(
 );
 
 ysyx_24110012_exu my_exu(
-    .pc(pc),
-    .opcode(opcode),
-    .func3(func3),
-    .func7(func7),
-    .imm(imm),
+    .idu_exu_pc(pc),
+    .idu_exu_opcode(idu_exu_opcode),
+    .idu_exu_func3(func3),
+    .idu_exu_func7(func7),
+    .idu_exu_imm(idu_exu_imm),
     .rs1(rs1),
     .rs2(rs2),
     .idu_exu_valid(idu_exu_valid),

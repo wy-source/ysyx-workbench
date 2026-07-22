@@ -5,8 +5,9 @@ module ysyx_24110012_exu (
     input  wire [31:0] pc,      // program counter
     input  wire [6:0] opcode,   // opcode
     input  wire [2:0] func3,    // func3
-    input [31:0] rs1,
-    input [31:0] rs2,
+    input  wire [31:0] imm,
+    input  wire [31:0] rs1,
+    input  wire [31:0] rs2,
 
     input wire idu_exu_valid,
     output wire exu_idu_ready,
@@ -31,47 +32,10 @@ module ysyx_24110012_exu (
 );
 
 // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
-reg [2:0] imm_type;
 reg [3:0] alu_type;  // alu type
 reg [31:0] alu_p1;  // alu parameter 1
 reg [31:0] alu_p2;  // alu parameter 2
 wire [31:0] alu_out; // alu output from submodule
-reg [31:0] imm;
-
-always @(*) begin
-    imm_type  = 3'b000;
-    case (opcode)
-        `OPT_R_LOGIC: imm_type = 3'b000; // R-Type
-        `OPT_I_LOGIC: imm_type = 3'b000; // I-Type
-        `OPT_S_STORE: imm_type = 3'b001; // S-Type
-        `OPT_B:       imm_type = 3'b010; // B-Type
-        `OPT_U_LUI,
-        `OPT_U_AUIPC:   imm_type = 3'b011; // U-Type
-        `OPT_J_JAL:   imm_type = 3'b100; // J-Type
-        default:      imm_type = 3'b000; // Default value
-    endcase
-end
-
-// imm generation
-always @(*) begin
-    case (imm_type)
-        3'b000: begin  // I-Type
-            if (opcode == `OPT_I_LOGIC && (func3 == 3'b001 || func3 == 3'b101)) begin
-                // For shift instructions (slli, srli, srai)
-                imm = {27'b0, inst[24:20]};  // only use shamt field
-            end else begin
-                // For other I-Type instructions
-                imm = {{20{inst[31]}}, inst[31:20]};
-            end
-        end
-        3'b001: imm = {{20{inst[31]}}, inst[31:25], inst[11:7]};  // S-Type（sw, sb, sh）
-        3'b010: imm = {{19{inst[31]}}, inst[31], inst[7], inst[30:25], inst[11:8], 1'b0};  // B-Type（beq, bne, blt, bge）
-        3'b011: imm = {inst[31:12], 12'b0};  // U-Type（lui, auipc）
-        3'b100: imm = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};  // J-Type（jal）
-        default: imm = 32'b0;
-    endcase
-end
-
 
 // parse control logic
 always @(*) begin

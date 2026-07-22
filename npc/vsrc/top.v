@@ -387,37 +387,45 @@ ysyx_24110012_exu my_exu(
     .idu_exu_imm(idu_exu_imm),
     .rs1(rs1),
     .rs2(rs2),
+
     .idu_exu_valid(idu_exu_valid),
     .exu_idu_ready(exu_idu_ready),
-    .reg_w(reg_w),
-    .mem_w(mem_w),
-    .mem_r(mem_r),
-    .mem_sign_ext(mem_sign_ext),
-    .mem_mask(mem_mask),
-    .exu_out(exu_out),
+
+    .exu_lsu_reg_w(reg_w),
+    .exu_lsu_mem_w(mem_w),
+    .exu_lsu_mem_r(mem_r),
+    .exu_lsu_mem_sign_ext(mem_sign_ext),
+    .exu_lsu_mem_mask(mem_mask),
+    .exu_lsu_result(exu_out),
+
     .branch(branch),
     .jump(jump),
     .br_done(br_done),
     .wb_sel(wb_sel),
     .csr_wen(csr_wen),
     .npc(npc),
+
     .exu_lsu_valid(exu_lsu_valid),
     .lsu_exu_ready(lsu_exu_ready)
 );
 
 ysyx_24110012_lsu my_lsu(
     .clk(clock),
-    .mem_addr(exu_out),
-    .mem_mask(mem_mask),
-    .mem_r(mem_r),
-    .mem_sign_ext(mem_sign_ext),
+
+    .exu_lsu_mem_addr(exu_out),
+    .exu_lsu_mem_mask(mem_mask),
+    .exu_lsu_mem_r(mem_r),
+    .exu_lsu_mem_w(mem_w),
+    .exu_lsu_mem_sign_ext(mem_sign_ext),
+    .mem_wdata(rs2),
+
     .exu_lsu_valid(exu_lsu_valid),
     .lsu_exu_ready(lsu_exu_ready),
-    .mem_rdata(mem_rdata),
-    .mem_w(mem_w),
-    .mem_wdata(rs2),
+
+    .lsu_wbu_mem_rdata(mem_rdata),
     .lsu_wbu_valid(lsu_wbu_valid),
     .wbu_lsu_ready(wbu_lsu_ready),
+
     .araddr(lsu_araddr),
     .arvalid(lsu_arvalid),
     .arsize(lsu_arsize),

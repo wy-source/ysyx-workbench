@@ -19,6 +19,9 @@ module ysyx_24110012_lsu(
   input mem_w,
   input [31:0] mem_wdata,
 
+  output wire lsu_wbu_valid,
+  output wire wbu_lsu_ready,
+
   // AR
   output reg [31:0] araddr,
   output reg arvalid,

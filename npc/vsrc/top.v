@@ -100,6 +100,7 @@ wire [31:0] rs1, rs2, reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_out, csr_rd
 wire ifu_idu_valid, idu_ifu_ready;
 wire idu_exu_valid, exu_idu_ready;
 wire exu_lsu_valid, lsu_exu_ready;
+wire lsu_wbu_valid, wbu_lsu_ready;
 
 wire [2:0] mem_mask;
 wire [1:0] mem_width;
@@ -406,6 +407,8 @@ ysyx_24110012_lsu my_lsu(
     .mem_rdata(mem_rdata),
     .mem_w(mem_w),
     .mem_wdata(rs2),
+    .lsu_wbu_valid(lsu_wbu_valid),
+    .wbu_lsu_ready(wbu_lsu_ready),
     .araddr(lsu_araddr),
     .arvalid(lsu_arvalid),
     .arsize(lsu_arsize),

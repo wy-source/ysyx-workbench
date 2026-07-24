@@ -3,20 +3,15 @@
 module ysyx_24110012_ifu(
     input wire clk,
     input wire reset,
-    input wire jump,
-    input wire branch,
-    input wire ecall,
-    input wire mret,
     input wire cycle_done,
-    input wire [31:0] npc,
-    input wire [31:0] mtvec,
-    input wire [31:0] mepc,
 
     output reg [31:0] ifu_idu_pc,
-    output reg [31:0] ifu_idu_instr,
+    output reg [31:0] ifu_idu_inst,
 
     output wire ifu_idu_valid,
     input wire idu_ifu_ready,
+
+    input wire [31:0] npc,
 
     // AR
     output reg [31:0] araddr,

@@ -6,29 +6,45 @@ module ysyx_24110012_exu (
     input wire [ 2:0] idu_exu_func3,   // func3
     input wire [ 6:0] idu_exu_func7,   // func7
     input wire [31:0] idu_exu_imm,
-    input wire [31:0] rs1,
-    input wire [31:0] rs2,
+    input wire [31:0] idu_exu_rs1,
+    input wire [31:0] idu_exu_rs2,
+    input wire [3:0] idu_exu_rd_idx,
+    input wire [11:0] idu_exu_csr_idx,
+    input wire [31:0] idu_exu_csr_rdata,
+    input wire idu_exu_ecall,
+    input wire idu_exu_mret,
+    input wire idu_exu_fencei,
+    input wire idu_exu_ebreak_done,
 
     input wire idu_exu_valid,
     output wire exu_idu_ready,
 
     // output
-    output reg       exu_lsu_reg_w, // whether write reg
+    output reg       exu_lsu_reg_wen, // whether write reg
     output reg       exu_lsu_mem_w, // whether write mem
     output reg       exu_lsu_mem_r,  // whether read mem
     output reg       exu_lsu_mem_sign_ext, // whether sign extend for mem read
     output reg [2:0] exu_lsu_mem_mask,  // mem width for read/write
+    output reg [2:0] exu_lsu_func3,
     output reg [31:0] exu_lsu_result,
-
-    output reg       branch,    // whether branch instruction
-    output reg       jump,      // whether JAL/JALR 
-    output reg       br_done,
-    output wire      wb_sel,    // 1 for mem, 0 for ALU
-    output reg       csr_wen,   // CSR write enable
-    output reg [31:0] npc,
+    output reg [31:0] exu_lsu_rs2,
+    output reg [3:0] exu_lsu_rd_idx,
+    output reg [11:0] exu_lsu_csr_idx,
+    output reg [31:0] exu_lsu_csr_rdata,
+    output reg        exu_lsu_ecall,
+    output reg        exu_lsu_mret,
+    output reg        exu_lsu_fencei,
+    output reg        exu_lsu_ebreak_done,
+    output reg         exu_lsu_branch,   // whether branch instruction
+    output reg         exu_lsu_jump,     // whether JAL/JALR
+    output wire        exu_lsu_wb_sel,   // 1 for mem, 0 for ALU
+    output reg         exu_lsu_csr_wen,  // CSR write enable
+    output reg  [31:0] exu_lsu_npc,
 
     output wire exu_lsu_valid,
-    input wire lsu_exu_ready
+    input wire lsu_exu_ready,
+
+    output reg         br_done
 );
 
 // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
@@ -47,8 +63,8 @@ always @(*) begin
     exu_lsu_mem_mask = 3'b000;
     exu_lsu_mem_sign_ext = 1'b0;
 
-    branch   = 1'b0;
-    jump     = 1'b0;
+    exu_lsu_branch   = 1'b0;
+    exu_lsu_jump     = 1'b0;
     wb_sel   = 1'b0;
     csr_wen  = 1'b0;
 
@@ -74,7 +90,7 @@ always @(*) begin
         end
         `OPT_I_JALR: begin // I-Type (jalr)
             exu_lsu_reg_w = 1;
-            jump     = 1; // jalr
+            exu_lsu_jump     = 1; // jalr
         end
         `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
             if (idu_exu_func3 != 3'b000)
@@ -97,7 +113,7 @@ always @(*) begin
         end
         `OPT_J_JAL: begin // J-Type (jal)
             exu_lsu_reg_w = 1;
-            jump     = 1;
+            exu_lsu_jump     = 1;
         end
         default: begin
             exu_lsu_reg_w = 1'b0;
@@ -105,8 +121,8 @@ always @(*) begin
             exu_lsu_mem_r  = 1'b0;
             exu_lsu_mem_mask = 3'b000;
             exu_lsu_mem_sign_ext = 1'b0;
-            branch   = 1'b0;
-            jump     = 1'b0;
+            exu_lsu_branch   = 1'b0;
+            exu_lsu_jump     = 1'b0;
             wb_sel   = 1'b0;
         end
     endcase
@@ -122,8 +138,8 @@ always @(*) begin
 
     case (idu_exu_opcode)
         `OPT_R_LOGIC: begin // R-Type
-            alu_p1 = rs1;
-            alu_p2 = rs2;
+            alu_p1 = idu_exu_rs1;
+            alu_p2 = idu_exu_rs2;
             if (idu_exu_func3 == 3'b000) begin
                 alu_type = `FUNC_ADD; // add
                 if (idu_exu_func7[5]) begin // sub
@@ -149,7 +165,7 @@ always @(*) begin
             end
         end
         `OPT_I_LOGIC: begin // I-Type
-            alu_p1 = rs1;
+            alu_p1 = idu_exu_rs1;
             alu_p2 = idu_exu_imm;
             case (idu_exu_func3)
             3'b000: alu_type = `FUNC_ADD; // addi
@@ -167,7 +183,7 @@ always @(*) begin
             endcase
         end
         `OPT_I_LOAD: begin // I-load Type
-            alu_p1 = rs1;
+            alu_p1 = idu_exu_rs1;
             alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
@@ -177,13 +193,13 @@ always @(*) begin
             alu_type = `FUNC_ADD;
         end
         `OPT_S_STORE: begin // S-Type
-            alu_p1 = rs1;
+            alu_p1 = idu_exu_rs1;
             alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
         `OPT_B: begin // B-Type
-            alu_p1 = rs1;
-            alu_p2 = rs2;
+            alu_p1 = idu_exu_rs1;
+            alu_p2 = idu_exu_rs2;
             case (idu_exu_func3)
             3'b000: alu_type = `FUNC_EQ; // beq
             3'b001: alu_type = `FUNC_NEQ; // bne
@@ -192,8 +208,8 @@ always @(*) begin
             3'b110: alu_type = `FUNC_LESS; // bltu
             3'b111: alu_type = `FUNC_BGE;  //bgeu
             default: begin
-                alu_p1 = rs1;
-                alu_p2 = rs2;
+                alu_p1 = idu_exu_rs1;
+                alu_p2 = idu_exu_rs2;
                 alu_type = `FUNC_EQ;
             end
             endcase
@@ -236,20 +252,20 @@ always @(*) begin
     case (idu_exu_opcode)
     `OPT_B: begin // B-Type
         if (alu_out == 32'b1)
-            branch = 1; // branch taken
+            exu_lsu_branch = 1; // branch taken
         else
-            branch = 0; // branch not taken
+            exu_lsu_branch = 0; // branch not taken
         npc = idu_exu_pc + idu_exu_imm;
         br_done = 1'b1;
     end
     `OPT_I_JALR: begin
-        npc = (rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
+        npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
     end
     `OPT_J_JAL: begin
         npc = idu_exu_pc + idu_exu_imm; // jal, jump to target address
     end
     default: begin
-        branch = 0; // not a branch instruction
+        exu_lsu_branch = 0; // not a branch instruction
         npc = idu_exu_pc + 32'h4; // default next pc is pc + 4
     end
     endcase

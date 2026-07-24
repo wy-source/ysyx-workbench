@@ -7,16 +7,46 @@ import "DPI-C" function void difftest_skip_ref();
 module ysyx_24110012_lsu(
   input clk,
 
-  input [31:0] exu_lsu_mem_addr,
-  input [2:0] exu_lsu_mem_mask,
-  input exu_lsu_mem_sign_ext,
+  input exu_lsu_reg_wen,
   input exu_lsu_mem_r,
   input exu_lsu_mem_w,
+  input exu_lsu_mem_sign_ext,
+  input [2:0] exu_lsu_mem_mask,
+  input [31:0] exu_lsu_mem_addr,
+  input [2:0] exu_lsu_func3,
+  input [31:0] exu_lsu_result,
   input [31:0] mem_wdata,
+  input [3:0] exu_lsu_rd_idx,
+  input [11:0] exu_lsu_csr_idx,
+  input [31:0] exu_lsu_csr_rdata,
+  input exu_lsu_ecall,
+  input exu_lsu_mret,
+  input exu_lsu_fencei,
+  input exu_lsu_ebreak_done,
+  input exu_lsu_branch,
+  input exu_lsu_jump,
+  input exu_lsu_wb_sel,
+  input exu_lsu_csr_wen,
+  input [31:0] exu_lsu_npc,
 
   input wire exu_lsu_valid,
   output wire lsu_exu_ready,
 
+  output wire lsu_wbu_reg_wen,
+  output wire [2:0] lsu_wbu_func3,
+  output wire [31:0] lsu_wbu_exu_result,
+  output wire [3:0] lsu_wbu_rd_idx,
+  output wire [11:0] lsu_wbu_csr_idx,
+  output wire [31:0] lsu_wbu_csr_rdata,
+  output wire lsu_wbu_ecall,
+  output wire lsu_wbu_mret,
+  output wire lsu_wbu_fencei,
+  output wire lsu_wbu_ebreak_done,
+  output wire lsu_wbu_branch,
+  output wire lsu_wbu_jump,
+  output wire lsu_wbu_wb_sel,
+  output wire lsu_wbu_csr_wen,
+  output reg [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
 
   output wire lsu_wbu_valid,
@@ -57,10 +87,26 @@ reg mem_sign_ext_p;
 wire [4:0] offset = {araddr[1:0], 3'b000};
 wire [31:0] rdata_sh = rdata >> offset;
 
-localparam SKIP_START = 32'h02000000;
-localparam SKIP_R1    = 32'h0200ffff;
-localparam SKIP_R2    = 32'h10000000;
-localparam SKIP_END   = 32'h22000000;
+localparam [31:0] SKIP_START = 32'h02000000;
+localparam [31:0] SKIP_R1    = 32'h0200ffff;
+localparam [31:0] SKIP_R2    = 32'h10000000;
+localparam [31:0] SKIP_END   = 32'h22000000;
+
+assign lsu_wbu_branch = exu_lsu_branch;
+assign lsu_wbu_jump = exu_lsu_jump;
+assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
+assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
+assign lsu_wbu_npc = exu_lsu_npc;
+assign lsu_wbu_exu_result = exu_lsu_result;
+assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
+assign lsu_wbu_func3 = exu_lsu_func3;
+assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
+assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
+assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;
+assign lsu_wbu_ecall = exu_lsu_ecall;
+assign lsu_wbu_mret = exu_lsu_mret;
+assign lsu_wbu_fencei = exu_lsu_fencei;
+assign lsu_wbu_ebreak_done = exu_lsu_ebreak_done;
 
 always @(*) begin
   case (mem_rmask_p)

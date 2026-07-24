@@ -8,21 +8,26 @@ module ysyx_24110012_idu #(
     input wire ifu_idu_valid,
     output wire idu_ifu_ready,
 
+    output reg [ADDR_WIDTH-1:0] idu_rf_rs1_idx,
+    output reg [ADDR_WIDTH-1:0] idu_rf_rs2_idx,
+    input wire [31:0] rf_idu_rs1,
+    input wire [31:0] rf_idu_rs2,
+    input [31:0] rf_idu_rdata_x,
+    input [31:0] rf_csr_rdata,
+
     output reg [6:0] idu_exu_opcode,
     output reg [2:0] idu_exu_func3,
     output reg [6:0] idu_exu_func7,
     output wire [31:0] idu_exu_imm,
-
-    output reg [ADDR_WIDTH-1:0] idu_rf_rs1_idx,
-    output reg [ADDR_WIDTH-1:0] idu_rf_rs2_idx,
-    output reg [ADDR_WIDTH-1:0] idu_rf_rd_idx,
-    output reg [11:0] idu_rf_csr_idx,
-
-    input [31:0] rdata_x,
-    output reg ecall,
-    output reg mret,
-    output reg fencei,
-    output reg ebreak_done,
+    output wire [31:0] idu_exu_rs1,
+    output wire [31:0] idu_exu_rs2,
+    output wire [3:0] idu_exu_rd_idx,
+    output reg [11:0] idu_exu_csr_idx,
+    output reg [31:0] idu_exu_csr_rdata,
+    output reg idu_exu_ecall,
+    output reg idu_exu_mret,
+    output reg idu_exu_fencei,
+    output reg idu_exu_ebreak_done,
 
     output wire idu_exu_valid,
     input wire exu_idu_ready
@@ -37,6 +42,9 @@ parameter EBREAK = 32'h00100073;
 parameter ECALL  = 32'h00000073;
 parameter MEPC   = 12'h341;
 parameter FENCEI = 32'h0000100f;
+
+assign idu_exu_rs1 = rf_idu_rs1;
+assign idu_exu_rs2 = rf_idu_rs2;
 
 reg [2:0] imm_type;
 
@@ -94,7 +102,7 @@ always @(*) begin
         // catch ebreak
         ebreak_done = 1'b1;
 `ifndef SYNTHESIS 
-        ebreak_catch(ifu_idu_pc, rdata_x);
+        ebreak_catch(ifu_idu_pc, rf_idu_rdata_x);
 `endif
     end else if (ifu_idu_inst == ECALL) begin
         ecall = 1'b1; // ecall instruction flag

@@ -20,24 +20,18 @@ module ysyx_24110012_GPR_CSR_File #(
 ) (
   input clk,
   input reset,
-  input csr_wen,
 
-  input [GPR_ADDR_WIDTH-1:0] waddr,
-  input [GPR_DATA_WIDTH-1:0] w_from_exu,
-  input [GPR_DATA_WIDTH-1:0] w_from_mem,
-  input [GPR_DATA_WIDTH-1:0] w_from_csr,
   input wen,
-  input wb_sel,
+  input [GPR_ADDR_WIDTH-1:0] rd_idx,
+  input [GPR_DATA_WIDTH-1:0] rd,
   input io_r_done,
   input [GPR_ADDR_WIDTH-1:0] rs1_idx, rs2_idx,
   output [GPR_DATA_WIDTH-1:0] rs1, rs2, rdata_x,
   output reg reg_done,
 
+  input csr_wen,
   input [CSR_ADDR_WIDTH-1:0] csr_idx,
   input [CSR_DATA_WIDTH-1:0] csr_wdata,
-  input [CSR_DATA_WIDTH-1:0] epc,
-  input [2:0] func3,
-  input ecall,
   output reg [CSR_DATA_WIDTH-1:0] csr_rdata,
   output csr_w_done,
   output csr_r_done

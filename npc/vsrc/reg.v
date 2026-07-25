@@ -21,10 +21,9 @@ module ysyx_24110012_GPR_CSR_File #(
   input clk,
   input reset,
 
-  input wen,
+  input rf_wen,
   input [GPR_ADDR_WIDTH-1:0] rd_idx,
   input [GPR_DATA_WIDTH-1:0] rd,
-  input io_r_done,
   input [GPR_ADDR_WIDTH-1:0] rs1_idx, rs2_idx,
   output [GPR_DATA_WIDTH-1:0] rs1, rs2, rdata_x,
   output reg reg_done,
@@ -45,38 +44,17 @@ module ysyx_24110012_GPR_CSR_File #(
   // write
   always @(posedge clk) begin
     reg_done <= 1'b0;
-    if (wen) begin
-      if (waddr == {GPR_ADDR_WIDTH{1'b0}}) begin
-        rf[waddr] <= {GPR_DATA_WIDTH{1'b0}};
-        reg_done <= 1'b1;
-      end else if (wb_sel == 1'b1) begin
-         if (io_r_done == 1'b0) begin
-             // wb_sel means write back from mem, but io_r_done is not ready,
-             // so here we need to wait for mem read to complete.
-             wen_p <= 1'b1;
-             wb_sel_p <= 1'b1;
-             waddr_p <= waddr;
-         end else begin
-             rf[waddr] <= w_from_mem;
-             reg_done <= 1'b1;
-         end
+    if (rf_wen) begin
+      if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
+        rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
+        reg_done  <= 1'b1;
       end else begin
-        rf[waddr] <= w_from_exu;
-        reg_done <= 1'b1;
+        rf[rd_idx] <= wbu_rf_wdata;
+        reg_done  <= 1'b1;
       end
     end else if (csr_wen == 1'b1) begin
-        rf[waddr] <= w_from_csr;
-        reg_done <= 1'b1;
-    end
-
-    if (wen_p) begin
-      if ((io_r_done)&& wb_sel_p) begin
-            rf[waddr_p] <= w_from_mem;
-            wen_p <= 1'b0;
-            wb_sel_p <= 1'b0;
-            reg_done <= 1'b1;
-            waddr_p <= {GPR_ADDR_WIDTH{1'b0}};
-      end
+      rf[rd_idx] <= wbu_rf_wdata;
+      reg_done  <= 1'b1;
     end
   end
 
@@ -102,8 +80,9 @@ module ysyx_24110012_GPR_CSR_File #(
   reg [CSR_DATA_WIDTH-1:0] csr_mepc;
   reg [CSR_DATA_WIDTH-1:0] csr_mcause;
 
-  wire or_op;
-  assign or_op = (func3 == 3'b010);
+  // wire or_op;
+  // assign or_op = (func3 == 3'b010);
+  // move to wbu
 
   always @(posedge clk) begin
     if (reset) begin
@@ -118,14 +97,14 @@ module ysyx_24110012_GPR_CSR_File #(
       end else if (csr_wen) begin
       case (csr_idx)
         CSR_MSTATUS: begin
-          csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
+          csr_mstatus <= csr_wdata;
         end
         CSR_MTVEC  :
-          csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
+          csr_mtvec <= csr_wdata;
         CSR_MEPC   :
-          csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
+          csr_mepc <=  csr_wdata;
         CSR_MCAUSE : begin
-          csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
+          csr_mcause <= csr_wdata;
         end
         default    : ;
       endcase

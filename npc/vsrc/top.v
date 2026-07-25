@@ -263,10 +263,9 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .clk    (clock),
   .reset  (reset),
 
-  .wen      (wbu_rf_reg_wen),
+  .rf_wen      (wbu_rf_reg_wen),
   .rd_idx   (wbu_rf_idx),
   .rd       (wbu_rf_wdata),
-  .io_r_done(io_r_done),
   .rs1_idx  (rs1_idx),
   .rs2_idx  (rs2_idx),
   .rs1      (rf_idu_rs1),
@@ -276,7 +275,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
 
   .csr_wen(wbu_rf_csr_wen),
   .csr_idx   (wbu_rf_csr_idx),
-  .csr_wdata (rs1),
+  .csr_wdata (wbu_rf_wdata),
   .csr_rdata (csr_rdata),
   .csr_w_done(csr_w_done),
   .csr_r_done(csr_r_done)

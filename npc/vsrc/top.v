@@ -167,6 +167,7 @@ wire [2:0] ifu_awsize;
 wire ifu_idu_valid, idu_ifu_ready;
 
 // wires from WBU
+wire wbu_redirect_pc;
 wire [31:0] wbu_ifu_pc;
 
 wire [31:0] ifu_idu_pc;
@@ -183,7 +184,8 @@ ysyx_24110012_ifu my_ifu(
     .ifu_idu_valid(ifu_idu_valid),
     .idu_ifu_ready(idu_ifu_ready),
 
-    .npc(wbu_ifu_pc),
+    .wbu_ifu_npc(wbu_ifu_pc),
+    .wbu_redirect_pc(wbu_redirect_pc),
 
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
@@ -501,7 +503,8 @@ ysyx_24110012_wbu my_wbu(
     .wbu_rf_csr_idx(wbu_rf_csr_idx),
     .wbu_rf_csr_wen(wbu_rf_csr_wen),
     .wbu_rf_reg_wen(wbu_rf_reg_wen),
-    .wbu_ifu_pc(wbu_ifu_pc)
+    .wbu_ifu_pc(wbu_ifu_pc),
+    .wbu_redirect_pc(wbu_redirect_pc)
 );
 
 // AXI arbiter

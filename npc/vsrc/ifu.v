@@ -11,7 +11,8 @@ module ysyx_24110012_ifu(
     output wire ifu_idu_valid,
     input wire idu_ifu_ready,
 
-    input wire [31:0] npc,
+    input wire [31:0] wbu_ifu_npc,
+    input wire wbu_redirect_pc,
 
     // AR
     output reg [31:0] araddr,
@@ -49,9 +50,7 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 `else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
-reg jump_p, ecall_p;
-reg [31:0] npc_p, mtvec_p;
-reg pc_req;
+reg inst_fetch;
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -74,8 +73,8 @@ reg arvalid_start;
 `endif
 
 always @(posedge clk) begin
-    ifu_idu_instr <= 32'b0;
-    if (pc_req) begin
+    ifu_idu_inst <= 32'b0;
+    if (inst_fetch) begin
        araddr <= ifu_idu_pc;
 `ifdef LFSR_SIM
        if (arvalid_start == 1'b0) begin
@@ -103,7 +102,7 @@ always @(posedge clk) begin
     end
     if (rvalid && rready) begin
         araddr <= 32'b0;
-        ifu_idu_instr <= rdata;
+        ifu_idu_inst <= rdata;
         rready <= 1'b0;
     end
 end
@@ -111,38 +110,18 @@ end
 always @(posedge clk) begin
     if (reset) begin
         ifu_idu_pc <= RESET_PC;
-        pc_req <= 1'b1;
-        jump_p <= 1'b0;
-        ecall_p <= 1'b0;
+        inst_fetch <= 1'b1;
     end else begin
-        if (ecall) begin
-            ecall_p <= 1'b1;
-            mtvec_p <= mtvec;
-        end
-        if (jump) begin
-            jump_p <= 1'b1;
-            npc_p <= npc;
-        end
-
-        if (cycle_done) begin
-            if (ecall_p) begin
-                ifu_idu_pc <= mtvec_p;
-                ecall_p <= 1'b0;
-            end else if (mret) begin
-                ifu_idu_pc <= mepc;
-            end else if (jump_p) begin
-                ifu_idu_pc <= npc_p;
-                jump_p <= 1'b0;
-            end else if (branch) begin
-                ifu_idu_pc <= npc;
-            end else begin
-                ifu_idu_pc <= ifu_idu_pc + 4;
-            end
-            pc_req <= 1'b1;
+      if (cycle_done) begin
+        if (redirect_pc) begin
+          ifu_idu_pc <= wbu_ifu_npc;
         end else begin
-            pc_req <= 1'b0;
+          ifu_idu_pc <= ifu_idu_pc + 4;
         end
-
+        inst_fetch <= 1'b1;
+      end else begin
+        inst_fetch <= 1'b0;
+      end
     end
 end
 

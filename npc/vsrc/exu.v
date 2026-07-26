@@ -255,18 +255,18 @@ always @(*) begin
             exu_lsu_branch = 1; // branch taken
         else
             exu_lsu_branch = 0; // branch not taken
-        npc = idu_exu_pc + idu_exu_imm;
+        exu_lsu_npc = idu_exu_pc + idu_exu_imm;
         br_done = 1'b1;
     end
     `OPT_I_JALR: begin
-        npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
+        exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
     end
     `OPT_J_JAL: begin
-        npc = idu_exu_pc + idu_exu_imm; // jal, jump to target address
+        exu_lsu_npc = idu_exu_pc + idu_exu_imm; // jal, jump to target address
     end
     default: begin
         exu_lsu_branch = 0; // not a branch instruction
-        npc = idu_exu_pc + 32'h4; // default next pc is pc + 4
+        exu_lsu_npc = idu_exu_pc; // default next pc is pc which used to store mepc in wbu
     end
     endcase
 end

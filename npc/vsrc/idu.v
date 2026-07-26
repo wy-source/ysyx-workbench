@@ -10,6 +10,7 @@ module ysyx_24110012_idu #(
 
     output reg [ADDR_WIDTH-1:0] idu_rf_rs1_idx,
     output reg [ADDR_WIDTH-1:0] idu_rf_rs2_idx,
+    output reg [ADDR_WIDTH-1:0] idu_rf_csr_idx,
     input wire [31:0] rf_idu_rs1,
     input wire [31:0] rf_idu_rs2,
     input [31:0] rf_idu_rdata_x,
@@ -49,15 +50,16 @@ assign idu_exu_csr_rdata = rf_idu_csr_rdata;
 
 reg [2:0] imm_type;
 
-always @(*) begin
-    idu_exu_opcode   = ifu_idu_inst[6:0];
-    idu_rf_rs1_idx = ifu_idu_inst[18:15];                           // rs1 index
-    idu_rf_rs2_idx = ifu_idu_inst[23:20];                           // rs2 index（only R/S/B type）
-    idu_rf_rd_idx  = ifu_idu_inst[10:7];                            // rd index（R/I/U/J type）
-    idu_exu_func3    = ifu_idu_inst[14:12];                           // func3 for R/I/S/B
-    idu_exu_func7    = ifu_idu_inst[31:25];                           // func7 for I type
-    idu_rf_csr_idx = (ifu_idu_inst == MRET) ? MEPC : ifu_idu_inst[31:20];   // CSR address for CSR instructions
-end
+  always @(*) begin
+    idu_exu_opcode = ifu_idu_inst[6:0];
+    idu_rf_rs1_idx = ifu_idu_inst[18:15];  // rs1 index where only support 16 regs
+    idu_rf_rs2_idx = ifu_idu_inst[23:20];  // rs2 index（only R/S/B type）where only support 16 regs
+    idu_exu_rd_idx = ifu_idu_inst[10:7];  // rd index（R/I/U/J type）
+    idu_exu_func3 = ifu_idu_inst[14:12];  // func3 for R/I/S/B
+    idu_exu_func7 = ifu_idu_inst[31:25];  // func7 for I type
+    idu_rf_csr_idx = (ifu_idu_inst == MRET) ? MEPC :
+                      ifu_idu_inst[31:20];  // CSR address for CSR instructions
+  end
 
 always @(*) begin
     imm_type  = 3'b000;

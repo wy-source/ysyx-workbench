@@ -17,7 +17,6 @@ module ysyx_24110012_lsu(
   input [31:0] exu_lsu_result,
   input [31:0] mem_wdata,
   input [3:0] exu_lsu_rd_idx,
-  input [11:0] exu_lsu_csr_idx,
   input [31:0] exu_lsu_csr_rdata,
   input exu_lsu_ecall,
   input exu_lsu_mret,
@@ -36,7 +35,6 @@ module ysyx_24110012_lsu(
   output wire [2:0] lsu_wbu_func3,
   output wire [31:0] lsu_wbu_exu_result,
   output wire [3:0] lsu_wbu_rd_idx,
-  output wire [11:0] lsu_wbu_csr_idx,
   output wire [31:0] lsu_wbu_csr_rdata,
   output wire lsu_wbu_ecall,
   output wire lsu_wbu_mret,
@@ -94,7 +92,6 @@ assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
-assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
 assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;
 assign lsu_wbu_ecall = exu_lsu_ecall;
 assign lsu_wbu_mret = exu_lsu_mret;

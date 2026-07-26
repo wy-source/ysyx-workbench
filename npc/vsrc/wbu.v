@@ -6,7 +6,6 @@ module ysyx_24110012_wbu(
   input wire [2:0] lsu_wbu_func3,
   input wire [31:0] lsu_wbu_exu_result,
   input wire [4:0] lsu_wbu_rd_idx,
-  input wire [4:0] lsu_wbu_csr_idx,
   input wire [31:0] lsu_wbu_csr_rdata,
   input wire lsu_wbu_ecall,
   input wire lsu_wbu_mret,
@@ -34,10 +33,11 @@ module ysyx_24110012_wbu(
 
   assign wbu_rf_wdata = lsu_wbu_wb_sel ? lsu_wbu_mem_rdata : lsu_wbu_exu_result;
   assign wbu_rf_idx = lsu_wbu_rd_idx;
-  assign wbu_rf_csr_idx = lsu_wbu_csr_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
   assign wbu_redirect = lsu_wbu_branch || lsu_wbu_jump;
+
+  parameter CSR_MEPC    = 12'h341;
 
   always @(*) begin
     // Ecall:
@@ -45,6 +45,7 @@ module ysyx_24110012_wbu(
     // And the PC should store to mepc
     if (lsu_wbu_ecall) begin
        wbu_csr_wdata = lsu_wbu_pc;
+       wbu_rf_csr_idx = CSR_MEPC;
        wbu_ifu_pc = lsu_wbu_csr_rdata;
     end
     // Eret:

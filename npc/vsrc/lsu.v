@@ -92,14 +92,9 @@ localparam [31:0] SKIP_R1    = 32'h0200ffff;
 localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
-assign lsu_wbu_branch = exu_lsu_branch;
-assign lsu_wbu_jump = exu_lsu_jump;
-assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
-assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
-assign lsu_wbu_npc = exu_lsu_npc;
-assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
+assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
 assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
 assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;
@@ -107,6 +102,11 @@ assign lsu_wbu_ecall = exu_lsu_ecall;
 assign lsu_wbu_mret = exu_lsu_mret;
 assign lsu_wbu_fencei = exu_lsu_fencei;
 assign lsu_wbu_ebreak_done = exu_lsu_ebreak_done;
+assign lsu_wbu_branch = exu_lsu_branch;
+assign lsu_wbu_jump = exu_lsu_jump;
+assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
+assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
+assign lsu_wbu_npc = exu_lsu_npc;
 
 always @(*) begin
   case (mem_rmask_p)

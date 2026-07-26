@@ -13,7 +13,7 @@ module ysyx_24110012_idu #(
     input wire [31:0] rf_idu_rs1,
     input wire [31:0] rf_idu_rs2,
     input [31:0] rf_idu_rdata_x,
-    input [31:0] rf_csr_rdata,
+    input [31:0] rf_idu_csr_rdata,
 
     output reg [6:0] idu_exu_opcode,
     output reg [2:0] idu_exu_func3,
@@ -45,6 +45,7 @@ parameter FENCEI = 32'h0000100f;
 
 assign idu_exu_rs1 = rf_idu_rs1;
 assign idu_exu_rs2 = rf_idu_rs2;
+assign idu_exu_csr_rdata = rf_idu_csr_rdata;
 
 reg [2:0] imm_type;
 
@@ -94,22 +95,22 @@ end
 
 // handle ebreak
 always @(*) begin
-    ecall = 1'b0; // default no ecall
-    mret  = 1'b0;
-    fencei = 1'b0;
-    ebreak_done = 1'b0;
+    idu_exu_ecall = 1'b0; // default no ecall
+    idu_exu_mret  = 1'b0;
+    idu_exu_fencei = 1'b0;
+    idu_exu_ebreak_done = 1'b0;
     if (ifu_idu_inst == EBREAK) begin
         // catch ebreak
-        ebreak_done = 1'b1;
+        idu_exu_ebreak_done = 1'b1;
 `ifndef SYNTHESIS 
         ebreak_catch(ifu_idu_pc, rf_idu_rdata_x);
 `endif
     end else if (ifu_idu_inst == ECALL) begin
-        ecall = 1'b1; // ecall instruction flag
+        idu_exu_ecall = 1'b1; // ecall instruction flag
     end else if (ifu_idu_inst == MRET) begin
-        mret = 1'b1; // mret instruction flag
+        idu_exu_mret = 1'b1; // mret instruction flag
     end else if (ifu_idu_inst == FENCEI) begin
-        fencei = 1'b1; // fence.i instruction flag
+        idu_exu_fencei = 1'b1; // fence.i instruction flag
     end
     // others handled by 1st always block
 end

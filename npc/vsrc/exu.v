@@ -57,7 +57,7 @@ wire [31:0] alu_out; // alu output from submodule
 always @(*) begin
 
     // provide default value
-    exu_lsu_reg_w = 1'b0;
+    exu_lsu_reg_wen = 1'b0;
     exu_lsu_mem_w = 1'b0;
     exu_lsu_mem_r  = 1'b0;
     exu_lsu_mem_mask = 3'b000;
@@ -65,18 +65,18 @@ always @(*) begin
 
     exu_lsu_branch   = 1'b0;
     exu_lsu_jump     = 1'b0;
-    wb_sel   = 1'b0;
-    csr_wen  = 1'b0;
+    exu_lsu_wb_sel   = 1'b0;
+    exu_lsu_csr_wen  = 1'b0;
 
     case (idu_exu_opcode)
         `OPT_R_LOGIC: begin // R-Type
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
         end
         `OPT_I_LOGIC: begin // I-Type (addi)
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
         end
         `OPT_I_LOAD: begin // I-Type (lw)
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
             exu_lsu_mem_r = 1; // read result from memory
             case (idu_exu_func3)
                 3'b000: begin exu_lsu_mem_mask = 3'b001; exu_lsu_mem_sign_ext = 1'b1; end // lb
@@ -86,15 +86,15 @@ always @(*) begin
                 3'b101: exu_lsu_mem_mask = 3'b011; // lhu
                 default: begin exu_lsu_mem_mask =3'b000; exu_lsu_mem_sign_ext = 1'b0; end // default to lb
             endcase
-            wb_sel   = 1; // mem result
+            exu_lsu_wb_sel   = 1; // mem result
         end
         `OPT_I_JALR: begin // I-Type (jalr)
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
             exu_lsu_jump     = 1; // jalr
         end
         `OPT_I_EC: begin // I-Type (ecall/ebreak/csr)
             if (idu_exu_func3 != 3'b000)
-              csr_wen = 1'b1;
+              exu_lsu_csr_wen = 1'b1;
         end
         `OPT_S_STORE: begin // S-Type (sw)
             exu_lsu_mem_w = 1;
@@ -109,21 +109,21 @@ always @(*) begin
             // let it be decided later with alu result
         end
         `OPT_U_LUI, `OPT_U_AUIPC: begin // U-Type (lui, auipc)
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
         end
         `OPT_J_JAL: begin // J-Type (jal)
-            exu_lsu_reg_w = 1;
+            exu_lsu_reg_wen = 1;
             exu_lsu_jump     = 1;
         end
         default: begin
-            exu_lsu_reg_w = 1'b0;
+            exu_lsu_reg_wen = 1'b0;
             exu_lsu_mem_w = 1'b0;
             exu_lsu_mem_r  = 1'b0;
             exu_lsu_mem_mask = 3'b000;
             exu_lsu_mem_sign_ext = 1'b0;
             exu_lsu_branch   = 1'b0;
             exu_lsu_jump     = 1'b0;
-            wb_sel   = 1'b0;
+            exu_lsu_wb_sel   = 1'b0;
         end
     endcase
 end
@@ -143,7 +143,7 @@ always @(*) begin
             if (idu_exu_func3 == 3'b000) begin
                 alu_type = `FUNC_ADD; // add
                 if (idu_exu_func7[5]) begin // sub
-                    alu_p2 = ~rs2 + 1;
+                    alu_p2 = ~idu_exu_rs2 + 1;
                 end
             end else if (idu_exu_func3 == 3'b001) begin
                 alu_type = `FUNC_SH_L; // sll

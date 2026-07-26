@@ -167,7 +167,7 @@ wire [2:0] ifu_awsize;
 wire ifu_idu_valid, idu_ifu_ready;
 
 // wires from WBU
-wire wbu_redirect_pc;
+wire wbu_redirect;
 wire [31:0] wbu_ifu_pc;
 
 wire [31:0] ifu_idu_pc;
@@ -185,7 +185,7 @@ ysyx_24110012_ifu my_ifu(
     .idu_ifu_ready(idu_ifu_ready),
 
     .wbu_ifu_npc(wbu_ifu_pc),
-    .wbu_redirect_pc(wbu_redirect_pc),
+    .wbu_redirect(wbu_redirect),
 
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
@@ -256,6 +256,7 @@ wire [11:0] idu_rf_csr_idx;
 wire [11:0] wbu_rf_csr_idx;
 wire [3:0] wbu_rf_idx;
 wire [31:0] wbu_rf_wdata;
+wire [31:0] wbu_csr_wdata;
 wire wbu_rf_reg_wen;
 wire wbu_rf_csr_wen;
 
@@ -275,7 +276,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
 
   .csr_wen(wbu_rf_csr_wen),
   .csr_idx   (wbu_rf_csr_idx),
-  .csr_wdata (wbu_rf_wdata),
+  .csr_wdata (wbu_csr_wdata),
   .csr_rdata (csr_rdata),
   .csr_w_done(csr_w_done),
   .csr_r_done(csr_r_done)
@@ -498,12 +499,13 @@ ysyx_24110012_wbu my_wbu(
     .wbu_lsu_ready(wbu_lsu_ready),
 
     .wbu_rf_wdata(wbu_rf_wdata),
+    .wbu_csr_wdata(wbu_csr_wdata),
     .wbu_rf_idx(wbu_rf_idx),
     .wbu_rf_csr_idx(wbu_rf_csr_idx),
     .wbu_rf_csr_wen(wbu_rf_csr_wen),
     .wbu_rf_reg_wen(wbu_rf_reg_wen),
     .wbu_ifu_pc(wbu_ifu_pc),
-    .wbu_redirect_pc(wbu_redirect_pc)
+    .wbu_redirect(wbu_redirect)
 );
 
 // AXI arbiter

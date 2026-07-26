@@ -12,7 +12,7 @@ module ysyx_24110012_ifu(
     input wire idu_ifu_ready,
 
     input wire [31:0] wbu_ifu_npc,
-    input wire wbu_redirect_pc,
+    input wire wbu_redirect,
 
     // AR
     output reg [31:0] araddr,

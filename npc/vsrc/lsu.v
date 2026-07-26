@@ -79,8 +79,6 @@ module ysyx_24110012_lsu(
 
 reg [31:0] rdata_ext;
 reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
-reg [2:0] mem_wmask_p;// hold this incase mem_mask changes
-reg [31:0] mem_wdata_p;
 reg mem_sign_ext_p;
 
 // the device(sram/flash) value is returned by 4byte aligned
@@ -122,7 +120,101 @@ always @(*) begin
   endcase
 end
 
-`ifdef LFSR_SIM_LSU
+`ifndef LFSR_SIM_LSU
+// No LSU LFSR simulation
+
+always@(posedge clk) begin
+
+  // Skip difftest for memory-mapped IO
+`ifdef DIFF_TEST
+  if ((araddr >= SKIP_START && araddr <= SKIP_R1) || (araddr >= SKIP_R2 && araddr <= SKIP_END)) begin
+    difftest_skip_ref();
+  end
+`endif
+
+  if (exu_lsu_mem_r) begin
+    araddr <= exu_lsu_mem_addr;
+    mem_rmask_p <= exu_lsu_mem_mask;
+    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
+    arvalid <= 1'b1;
+    case (exu_lsu_mem_mask)
+      3'b001: begin  // lb
+        awsize    = 3'b000;
+        arsize    = 3'b000;
+      end
+      3'b011: begin  // lu
+        awsize = 3'b001;
+        arsize = 3'b001;
+      end
+      default: begin  // lw
+        awsize    = 3'b010;
+        arsize    = 3'b010;
+      end
+    endcase
+  end
+
+  if (arvalid && arready) begin
+    arvalid <= 1'b0;
+  end
+
+  if (rvalid) begin
+    lsu_wbu_mem_rdata <= rdata_ext;
+    arvalid <= 1'b0;
+    rready <= 1'b1;
+  end
+
+  if (rvalid && rready) begin
+    rready <= 1'b0;
+    araddr <= 32'b0;
+    mem_rmask_p <= 3'b000;
+    mem_sign_ext_p <= 1'b0;
+  end
+end
+
+always@(posedge clk) begin
+
+`ifdef DIFF_TEST
+  // Skip difftest for memory-mapped IO
+  if ((awaddr >= SKIP_START && awaddr <= SKIP_R1) || (awaddr >= SKIP_R2 && awaddr <= SKIP_END)) begin
+    difftest_skip_ref();
+  end
+`endif
+
+  if (exu_lsu_mem_w) begin
+    awaddr <= exu_lsu_mem_addr;
+    awvalid <= 1'b1;
+    wdata <= (exu_lsu_mem_mask == 3'b111) ? mem_wdata:
+      (mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
+    wstrb <= (exu_lsu_mem_mask == 3'b111) ? 4'b1111 :
+      ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
+  end
+
+
+  if (awvalid) begin
+   wvalid <= 1'b1;
+  end
+
+  if (awready && awvalid) begin
+    awvalid <= 1'b0;
+  end
+
+  if (wvalid && wready) begin
+    wvalid <= 1'b0;
+    wstrb <= 4'b0;  // prevent continuous writing
+  end
+
+  if (bvalid) begin
+    bready <= 1'b1;
+  end
+
+  if (bvalid && bready) begin
+    bready <= 1'b0;
+    awaddr <= 32'b0;
+  end
+end
+
+`else
+
 reg [4:0] arvalid_lfsr = 5'b00101;
 reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
@@ -130,7 +222,6 @@ reg arvalid_start;
 reg [4:0] rready_lfsr = 5'b00101;
 reg [4:0] rready_delay_cnt;
 reg rready_start;
-`endif
 
 always@(posedge clk) begin
 
@@ -168,7 +259,6 @@ always@(posedge clk) begin
 `endif
   end
 
-`ifdef LFSR_SIM_LSU
   if (arvalid_start) begin
     arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
     if (arvalid_delay_cnt == arvalid_lfsr) begin
@@ -177,7 +267,6 @@ always@(posedge clk) begin
       arvalid_delay_cnt <= 5'b0;
     end
   end
-`endif
 
   if (arvalid && arready) begin
     arvalid <= 1'b0;
@@ -186,17 +275,12 @@ always@(posedge clk) begin
   if (rvalid) begin
     lsu_wbu_mem_rdata <= rdata_ext;
     arvalid <= 1'b0;
-`ifdef LFSR_SIM_LSU
     if (rready_start == 1'b0) begin
       rready_lfsr <= {rready_lfsr[3:0], rready_lfsr[2] ^ rready_lfsr[0]};
     end
     rready_start <= 1'b1;
-`else
-    rready <= 1'b1;
-`endif
   end
 
-`ifdef LFSR_SIM_LSU
   if (rready_start) begin
     rready_delay_cnt <= rready_delay_cnt + 1'b1;
     if (rready_delay_cnt == rready_lfsr) begin
@@ -205,20 +289,16 @@ always@(posedge clk) begin
       rready_delay_cnt <= 5'b0;
     end
   end
-`endif
 
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
     mem_rmask_p <= 3'b000;
     mem_sign_ext_p <= 1'b0;
-`ifdef LFSR_SIM_LSU
     arvalid_start <= 1'b0;
-`endif
   end
 end
 
-`ifdef LFSR_SIM_LSU
 reg [4:0] awvalid_lfsr = 5'b00110;
 reg [4:0] awvalid_delay_cnt;
 reg awvalid_start;
@@ -230,7 +310,6 @@ reg wvalid_start;
 reg [4:0] bready_lfsr = 5'b00011;
 reg [4:0] bready_delay_cnt;
 reg bready_start;
-`endif
 
 always@(posedge clk) begin
 
@@ -249,14 +328,11 @@ always@(posedge clk) begin
     wstrb <= (exu_lsu_mem_mask == 3'b111) ? 4'b1111 :
       ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
 
-`ifdef LFSR_SIM_LSU
     awvalid_lfsr <= {awvalid_lfsr[3:0], awvalid_lfsr[2] ^ awvalid_lfsr[0]};
     awvalid_start <= 1'b1;
     awvalid_delay_cnt <= 5'b0;
-`endif
   end
 
-`ifdef LFSR_SIM_LSU
   if (awvalid_start) begin
     awvalid_delay_cnt <= awvalid_delay_cnt + 1'b1;
     if (awvalid_delay_cnt == awvalid_lfsr) begin
@@ -265,7 +341,6 @@ always@(posedge clk) begin
       awvalid_delay_cnt <= 5'b0;
     end
   end
-`endif
 
   if (awvalid) begin
    wvalid <= 1'b1;
@@ -273,14 +348,11 @@ always@(posedge clk) begin
 
   if (awready && awvalid) begin
     awvalid <= 1'b0;
-`ifdef LFSR_SIM_LSU
     wvalid_start <= 1'b1;
     wvalid_lfsr <= {wvalid_lfsr[3:0], wvalid_lfsr[2] ^ wvalid_lfsr[0]};
     wvalid_delay_cnt <= 5'b0;
-`endif
   end
 
-`ifdef LFSR_SIM_LSU
   if (wvalid_start) begin
     wvalid_delay_cnt <= wvalid_delay_cnt + 1'b1;
     if (wvalid_delay_cnt == wvalid_lfsr) begin
@@ -289,7 +361,6 @@ always@(posedge clk) begin
       wvalid_delay_cnt <= 5'b0;
     end
   end
-`endif
 
   if (wvalid && wready) begin
     wvalid <= 1'b0;
@@ -297,7 +368,6 @@ always@(posedge clk) begin
   end
 
   if (bvalid) begin
-`ifdef LFSR_SIM_LSU
     // no handling for bresp now
     if (bready_start == 1'b0) begin
       bready_lfsr <= {bready_lfsr[3:0], bready_lfsr[2] ^ bready_lfsr[0]};
@@ -305,12 +375,8 @@ always@(posedge clk) begin
     if (bready == 1'b0) begin
       bready_start <= 1'b1;
     end
-`else
-    bready <= 1'b1;
-`endif
   end
 
-`ifdef LFSR_SIM_LSU
   if (bready_start) begin
     bready_delay_cnt <= bready_delay_cnt + 1'b1;
     if (bready_delay_cnt == bready_lfsr) begin
@@ -319,15 +385,13 @@ always@(posedge clk) begin
       bready_delay_cnt <= 5'b0;
     end
   end
-`endif
 
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
-`ifdef LFSR_SIM_LSU
     awvalid_start <= 1'b0;
-`endif
   end
 end
+`endif
 
 endmodule

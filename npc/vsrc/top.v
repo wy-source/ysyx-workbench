@@ -91,9 +91,8 @@ wire [31:0] reg_x, rd, mem_addr, mem_rdata, mem_wdata, exu_result, csr_rdata;
 wire [2:0] mem_mask;
 wire [1:0] mem_width;
 wire io_w_done, io_r_done;
-wire br_done, reg_done, csr_w_done, csr_r_done, mem_sign_ext;
+wire br_done, rf_done, mem_sign_ext;
 wire ebreak_done;
-
 
 parameter MRET   = 32'h30200073;
 
@@ -149,7 +148,7 @@ end
 `endif
 
 wire cycle_done;
-assign cycle_done = io_w_done ||br_done || reg_done || csr_w_done || (csr_r_done && inst == MRET ) || ebreak_done || icache_flush_done;
+assign cycle_done = io_w_done || br_done || rf_done || ebreak_done || icache_flush_done;
 
 // IFU AR/R
 wire [31:0] ifu_araddr, ifu_rdata;
@@ -272,14 +271,12 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .rs1      (rf_idu_rs1),
   .rs2      (rf_idu_rs2),
   .rdata_x  (rf_idu_reg_x),
-  .reg_done (reg_done),
+  .rf_done (rf_done),
 
   .csr_wen(wbu_rf_csr_wen),
   .csr_idx   (wbu_rf_csr_idx),
   .csr_wdata (wbu_csr_wdata),
   .csr_rdata (csr_rdata),
-  .csr_w_done(csr_w_done),
-  .csr_r_done(csr_r_done)
 //  .epc       (pc),
 //  .func3     (idu_exu_func3),
 );

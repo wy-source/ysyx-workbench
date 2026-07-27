@@ -35,7 +35,7 @@ module ysyx_24110012_wbu(
   assign wbu_rf_idx = lsu_wbu_rd_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
-  assign wbu_redirect = lsu_wbu_branch || lsu_wbu_jump;
+  assign wbu_redirect = lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
 
   parameter CSR_MEPC    = 12'h341;
 
@@ -44,7 +44,7 @@ module ysyx_24110012_wbu(
     // The PC should get from mtvec from CSR
     // And the PC should store to mepc
     if (lsu_wbu_ecall) begin
-       wbu_csr_wdata = lsu_wbu_pc;
+       wbu_csr_wdata = lsu_wbu_npc;
        wbu_rf_csr_idx = CSR_MEPC;
        wbu_ifu_pc = lsu_wbu_csr_rdata;
     end

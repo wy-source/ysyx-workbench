@@ -10,13 +10,13 @@ module ysyx_24110012_wbu(
   input wire lsu_wbu_ecall,
   input wire lsu_wbu_mret,
   input wire lsu_wbu_fencei,
-  input wire lsu_wbu_ebreak_done,
   input wire lsu_wbu_branch,
   input wire lsu_wbu_jump,
   input wire lsu_wbu_wb_sel,
   input wire lsu_wbu_csr_wen,
   input wire [31:0] lsu_wbu_npc,
   input wire [31:0] lsu_wbu_mem_rdata,
+  input wire lsu_wbu_cycle_done,
 
   input wire lsu_wbu_valid,
   output wire wbu_lsu_ready,
@@ -28,7 +28,8 @@ module ysyx_24110012_wbu(
   output wire wbu_rf_csr_wen,
   output wire wbu_rf_reg_wen,
   output wire [31:0] wbu_ifu_pc,
-  output wire wbu_redirect
+  output wire wbu_redirect,
+  output wire wbu_cycle_done
 );
 
   assign wbu_rf_wdata = lsu_wbu_wb_sel ? lsu_wbu_mem_rdata : lsu_wbu_exu_result;
@@ -36,8 +37,9 @@ module ysyx_24110012_wbu(
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
   assign wbu_redirect = lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+  assign wbu_cycle_done = lsu_wbu_cycle_done;
 
-  parameter CSR_MEPC    = 12'h341;
+  localparam CSR_MEPC    = 12'h341;
 
   always @(*) begin
     // Ecall:
@@ -58,4 +60,11 @@ module ysyx_24110012_wbu(
     wbu_ifu_pc = lsu_wbu_npc;
   end
 
+  always @(posedge clk) begin
+    if (lsu_wbu_wb_sel) begin
+      wbu_rf_wdata <= lsu_wbu_mem_rdata;
+    end else begin
+      wbu_rf_wdata <= lsu_wbu_exu_result;
+    end
+  end
 endmodule

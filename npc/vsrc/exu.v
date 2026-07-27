@@ -13,7 +13,7 @@ module ysyx_24110012_exu (
     input wire idu_exu_ecall,
     input wire idu_exu_mret,
     input wire idu_exu_fencei,
-    input wire idu_exu_ebreak_done,
+    input wire idu_exu_cycle_done,
 
     input wire idu_exu_valid,
     output wire exu_idu_ready,
@@ -32,17 +32,16 @@ module ysyx_24110012_exu (
     output reg        exu_lsu_ecall,
     output reg        exu_lsu_mret,
     output reg        exu_lsu_fencei,
-    output reg        exu_lsu_ebreak_done,
     output reg         exu_lsu_branch,   // whether branch instruction
     output reg         exu_lsu_jump,     // whether JAL/JALR
     output wire        exu_lsu_wb_sel,   // 1 for mem, 0 for ALU
     output reg         exu_lsu_csr_wen,  // CSR write enable
     output reg  [31:0] exu_lsu_npc,
+    output reg         exu_lsu_cycle_done,
 
     output wire exu_lsu_valid,
     input wire lsu_exu_ready,
 
-    output reg         br_done
 );
 
 // imm type for 000=I, 001=S, 010=B, 011=U, 100=J
@@ -246,7 +245,7 @@ assign exu_lsu_result = alu_out;
 
 // update dynamic next pc
 always @(*) begin
-    br_done = 1'b0;
+    exu_lsu_cycle_done = idu_exu_cycle_done;
     case (idu_exu_opcode)
     `OPT_B: begin // B-Type
         if (alu_out == 32'b1)
@@ -254,7 +253,7 @@ always @(*) begin
         else
             exu_lsu_branch = 0; // branch not taken
         exu_lsu_npc = idu_exu_pc + idu_exu_imm;
-        br_done = 1'b1;
+        exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
     end
     `OPT_I_JALR: begin
         exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary

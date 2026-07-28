@@ -32,7 +32,6 @@ module ysyx_24110012_wbu(
   output wire wbu_cycle_done
 );
 
-  assign wbu_rf_wdata = lsu_wbu_wb_sel ? lsu_wbu_mem_rdata : lsu_wbu_exu_result;
   assign wbu_rf_idx = lsu_wbu_rd_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
@@ -60,11 +59,20 @@ module ysyx_24110012_wbu(
     wbu_ifu_pc = lsu_wbu_npc;
   end
 
-  always @(posedge clk) begin
+  always @(*) begin
+    // wb_sel is only set when read is done from lsu
     if (lsu_wbu_wb_sel) begin
-      wbu_rf_wdata <= lsu_wbu_mem_rdata;
+      wbu_rf_wdata = lsu_wbu_mem_rdata;
     end else begin
-      wbu_rf_wdata <= lsu_wbu_exu_result;
+      if (lsu_wbu_reg_wen) begin
+        wbu_rf_wdata = lsu_wbu_exu_result;
+      end else if (lsu_wbu_csr_wen) begin
+        wbu_rf_wdata = lsu_wbu_csr_rdata;
+        // this is for csrrs instruction - csrrs, R(rd) = SR(csr); SR(csr) = src1|SR(csr);
+        if (lsu_wbu_func3 == 3'b010) begin
+          wbu_rf_wdata = lsu_wbu_exu_result;
+        end
+      end
     end
   end
 endmodule

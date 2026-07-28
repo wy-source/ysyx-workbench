@@ -194,6 +194,13 @@ always @(*) begin
             alu_p2 = idu_exu_imm;
             alu_type = `FUNC_ADD;
         end
+        `OPT_I_EC: begin // I-Type for csrrs
+            if(idu_exu_func3 == 3'b010) begin // csrrs
+                alu_p1 = idu_exu_rs1;
+                alu_p2 = idu_exu_csr_rdata;
+                alu_type = `FUNC_OR;
+            end
+        end
         `OPT_B: begin // B-Type
             alu_p1 = idu_exu_rs1;
             alu_p2 = idu_exu_rs2;

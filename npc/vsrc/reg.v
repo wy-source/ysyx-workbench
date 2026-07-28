@@ -79,10 +79,6 @@ module ysyx_24110012_GPR_CSR_File #(
   reg [CSR_DATA_WIDTH-1:0] csr_mepc;
   reg [CSR_DATA_WIDTH-1:0] csr_mcause;
 
-  // wire or_op;
-  // assign or_op = (func3 == 3'b010);
-  // move to wbu
-
   always @(posedge clk) begin
     if (reset) begin
       csr_mstatus   <= CSR_MSTATUS_DIFF;

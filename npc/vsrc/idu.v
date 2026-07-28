@@ -18,6 +18,7 @@ module ysyx_24110012_idu #(
     input [31:0] rf_idu_csr_rdata,
     input rf_idu_done,
 
+    output reg [31:0] idu_exu_pc,
     output reg [6:0] idu_exu_opcode,
     output reg [2:0] idu_exu_func3,
     output reg [6:0] idu_exu_func7,
@@ -45,6 +46,7 @@ parameter ECALL  = 32'h00000073;
 parameter MEPC   = 12'h341;
 parameter FENCEI = 32'h0000100f;
 
+assign idu_exu_pc = ifu_idu_pc;
 assign idu_exu_rs1 = rf_idu_rs1;
 assign idu_exu_rs2 = rf_idu_rs2;
 assign idu_exu_csr_rdata = rf_idu_csr_rdata;

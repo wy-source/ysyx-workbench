@@ -91,25 +91,25 @@ parameter MRET   = 32'h30200073;
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return pc;
+    return ifu_idu_pc;
 endfunction
 
 // Function to get NPC value from C++
 export "DPI-C" function get_npc;
 function int get_npc();
-    return npc;
+    return wbu_ifu_npc;
 endfunction
 
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return inst;
+    return ifu_idu_inst;
 endfunction
 
 
 export "DPI-C" function get_cycle_done;
 function bit get_cycle_done();
-    return cycle_done;
+    return ifu_idu_cycle_done;
 endfunction
 // DPI-C end
 
@@ -274,8 +274,6 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_idx   (wbu_rf_csr_idx),
   .csr_wdata (wbu_csr_wdata),
   .csr_rdata (rf_csr_rdata),
-//  .epc       (pc),
-//  .func3     (idu_exu_func3),
 );
 
 wire idu_exu_valid, exu_idu_ready;
@@ -309,6 +307,7 @@ ysyx_24110012_idu my_idu(
     .rf_idu_rdata_x(rf_idu_reg_x),
     .rf_csr_rdata(rf_csr_rdata),
 
+    .idu_exu_pc(idu_exu_pc),
     .idu_exu_opcode(idu_exu_opcode),
     .idu_exu_func3(idu_exu_func3),
     .idu_exu_func7(idu_exu_func7),
@@ -341,7 +340,7 @@ wire mem_sign_ext;
 
 ysyx_24110012_exu my_exu(
 
-    .idu_exu_pc(pc),
+    .idu_exu_pc(idu_exu_pc),
     .idu_exu_opcode(idu_exu_opcode),
     .idu_exu_func3(idu_exu_func3),
     .idu_exu_func7(idu_exu_func7),

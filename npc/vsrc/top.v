@@ -84,8 +84,6 @@ module ysyx_24110012 (
     output [3:0]  io_slave_rid
 );
 
-parameter MRET   = 32'h30200073;
-
 `ifndef SYNTHESIS
 // DPI-C
 // Function to get PC value from C++
@@ -217,7 +215,6 @@ localparam integer ICACHE_NUM_LINES   = 64;
 `endif
 
 // Wires from WBU
-
 wire wbu_fencei;
 
 ysyx_24110012_icache #(

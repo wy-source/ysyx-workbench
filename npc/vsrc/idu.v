@@ -109,7 +109,7 @@ always @(*) begin
     idu_exu_cycle_done = ifu_idu_cycle_done;
     if (ifu_idu_inst == EBREAK) begin
         // catch ebreak
-        idu_exu_cycle_done = ifu_idu_cycle_done | 1'b1;
+        idu_exu_cycle_done = 1'b1;
 `ifndef SYNTHESIS 
         ebreak_catch(ifu_idu_pc, rf_idu_rdata_x);
 `endif
@@ -121,7 +121,7 @@ always @(*) begin
         idu_exu_fencei = 1'b1; // fence.i instruction flag
     end
     if (rf_idu_done) begin
-        idu_exu_cycle_done = ifu_idu_cycle_done | 1'b1;;
+        idu_exu_cycle_done = 1'b1;
     end
     // others handled by 1st always block
 end

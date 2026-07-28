@@ -79,6 +79,7 @@ module ysyx_24110012_lsu(
 reg [31:0] rdata_ext;
 reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
 reg mem_sign_ext_p;
+reg lsu_mem_w_done;
 
 // the device(sram/flash) value is returned by 4byte aligned
 wire [4:0] offset = {araddr[1:0], 3'b000};
@@ -102,7 +103,7 @@ assign lsu_wbu_jump = exu_lsu_jump;
 assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
 assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
-assign lsu_wbu_cycle_done = exu_lsu_cycle_done;
+assign lsu_wbu_cycle_done = exu_lsu_cycle_done | lsu_mem_w_done;
 
 always @(*) begin
   case (mem_rmask_p)
@@ -182,8 +183,6 @@ always@(posedge clk) begin
   end
 `endif
 
-  lsu_wbu_cycle_done <= exu_lsu_cycle_done;
-
   if (exu_lsu_mem_w) begin
     awaddr <= exu_lsu_mem_addr;
     awvalid <= 1'b1;
@@ -209,12 +208,13 @@ always@(posedge clk) begin
 
   if (bvalid) begin
     bready <= 1'b1;
+    lsu_mem_w_done <= 1'b1;
   end
 
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
-    lsu_wbu_cycle_done <= exu_lsu_cycle_done | 1'b1;
+    lsu_mem_w_done <= 1'b0;
   end
 end
 

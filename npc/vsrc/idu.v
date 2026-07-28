@@ -43,8 +43,10 @@ import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
 parameter MRET   = 32'h30200073;
 parameter EBREAK = 32'h00100073;
 parameter ECALL  = 32'h00000073;
-parameter MEPC   = 12'h341;
 parameter FENCEI = 32'h0000100f;
+
+parameter CSR_MEPC   = 12'h341;
+parameter CSR_MTVEC   = 12'h305;
 
 assign idu_exu_pc = ifu_idu_pc;
 assign idu_exu_rs1 = rf_idu_rs1;
@@ -60,7 +62,8 @@ reg [2:0] imm_type;
     idu_exu_rd_idx = ifu_idu_inst[10:7];  // rd index（R/I/U/J type）
     idu_exu_func3 = ifu_idu_inst[14:12];  // func3 for R/I/S/B
     idu_exu_func7 = ifu_idu_inst[31:25];  // func7 for I type
-    idu_rf_csr_idx = (ifu_idu_inst == MRET) ? MEPC :
+    idu_rf_csr_idx = (ifu_idu_inst == MRET) ? CSR_MEPC :
+                      (ifu_idu_inst == ECALL) ? CSR_MTVEC :
                       ifu_idu_inst[31:20];  // CSR address for CSR instructions
   end
 

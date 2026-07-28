@@ -117,7 +117,7 @@ always @(posedge clk) begin
         inst_fetch <= 1'b1;
     end else begin
       if (cycle_done) begin
-        if (redirect_pc) begin
+        if (wbu_redirect) begin
           ifu_idu_pc <= wbu_ifu_npc;
         end else begin
           ifu_idu_pc <= ifu_idu_pc + 4;

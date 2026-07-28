@@ -216,13 +216,17 @@ localparam integer ICACHE_BLOCK_BYTES = 16;
 localparam integer ICACHE_NUM_LINES   = 64;
 `endif
 
+// Wires from WBU
+
+wire wbu_fencei;
+
 ysyx_24110012_icache #(
   .BLOCK_BYTES(ICACHE_BLOCK_BYTES),
   .NUM_LINES  (ICACHE_NUM_LINES)
   ) my_icache (
   .clk           (clock),
   .reset         (reset),
-  .flush         (fencei),
+  .flush         (wbu_fencei),
   .flush_done    (icache_flush_done),
   .ifu_req_valid (ifu_arvalid),
   .ifu_req_ready (ifu_arready),
@@ -500,6 +504,7 @@ ysyx_24110012_wbu my_wbu(
     .wbu_rf_reg_wen(wbu_rf_reg_wen),
     .wbu_ifu_pc(wbu_ifu_pc),
     .wbu_redirect(wbu_redirect),
+    .wbu_fencei(wbu_fencei),
     .wbu_cycle_done(wbu_cycle_done)
 );
 

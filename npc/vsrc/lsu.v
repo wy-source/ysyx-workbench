@@ -92,7 +92,7 @@ localparam [31:0] SKIP_R1    = 32'h0200ffff;
 localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
-assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? exu_lsu_reg_wen : io_r_done;
+assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? io_r_done :exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;

@@ -11,7 +11,7 @@ module ysyx_24110012_idu #(
 
     output reg [ADDR_WIDTH-1:0] idu_rf_rs1_idx,
     output reg [ADDR_WIDTH-1:0] idu_rf_rs2_idx,
-    output reg [ADDR_WIDTH-1:0] idu_rf_csr_idx,
+    output reg [11:0] idu_rf_csr_idx,
     input wire [31:0] rf_idu_rs1,
     input wire [31:0] rf_idu_rs2,
     input [31:0] rf_idu_rdata_x,
@@ -26,6 +26,7 @@ module ysyx_24110012_idu #(
     output wire [31:0] idu_exu_rs1,
     output wire [31:0] idu_exu_rs2,
     output wire [3:0] idu_exu_rd_idx,
+    output wire [11:0] idu_exu_csr_idx,
     output reg [31:0] idu_exu_csr_rdata,
     output reg idu_exu_ecall,
     output reg idu_exu_mret,

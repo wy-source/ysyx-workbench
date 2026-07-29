@@ -9,6 +9,7 @@ module ysyx_24110012_exu (
     input wire [31:0] idu_exu_rs1,
     input wire [31:0] idu_exu_rs2,
     input wire [3:0] idu_exu_rd_idx,
+    input wire [11:0] idu_exu_csr_idx,
     input wire [31:0] idu_exu_csr_rdata,
     input wire idu_exu_ecall,
     input wire idu_exu_mret,
@@ -28,6 +29,7 @@ module ysyx_24110012_exu (
     output reg [31:0] exu_lsu_result,
     output reg [31:0] exu_lsu_rs2,
     output reg [3:0] exu_lsu_rd_idx,
+    output reg [11:0] exu_lsu_csr_idx,
     output reg [31:0] exu_lsu_csr_rdata,
     output reg        exu_lsu_ecall,
     output reg        exu_lsu_mret,
@@ -40,7 +42,7 @@ module ysyx_24110012_exu (
     output reg         exu_lsu_cycle_done,
 
     output wire exu_lsu_valid,
-    input wire lsu_exu_ready,
+    input wire lsu_exu_ready
 
 );
 

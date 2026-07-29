@@ -6,6 +6,7 @@ module ysyx_24110012_wbu(
   input wire [2:0] lsu_wbu_func3,
   input wire [31:0] lsu_wbu_exu_result,
   input wire [4:0] lsu_wbu_rd_idx,
+  input wire [11:0] lsu_wbu_csr_idx,
   input wire [31:0] lsu_wbu_csr_rdata,
   input wire lsu_wbu_ecall,
   input wire lsu_wbu_mret,

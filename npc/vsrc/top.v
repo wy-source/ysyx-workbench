@@ -135,7 +135,7 @@ always @(posedge clock) begin
 end
 `endif
 
-wire cycle_done;
+wire cycle_done, wbu_cycle_done;
 assign cycle_done = wbu_cycle_done;
 
 // IFU AR/R
@@ -155,7 +155,7 @@ wire ifu_idu_valid, idu_ifu_ready;
 
 // wires from WBU
 wire wbu_redirect;
-wire [31:0] wbu_ifu_pc;
+wire [31:0] wbu_ifu_npc;
 
 wire [31:0] ifu_idu_pc;
 wire [31:0] ifu_idu_inst;
@@ -176,7 +176,7 @@ ysyx_24110012_ifu my_ifu(
     .ifu_idu_valid(ifu_idu_valid),
     .idu_ifu_ready(idu_ifu_ready),
 
-    .wbu_ifu_npc(wbu_ifu_pc),
+    .wbu_ifu_npc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
 
     .araddr(ifu_araddr),
@@ -244,7 +244,7 @@ ysyx_24110012_icache #(
 );
 
 wire [31:0] rf_idu_rs1, rf_idu_rs2, rf_idu_reg_x;
-wire [31:0] rf_csr_rdata;
+wire [31:0] rf_idu_csr_rdata;
 wire [11:0] idu_rf_csr_idx;
 wire [3:0] idu_rs1_idx, idu_rs2_idx, rd_idx;
 
@@ -274,7 +274,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_wen(wbu_rf_csr_wen),
   .csr_idx   (wbu_rf_csr_idx),
   .csr_wdata (wbu_csr_wdata),
-  .csr_rdata (rf_csr_rdata),
+  .csr_rdata (rf_idu_csr_rdata)
 );
 
 wire idu_exu_valid, exu_idu_ready;
@@ -286,8 +286,8 @@ wire [3:0] idu_exu_rd_idx;
 wire [31:0] idu_exu_imm;
 wire [11:0] idu_exu_csr_idx;
 wire [31:0]idu_exu_csr_rdata;
+wire [31:0] idu_exu_pc;
 wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
-
 
 /* generate addr for rs1 rs2 rd and
  * func imm values */
@@ -303,10 +303,12 @@ ysyx_24110012_idu my_idu(
     // get rs values from rf
     .idu_rf_rs1_idx(idu_rs1_idx),
     .idu_rf_rs2_idx(idu_rs2_idx),
+    .idu_rf_csr_idx(idu_rf_csr_idx),
     .rf_idu_rs1(rf_idu_rs1),
     .rf_idu_rs2(rf_idu_rs2),
     .rf_idu_rdata_x(rf_idu_reg_x),
-    .rf_csr_rdata(rf_csr_rdata),
+    .rf_idu_csr_rdata(rf_idu_csr_rdata),
+    .rf_idu_done(rf_idu_done),
 
     .idu_exu_pc(idu_exu_pc),
     .idu_exu_opcode(idu_exu_opcode),
@@ -336,8 +338,9 @@ wire [11:0] exu_lsu_csr_idx;
 wire [31:0] exu_lsu_csr_rdata;
 wire exu_lsu_ecall, exu_lsu_mret, exu_lsu_fencei, exu_lsu_cycle_done;
 wire exu_lsu_branch, exu_lsu_jump, exu_lsu_wb_sel, exu_lsu_csr_wen;
-wire [2:0] mem_mask;
-wire mem_sign_ext;
+wire exu_lsu_mem_w, exu_lsu_mem_r;
+wire [2:0] exu_lsu_mem_mask;
+wire exu_lsu_mem_sign_ext;
 
 ysyx_24110012_exu my_exu(
 
@@ -360,10 +363,10 @@ ysyx_24110012_exu my_exu(
     .exu_idu_ready(exu_idu_ready),
 
     .exu_lsu_reg_wen(exu_lsu_reg_wen),
-    .exu_lsu_mem_w(mem_w),
-    .exu_lsu_mem_r(mem_r),
-    .exu_lsu_mem_sign_ext(mem_sign_ext),
-    .exu_lsu_mem_mask(mem_mask),
+    .exu_lsu_mem_w(exu_lsu_mem_w),
+    .exu_lsu_mem_r(exu_lsu_mem_r),
+    .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
+    .exu_lsu_mem_mask(exu_lsu_mem_mask),
     .exu_lsu_func3(idu_exu_func3),
     .exu_lsu_result(exu_lsu_result),
     .exu_lsu_rs2(exu_lsu_rs2),
@@ -381,7 +384,7 @@ ysyx_24110012_exu my_exu(
     .exu_lsu_cycle_done(exu_lsu_cycle_done),
 
     .exu_lsu_valid(exu_lsu_valid),
-    .lsu_exu_ready(lsu_exu_ready),
+    .lsu_exu_ready(lsu_exu_ready)
 );
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
@@ -394,25 +397,25 @@ wire [2:0] lsu_arsize, lsu_awsize;
 wire lsu_bvalid, lsu_bready;
 
 wire lsu_wbu_valid, wbu_lsu_ready;
-wire [31:0] lsu_wbu_mem_rdata, lsu_wbu_exu_result, lsu_wbu_npc;
+wire [31:0] lsu_wbu_mem_rdata, lsu_wbu_exu_result, lsu_wbu_npc, lsu_wbu_csr_rdata;
 wire [4:0] lsu_wbu_rd_idx;
 wire [11:0] lsu_wbu_csr_idx;
 wire [2:0] lsu_wbu_func3;
-wire lsu_wbu_reg_w, lsu_wbu_ecall, lsu_wbu_mret, lsu_wbu_fencei, lsu_wbu_cycle_done;
+wire lsu_wbu_reg_wen, lsu_wbu_ecall, lsu_wbu_mret, lsu_wbu_fencei, lsu_wbu_cycle_done;
 wire lsu_wbu_branch, lsu_wbu_jump, lsu_wbu_wb_sel, lsu_wbu_csr_wen;
 
 ysyx_24110012_lsu my_lsu(
     .clk(clock),
 
     .exu_lsu_reg_wen(exu_lsu_reg_wen),
-    .exu_lsu_mem_w(mem_w),
-    .exu_lsu_mem_r(mem_r),
-    .exu_lsu_mem_sign_ext(mem_sign_ext),
-    .exu_lsu_mem_mask(mem_mask),
+    .exu_lsu_mem_w(exu_lsu_mem_w),
+    .exu_lsu_mem_r(exu_lsu_mem_r),
+    .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
+    .exu_lsu_mem_mask(exu_lsu_mem_mask),
     .exu_lsu_mem_addr(exu_lsu_result),
     .exu_lsu_func3(idu_exu_func3),
     .exu_lsu_result(exu_lsu_result),
-    .mem_wdata(exu_lsu_rs2),
+    .exu_lsu_mem_wdata(exu_lsu_rs2),
     .exu_lsu_rd_idx(exu_lsu_rd_idx),
     .exu_lsu_csr_idx(exu_lsu_csr_idx),
     .exu_lsu_csr_rdata(exu_lsu_csr_rdata),
@@ -499,7 +502,7 @@ ysyx_24110012_wbu my_wbu(
     .wbu_rf_csr_idx(wbu_rf_csr_idx),
     .wbu_rf_csr_wen(wbu_rf_csr_wen),
     .wbu_rf_reg_wen(wbu_rf_reg_wen),
-    .wbu_ifu_pc(wbu_ifu_pc),
+    .wbu_ifu_pc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
     .wbu_fencei(wbu_fencei),
     .wbu_cycle_done(wbu_cycle_done)

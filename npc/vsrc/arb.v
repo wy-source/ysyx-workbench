@@ -6,10 +6,6 @@ module ysyx_24110012_arbiter #(
     input clk,
     input reset,
 
-    // indicate the write/read op is done for all io
-    output reg io_w_done,
-    output reg io_r_done,
-
     output wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
 
     input wire [NUM_MASTERS-1:0] m_awvalid,
@@ -90,8 +86,6 @@ module ysyx_24110012_arbiter #(
     if (reset) begin
       ar_active <= 1'b0;
       aw_active <= 1'b0;
-      io_w_done <= 1'b0;
-      io_r_done <= 1'b0;
     end else begin
       if (s_arvalid && s_arready && !ar_active) begin
         ar_active <= 1'b1;
@@ -103,15 +97,6 @@ module ysyx_24110012_arbiter #(
         aw_active <= 1'b1;
       end else if (s_bvalid && s_bready && aw_active) begin
         aw_active <= 1'b0;
-      end
-
-      io_w_done <= 1'b0;
-      io_r_done <= 1'b0;
-      if (m_bready[0]) begin
-        io_w_done <= 1'b1;
-      end
-      if (m_rready[0] && m_rvalid[0]) begin
-        io_r_done <= 1'b1;
       end
     end
   end

@@ -20,69 +20,41 @@ module ysyx_24110012_GPR_CSR_File #(
 ) (
   input clk,
   input reset,
-  input csr_wen,
 
-  input [GPR_ADDR_WIDTH-1:0] waddr,
-  input [GPR_DATA_WIDTH-1:0] w_from_exu,
-  input [GPR_DATA_WIDTH-1:0] w_from_mem,
-  input [GPR_DATA_WIDTH-1:0] w_from_csr,
-  input wen,
-  input wb_sel,
-  input io_r_done,
+  input rf_wen,
+  input [GPR_ADDR_WIDTH-1:0] rd_idx,
+  input [GPR_DATA_WIDTH-1:0] rd,
   input [GPR_ADDR_WIDTH-1:0] rs1_idx, rs2_idx,
   output [GPR_DATA_WIDTH-1:0] rs1, rs2, rdata_x,
-  output reg reg_done,
+  output reg rf_done,
 
-  input [CSR_ADDR_WIDTH-1:0] csr_idx,
+  input csr_wen,
+  input [CSR_ADDR_WIDTH-1:0] csr_r_idx,
+  input [CSR_ADDR_WIDTH-1:0] csr_w_idx,
   input [CSR_DATA_WIDTH-1:0] csr_wdata,
-  input [CSR_DATA_WIDTH-1:0] epc,
-  input [2:0] func3,
-  input ecall,
-  output reg [CSR_DATA_WIDTH-1:0] csr_rdata,
-  output csr_w_done,
-  output csr_r_done
+  output reg [CSR_DATA_WIDTH-1:0] csr_rdata
 );
 
   // GPR registers
   reg [GPR_DATA_WIDTH-1:0] rf [2**GPR_ADDR_WIDTH-1:0];
-  reg wb_sel_p, wen_p;
-  reg [GPR_ADDR_WIDTH-1:0] waddr_p;
+  reg rf_w_done, csr_w_done;
+
+  assign rf_done = rf_w_done || csr_w_done;
 
   // write
   always @(posedge clk) begin
-    reg_done <= 1'b0;
-    if (wen) begin
-      if (waddr == {GPR_ADDR_WIDTH{1'b0}}) begin
-        rf[waddr] <= {GPR_DATA_WIDTH{1'b0}};
-        reg_done <= 1'b1;
-      end else if (wb_sel == 1'b1) begin
-         if (io_r_done == 1'b0) begin
-             // wb_sel means write back from mem, but io_r_done is not ready,
-             // so here we need to wait for mem read to complete.
-             wen_p <= 1'b1;
-             wb_sel_p <= 1'b1;
-             waddr_p <= waddr;
-         end else begin
-             rf[waddr] <= w_from_mem;
-             reg_done <= 1'b1;
-         end
+    rf_w_done <= 1'b0;
+    if (rf_wen) begin
+      if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
+        rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
+        rf_w_done  <= 1'b1;
       end else begin
-        rf[waddr] <= w_from_exu;
-        reg_done <= 1'b1;
+        rf[rd_idx] <= rd;
+        rf_w_done  <= 1'b1;
       end
     end else if (csr_wen == 1'b1) begin
-        rf[waddr] <= w_from_csr;
-        reg_done <= 1'b1;
-    end
-
-    if (wen_p) begin
-      if ((io_r_done)&& wb_sel_p) begin
-            rf[waddr_p] <= w_from_mem;
-            wen_p <= 1'b0;
-            wb_sel_p <= 1'b0;
-            reg_done <= 1'b1;
-            waddr_p <= {GPR_ADDR_WIDTH{1'b0}};
-      end
+      rf[rd_idx] <= rd;
+      rf_w_done  <= 1'b1;
     end
   end
 
@@ -108,30 +80,25 @@ module ysyx_24110012_GPR_CSR_File #(
   reg [CSR_DATA_WIDTH-1:0] csr_mepc;
   reg [CSR_DATA_WIDTH-1:0] csr_mcause;
 
-  wire or_op;
-  assign or_op = (func3 == 3'b010);
-
   always @(posedge clk) begin
     if (reset) begin
       csr_mstatus   <= CSR_MSTATUS_DIFF;
       csr_w_done    <= 1'b0;
     end else begin
       csr_w_done <= 1'b0;
-      if (ecall) begin
-        csr_mepc <= epc;                // set mepc to current pc on ecall
-        csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
-        csr_w_done <= 1'b1;
-      end else if (csr_wen) begin
-      case (csr_idx)
+      if (csr_wen) begin
+      case (csr_w_idx)
         CSR_MSTATUS: begin
-          csr_mstatus <= (or_op == 1'b1) ? (csr_mstatus | csr_wdata) : (csr_wdata);
+          csr_mstatus <= csr_wdata;
         end
         CSR_MTVEC  :
-          csr_mtvec <= (or_op == 1'b1) ? (csr_mtvec | csr_wdata) : (csr_wdata);
-        CSR_MEPC   :
-          csr_mepc <= (or_op == 1'b1) ? (csr_mepc | csr_wdata) : (csr_wdata);
+          csr_mtvec <= csr_wdata;
+        CSR_MEPC   : begin
+          csr_mepc <=  csr_wdata;
+          csr_mcause <= {28'b0, 4'b1011}; // set mcause to 1 for ecall
+        end
         CSR_MCAUSE : begin
-          csr_mcause <= (or_op == 1'b1) ? (csr_mcause | csr_wdata) : (csr_wdata);
+          csr_mcause <= csr_wdata;
         end
         default    : ;
       endcase
@@ -141,11 +108,7 @@ module ysyx_24110012_GPR_CSR_File #(
   end
 
   always @(*) begin
-    if (ecall) begin
-      csr_rdata = csr_mtvec;
-      csr_r_done = 1'b0;
-    end else begin
-    case (csr_idx)
+    case (csr_r_idx)
       CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;
@@ -154,8 +117,6 @@ module ysyx_24110012_GPR_CSR_File #(
       CSR_MARCHID : csr_rdata = CSR_MARCHID_VAL;
       default    : csr_rdata = {CSR_DATA_WIDTH{1'b0}};
     endcase
-    csr_r_done = 1'b1;
-    end
   end
 
 

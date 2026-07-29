@@ -29,7 +29,7 @@ module ysyx_24110012_wbu(
   output wire wbu_rf_csr_wen,
   output wire wbu_rf_reg_wen,
   output reg [31:0] wbu_ifu_pc,
-  output wire wbu_redirect,
+  output reg wbu_redirect,
   output wire wbu_fencei,
   output wire wbu_cycle_done
 );
@@ -37,11 +37,18 @@ module ysyx_24110012_wbu(
   assign wbu_rf_idx = lsu_wbu_rd_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
-  assign wbu_redirect = lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
   assign wbu_fencei = lsu_wbu_fencei;
   assign wbu_cycle_done = lsu_wbu_cycle_done;
 
   localparam CSR_MEPC    = 12'h341;
+
+  //valid/ready
+  always @(posedge clk) begin
+    wbu_redirect <= 1'b0;
+    if (lsu_wbu_valid) begin
+      wbu_redirect <= lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+    end
+  end
 
   always @(*) begin
     // Jump/Branch:

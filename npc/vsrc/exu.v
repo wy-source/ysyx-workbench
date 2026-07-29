@@ -52,6 +52,15 @@ reg [31:0] alu_p1;  // alu parameter 1
 reg [31:0] alu_p2;  // alu parameter 2
 wire [31:0] alu_out; // alu output from submodule
 
+assign exu_lsu_csr_idx = idu_exu_csr_idx;
+assign exu_lsu_csr_rdata = idu_exu_csr_rdata;
+assign exu_lsu_ecall = idu_exu_ecall;
+assign exu_lsu_mret = idu_exu_mret;
+assign exu_lsu_fencei = idu_exu_fencei;
+assign exu_lsu_rd_idx = idu_exu_rd_idx;
+assign exu_lsu_rs2 = idu_exu_rs2;
+assign exu_lsu_func3 = idu_exu_func3;
+
 // parse control logic
 always @(*) begin
 

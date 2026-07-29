@@ -29,7 +29,8 @@ module ysyx_24110012_GPR_CSR_File #(
   output reg rf_done,
 
   input csr_wen,
-  input [CSR_ADDR_WIDTH-1:0] csr_idx,
+  input [CSR_ADDR_WIDTH-1:0] csr_r_idx,
+  input [CSR_ADDR_WIDTH-1:0] csr_w_idx,
   input [CSR_DATA_WIDTH-1:0] csr_wdata,
   output reg [CSR_DATA_WIDTH-1:0] csr_rdata
 );
@@ -86,7 +87,7 @@ module ysyx_24110012_GPR_CSR_File #(
     end else begin
       csr_w_done <= 1'b0;
       if (csr_wen) begin
-      case (csr_idx)
+      case (csr_w_idx)
         CSR_MSTATUS: begin
           csr_mstatus <= csr_wdata;
         end
@@ -107,7 +108,7 @@ module ysyx_24110012_GPR_CSR_File #(
   end
 
   always @(*) begin
-    case (csr_idx)
+    case (csr_r_idx)
       CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
       CSR_MTVEC  : csr_rdata = csr_mtvec;
       CSR_MEPC   : csr_rdata = csr_mepc;

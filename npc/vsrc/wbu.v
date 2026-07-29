@@ -22,13 +22,13 @@ module ysyx_24110012_wbu(
   input wire lsu_wbu_valid,
   output wire wbu_lsu_ready,
 
-  output wire [31:0] wbu_rf_wdata,
-  output wire [31:0] wbu_csr_wdata,
+  output reg [31:0] wbu_rf_wdata,
+  output reg [31:0] wbu_csr_wdata,
   output wire [4:0] wbu_rf_idx,
-  output wire [4:0] wbu_rf_csr_idx,
+  output reg [11:0] wbu_rf_csr_idx,
   output wire wbu_rf_csr_wen,
   output wire wbu_rf_reg_wen,
-  output wire [31:0] wbu_ifu_pc,
+  output reg [31:0] wbu_ifu_pc,
   output wire wbu_redirect,
   output wire wbu_fencei,
   output wire wbu_cycle_done
@@ -44,6 +44,14 @@ module ysyx_24110012_wbu(
   localparam CSR_MEPC    = 12'h341;
 
   always @(*) begin
+    // Jump/Branch:
+    // The PC should get from address from EXU
+    wbu_ifu_pc = lsu_wbu_npc;
+
+    // Provide default value
+    wbu_csr_wdata = lsu_wbu_exu_result;
+    wbu_rf_csr_idx = lsu_wbu_csr_idx;
+
     // Ecall:
     // The PC should get from mtvec from CSR
     // And the PC should store to mepc
@@ -52,14 +60,12 @@ module ysyx_24110012_wbu(
        wbu_rf_csr_idx = CSR_MEPC;
        wbu_ifu_pc = lsu_wbu_csr_rdata;
     end
+    if (lsu_wbu_mret) begin
     // Eret:
     // The PC should get from mepc from CSR
-    if (lsu_wbu_mret) begin
        wbu_ifu_pc = lsu_wbu_csr_rdata;
     end
-    // Jump/Branch:
-    // The PC should get from address from EXU
-    wbu_ifu_pc = lsu_wbu_npc;
+
   end
 
   always @(*) begin
@@ -76,6 +82,7 @@ module ysyx_24110012_wbu(
           wbu_rf_wdata = lsu_wbu_exu_result;
         end
       end
+      wbu_rf_wdata = lsu_wbu_exu_result;
     end
   end
 endmodule

@@ -272,7 +272,8 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .rf_done (rf_idu_done),
 
   .csr_wen(wbu_rf_csr_wen),
-  .csr_idx   (wbu_rf_csr_idx),
+  .csr_w_idx   (wbu_rf_csr_idx),
+  .csr_r_idx   (idu_rf_csr_idx),
   .csr_wdata (wbu_csr_wdata),
   .csr_rdata (rf_idu_csr_rdata)
 );
@@ -341,6 +342,7 @@ wire exu_lsu_branch, exu_lsu_jump, exu_lsu_wb_sel, exu_lsu_csr_wen;
 wire exu_lsu_mem_w, exu_lsu_mem_r;
 wire [2:0] exu_lsu_mem_mask;
 wire exu_lsu_mem_sign_ext;
+wire [2:0]exu_lsu_func3;
 
 ysyx_24110012_exu my_exu(
 
@@ -367,7 +369,7 @@ ysyx_24110012_exu my_exu(
     .exu_lsu_mem_r(exu_lsu_mem_r),
     .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
     .exu_lsu_mem_mask(exu_lsu_mem_mask),
-    .exu_lsu_func3(idu_exu_func3),
+    .exu_lsu_func3(exu_lsu_func3),
     .exu_lsu_result(exu_lsu_result),
     .exu_lsu_rs2(exu_lsu_rs2),
     .exu_lsu_rd_idx(exu_lsu_rd_idx),
@@ -413,7 +415,7 @@ ysyx_24110012_lsu my_lsu(
     .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
     .exu_lsu_mem_mask(exu_lsu_mem_mask),
     .exu_lsu_mem_addr(exu_lsu_result),
-    .exu_lsu_func3(idu_exu_func3),
+    .exu_lsu_func3(exu_lsu_func3),
     .exu_lsu_result(exu_lsu_result),
     .exu_lsu_mem_wdata(exu_lsu_rs2),
     .exu_lsu_rd_idx(exu_lsu_rd_idx),

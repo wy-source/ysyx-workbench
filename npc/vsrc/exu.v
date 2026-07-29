@@ -264,26 +264,26 @@ assign exu_lsu_result = alu_out;
 // update dynamic next pc
 always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
-    case (idu_exu_opcode)
-    `OPT_B: begin // B-Type
-        if (alu_out == 32'b1)
-            exu_lsu_branch = 1; // branch taken
-        else
-            exu_lsu_branch = 0; // branch not taken
-        exu_lsu_npc = idu_exu_pc + idu_exu_imm;
-        exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
+    if (idu_exu_valid) begin
+      case (idu_exu_opcode)
+        `OPT_B: begin  // B-Type
+          if (alu_out == 32'b1) exu_lsu_branch = 1;  // branch taken
+          else exu_lsu_branch = 0;  // branch not taken
+          exu_lsu_npc        = idu_exu_pc + idu_exu_imm;
+          exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
+        end
+        `OPT_I_JALR: begin
+          exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
+        end
+        `OPT_J_JAL: begin
+          exu_lsu_npc = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
+        end
+        default: begin
+          exu_lsu_branch = 0;  // not a branch instruction
+          exu_lsu_npc    = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
+        end
+      endcase
     end
-    `OPT_I_JALR: begin
-        exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1; // jalr, align to 2-byte boundary
-    end
-    `OPT_J_JAL: begin
-        exu_lsu_npc = idu_exu_pc + idu_exu_imm; // jal, jump to target address
-    end
-    default: begin
-        exu_lsu_branch = 0; // not a branch instruction
-        exu_lsu_npc = idu_exu_pc; // default next pc is pc which used to store mepc in wbu
-    end
-    endcase
-end
+  end
 
 endmodule

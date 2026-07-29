@@ -78,6 +78,7 @@ reg arvalid_start;
 
 always @(posedge clk) begin
     ifu_idu_inst <= 32'b0;
+    ifu_idu_valid <= 1'b0;
     if (inst_fetch) begin
        araddr <= ifu_idu_pc;
 `ifdef LFSR_SIM
@@ -106,6 +107,7 @@ always @(posedge clk) begin
     end
     if (rvalid && rready) begin
         araddr <= 32'b0;
+        ifu_idu_valid <= 1'b1;
         ifu_idu_inst <= rdata;
         rready <= 1'b0;
     end

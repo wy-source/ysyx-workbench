@@ -106,6 +106,7 @@ assign lsu_wbu_jump = exu_lsu_jump;
 assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
 assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
+assign lsu_wbu_valid = exu_lsu_valid;
 // read data will be set to rd regs so it does not affect cycle_done signal
 assign lsu_wbu_cycle_done = exu_lsu_cycle_done | lsu_mem_w_done;
 

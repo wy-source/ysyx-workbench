@@ -33,7 +33,6 @@ module ysyx_24110012_wbu(
   output wire wbu_fencei,
   output wire wbu_cycle_done
 );
-
   assign wbu_rf_idx = lsu_wbu_rd_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;

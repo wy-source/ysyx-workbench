@@ -43,7 +43,7 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_fencei,
   output wire lsu_wbu_branch,
   output wire lsu_wbu_jump,
-  output wire lsu_wbu_wb_sel,
+  output reg lsu_wbu_wb_sel,
   output wire lsu_wbu_csr_wen,
   output reg [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
@@ -103,7 +103,6 @@ assign lsu_wbu_mret = exu_lsu_mret;
 assign lsu_wbu_fencei = exu_lsu_fencei;
 assign lsu_wbu_branch = exu_lsu_branch;
 assign lsu_wbu_jump = exu_lsu_jump;
-assign lsu_wbu_wb_sel = exu_lsu_wb_sel;
 assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
 assign lsu_wbu_valid = exu_lsu_valid;
@@ -126,6 +125,14 @@ end
 
 `ifndef LFSR_SIM_LSU
 // No LSU LFSR simulation
+
+
+// hold the wb_sel until io_r_done so that reg_wen can be set
+always @(posedge clk) begin
+  if (exu_lsu_valid) begin
+    lsu_wbu_wb_sel <= exu_lsu_wb_sel;
+  end
+end
 
 always@(posedge clk) begin
 

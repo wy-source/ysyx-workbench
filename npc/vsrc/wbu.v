@@ -43,9 +43,15 @@ module ysyx_24110012_wbu(
 
   //valid/ready
   always @(posedge clk) begin
-    wbu_redirect <= 1'b0;
-    if (lsu_wbu_valid) begin
-      wbu_redirect <= lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+    if (reset) begin
+      wbu_redirect <= 1'b0;
+    end else begin
+      if (wbu_cycle_done) begin
+        wbu_redirect <= 1'b0;
+      end
+      if (lsu_wbu_valid) begin
+        wbu_redirect <= lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+      end
     end
   end
 

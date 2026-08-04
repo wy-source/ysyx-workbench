@@ -32,7 +32,7 @@ module ysyx_24110012_lsu(
   input wire exu_lsu_valid,
   output wire lsu_exu_ready,
 
-  output wire lsu_wbu_reg_wen,
+  output reg lsu_wbu_reg_wen,
   output wire [2:0] lsu_wbu_func3,
   output wire [31:0] lsu_wbu_exu_result,
   output wire [3:0] lsu_wbu_rd_idx,
@@ -45,9 +45,9 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_jump,
   output reg lsu_wbu_wb_sel,
   output wire lsu_wbu_csr_wen,
-  output reg [31:0] lsu_wbu_npc,
+  output wire [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
-  output reg lsu_wbu_cycle_done,
+  output wire lsu_wbu_cycle_done,
 
   output wire lsu_wbu_valid,
   output wire wbu_lsu_ready,
@@ -74,7 +74,7 @@ module ysyx_24110012_lsu(
   // B
   input wire [1:0] bresp,
   input wire bvalid,
-  output wire bready
+  output reg bready
 );
 
 reg [31:0] rdata_ext;

@@ -34,15 +34,15 @@ module ysyx_24110012_exu (
     output reg        exu_lsu_ecall,
     output reg        exu_lsu_mret,
     output reg        exu_lsu_fencei,
-    output reg         exu_lsu_branch,   // whether branch instruction
-    output reg         exu_lsu_jump,     // whether JAL/JALR
-    output wire        exu_lsu_wb_sel,   // 1 for mem, 0 for ALU
-    output reg         exu_lsu_csr_wen,  // CSR write enable
+    output reg         exu_lsu_branch,       // whether branch instruction
+    output reg         exu_lsu_jump,         // whether JAL/JALR
+    output wire        exu_lsu_wb_from_mem,  // 1 for mem, 0 for ALU
+    output reg         exu_lsu_csr_wen,      // CSR write enable
     output reg  [31:0] exu_lsu_npc,
     output reg         exu_lsu_cycle_done,
 
     output wire exu_lsu_valid,
-    input wire lsu_exu_ready
+    input  wire lsu_exu_ready
 
 );
 
@@ -76,7 +76,7 @@ always @(*) begin
 
     exu_lsu_branch   = 1'b0;
     exu_lsu_jump     = 1'b0;
-    exu_lsu_wb_sel   = 1'b0;
+    exu_lsu_wb_from_mem   = 1'b0;
     exu_lsu_csr_wen  = 1'b0;
 
     case (idu_exu_opcode)
@@ -97,7 +97,7 @@ always @(*) begin
                 3'b101: exu_lsu_mem_mask = 3'b011; // lhu
                 default: begin exu_lsu_mem_mask =3'b000; exu_lsu_mem_sign_ext = 1'b0; end // default to lb
             endcase
-            exu_lsu_wb_sel   = 1; // mem result
+            exu_lsu_wb_from_mem   = 1; // mem result
         end
         `OPT_I_JALR: begin // I-Type (jalr)
             exu_lsu_reg_wen = 1;
@@ -127,15 +127,15 @@ always @(*) begin
             exu_lsu_jump     = 1;
         end
         default: begin
-            exu_lsu_reg_wen = 1'b0;
-            exu_lsu_mem_w = 1'b0;
-            exu_lsu_mem_r  = 1'b0;
-            exu_lsu_mem_mask = 3'b000;
+            exu_lsu_reg_wen      = 1'b0;
+            exu_lsu_mem_w        = 1'b0;
+            exu_lsu_mem_r        = 1'b0;
+            exu_lsu_mem_mask     = 3'b000;
             exu_lsu_mem_sign_ext = 1'b0;
-            exu_lsu_branch   = 1'b0;
-            exu_lsu_jump     = 1'b0;
-            exu_lsu_wb_sel   = 1'b0;
-        end
+            exu_lsu_branch       = 1'b0;
+            exu_lsu_jump         = 1'b0;
+            exu_lsu_wb_from_mem  = 1'b0;
+      end
     endcase
 end
 

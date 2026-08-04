@@ -24,7 +24,7 @@ module ysyx_24110012_lsu(
   input exu_lsu_fencei,
   input exu_lsu_branch,
   input exu_lsu_jump,
-  input exu_lsu_wb_sel,
+  input exu_lsu_wb_from_mem,
   input exu_lsu_csr_wen,
   input [31:0] exu_lsu_npc,
   input exu_lsu_cycle_done,
@@ -43,7 +43,7 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_fencei,
   output wire lsu_wbu_branch,
   output wire lsu_wbu_jump,
-  output reg lsu_wbu_wb_sel,
+  output reg lsu_wbu_wb_from_mem,
   output wire lsu_wbu_csr_wen,
   output wire [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
@@ -94,7 +94,7 @@ localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
 assign io_r_done = rvalid && rready;
-assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? io_r_done : exu_lsu_reg_wen;
+assign lsu_wbu_reg_wen = lsu_wbu_wb_from_mem ? io_r_done : exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
@@ -129,10 +129,10 @@ end
 // No LSU LFSR simulation
 
 
-// hold the wb_sel until io_r_done so that reg_wen can be set
+// hold the wb_from_mem until io_r_done so that reg_wen can be set
 always @(posedge clk) begin
   if (exu_lsu_valid) begin
-    lsu_wbu_wb_sel <= exu_lsu_wb_sel;
+    lsu_wbu_wb_from_mem <= exu_lsu_wb_from_mem;
   end
 end
 

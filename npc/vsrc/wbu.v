@@ -13,7 +13,7 @@ module ysyx_24110012_wbu(
   input wire lsu_wbu_fencei,
   input wire lsu_wbu_branch,
   input wire lsu_wbu_jump,
-  input wire lsu_wbu_wb_sel,
+  input wire lsu_wbu_wb_from_mem,
   input wire lsu_wbu_csr_wen,
   input wire [31:0] lsu_wbu_npc,
   input wire [31:0] lsu_wbu_mem_rdata,
@@ -81,8 +81,8 @@ module ysyx_24110012_wbu(
   end
 
   always @(*) begin
-    // wb_sel is only set when read is done from lsu
-    if (lsu_wbu_wb_sel) begin
+    // wb_from_mem is only set when read is done from lsu
+    if (lsu_wbu_wb_from_mem) begin
       wbu_rf_wdata = lsu_wbu_mem_rdata;
     end else begin
       if (lsu_wbu_reg_wen) begin

@@ -338,7 +338,7 @@ wire [3:0] exu_lsu_rd_idx;
 wire [11:0] exu_lsu_csr_idx;
 wire [31:0] exu_lsu_csr_rdata;
 wire exu_lsu_ecall, exu_lsu_mret, exu_lsu_fencei, exu_lsu_cycle_done;
-wire exu_lsu_branch, exu_lsu_jump, exu_lsu_wb_sel, exu_lsu_csr_wen;
+wire exu_lsu_branch, exu_lsu_jump, exu_lsu_wb_from_mem, exu_lsu_csr_wen;
 wire exu_lsu_mem_w, exu_lsu_mem_r;
 wire [2:0] exu_lsu_mem_mask;
 wire exu_lsu_mem_sign_ext;
@@ -380,7 +380,7 @@ ysyx_24110012_exu my_exu(
     .exu_lsu_fencei(exu_lsu_fencei),
     .exu_lsu_branch(exu_lsu_branch),
     .exu_lsu_jump(exu_lsu_jump),
-    .exu_lsu_wb_sel(exu_lsu_wb_sel),
+    .exu_lsu_wb_from_mem(exu_lsu_wb_from_mem),
     .exu_lsu_csr_wen(exu_lsu_csr_wen),
     .exu_lsu_npc(exu_lsu_npc),
     .exu_lsu_cycle_done(exu_lsu_cycle_done),
@@ -404,7 +404,7 @@ wire [4:0] lsu_wbu_rd_idx;
 wire [11:0] lsu_wbu_csr_idx;
 wire [2:0] lsu_wbu_func3;
 wire lsu_wbu_reg_wen, lsu_wbu_ecall, lsu_wbu_mret, lsu_wbu_fencei, lsu_wbu_cycle_done;
-wire lsu_wbu_branch, lsu_wbu_jump, lsu_wbu_wb_sel, lsu_wbu_csr_wen;
+wire lsu_wbu_branch, lsu_wbu_jump, lsu_wbu_wb_from_mem, lsu_wbu_csr_wen;
 
 ysyx_24110012_lsu my_lsu(
     .clk(clock),
@@ -426,7 +426,7 @@ ysyx_24110012_lsu my_lsu(
     .exu_lsu_fencei(exu_lsu_fencei),
     .exu_lsu_branch(exu_lsu_branch),
     .exu_lsu_jump(exu_lsu_jump),
-    .exu_lsu_wb_sel(exu_lsu_wb_sel),
+    .exu_lsu_wb_from_mem(exu_lsu_wb_from_mem),
     .exu_lsu_csr_wen(exu_lsu_csr_wen),
     .exu_lsu_npc(exu_lsu_npc),
     .exu_lsu_cycle_done(exu_lsu_cycle_done),
@@ -445,7 +445,7 @@ ysyx_24110012_lsu my_lsu(
     .lsu_wbu_fencei(lsu_wbu_fencei),
     .lsu_wbu_branch(lsu_wbu_branch),
     .lsu_wbu_jump(lsu_wbu_jump),
-    .lsu_wbu_wb_sel(lsu_wbu_wb_sel),
+    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem),
     .lsu_wbu_csr_wen(lsu_wbu_csr_wen),
     .lsu_wbu_npc(lsu_wbu_npc),
     .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata),
@@ -489,7 +489,7 @@ ysyx_24110012_wbu my_wbu(
     .lsu_wbu_fencei(lsu_wbu_fencei),
     .lsu_wbu_branch(lsu_wbu_branch),
     .lsu_wbu_jump(lsu_wbu_jump),
-    .lsu_wbu_wb_sel(lsu_wbu_wb_sel),
+    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem),
     .lsu_wbu_csr_wen(lsu_wbu_csr_wen),
     .lsu_wbu_npc(lsu_wbu_npc),
     .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata),

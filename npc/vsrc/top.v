@@ -107,7 +107,7 @@ endfunction
 
 export "DPI-C" function get_cycle_done;
 function bit get_cycle_done();
-    return ifu_idu_cycle_done;
+    return cycle_done;
 endfunction
 // DPI-C end
 

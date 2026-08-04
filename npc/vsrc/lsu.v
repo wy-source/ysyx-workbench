@@ -78,8 +78,8 @@ module ysyx_24110012_lsu(
 );
 
 reg [31:0] rdata_ext;
-reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
-reg mem_sign_ext_p;
+reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
+reg mem_sign_ext_q;
 reg lsu_mem_w_done;
 reg io_r_done;
 
@@ -110,12 +110,12 @@ assign lsu_wbu_valid = exu_lsu_valid;
 assign lsu_wbu_cycle_done = exu_lsu_cycle_done | lsu_mem_w_done;
 
 always @(*) begin
-  case (mem_rmask_p)
+  case (mem_rmask_q)
     3'b001: begin // lb
-      rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
+      rdata_ext = mem_sign_ext_q ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
     end
     3'b011: begin // lu
-      rdata_ext = mem_sign_ext_p ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
+      rdata_ext = mem_sign_ext_q ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
     end
     default: begin // lw
       rdata_ext = rdata;
@@ -145,8 +145,8 @@ always@(posedge clk) begin
 
   if (exu_lsu_mem_r) begin
     araddr <= exu_lsu_mem_addr;
-    mem_rmask_p <= exu_lsu_mem_mask;
-    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
+    mem_rmask_q <= exu_lsu_mem_mask;
+    mem_sign_ext_q <= exu_lsu_mem_sign_ext;
     arvalid <= 1'b1;
     case (exu_lsu_mem_mask)
       3'b001: begin  // lb
@@ -179,8 +179,8 @@ always@(posedge clk) begin
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
-    mem_rmask_p <= 3'b000;
-    mem_sign_ext_p <= 1'b0;
+    mem_rmask_q <= 3'b000;
+    mem_sign_ext_q <= 1'b0;
     io_r_done <= 1'b0;
   end
 end
@@ -250,8 +250,8 @@ always@(posedge clk) begin
 
   if (exu_lsu_mem_r) begin
     araddr <= exu_lsu_mem_addr;
-    mem_rmask_p <= exu_lsu_mem_mask;
-    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
+    mem_rmask_q <= exu_lsu_mem_mask;
+    mem_sign_ext_q <= exu_lsu_mem_sign_ext;
 `ifdef LFSR_SIM_LSU
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
     arvalid_start <= 1'b1;
@@ -309,8 +309,8 @@ always@(posedge clk) begin
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
-    mem_rmask_p <= 3'b000;
-    mem_sign_ext_p <= 1'b0;
+    mem_rmask_q <= 3'b000;
+    mem_sign_ext_q <= 1'b0;
     arvalid_start <= 1'b0;
   end
 end

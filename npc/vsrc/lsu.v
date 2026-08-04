@@ -32,7 +32,7 @@ module ysyx_24110012_lsu(
   input wire exu_lsu_valid,
   output wire lsu_exu_ready,
 
-  output reg lsu_wbu_reg_wen,
+  output wire lsu_wbu_reg_wen,
   output wire [2:0] lsu_wbu_func3,
   output wire [31:0] lsu_wbu_exu_result,
   output wire [3:0] lsu_wbu_rd_idx,
@@ -80,8 +80,9 @@ module ysyx_24110012_lsu(
 reg [31:0] rdata_ext;
 reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
 reg mem_sign_ext_q;
-reg lsu_mem_w_done;
-reg io_r_done;
+
+wire io_r_done;
+reg io_w_done;
 
 // the device(sram/flash) value is returned by 4byte aligned
 wire [4:0] offset = {araddr[1:0], 3'b000};
@@ -92,7 +93,8 @@ localparam [31:0] SKIP_R1    = 32'h0200ffff;
 localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
-assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? io_r_done :exu_lsu_reg_wen;
+assign io_r_done = rvalid && rready;
+assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? io_r_done : exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
@@ -107,7 +109,7 @@ assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
 assign lsu_wbu_valid = exu_lsu_valid;
 // read data will be set to rd regs so it does not affect cycle_done signal
-assign lsu_wbu_cycle_done = exu_lsu_cycle_done | lsu_mem_w_done;
+assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 
 always @(*) begin
   case (mem_rmask_q)
@@ -168,12 +170,10 @@ always@(posedge clk) begin
     arvalid <= 1'b0;
   end
 
-  // reg_wen is set until the read data is done
   if (rvalid) begin
     arvalid <= 1'b0;
     rready <= 1'b1;
     lsu_wbu_mem_rdata <= rdata_ext;
-    io_r_done <= 1'b1;
   end
 
   if (rvalid && rready) begin
@@ -181,7 +181,6 @@ always@(posedge clk) begin
     araddr <= 32'b0;
     mem_rmask_q <= 3'b000;
     mem_sign_ext_q <= 1'b0;
-    io_r_done <= 1'b0;
   end
 end
 
@@ -219,13 +218,13 @@ always@(posedge clk) begin
 
   if (bvalid) begin
     bready <= 1'b1;
-    lsu_mem_w_done <= 1'b1;
+    io_w_done <= 1'b1;
   end
 
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
-    lsu_mem_w_done <= 1'b0;
+    io_w_done <= 1'b0;
   end
 end
 

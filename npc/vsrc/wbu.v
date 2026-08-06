@@ -13,7 +13,7 @@ module ysyx_24110012_wbu(
   input wire lsu_wbu_fencei,
   input wire lsu_wbu_branch,
   input wire lsu_wbu_jump,
-  input wire lsu_wbu_wb_sel,
+  input wire lsu_wbu_wb_from_mem,
   input wire lsu_wbu_csr_wen,
   input wire [31:0] lsu_wbu_npc,
   input wire [31:0] lsu_wbu_mem_rdata,
@@ -33,19 +33,30 @@ module ysyx_24110012_wbu(
   output wire wbu_fencei,
   output wire wbu_cycle_done
 );
+  reg wbu_redirect_q;
+  wire wbu_redirect_i;
+
   assign wbu_rf_idx = lsu_wbu_rd_idx;
   assign wbu_rf_csr_wen = lsu_wbu_csr_wen;
   assign wbu_rf_reg_wen = lsu_wbu_reg_wen;
   assign wbu_fencei = lsu_wbu_fencei;
   assign wbu_cycle_done = lsu_wbu_cycle_done;
+  assign wbu_redirect_i = lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+  assign wbu_redirect = lsu_wbu_valid ? wbu_redirect_i : wbu_redirect_q;
 
   localparam CSR_MEPC    = 12'h341;
 
   //valid/ready
   always @(posedge clk) begin
-    wbu_redirect <= 1'b0;
-    if (lsu_wbu_valid) begin
-      wbu_redirect <= lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
+    if (reset) begin
+      wbu_redirect_q <= 1'b0;
+    end else begin
+      if (wbu_cycle_done) begin
+        wbu_redirect_q <= 1'b0;
+      end
+      if (lsu_wbu_valid) begin
+        wbu_redirect_q <= wbu_redirect_i;
+      end
     end
   end
 
@@ -75,8 +86,8 @@ module ysyx_24110012_wbu(
   end
 
   always @(*) begin
-    // wb_sel is only set when read is done from lsu
-    if (lsu_wbu_wb_sel) begin
+    // wb_from_mem is only set when read is done from lsu
+    if (lsu_wbu_wb_from_mem) begin
       wbu_rf_wdata = lsu_wbu_mem_rdata;
     end else begin
       if (lsu_wbu_reg_wen) begin

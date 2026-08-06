@@ -24,7 +24,7 @@ module ysyx_24110012_lsu(
   input exu_lsu_fencei,
   input exu_lsu_branch,
   input exu_lsu_jump,
-  input exu_lsu_wb_sel,
+  input exu_lsu_wb_from_mem,
   input exu_lsu_csr_wen,
   input [31:0] exu_lsu_npc,
   input exu_lsu_cycle_done,
@@ -43,11 +43,11 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_fencei,
   output wire lsu_wbu_branch,
   output wire lsu_wbu_jump,
-  output reg lsu_wbu_wb_sel,
+  output reg lsu_wbu_wb_from_mem,
   output wire lsu_wbu_csr_wen,
-  output reg [31:0] lsu_wbu_npc,
+  output wire [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
-  output reg lsu_wbu_cycle_done,
+  output wire lsu_wbu_cycle_done,
 
   output wire lsu_wbu_valid,
   output wire wbu_lsu_ready,
@@ -74,14 +74,16 @@ module ysyx_24110012_lsu(
   // B
   input wire [1:0] bresp,
   input wire bvalid,
-  output wire bready
+  output reg bready
 );
 
 reg [31:0] rdata_ext;
-reg [2:0] mem_rmask_p;  // hold this incase mem_mask changes
-reg mem_sign_ext_p;
-reg lsu_mem_w_done;
-reg io_r_done;
+reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
+reg mem_sign_ext_q;
+reg [3:0] exu_lsu_rd_idx_q;
+
+wire io_r_done;
+reg io_w_done;
 
 // the device(sram/flash) value is returned by 4byte aligned
 wire [4:0] offset = {araddr[1:0], 3'b000};
@@ -92,10 +94,12 @@ localparam [31:0] SKIP_R1    = 32'h0200ffff;
 localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
-assign lsu_wbu_reg_wen = lsu_wbu_wb_sel ? io_r_done :exu_lsu_reg_wen;
+assign io_r_done = rvalid && rready;
+assign lsu_wbu_reg_wen = lsu_wbu_wb_from_mem ? io_r_done :
+                        (exu_lsu_wb_from_mem ? 1'b0: exu_lsu_reg_wen);
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
-assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
+assign lsu_wbu_rd_idx = lsu_wbu_wb_from_mem ? exu_lsu_rd_idx_q : (exu_lsu_rd_idx);
 assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
 assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;
 assign lsu_wbu_ecall = exu_lsu_ecall;
@@ -107,15 +111,15 @@ assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
 assign lsu_wbu_valid = exu_lsu_valid;
 // read data will be set to rd regs so it does not affect cycle_done signal
-assign lsu_wbu_cycle_done = exu_lsu_cycle_done | lsu_mem_w_done;
+assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 
 always @(*) begin
-  case (mem_rmask_p)
+  case (mem_rmask_q)
     3'b001: begin // lb
-      rdata_ext = mem_sign_ext_p ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
+      rdata_ext = mem_sign_ext_q ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
     end
     3'b011: begin // lu
-      rdata_ext = mem_sign_ext_p ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
+      rdata_ext = mem_sign_ext_q ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
     end
     default: begin // lw
       rdata_ext = rdata;
@@ -127,10 +131,14 @@ end
 // No LSU LFSR simulation
 
 
-// hold the wb_sel until io_r_done so that reg_wen can be set
+// hold the wb_from_mem until io_r_done so that reg_wen can be set
 always @(posedge clk) begin
   if (exu_lsu_valid) begin
-    lsu_wbu_wb_sel <= exu_lsu_wb_sel;
+    exu_lsu_rd_idx_q <= exu_lsu_rd_idx;
+    lsu_wbu_wb_from_mem <= exu_lsu_wb_from_mem;
+  end
+  if (io_r_done) begin
+    lsu_wbu_wb_from_mem <= 1'b0;
   end
 end
 
@@ -145,8 +153,8 @@ always@(posedge clk) begin
 
   if (exu_lsu_mem_r) begin
     araddr <= exu_lsu_mem_addr;
-    mem_rmask_p <= exu_lsu_mem_mask;
-    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
+    mem_rmask_q <= exu_lsu_mem_mask;
+    mem_sign_ext_q <= exu_lsu_mem_sign_ext;
     arvalid <= 1'b1;
     case (exu_lsu_mem_mask)
       3'b001: begin  // lb
@@ -168,20 +176,17 @@ always@(posedge clk) begin
     arvalid <= 1'b0;
   end
 
-  // reg_wen is set until the read data is done
   if (rvalid) begin
     arvalid <= 1'b0;
     rready <= 1'b1;
     lsu_wbu_mem_rdata <= rdata_ext;
-    io_r_done <= 1'b1;
   end
 
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
-    mem_rmask_p <= 3'b000;
-    mem_sign_ext_p <= 1'b0;
-    io_r_done <= 1'b0;
+    mem_rmask_q <= 3'b000;
+    mem_sign_ext_q <= 1'b0;
   end
 end
 
@@ -219,13 +224,13 @@ always@(posedge clk) begin
 
   if (bvalid) begin
     bready <= 1'b1;
-    lsu_mem_w_done <= 1'b1;
+    io_w_done <= 1'b1;
   end
 
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
-    lsu_mem_w_done <= 1'b0;
+    io_w_done <= 1'b0;
   end
 end
 
@@ -250,8 +255,8 @@ always@(posedge clk) begin
 
   if (exu_lsu_mem_r) begin
     araddr <= exu_lsu_mem_addr;
-    mem_rmask_p <= exu_lsu_mem_mask;
-    mem_sign_ext_p <= exu_lsu_mem_sign_ext;
+    mem_rmask_q <= exu_lsu_mem_mask;
+    mem_sign_ext_q <= exu_lsu_mem_sign_ext;
 `ifdef LFSR_SIM_LSU
     arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
     arvalid_start <= 1'b1;
@@ -309,8 +314,8 @@ always@(posedge clk) begin
   if (rvalid && rready) begin
     rready <= 1'b0;
     araddr <= 32'b0;
-    mem_rmask_p <= 3'b000;
-    mem_sign_ext_p <= 1'b0;
+    mem_rmask_q <= 3'b000;
+    mem_sign_ext_q <= 1'b0;
     arvalid_start <= 1'b0;
   end
 end

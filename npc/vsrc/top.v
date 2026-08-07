@@ -293,6 +293,7 @@ wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 ysyx_24110012_idu my_idu(
+    .clk(clock),
 
     .ifu_idu_pc(ifu_idu_pc),
     .ifu_idu_inst(ifu_idu_inst),

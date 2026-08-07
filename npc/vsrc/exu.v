@@ -20,11 +20,11 @@ module ysyx_24110012_exu (
     output wire exu_idu_ready,
 
     // output
-    output reg       exu_lsu_reg_wen, // whether write reg
-    output reg       exu_lsu_mem_w, // whether write mem
-    output reg       exu_lsu_mem_r,  // whether read mem
+    output reg       exu_lsu_reg_wen,      // whether write reg
+    output reg       exu_lsu_mem_w,        // whether write mem
+    output reg       exu_lsu_mem_r,        // whether read mem
     output reg       exu_lsu_mem_sign_ext, // whether sign extend for mem read
-    output reg [2:0] exu_lsu_mem_mask,  // mem width for read/write
+    output reg [2:0] exu_lsu_mem_mask,     // mem width for read/write
     output reg [2:0] exu_lsu_func3,
     output reg [31:0] exu_lsu_result,
     output reg [31:0] exu_lsu_rs2,

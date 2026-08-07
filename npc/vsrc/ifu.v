@@ -76,31 +76,15 @@ reg [4:0] arvalid_delay_cnt;
 reg arvalid_start;
 `endif
 
+`ifndef LFSR_SIM
+
 always @(posedge clk) begin
     ifu_idu_inst <= 32'b0;
     ifu_idu_valid <= 1'b0;
     if (inst_fetch) begin
        araddr <= ifu_idu_pc;
-`ifdef LFSR_SIM
-       if (arvalid_start == 1'b0) begin
-       arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
-       end
-       arvalid_start <= 1'b1;
-       arvalid_delay_cnt <= 5'b0;
-`else
        arvalid <= 1'b1;
-`endif
     end
-`ifdef LFSR_SIM
-    if (arvalid_start) begin
-      arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
-      if (arvalid_delay_cnt == arvalid_lfsr) begin
-        arvalid <= 1'b1;
-        arvalid_start <= 1'b0;
-        arvalid_delay_cnt <= 5'b0;
-      end
-    end
-`endif
     if (arvalid && arready) begin
         rready <= 1'b1;
         arvalid <= 1'b0;
@@ -112,6 +96,39 @@ always @(posedge clk) begin
         rready <= 1'b0;
     end
 end
+
+`else
+always @(posedge clk) begin
+    ifu_idu_inst <= 32'b0;
+    ifu_idu_valid <= 1'b0;
+    if (inst_fetch) begin
+       araddr <= ifu_idu_pc;
+       if (arvalid_start == 1'b0) begin
+       arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
+       end
+       arvalid_start <= 1'b1;
+       arvalid_delay_cnt <= 5'b0;
+    end
+    if (arvalid_start) begin
+      arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
+      if (arvalid_delay_cnt == arvalid_lfsr) begin
+        arvalid <= 1'b1;
+        arvalid_start <= 1'b0;
+        arvalid_delay_cnt <= 5'b0;
+      end
+    end
+    if (arvalid && arready) begin
+        rready <= 1'b1;
+        arvalid <= 1'b0;
+    end
+    if (rvalid && rready) begin
+        araddr <= 32'b0;
+        ifu_idu_valid <= 1'b1;
+        ifu_idu_inst <= rdata;
+        rready <= 1'b0;
+    end
+end
+`endif
 
 always @(posedge clk) begin
     if (reset) begin

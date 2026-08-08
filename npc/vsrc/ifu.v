@@ -70,6 +70,18 @@ assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 `endif
 
+wire fire;
+assign fire = ifu_idu_valid && idu_ifu_ready;
+
+always @(posedge clk) begin
+  if (reset) begin
+  end else begin
+    if (fire) begin
+      ifu_idu_valid <= 1'b0;
+    end
+  end
+end
+
 `ifndef LFSR_SIM
 
 always @(posedge clk) begin

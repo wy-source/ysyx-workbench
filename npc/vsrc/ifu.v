@@ -54,7 +54,6 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
 reg inst_fetch;
-wire ifu_idu_handshake;
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -65,7 +64,6 @@ assign bready = 1'b0;
 assign awsize = 3'b010;
 assign arsize = 3'b010;
 assign ifu_idu_cycle_done = icache_flush_done;
-assign ifu_idu_handshake = ifu_idu_valid && idu_ifu_ready;
 
 `ifndef SYNTHESIS
 assert property (@(posedge clk) awready == 1'b0) else
@@ -81,10 +79,8 @@ reg arvalid_start;
 `ifndef LFSR_SIM
 
 always @(posedge clk) begin
-  if (reset) begin
     ifu_idu_inst <= 32'b0;
     ifu_idu_valid <= 1'b0;
-  end else begin
     if (inst_fetch) begin
        araddr <= ifu_idu_pc;
        arvalid <= 1'b1;
@@ -99,10 +95,6 @@ always @(posedge clk) begin
         ifu_idu_inst <= rdata;
         rready <= 1'b0;
     end
-    if (ifu_idu_handshake) begin
-        ifu_idu_valid <= 1'b0;
-    end
-  end
 end
 
 `else

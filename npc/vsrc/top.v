@@ -293,7 +293,8 @@ wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 ysyx_24110012_idu my_idu(
-    .clk(clock),
+    .clk  (clock),
+    .reset(reset),
 
     .ifu_idu_pc(ifu_idu_pc),
     .ifu_idu_inst(ifu_idu_inst),
@@ -346,6 +347,8 @@ wire exu_lsu_mem_sign_ext;
 wire [2:0]exu_lsu_func3;
 
 ysyx_24110012_exu my_exu(
+    .clk  (clock),
+    .reset(reset),
 
     .idu_exu_pc(idu_exu_pc),
     .idu_exu_opcode(idu_exu_opcode),
@@ -408,7 +411,8 @@ wire lsu_wbu_reg_wen, lsu_wbu_ecall, lsu_wbu_mret, lsu_wbu_fencei, lsu_wbu_cycle
 wire lsu_wbu_branch, lsu_wbu_jump, lsu_wbu_wb_from_mem, lsu_wbu_csr_wen;
 
 ysyx_24110012_lsu my_lsu(
-    .clk(clock),
+    .clk  (clock),
+    .reset(reset),
 
     .exu_lsu_reg_wen(exu_lsu_reg_wen),
     .exu_lsu_mem_w(exu_lsu_mem_w),

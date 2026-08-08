@@ -1,5 +1,8 @@
 `include "opcode_defines.v"
 module ysyx_24110012_exu (
+    input wire clk,
+    input wire reset,
+
     // input
     input wire [31:0] idu_exu_pc,      // program counter
     input wire [ 6:0] idu_exu_opcode,  // opcode

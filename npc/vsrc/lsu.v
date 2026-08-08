@@ -5,7 +5,8 @@
 import "DPI-C" function void difftest_skip_ref();
 `endif
 module ysyx_24110012_lsu(
-  input clk,
+  input wire clk,
+  input wire reset,
 
   input exu_lsu_reg_wen,
   input exu_lsu_mem_r,

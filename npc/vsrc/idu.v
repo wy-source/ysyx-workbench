@@ -2,6 +2,9 @@
 module ysyx_24110012_idu #(
   ADDR_WIDTH = 4
 ) (
+    input wire clk,
+    input wire reset,
+
     input [31:0] ifu_idu_inst,
     input [31:0] ifu_idu_pc,
     input ifu_idu_cycle_done,

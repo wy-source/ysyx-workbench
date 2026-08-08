@@ -70,12 +70,6 @@ assert property (@(posedge clk) awready == 1'b0) else
   $error("AWR should be 0 in PC update module");
 `endif
 
-`ifdef LFSR_SIM
-reg [4:0] arvalid_lfsr = 5'b00101;
-reg [4:0] arvalid_delay_cnt;
-reg arvalid_start;
-`endif
-
 `ifndef LFSR_SIM
 
 always @(posedge clk) begin
@@ -98,6 +92,10 @@ always @(posedge clk) begin
 end
 
 `else
+reg [4:0] arvalid_lfsr = 5'b00101;
+reg [4:0] arvalid_delay_cnt;
+reg arvalid_start;
+
 always @(posedge clk) begin
     ifu_idu_inst <= 32'b0;
     ifu_idu_valid <= 1'b0;

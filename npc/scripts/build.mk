@@ -36,6 +36,9 @@ VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign
 # on some Verilator versions; keep simulation flow unblocked.
 VERILATOR_FLAGS += -Wno-WIDTH
 
+# to support system verilog
+VERILATOR_FLAGS += -sv
+
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 

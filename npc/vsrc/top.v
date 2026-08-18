@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ifu_pc;
+    return ifu_idu_pc_o;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,7 +101,7 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ifu_inst;
+    return ifu_idu_inst_o;
 endfunction
 
 
@@ -158,9 +158,9 @@ wire ifu_idu_valid_o, idu_ifu_ready_o;
 wire wbu_redirect;
 wire [31:0] wbu_ifu_npc;
 
-wire [31:0] ifu_pc;
-wire [31:0] ifu_inst;
-wire ifu_cycle_done;
+wire [31:0] ifu_idu_pc_o;
+wire [31:0] ifu_idu_inst_o;
+wire ifu_idu_cycle_done_o;
 wire icache_flush_done;
 
 ysyx_24110012_ifu my_ifu(
@@ -170,9 +170,9 @@ ysyx_24110012_ifu my_ifu(
 
     .icache_flush_done(icache_flush_done),
 
-    .ifu_idu_pc(ifu_pc),
-    .ifu_idu_inst(ifu_inst),
-    .ifu_idu_cycle_done(ifu_cycle_done),
+    .ifu_idu_pc(ifu_idu_pc_o),
+    .ifu_idu_inst(ifu_idu_inst_o),
+    .ifu_idu_cycle_done(ifu_idu_cycle_done_o),
 
     .ifu_idu_valid(ifu_idu_valid_i),
     .idu_ifu_ready(idu_ifu_ready_o),
@@ -279,15 +279,15 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_rdata (rf_idu_csr_rdata)
 );
 
-  wire [31:0] idu_pc_i;
-  wire [31:0] idu_inst;
-  wire idu_cycle_done_i;
+  wire [31:0] ifu_idu_pc_i;
+  wire [31:0] ifu_idu_inst_i;
+  wire ifu_idu_cycle_done_i;
 
   if_id_packet_t if_id_packet_i, if_id_packet_o;
 
-  assign if_id_packet_i.pc = ifu_pc;
-  assign if_id_packet_i.inst = ifu_inst;
-  assign if_id_packet_i.cycle_done = ifu_cycle_done;
+  assign if_id_packet_i.pc = ifu_idu_pc_o;
+  assign if_id_packet_i.inst = ifu_idu_inst_o;
+  assign if_id_packet_i.cycle_done = ifu_idu_cycle_done_o;
   ppconn #(
   .WIDTH($bits(if_id_packet_t))
   ) if_id_ppconn (
@@ -303,9 +303,9 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .out_data (if_id_packet_o)
   );
 
-  assign idu_pc_i = if_id_packet_o.pc;
-  assign idu_inst = if_id_packet_o.inst;
-  assign idu_cycle_done_i = if_id_packet_o.cycle_done;
+  assign ifu_idu_pc_i = if_id_packet_o.pc;
+  assign ifu_idu_inst_i = if_id_packet_o.inst;
+  assign ifu_idu_cycle_done_i = if_id_packet_o.cycle_done;
 
   // pipeline stage handshake for idu/exu
   wire idu_exu_valid_i, exu_idu_ready_i;
@@ -326,9 +326,9 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
  * func imm values */
 ysyx_24110012_idu my_idu(
 
-    .ifu_idu_pc(idu_pc_i),
-    .ifu_idu_inst(idu_inst),
-    .ifu_idu_cycle_done(idu_cycle_done_i),
+    .ifu_idu_pc(ifu_idu_pc_i),
+    .ifu_idu_inst(ifu_idu_inst_i),
+    .ifu_idu_cycle_done(ifu_idu_cycle_done_i),
 
     .ifu_idu_valid(ifu_idu_valid_o),
     .idu_ifu_ready(idu_ifu_ready_i),

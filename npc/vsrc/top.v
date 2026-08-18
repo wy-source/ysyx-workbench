@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ifu_idu_pc;
+    return ifu_pc;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,7 +101,7 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ifu_idu_inst;
+    return ifu_inst;
 endfunction
 
 
@@ -151,15 +151,16 @@ wire [1:0] ifu_bresp;
 wire [2:0] ifu_awsize;
 
 // pipeline stage handshake
-wire ifu_idu_valid, idu_ifu_ready;
+wire ifu_idu_valid_i, idu_ifu_ready_i;
+wire ifu_idu_valid_o, idu_ifu_ready_o;
 
 // wires from WBU
 wire wbu_redirect;
 wire [31:0] wbu_ifu_npc;
 
-wire [31:0] ifu_idu_pc;
-wire [31:0] ifu_idu_inst;
-wire ifu_idu_cycle_done;
+wire [31:0] ifu_pc;
+wire [31:0] ifu_inst;
+wire ifu_cycle_done;
 wire icache_flush_done;
 
 ysyx_24110012_ifu my_ifu(
@@ -169,12 +170,12 @@ ysyx_24110012_ifu my_ifu(
 
     .icache_flush_done(icache_flush_done),
 
-    .ifu_idu_pc(ifu_idu_pc),
-    .ifu_idu_inst(ifu_idu_inst),
-    .ifu_idu_cycle_done(ifu_idu_cycle_done),
+    .ifu_idu_pc(ifu_pc),
+    .ifu_idu_inst(ifu_inst),
+    .ifu_idu_cycle_done(ifu_cycle_done),
 
-    .ifu_idu_valid(ifu_idu_valid),
-    .idu_ifu_ready(idu_ifu_ready),
+    .ifu_idu_valid(ifu_idu_valid_i),
+    .idu_ifu_ready(idu_ifu_ready_i),
 
     .wbu_ifu_npc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
@@ -278,6 +279,34 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_rdata (rf_idu_csr_rdata)
 );
 
+  wire [31:0] idu_pc;
+  wire [31:0] idu_inst;
+  wire idu_cycle_done;
+
+  if_id_packet_t if_id_packet_i, if_id_packet_o;
+
+  assign if_id_packet_i.pc = ifu_pc;
+  assign if_id_packet_i.inst = ifu_inst;
+  assign if_id_packet_i.cycle_done = ifu_cycle_done;
+  assign idu_pc = if_id_packet_o.pc;
+  assign idu_inst = if_id_packet_o.inst;
+  assign idu_cycle_done = if_id_packet_o.cycle_done;
+
+  ppconn #(
+  .WIDTH($bits(if_id_packet_t))
+  ) if_id_ppconn (
+  .clk  (clock),
+  .reset(reset),
+
+  .in_valid(ifu_idu_valid_i),
+  .in_ready(idu_ifu_ready_i),
+  .in_data (if_id_packet_i),
+
+  .out_valid(ifu_idu_valid_o),
+  .out_ready(idu_ifu_ready_o),
+  .out_data (if_id_packet_o)
+  );
+
 wire idu_exu_valid, exu_idu_ready;
 wire [6:0] idu_exu_opcode;
 wire [2:0] idu_exu_func3;
@@ -294,12 +323,12 @@ wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
  * func imm values */
 ysyx_24110012_idu my_idu(
 
-    .ifu_idu_pc(ifu_idu_pc),
-    .ifu_idu_inst(ifu_idu_inst),
-    .ifu_idu_cycle_done(ifu_idu_cycle_done),
+    .ifu_idu_pc(idu_pc),
+    .ifu_idu_inst(idu_inst),
+    .ifu_idu_cycle_done(idu_cycle_done),
 
-    .ifu_idu_valid(ifu_idu_valid),
-    .idu_ifu_ready(idu_ifu_ready),
+    .ifu_idu_valid(ifu_idu_valid_o),
+    .idu_ifu_ready(idu_ifu_ready_o),
 
     // get rs values from rf
     .idu_rf_rs1_idx(idu_rs1_idx),

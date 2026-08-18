@@ -175,7 +175,7 @@ ysyx_24110012_ifu my_ifu(
     .ifu_idu_cycle_done(ifu_cycle_done),
 
     .ifu_idu_valid(ifu_idu_valid_i),
-    .idu_ifu_ready(idu_ifu_ready_i),
+    .idu_ifu_ready(idu_ifu_ready_o),
 
     .wbu_ifu_npc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
@@ -279,19 +279,15 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_rdata (rf_idu_csr_rdata)
 );
 
-  wire [31:0] idu_pc;
+  wire [31:0] idu_pc_i;
   wire [31:0] idu_inst;
-  wire idu_cycle_done;
+  wire idu_cycle_done_i;
 
   if_id_packet_t if_id_packet_i, if_id_packet_o;
 
   assign if_id_packet_i.pc = ifu_pc;
   assign if_id_packet_i.inst = ifu_inst;
   assign if_id_packet_i.cycle_done = ifu_cycle_done;
-  assign idu_pc = if_id_packet_o.pc;
-  assign idu_inst = if_id_packet_o.inst;
-  assign idu_cycle_done = if_id_packet_o.cycle_done;
-
   ppconn #(
   .WIDTH($bits(if_id_packet_t))
   ) if_id_ppconn (
@@ -307,28 +303,35 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .out_data (if_id_packet_o)
   );
 
-wire idu_exu_valid, exu_idu_ready;
-wire [6:0] idu_exu_opcode;
-wire [2:0] idu_exu_func3;
-wire [6:0] idu_exu_func7;
-wire [31:0] idu_exu_rs1, idu_exu_rs2;
-wire [3:0] idu_exu_rd_idx;
-wire [31:0] idu_exu_imm;
-wire [11:0] idu_exu_csr_idx;
-wire [31:0]idu_exu_csr_rdata;
-wire [31:0] idu_exu_pc;
-wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
+  assign idu_pc_i = if_id_packet_o.pc;
+  assign idu_inst = if_id_packet_o.inst;
+  assign idu_cycle_done_i = if_id_packet_o.cycle_done;
+
+  // pipeline stage handshake for idu/exu
+  wire idu_exu_valid_i, exu_idu_ready_i;
+  wire idu_exu_valid_o, exu_idu_ready_o;
+
+  wire [31:0] idu_pc_o;
+  wire [ 6:0] idu_opcode;
+  wire [ 2:0] idu_func3;
+  wire [ 6:0] idu_func7;
+  wire [31:0] idu_rs1, idu_rs2;
+  wire [ 3:0] idu_rd_idx;
+  wire [31:0] idu_imm;
+  wire [11:0] idu_csr_idx;
+  wire [31:0] idu_csr_rdata;
+  wire idu_ecall, idu_mret, idu_fencei, idu_cycle_done_o;
 
 /* generate addr for rs1 rs2 rd and
  * func imm values */
 ysyx_24110012_idu my_idu(
 
-    .ifu_idu_pc(idu_pc),
+    .ifu_idu_pc(idu_pc_i),
     .ifu_idu_inst(idu_inst),
-    .ifu_idu_cycle_done(idu_cycle_done),
+    .ifu_idu_cycle_done(idu_cycle_done_i),
 
     .ifu_idu_valid(ifu_idu_valid_o),
-    .idu_ifu_ready(idu_ifu_ready_o),
+    .idu_ifu_ready(idu_ifu_ready_i),
 
     // get rs values from rf
     .idu_rf_rs1_idx(idu_rs1_idx),
@@ -340,24 +343,82 @@ ysyx_24110012_idu my_idu(
     .rf_idu_csr_rdata(rf_idu_csr_rdata),
     .rf_idu_done(rf_idu_done),
 
-    .idu_exu_pc(idu_exu_pc),
-    .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(idu_exu_func3),
-    .idu_exu_func7(idu_exu_func7),
-    .idu_exu_imm(idu_exu_imm),
-    .idu_exu_rs1(idu_exu_rs1),
-    .idu_exu_rs2(idu_exu_rs2),
-    .idu_exu_rd_idx(idu_exu_rd_idx),
-    .idu_exu_csr_idx(idu_exu_csr_idx),
-    .idu_exu_csr_rdata(idu_exu_csr_rdata),
-    .idu_exu_ecall(idu_exu_ecall),
-    .idu_exu_mret(idu_exu_mret),
-    .idu_exu_fencei(idu_exu_fencei),
-    .idu_exu_cycle_done(idu_exu_cycle_done),
+    .idu_exu_pc(idu_pc_o),
+    .idu_exu_opcode(idu_opcode),
+    .idu_exu_func3(idu_func3),
+    .idu_exu_func7(idu_func7),
+    .idu_exu_imm(idu_imm),
+    .idu_exu_rs1(idu_rs1),
+    .idu_exu_rs2(idu_rs2),
+    .idu_exu_rd_idx(idu_rd_idx),
+    .idu_exu_csr_idx(idu_csr_idx),
+    .idu_exu_csr_rdata(idu_csr_rdata),
+    .idu_exu_ecall(idu_ecall),
+    .idu_exu_mret(idu_mret),
+    .idu_exu_fencei(idu_fencei),
+    .idu_exu_cycle_done(idu_cycle_done_o),
 
-    .idu_exu_valid(idu_exu_valid),
-    .exu_idu_ready(exu_idu_ready)
+    .idu_exu_valid(idu_exu_valid_i),
+    .exu_idu_ready(exu_idu_ready_o)
 );
+
+  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
+
+  assign id_ex_packet_i.pc         = idu_pc_o;
+  assign id_ex_packet_i.opcode     = idu_opcode;
+  assign id_ex_packet_i.func3      = idu_func3;
+  assign id_ex_packet_i.func7      = idu_func7;
+  assign id_ex_packet_i.imm        = idu_imm;
+  assign id_ex_packet_i.rs1        = idu_rs1;
+  assign id_ex_packet_i.rs2        = idu_rs2;
+  assign id_ex_packet_i.rd_idx     = idu_rd_idx;
+  assign id_ex_packet_i.csr_idx    = idu_csr_idx;
+  assign id_ex_packet_i.csr_rdata  = idu_csr_rdata;
+  assign id_ex_packet_i.ecall      = idu_ecall;
+  assign id_ex_packet_i.mret       = idu_mret;
+  assign id_ex_packet_i.fencei     = idu_fencei;
+  assign id_ex_packet_i.cycle_done = idu_cycle_done_o;
+
+  ppconn #(
+  .WIDTH($bits(id_ex_packet_t))
+  ) id_ex_ppconn (
+  .clk  (clock),
+  .reset(reset),
+
+  .in_valid(idu_exu_valid_i),
+  .in_ready(exu_idu_ready_i),
+  .in_data (id_ex_packet_i),
+
+  .out_valid(idu_exu_valid_o),
+  .out_ready(exu_idu_ready_o),
+  .out_data (id_ex_packet_o)
+  );
+
+  wire [31:0] exu_pc;
+  wire [ 6:0] exu_opcode;
+  wire [ 2:0] exu_func3;
+  wire [ 6:0] exu_func7;
+  wire [31:0] exu_rs1, exu_rs2;
+  wire [ 3:0] exu_rd_idx;
+  wire [31:0] exu_imm;
+  wire [11:0] exu_csr_idx;
+  wire [31:0] exu_csr_rdata;
+  wire exu_ecall, exu_mret, exu_fencei, exu_cycle_done;
+
+  assign exu_pc         = id_ex_packet_o.pc;
+  assign exu_opcode     = id_ex_packet_o.opcode;
+  assign exu_func3      = id_ex_packet_o.func3;
+  assign exu_func7      = id_ex_packet_o.func7;
+  assign exu_imm        = id_ex_packet_o.imm;
+  assign exu_rs1        = id_ex_packet_o.rs1;
+  assign exu_rs2        = id_ex_packet_o.rs2;
+  assign exu_rd_idx     = id_ex_packet_o.rd_idx;
+  assign exu_csr_idx    = id_ex_packet_o.csr_idx;
+  assign exu_csr_rdata  = id_ex_packet_o.csr_rdata;
+  assign exu_ecall      = id_ex_packet_o.ecall;
+  assign exu_mret       = id_ex_packet_o.mret;
+  assign exu_fencei     = id_ex_packet_o.fencei;
+  assign exu_cycle_done = id_ex_packet_o.cycle_done;
 
 wire exu_lsu_valid, lsu_exu_ready;
 wire exu_lsu_reg_wen;
@@ -375,23 +436,23 @@ wire [2:0]exu_lsu_func3;
 
 ysyx_24110012_exu my_exu(
 
-    .idu_exu_pc(idu_exu_pc),
-    .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(idu_exu_func3),
-    .idu_exu_func7(idu_exu_func7),
-    .idu_exu_imm(idu_exu_imm),
-    .idu_exu_rs1(idu_exu_rs1),
-    .idu_exu_rs2(idu_exu_rs2),
-    .idu_exu_rd_idx(idu_exu_rd_idx),
-    .idu_exu_csr_idx(idu_exu_csr_idx),
-    .idu_exu_csr_rdata(idu_exu_csr_rdata),
-    .idu_exu_ecall(idu_exu_ecall),
-    .idu_exu_mret(idu_exu_mret),
-    .idu_exu_fencei(idu_exu_fencei),
-    .idu_exu_cycle_done(idu_exu_cycle_done),
+    .idu_exu_pc(exu_pc),
+    .idu_exu_opcode(exu_opcode),
+    .idu_exu_func3(exu_func3),
+    .idu_exu_func7(exu_func7),
+    .idu_exu_imm(exu_imm),
+    .idu_exu_rs1(exu_rs1),
+    .idu_exu_rs2(exu_rs2),
+    .idu_exu_rd_idx(exu_rd_idx),
+    .idu_exu_csr_idx(exu_csr_idx),
+    .idu_exu_csr_rdata(exu_csr_rdata),
+    .idu_exu_ecall(exu_ecall),
+    .idu_exu_mret(exu_mret),
+    .idu_exu_fencei(exu_fencei),
+    .idu_exu_cycle_done(exu_cycle_done),
 
-    .idu_exu_valid(idu_exu_valid),
-    .exu_idu_ready(exu_idu_ready),
+    .idu_exu_valid(idu_exu_valid_o),
+    .exu_idu_ready(exu_idu_ready_i),
 
     .exu_lsu_reg_wen(exu_lsu_reg_wen),
     .exu_lsu_mem_w(exu_lsu_mem_w),

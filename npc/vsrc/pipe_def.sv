@@ -42,7 +42,7 @@ typedef struct packed {
   logic        csr_wen;       // CSR write enable
   logic [31:0] npc;
   logic        cycle_done;
-} ex_lsu_packet_t;
+} ex_ls_packet_t;
 
 
 typedef struct packed {
@@ -62,4 +62,4 @@ typedef struct packed {
   logic [31:0] npc;
   logic [31:0] mem_rdata;
   logic        cycle_done;
-} lsu_wbu_packet_t;
+} ls_wb_packet_t;

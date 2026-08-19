@@ -89,6 +89,9 @@ always @(posedge clk) begin
         ifu_idu_inst <= rdata;
         rready <= 1'b0;
     end
+    if (idu_ifu_ready && ifu_idu_valid) begin
+        ifu_idu_valid <= 1'b0;
+    end
 end
 
 `else

@@ -295,11 +295,11 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .reset(reset),
 
   .in_valid(ifu_idu_valid_i),
-  .in_ready(idu_ifu_ready_i),
+  .in_ready(idu_ifu_ready_o),
   .in_data (if_id_packet_i),
 
   .out_valid(ifu_idu_valid_o),
-  .out_ready(idu_ifu_ready_o),
+  .out_ready(idu_ifu_ready_i),
   .out_data (if_id_packet_o)
   );
 

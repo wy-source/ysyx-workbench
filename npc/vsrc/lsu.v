@@ -5,8 +5,7 @@
 import "DPI-C" function void difftest_skip_ref();
 `endif
 module ysyx_24110012_lsu(
-  input wire clk,
-  input wire reset,
+  input clk,
 
   input exu_lsu_reg_wen,
   input exu_lsu_mem_r,
@@ -81,7 +80,6 @@ module ysyx_24110012_lsu(
 reg [31:0] rdata_ext;
 reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
 reg mem_sign_ext_q;
-reg [3:0] exu_lsu_rd_idx_q;
 
 wire io_r_done;
 reg io_w_done;
@@ -96,11 +94,11 @@ localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
 assign io_r_done = rvalid && rready;
-assign lsu_wbu_reg_wen = lsu_wbu_wb_from_mem ? io_r_done :
-                        (exu_lsu_wb_from_mem ? 1'b0: exu_lsu_reg_wen);
+assign lsu_wbu_wb_from_mem = exu_lsu_wb_from_mem;
+assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_exu_result = exu_lsu_result;
-assign lsu_wbu_rd_idx = lsu_wbu_wb_from_mem ? exu_lsu_rd_idx_q : (exu_lsu_rd_idx);
+assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
 assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
 assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;
 assign lsu_wbu_ecall = exu_lsu_ecall;
@@ -110,7 +108,6 @@ assign lsu_wbu_branch = exu_lsu_branch;
 assign lsu_wbu_jump = exu_lsu_jump;
 assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
-assign lsu_wbu_valid = exu_lsu_valid;
 // read data will be set to rd regs so it does not affect cycle_done signal
 assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 
@@ -128,20 +125,12 @@ always @(*) begin
   endcase
 end
 
-`ifndef LFSR_SIM_LSU
+//valid/ready
+assign lsu_wbu_valid = exu_lsu_mem_r ? io_r_done : (exu_lsu_valid & lsu_exu_ready);
+assign lsu_exu_ready = wbu_lsu_ready;
+
 // No LSU LFSR simulation
-
-
-// hold the wb_from_mem until io_r_done so that reg_wen can be set
-always @(posedge clk) begin
-  if (exu_lsu_valid) begin
-    exu_lsu_rd_idx_q <= exu_lsu_rd_idx;
-    lsu_wbu_wb_from_mem <= exu_lsu_wb_from_mem;
-  end
-  if (io_r_done) begin
-    lsu_wbu_wb_from_mem <= 1'b0;
-  end
-end
+`ifndef LFSR_SIM_LSU
 
 always@(posedge clk) begin
 

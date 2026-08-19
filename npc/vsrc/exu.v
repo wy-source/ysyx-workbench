@@ -1,8 +1,5 @@
 `include "opcode_defines.v"
 module ysyx_24110012_exu (
-    input wire clk,
-    input wire reset,
-
     // input
     input wire [31:0] idu_exu_pc,      // program counter
     input wire [ 6:0] idu_exu_opcode,  // opcode
@@ -65,7 +62,8 @@ assign exu_lsu_rs2 = idu_exu_rs2;
 assign exu_lsu_func3 = idu_exu_func3;
 
 //valid/ready
-assign exu_lsu_valid = idu_exu_valid;
+assign exu_lsu_valid = idu_exu_valid & exu_idu_ready;
+assign exu_idu_ready = lsu_exu_ready;
 
 // parse control logic
 always @(*) begin

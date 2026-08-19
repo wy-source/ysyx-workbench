@@ -2,9 +2,6 @@
 module ysyx_24110012_idu #(
   ADDR_WIDTH = 4
 ) (
-    input wire clk,
-    input wire reset,
-
     input [31:0] ifu_idu_inst,
     input [31:0] ifu_idu_pc,
     input ifu_idu_cycle_done,
@@ -58,7 +55,8 @@ assign idu_exu_rs2 = rf_idu_rs2;
 assign idu_exu_csr_rdata = rf_idu_csr_rdata;
 
 // valid/ready
-assign idu_exu_valid = ifu_idu_valid;
+assign idu_exu_valid = ifu_idu_valid & idu_ifu_ready;
+assign idu_ifu_ready = exu_idu_ready & rf_idu_done;
 
 reg [2:0] imm_type;
 

@@ -13,6 +13,7 @@
 !Kconfig
 !formal/*
 !*.vh
+!*.sv
 build/
 include/config/
 include/generated

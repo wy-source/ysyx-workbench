@@ -33,7 +33,6 @@ module ysyx_24110012_wbu(
   output wire wbu_fencei,
   output wire wbu_cycle_done
 );
-  reg wbu_redirect_q;
   wire wbu_redirect_i;
 
   assign wbu_rf_idx = lsu_wbu_rd_idx;
@@ -42,23 +41,12 @@ module ysyx_24110012_wbu(
   assign wbu_fencei = lsu_wbu_fencei;
   assign wbu_cycle_done = lsu_wbu_cycle_done;
   assign wbu_redirect_i = lsu_wbu_branch || lsu_wbu_jump || lsu_wbu_ecall || lsu_wbu_mret;
-  assign wbu_redirect = lsu_wbu_valid ? wbu_redirect_i : wbu_redirect_q;
+  assign wbu_redirect = wbu_redirect_i;
 
   localparam CSR_MEPC    = 12'h341;
 
   //valid/ready
-  always @(posedge clk) begin
-    if (reset) begin
-      wbu_redirect_q <= 1'b0;
-    end else begin
-      if (wbu_cycle_done) begin
-        wbu_redirect_q <= 1'b0;
-      end
-      if (lsu_wbu_valid) begin
-        wbu_redirect_q <= wbu_redirect_i;
-      end
-    end
-  end
+  assign wbu_lsu_ready = wbu_cycle_done;
 
   always @(*) begin
     // Jump/Branch:

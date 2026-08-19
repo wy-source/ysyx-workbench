@@ -13,4 +13,5 @@
 # See the Mulan PSL v2 for more details.
 #**************************************************************************************/
 
+VSRCS += $(wildcard vsrc/*.sv)
 VSRCS += $(wildcard vsrc/*.v)

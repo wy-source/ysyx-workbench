@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ifu_idu_pc;
+    return ifu_idu_pc_o;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,7 +101,7 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ifu_idu_inst;
+    return ifu_idu_inst_o;
 endfunction
 
 
@@ -151,15 +151,16 @@ wire [1:0] ifu_bresp;
 wire [2:0] ifu_awsize;
 
 // pipeline stage handshake
-wire ifu_idu_valid, idu_ifu_ready;
+wire ifu_idu_valid_i, idu_ifu_ready_i;
+wire ifu_idu_valid_o, idu_ifu_ready_o;
 
 // wires from WBU
 wire wbu_redirect;
 wire [31:0] wbu_ifu_npc;
 
-wire [31:0] ifu_idu_pc;
-wire [31:0] ifu_idu_inst;
-wire ifu_idu_cycle_done;
+wire [31:0] ifu_idu_pc_o;
+wire [31:0] ifu_idu_inst_o;
+wire ifu_idu_cycle_done_o;
 wire icache_flush_done;
 
 ysyx_24110012_ifu my_ifu(
@@ -169,12 +170,12 @@ ysyx_24110012_ifu my_ifu(
 
     .icache_flush_done(icache_flush_done),
 
-    .ifu_idu_pc(ifu_idu_pc),
-    .ifu_idu_inst(ifu_idu_inst),
-    .ifu_idu_cycle_done(ifu_idu_cycle_done),
+    .ifu_idu_pc(ifu_idu_pc_o),
+    .ifu_idu_inst(ifu_idu_inst_o),
+    .ifu_idu_cycle_done(ifu_idu_cycle_done_o),
 
-    .ifu_idu_valid(ifu_idu_valid),
-    .idu_ifu_ready(idu_ifu_ready),
+    .ifu_idu_valid(ifu_idu_valid_i),
+    .idu_ifu_ready(idu_ifu_ready_o),
 
     .wbu_ifu_npc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
@@ -278,120 +279,205 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_rdata (rf_idu_csr_rdata)
 );
 
-wire idu_exu_valid, exu_idu_ready;
-wire [6:0] idu_exu_opcode;
-wire [2:0] idu_exu_func3;
-wire [6:0] idu_exu_func7;
-wire [31:0] idu_exu_rs1, idu_exu_rs2;
-wire [3:0] idu_exu_rd_idx;
-wire [31:0] idu_exu_imm;
-wire [11:0] idu_exu_csr_idx;
-wire [31:0]idu_exu_csr_rdata;
-wire [31:0] idu_exu_pc;
-wire idu_exu_ecall, idu_exu_mret, idu_exu_fencei, idu_exu_cycle_done;
+  wire [31:0] ifu_idu_pc_i;
+  wire [31:0] ifu_idu_inst_i;
+  wire ifu_idu_cycle_done_i;
 
-/* generate addr for rs1 rs2 rd and
- * func imm values */
-ysyx_24110012_idu my_idu(
-    .clk  (clock),
-    .reset(reset),
+  if_id_packet_t if_id_packet_i, if_id_packet_o;
 
-    .ifu_idu_pc(ifu_idu_pc),
-    .ifu_idu_inst(ifu_idu_inst),
-    .ifu_idu_cycle_done(ifu_idu_cycle_done),
+  assign if_id_packet_i.pc = ifu_idu_pc_o;
+  assign if_id_packet_i.inst = ifu_idu_inst_o;
+  assign if_id_packet_i.cycle_done = ifu_idu_cycle_done_o;
+  ppconn #(
+  .WIDTH($bits(if_id_packet_t))
+  ) if_id_ppconn (
+  .clk  (clock),
+  .reset(reset),
 
-    .ifu_idu_valid(ifu_idu_valid),
-    .idu_ifu_ready(idu_ifu_ready),
+  .in_valid(ifu_idu_valid_i),
+  .in_ready(idu_ifu_ready_i),
+  .in_data (if_id_packet_i),
 
-    // get rs values from rf
-    .idu_rf_rs1_idx(idu_rs1_idx),
-    .idu_rf_rs2_idx(idu_rs2_idx),
-    .idu_rf_csr_idx(idu_rf_csr_idx),
-    .rf_idu_rs1(rf_idu_rs1),
-    .rf_idu_rs2(rf_idu_rs2),
-    .rf_idu_rdata_x(rf_idu_reg_x),
-    .rf_idu_csr_rdata(rf_idu_csr_rdata),
-    .rf_idu_done(rf_idu_done),
+  .out_valid(ifu_idu_valid_o),
+  .out_ready(idu_ifu_ready_o),
+  .out_data (if_id_packet_o)
+  );
 
-    .idu_exu_pc(idu_exu_pc),
-    .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(idu_exu_func3),
-    .idu_exu_func7(idu_exu_func7),
-    .idu_exu_imm(idu_exu_imm),
-    .idu_exu_rs1(idu_exu_rs1),
-    .idu_exu_rs2(idu_exu_rs2),
-    .idu_exu_rd_idx(idu_exu_rd_idx),
-    .idu_exu_csr_idx(idu_exu_csr_idx),
-    .idu_exu_csr_rdata(idu_exu_csr_rdata),
-    .idu_exu_ecall(idu_exu_ecall),
-    .idu_exu_mret(idu_exu_mret),
-    .idu_exu_fencei(idu_exu_fencei),
-    .idu_exu_cycle_done(idu_exu_cycle_done),
+  assign ifu_idu_pc_i = if_id_packet_o.pc;
+  assign ifu_idu_inst_i = if_id_packet_o.inst;
+  assign ifu_idu_cycle_done_i = if_id_packet_o.cycle_done;
 
-    .idu_exu_valid(idu_exu_valid),
-    .exu_idu_ready(exu_idu_ready)
-);
+  // pipeline stage handshake for idu/exu
+  wire idu_exu_valid_i, exu_idu_ready_i;
+  wire idu_exu_valid_o, exu_idu_ready_o;
 
-wire exu_lsu_valid, lsu_exu_ready;
-wire exu_lsu_reg_wen;
-wire [31:0] exu_lsu_rs2, exu_lsu_npc;
-wire [31:0] exu_lsu_result;
-wire [3:0] exu_lsu_rd_idx;
-wire [11:0] exu_lsu_csr_idx;
-wire [31:0] exu_lsu_csr_rdata;
-wire exu_lsu_ecall, exu_lsu_mret, exu_lsu_fencei, exu_lsu_cycle_done;
-wire exu_lsu_branch, exu_lsu_jump, exu_lsu_wb_from_mem, exu_lsu_csr_wen;
-wire exu_lsu_mem_w, exu_lsu_mem_r;
-wire [2:0] exu_lsu_mem_mask;
-wire exu_lsu_mem_sign_ext;
-wire [2:0]exu_lsu_func3;
+  wire [31:0] idu_exu_pc_o;
+  wire [ 6:0] idu_exu_opcode_o;
+  wire [ 2:0] idu_exu_func3_o;
+  wire [ 6:0] idu_exu_func7_o;
+  wire [31:0] idu_exu_rs1_o, idu_exu_rs2_o;
+  wire [ 3:0] idu_exu_rd_idx_o;
+  wire [31:0] idu_exu_imm_o;
+  wire [11:0] idu_exu_csr_idx_o;
+  wire [31:0] idu_exu_csr_rdata_o;
+  wire idu_exu_ecall_o, idu_exu_mret_o, idu_exu_fencei_o, idu_exu_cycle_done_o;
 
-ysyx_24110012_exu my_exu(
-    .clk  (clock),
-    .reset(reset),
+  /* generate addr for rs1 rs2 rd and
+   * func imm values */
+  ysyx_24110012_idu my_idu (
 
-    .idu_exu_pc(idu_exu_pc),
-    .idu_exu_opcode(idu_exu_opcode),
-    .idu_exu_func3(idu_exu_func3),
-    .idu_exu_func7(idu_exu_func7),
-    .idu_exu_imm(idu_exu_imm),
-    .idu_exu_rs1(idu_exu_rs1),
-    .idu_exu_rs2(idu_exu_rs2),
-    .idu_exu_rd_idx(idu_exu_rd_idx),
-    .idu_exu_csr_idx(idu_exu_csr_idx),
-    .idu_exu_csr_rdata(idu_exu_csr_rdata),
-    .idu_exu_ecall(idu_exu_ecall),
-    .idu_exu_mret(idu_exu_mret),
-    .idu_exu_fencei(idu_exu_fencei),
-    .idu_exu_cycle_done(idu_exu_cycle_done),
+  .ifu_idu_pc        (ifu_idu_pc_i),
+  .ifu_idu_inst      (ifu_idu_inst_i),
+  .ifu_idu_cycle_done(ifu_idu_cycle_done_i),
 
-    .idu_exu_valid(idu_exu_valid),
-    .exu_idu_ready(exu_idu_ready),
+  .ifu_idu_valid(ifu_idu_valid_o),
+  .idu_ifu_ready(idu_ifu_ready_i),
 
-    .exu_lsu_reg_wen(exu_lsu_reg_wen),
-    .exu_lsu_mem_w(exu_lsu_mem_w),
-    .exu_lsu_mem_r(exu_lsu_mem_r),
-    .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
-    .exu_lsu_mem_mask(exu_lsu_mem_mask),
-    .exu_lsu_func3(exu_lsu_func3),
-    .exu_lsu_result(exu_lsu_result),
-    .exu_lsu_rs2(exu_lsu_rs2),
-    .exu_lsu_rd_idx(exu_lsu_rd_idx),
-    .exu_lsu_csr_idx(exu_lsu_csr_idx),
-    .exu_lsu_csr_rdata(exu_lsu_csr_rdata),
-    .exu_lsu_ecall(exu_lsu_ecall),
-    .exu_lsu_mret(exu_lsu_mret),
-    .exu_lsu_fencei(exu_lsu_fencei),
-    .exu_lsu_branch(exu_lsu_branch),
-    .exu_lsu_jump(exu_lsu_jump),
-    .exu_lsu_wb_from_mem(exu_lsu_wb_from_mem),
-    .exu_lsu_csr_wen(exu_lsu_csr_wen),
-    .exu_lsu_npc(exu_lsu_npc),
-    .exu_lsu_cycle_done(exu_lsu_cycle_done),
+  // get rs values from rf
+  .idu_rf_rs1_idx  (idu_rs1_idx),
+  .idu_rf_rs2_idx  (idu_rs2_idx),
+  .idu_rf_csr_idx  (idu_rf_csr_idx),
+  .rf_idu_rs1      (rf_idu_rs1),
+  .rf_idu_rs2      (rf_idu_rs2),
+  .rf_idu_rdata_x  (rf_idu_reg_x),
+  .rf_idu_csr_rdata(rf_idu_csr_rdata),
+  .rf_idu_done     (rf_idu_done),
 
-    .exu_lsu_valid(exu_lsu_valid),
-    .lsu_exu_ready(lsu_exu_ready)
-);
+  .idu_exu_pc        (idu_exu_pc_o),
+  .idu_exu_opcode    (idu_exu_opcode_o),
+  .idu_exu_func3     (idu_exu_func3_o),
+  .idu_exu_func7     (idu_exu_func7_o),
+  .idu_exu_imm       (idu_exu_imm_o),
+  .idu_exu_rs1       (idu_exu_rs1_o),
+  .idu_exu_rs2       (idu_exu_rs2_o),
+  .idu_exu_rd_idx    (idu_exu_rd_idx_o),
+  .idu_exu_csr_idx   (idu_exu_csr_idx_o),
+  .idu_exu_csr_rdata (idu_exu_csr_rdata_o),
+  .idu_exu_ecall     (idu_exu_ecall_o),
+  .idu_exu_mret      (idu_exu_mret_o),
+  .idu_exu_fencei    (idu_exu_fencei_o),
+  .idu_exu_cycle_done(idu_exu_cycle_done_o),
+
+  .idu_exu_valid(idu_exu_valid_i),
+  .exu_idu_ready(exu_idu_ready_o)
+  );
+
+  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
+
+  assign id_ex_packet_i.pc         = idu_exu_pc_o;
+  assign id_ex_packet_i.opcode     = idu_exu_opcode_o;
+  assign id_ex_packet_i.func3      = idu_exu_func3_o;
+  assign id_ex_packet_i.func7      = idu_exu_func7_o;
+  assign id_ex_packet_i.imm        = idu_exu_imm_o;
+  assign id_ex_packet_i.rs1        = idu_exu_rs1_o;
+  assign id_ex_packet_i.rs2        = idu_exu_rs2_o;
+  assign id_ex_packet_i.rd_idx     = idu_exu_rd_idx_o;
+  assign id_ex_packet_i.csr_idx    = idu_exu_csr_idx_o;
+  assign id_ex_packet_i.csr_rdata  = idu_exu_csr_rdata_o;
+  assign id_ex_packet_i.ecall      = idu_exu_ecall_o;
+  assign id_ex_packet_i.mret       = idu_exu_mret_o;
+  assign id_ex_packet_i.fencei     = idu_exu_fencei_o;
+  assign id_ex_packet_i.cycle_done = idu_exu_cycle_done_o;
+
+  ppconn #(
+  .WIDTH($bits(id_ex_packet_t))
+  ) id_ex_ppconn (
+  .clk  (clock),
+  .reset(reset),
+
+  .in_valid(idu_exu_valid_i),
+  .in_ready(exu_idu_ready_i),
+  .in_data (id_ex_packet_i),
+
+  .out_valid(idu_exu_valid_o),
+  .out_ready(exu_idu_ready_o),
+  .out_data (id_ex_packet_o)
+  );
+
+  wire [31:0] idu_exu_pc_i;
+  wire [ 6:0] idu_exu_opcode_i;
+  wire [ 2:0] idu_exu_func3_i;
+  wire [ 6:0] idu_exu_func7_i;
+  wire [31:0] idu_exu_rs1_i, idu_exu_rs2_i;
+  wire [ 3:0] idu_exu_rd_idx_i;
+  wire [31:0] idu_exu_imm_i;
+  wire [11:0] idu_exu_csr_idx_i;
+  wire [31:0] idu_exu_csr_rdata_i;
+  wire idu_exu_ecall_i, idu_exu_mret_i, idu_exu_fencei_i, idu_exu_cycle_done_i;
+
+  assign idu_exu_pc_i         = id_ex_packet_o.pc;
+  assign idu_exu_opcode_i     = id_ex_packet_o.opcode;
+  assign idu_exu_func3_i      = id_ex_packet_o.func3;
+  assign idu_exu_func7_i      = id_ex_packet_o.func7;
+  assign idu_exu_imm_i        = id_ex_packet_o.imm;
+  assign idu_exu_rs1_i        = id_ex_packet_o.rs1;
+  assign idu_exu_rs2_i        = id_ex_packet_o.rs2;
+  assign idu_exu_rd_idx_i     = id_ex_packet_o.rd_idx;
+  assign idu_exu_csr_idx_i    = id_ex_packet_o.csr_idx;
+  assign idu_exu_csr_rdata_i  = id_ex_packet_o.csr_rdata;
+  assign idu_exu_ecall_i      = id_ex_packet_o.ecall;
+  assign idu_exu_mret_i       = id_ex_packet_o.mret;
+  assign idu_exu_fencei_i     = id_ex_packet_o.fencei;
+  assign idu_exu_cycle_done_i = id_ex_packet_o.cycle_done;
+
+  wire exu_lsu_valid_i, lsu_exu_ready_o;
+  wire exu_lsu_reg_wen_o;
+  wire [31:0] exu_lsu_rs2_o, exu_lsu_npc_o;
+  wire [31:0] exu_lsu_result_o;
+  wire [ 3:0] exu_lsu_rd_idx_o;
+  wire [11:0] exu_lsu_csr_idx_o;
+  wire [31:0] exu_lsu_csr_rdata_o;
+  wire exu_lsu_ecall_o, exu_lsu_mret_o, exu_lsu_fencei_o, exu_lsu_cycle_done_o;
+  wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
+  wire exu_lsu_mem_w_o, exu_lsu_mem_r_o;
+  wire [2:0] exu_lsu_mem_mask_o;
+  wire exu_lsu_mem_sign_ext_o;
+  wire [2:0] exu_lsu_func3_o;
+
+  ysyx_24110012_exu my_exu (
+
+  .idu_exu_pc        (idu_exu_pc_i),
+  .idu_exu_opcode    (idu_exu_opcode_i),
+  .idu_exu_func3     (idu_exu_func3_i),
+  .idu_exu_func7     (idu_exu_func7_i),
+  .idu_exu_imm       (idu_exu_imm_i),
+  .idu_exu_rs1       (idu_exu_rs1_i),
+  .idu_exu_rs2       (idu_exu_rs2_i),
+  .idu_exu_rd_idx    (idu_exu_rd_idx_i),
+  .idu_exu_csr_idx   (idu_exu_csr_idx_i),
+  .idu_exu_csr_rdata (idu_exu_csr_rdata_i),
+  .idu_exu_ecall     (idu_exu_ecall_i),
+  .idu_exu_mret      (idu_exu_mret_i),
+  .idu_exu_fencei    (idu_exu_fencei_i),
+  .idu_exu_cycle_done(idu_exu_cycle_done_i),
+
+  .idu_exu_valid(idu_exu_valid_o),
+  .exu_idu_ready(exu_idu_ready_i),
+
+  .exu_lsu_reg_wen     (exu_lsu_reg_wen_o),
+  .exu_lsu_mem_w       (exu_lsu_mem_w_o),
+  .exu_lsu_mem_r       (exu_lsu_mem_r_o),
+  .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext_o),
+  .exu_lsu_mem_mask    (exu_lsu_mem_mask_o),
+  .exu_lsu_func3       (exu_lsu_func3_o),
+  .exu_lsu_result      (exu_lsu_result_o),
+  .exu_lsu_rs2         (exu_lsu_rs2_o),
+  .exu_lsu_rd_idx      (exu_lsu_rd_idx_o),
+  .exu_lsu_csr_idx     (exu_lsu_csr_idx_o),
+  .exu_lsu_csr_rdata   (exu_lsu_csr_rdata_o),
+  .exu_lsu_ecall       (exu_lsu_ecall_o),
+  .exu_lsu_mret        (exu_lsu_mret_o),
+  .exu_lsu_fencei      (exu_lsu_fencei_o),
+  .exu_lsu_branch      (exu_lsu_branch_o),
+  .exu_lsu_jump        (exu_lsu_jump_o),
+  .exu_lsu_wb_from_mem (exu_lsu_wb_from_mem_o),
+  .exu_lsu_csr_wen     (exu_lsu_csr_wen_o),
+  .exu_lsu_npc         (exu_lsu_npc_o),
+  .exu_lsu_cycle_done  (exu_lsu_cycle_done_o),
+
+  .exu_lsu_valid(exu_lsu_valid_i),
+  .lsu_exu_ready(lsu_exu_ready_o)
+  );
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
@@ -402,106 +488,237 @@ wire [1:0] lsu_bresp;
 wire [2:0] lsu_arsize, lsu_awsize;
 wire lsu_bvalid, lsu_bready;
 
-wire lsu_wbu_valid, wbu_lsu_ready;
-wire [31:0] lsu_wbu_mem_rdata, lsu_wbu_exu_result, lsu_wbu_npc, lsu_wbu_csr_rdata;
-wire [4:0] lsu_wbu_rd_idx;
-wire [11:0] lsu_wbu_csr_idx;
-wire [2:0] lsu_wbu_func3;
-wire lsu_wbu_reg_wen, lsu_wbu_ecall, lsu_wbu_mret, lsu_wbu_fencei, lsu_wbu_cycle_done;
-wire lsu_wbu_branch, lsu_wbu_jump, lsu_wbu_wb_from_mem, lsu_wbu_csr_wen;
+  ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
 
-ysyx_24110012_lsu my_lsu(
-    .clk  (clock),
-    .reset(reset),
+  assign ex_ls_packet_i.reg_wen = exu_lsu_reg_wen_o;
+  assign ex_ls_packet_i.mem_w = exu_lsu_mem_w_o;
+  assign ex_ls_packet_i.mem_r = exu_lsu_mem_r_o;
+  assign ex_ls_packet_i.mem_sign_ext = exu_lsu_mem_sign_ext_o;
+  assign ex_ls_packet_i.mem_mask = exu_lsu_mem_mask_o;
+  assign ex_ls_packet_i.func3 = exu_lsu_func3_o;
+  assign ex_ls_packet_i.result = exu_lsu_result_o;
+  assign ex_ls_packet_i.rs2 = exu_lsu_rs2_o;
+  assign ex_ls_packet_i.rd_idx = exu_lsu_rd_idx_o;
+  assign ex_ls_packet_i.csr_idx = exu_lsu_csr_idx_o;
+  assign ex_ls_packet_i.csr_rdata = exu_lsu_csr_rdata_o;
+  assign ex_ls_packet_i.ecall = exu_lsu_ecall_o;
+  assign ex_ls_packet_i.mret = exu_lsu_mret_o;
+  assign ex_ls_packet_i.fencei = exu_lsu_fencei_o;
+  assign ex_ls_packet_i.branch = exu_lsu_branch_o;
+  assign ex_ls_packet_i.jump = exu_lsu_jump_o;
+  assign ex_ls_packet_i.wb_from_mem = exu_lsu_wb_from_mem_o;
+  assign ex_ls_packet_i.csr_wen = exu_lsu_csr_wen_o;
+  assign ex_ls_packet_i.npc = exu_lsu_npc_o;
+  assign ex_ls_packet_i.cycle_done = exu_lsu_cycle_done_o;
 
-    .exu_lsu_reg_wen(exu_lsu_reg_wen),
-    .exu_lsu_mem_w(exu_lsu_mem_w),
-    .exu_lsu_mem_r(exu_lsu_mem_r),
-    .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext),
-    .exu_lsu_mem_mask(exu_lsu_mem_mask),
-    .exu_lsu_mem_addr(exu_lsu_result),
-    .exu_lsu_func3(exu_lsu_func3),
-    .exu_lsu_result(exu_lsu_result),
-    .exu_lsu_mem_wdata(exu_lsu_rs2),
-    .exu_lsu_rd_idx(exu_lsu_rd_idx),
-    .exu_lsu_csr_idx(exu_lsu_csr_idx),
-    .exu_lsu_csr_rdata(exu_lsu_csr_rdata),
-    .exu_lsu_ecall(exu_lsu_ecall),
-    .exu_lsu_mret(exu_lsu_mret),
-    .exu_lsu_fencei(exu_lsu_fencei),
-    .exu_lsu_branch(exu_lsu_branch),
-    .exu_lsu_jump(exu_lsu_jump),
-    .exu_lsu_wb_from_mem(exu_lsu_wb_from_mem),
-    .exu_lsu_csr_wen(exu_lsu_csr_wen),
-    .exu_lsu_npc(exu_lsu_npc),
-    .exu_lsu_cycle_done(exu_lsu_cycle_done),
+  ppconn #(
+  .WIDTH($bits(ex_ls_packet_t))
+  ) ex_ls_ppconn (
+  .clk  (clock),
+  .reset(reset),
 
-    .exu_lsu_valid(exu_lsu_valid),
-    .lsu_exu_ready(lsu_exu_ready),
+  .in_valid(exu_lsu_valid_i),
+  .in_ready(lsu_exu_ready_i),
+  .in_data (ex_ls_packet_i),
 
-    .lsu_wbu_reg_wen(lsu_wbu_reg_wen),
-    .lsu_wbu_func3(lsu_wbu_func3),
-    .lsu_wbu_exu_result(lsu_wbu_exu_result),
-    .lsu_wbu_rd_idx(lsu_wbu_rd_idx),
-    .lsu_wbu_csr_idx(lsu_wbu_csr_idx),
-    .lsu_wbu_csr_rdata(lsu_wbu_csr_rdata),
-    .lsu_wbu_ecall(lsu_wbu_ecall),
-    .lsu_wbu_mret(lsu_wbu_mret),
-    .lsu_wbu_fencei(lsu_wbu_fencei),
-    .lsu_wbu_branch(lsu_wbu_branch),
-    .lsu_wbu_jump(lsu_wbu_jump),
-    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem),
-    .lsu_wbu_csr_wen(lsu_wbu_csr_wen),
-    .lsu_wbu_npc(lsu_wbu_npc),
-    .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata),
-    .lsu_wbu_cycle_done(lsu_wbu_cycle_done),
+  .out_valid(exu_lsu_valid_o),
+  .out_ready(lsu_exu_ready_o),
+  .out_data (ex_ls_packet_o)
+  );
 
-    .lsu_wbu_valid(lsu_wbu_valid),
-    .wbu_lsu_ready(wbu_lsu_ready),
+  wire exu_lsu_valid_o, lsu_exu_ready_i;
+  wire exu_lsu_reg_wen_i;
+  wire [31:0] exu_lsu_rs2_i, exu_lsu_npc_i;
+  wire [31:0] exu_lsu_result_i;
+  wire [ 3:0] exu_lsu_rd_idx_i;
+  wire [11:0] exu_lsu_csr_idx_i;
+  wire [31:0] exu_lsu_csr_rdata_i;
+  wire exu_lsu_ecall_i, exu_lsu_mret_i, exu_lsu_fencei_i, exu_lsu_cycle_done_i;
+  wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
+  wire exu_lsu_mem_w_i, exu_lsu_mem_r_i;
+  wire [2:0] exu_lsu_mem_mask_i;
+  wire exu_lsu_mem_sign_ext_i;
+  wire [2:0] exu_lsu_func3_i;
 
-    .araddr(lsu_araddr),
-    .arvalid(lsu_arvalid),
-    .arsize(lsu_arsize),
-    .arready(lsu_arready),
-    .rdata(lsu_rdata),
-    .rvalid(lsu_rvalid),
-    .rready(lsu_rready),
-    .awaddr(lsu_awaddr),
-    .awvalid(lsu_awrvalid),
-    .awsize(lsu_awsize),
-    .awready(lsu_awrready),
-    .wdata(lsu_wdata),
-    .wstrb(lsu_wstrb),
-    .wvalid(lsu_wvalid),
-    .wready(lsu_wready),
-    .bresp(lsu_bresp),
-    .bvalid(lsu_bvalid),
-    .bready(lsu_bready)
-);
+  assign exu_lsu_reg_wen_i = ex_ls_packet_o.reg_wen;
+  assign exu_lsu_mem_w_i = ex_ls_packet_o.mem_w;
+  assign exu_lsu_mem_r_i = ex_ls_packet_o.mem_r;
+  assign exu_lsu_mem_sign_ext_i = ex_ls_packet_o.mem_sign_ext;
+  assign exu_lsu_mem_mask_i = ex_ls_packet_o.mem_mask;
+  assign exu_lsu_func3_i = ex_ls_packet_o.func3;
+  assign exu_lsu_result_i = ex_ls_packet_o.result;
+  assign exu_lsu_rs2_i = ex_ls_packet_o.rs2;
+  assign exu_lsu_rd_idx_i = ex_ls_packet_o.rd_idx;
+  assign exu_lsu_csr_idx_i = ex_ls_packet_o.csr_idx;
+  assign exu_lsu_csr_rdata_i = ex_ls_packet_o.csr_rdata;
+  assign exu_lsu_ecall_i = ex_ls_packet_o.ecall;
+  assign exu_lsu_mret_i = ex_ls_packet_o.mret;
+  assign exu_lsu_fencei_i = ex_ls_packet_o.fencei;
+  assign exu_lsu_branch_i = ex_ls_packet_o.branch;
+  assign exu_lsu_jump_i = ex_ls_packet_o.jump;
+  assign exu_lsu_wb_from_mem_i = ex_ls_packet_o.wb_from_mem;
+  assign exu_lsu_csr_wen_i = ex_ls_packet_o.csr_wen;
+  assign exu_lsu_npc_i = ex_ls_packet_o.npc;
+  assign exu_lsu_cycle_done_i = ex_ls_packet_o.cycle_done;
+
+  wire lsu_wbu_valid_i, wbu_lsu_ready_o;
+  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
+  wire [31:0] lsu_wbu_mem_rdata_o, lsu_wbu_exu_result_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
+  wire [ 4:0] lsu_wbu_rd_idx_o;
+  wire [11:0] lsu_wbu_csr_idx_o;
+  wire [ 2:0] lsu_wbu_func3_o;
+  wire lsu_wbu_reg_wen_o, lsu_wbu_ecall_o, lsu_wbu_mret_o, lsu_wbu_fencei_o, lsu_wbu_cycle_done_o;
+  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_wb_from_mem_o, lsu_wbu_csr_wen_o;
+
+  ysyx_24110012_lsu my_lsu (
+  .clk(clock),
+
+  .exu_lsu_reg_wen     (exu_lsu_reg_wen_i),
+  .exu_lsu_mem_w       (exu_lsu_mem_w_i),
+  .exu_lsu_mem_r       (exu_lsu_mem_r_i),
+  .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext_i),
+  .exu_lsu_mem_mask    (exu_lsu_mem_mask_i),
+  .exu_lsu_mem_addr    (exu_lsu_result_i),
+  .exu_lsu_func3       (exu_lsu_func3_i),
+  .exu_lsu_result      (exu_lsu_result_i),
+  .exu_lsu_mem_wdata   (exu_lsu_rs2_i),
+  .exu_lsu_rd_idx      (exu_lsu_rd_idx_i),
+  .exu_lsu_csr_idx     (exu_lsu_csr_idx_i),
+  .exu_lsu_csr_rdata   (exu_lsu_csr_rdata_i),
+  .exu_lsu_ecall       (exu_lsu_ecall_i),
+  .exu_lsu_mret        (exu_lsu_mret_i),
+  .exu_lsu_fencei      (exu_lsu_fencei_i),
+  .exu_lsu_branch      (exu_lsu_branch_i),
+  .exu_lsu_jump        (exu_lsu_jump_i),
+  .exu_lsu_wb_from_mem (exu_lsu_wb_from_mem_i),
+  .exu_lsu_csr_wen     (exu_lsu_csr_wen_i),
+  .exu_lsu_npc         (exu_lsu_npc_i),
+  .exu_lsu_cycle_done  (exu_lsu_cycle_done_i),
+
+  .exu_lsu_valid(exu_lsu_valid_o),
+  .lsu_exu_ready(lsu_exu_ready_i),
+
+  .lsu_wbu_reg_wen    (lsu_wbu_reg_wen_o),
+  .lsu_wbu_func3      (lsu_wbu_func3_o),
+  .lsu_wbu_exu_result (lsu_wbu_exu_result_o),
+  .lsu_wbu_rd_idx     (lsu_wbu_rd_idx_o),
+  .lsu_wbu_csr_idx    (lsu_wbu_csr_idx_o),
+  .lsu_wbu_csr_rdata  (lsu_wbu_csr_rdata_o),
+  .lsu_wbu_ecall      (lsu_wbu_ecall_o),
+  .lsu_wbu_mret       (lsu_wbu_mret_o),
+  .lsu_wbu_fencei     (lsu_wbu_fencei_o),
+  .lsu_wbu_branch     (lsu_wbu_branch_o),
+  .lsu_wbu_jump       (lsu_wbu_jump_o),
+  .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_o),
+  .lsu_wbu_csr_wen    (lsu_wbu_csr_wen_o),
+  .lsu_wbu_npc        (lsu_wbu_npc_o),
+  .lsu_wbu_mem_rdata  (lsu_wbu_mem_rdata_o),
+  .lsu_wbu_cycle_done (lsu_wbu_cycle_done_o),
+
+  .lsu_wbu_valid(lsu_wbu_valid_i),
+  .wbu_lsu_ready(wbu_lsu_ready_o),
+
+  .araddr (lsu_araddr),
+  .arvalid(lsu_arvalid),
+  .arsize (lsu_arsize),
+  .arready(lsu_arready),
+  .rdata  (lsu_rdata),
+  .rvalid (lsu_rvalid),
+  .rready (lsu_rready),
+  .awaddr (lsu_awaddr),
+  .awvalid(lsu_awrvalid),
+  .awsize (lsu_awsize),
+  .awready(lsu_awrready),
+  .wdata  (lsu_wdata),
+  .wstrb  (lsu_wstrb),
+  .wvalid (lsu_wvalid),
+  .wready (lsu_wready),
+  .bresp  (lsu_bresp),
+  .bvalid (lsu_bvalid),
+  .bready (lsu_bready)
+  );
+
+  ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
+
+  assign ls_wb_packet_i.reg_wen     = lsu_wbu_reg_wen_o;
+  assign ls_wb_packet_i.func3       = lsu_wbu_func3_o;
+  assign ls_wb_packet_i.exu_result  = lsu_wbu_exu_result_o;
+  assign ls_wb_packet_i.rd_idx      = lsu_wbu_rd_idx_o;
+  assign ls_wb_packet_i.csr_idx     = lsu_wbu_csr_idx_o;
+  assign ls_wb_packet_i.csr_rdata   = lsu_wbu_csr_rdata_o;
+  assign ls_wb_packet_i.ecall       = lsu_wbu_ecall_o;
+  assign ls_wb_packet_i.mret        = lsu_wbu_mret_o;
+  assign ls_wb_packet_i.fencei      = lsu_wbu_fencei_o;
+  assign ls_wb_packet_i.branch      = lsu_wbu_branch_o;
+  assign ls_wb_packet_i.jump        = lsu_wbu_jump_o;
+  assign ls_wb_packet_i.wb_from_mem = lsu_wbu_wb_from_mem_o;
+  assign ls_wb_packet_i.csr_wen     = lsu_wbu_csr_wen_o;
+  assign ls_wb_packet_i.npc         = lsu_wbu_npc_o;
+  assign ls_wb_packet_i.mem_rdata   = lsu_wbu_mem_rdata_o;
+  assign ls_wb_packet_i.cycle_done  = lsu_wbu_cycle_done_o;
+
+  ppconn #(
+  .WIDTH($bits(ls_wb_packet_t))
+  ) ls_wb_ppconn (
+  .clk  (clock),
+  .reset(reset),
+
+  .in_valid(lsu_wbu_valid_i),
+  .in_ready(wbu_lsu_ready_i),
+  .in_data (ls_wb_packet_i),
+
+  .out_valid(lsu_wbu_valid_o),
+  .out_ready(wbu_lsu_ready_o),
+  .out_data (ls_wb_packet_o)
+  );
+
+  wire [31:0] lsu_wbu_mem_rdata_i, lsu_wbu_exu_result_i, lsu_wbu_npc_i, lsu_wbu_csr_rdata_i;
+  wire [ 4:0] lsu_wbu_rd_idx_i;
+  wire [11:0] lsu_wbu_csr_idx_i;
+  wire [ 2:0] lsu_wbu_func3_i;
+  wire lsu_wbu_reg_wen_i, lsu_wbu_ecall_i, lsu_wbu_mret_i, lsu_wbu_fencei_i, lsu_wbu_cycle_done_i;
+  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_wb_from_mem_i, lsu_wbu_csr_wen_i;
+
+  assign lsu_wbu_reg_wen_i = ls_wb_packet_o.reg_wen;
+  assign lsu_wbu_func3_i = ls_wb_packet_o.func3;
+  assign lsu_wbu_exu_result_i = ls_wb_packet_o.exu_result;
+  assign lsu_wbu_rd_idx_i = ls_wb_packet_o.rd_idx;
+  assign lsu_wbu_csr_idx_i = ls_wb_packet_o.csr_idx;
+  assign lsu_wbu_csr_rdata_i = ls_wb_packet_o.csr_rdata;
+  assign lsu_wbu_ecall_i = ls_wb_packet_o.ecall;
+  assign lsu_wbu_mret_i = ls_wb_packet_o.mret;
+  assign lsu_wbu_fencei_i = ls_wb_packet_o.fencei;
+  assign lsu_wbu_branch_i = ls_wb_packet_o.branch;
+  assign lsu_wbu_jump_i = ls_wb_packet_o.jump;
+  assign lsu_wbu_wb_from_mem_i = ls_wb_packet_o.wb_from_mem;
+  assign lsu_wbu_csr_wen_i = ls_wb_packet_o.csr_wen;
+  assign lsu_wbu_npc_i = ls_wb_packet_o.npc;
+  assign lsu_wbu_mem_rdata_i = ls_wb_packet_o.mem_rdata;
+  assign lsu_wbu_cycle_done_i = ls_wb_packet_o.cycle_done;
 
 ysyx_24110012_wbu my_wbu(
     .clk(clock),
     .reset(reset),
 
-    .lsu_wbu_reg_wen(lsu_wbu_reg_wen),
-    .lsu_wbu_func3(lsu_wbu_func3),
-    .lsu_wbu_exu_result(lsu_wbu_exu_result),
-    .lsu_wbu_rd_idx(lsu_wbu_rd_idx),
-    .lsu_wbu_csr_idx(lsu_wbu_csr_idx),
-    .lsu_wbu_csr_rdata(lsu_wbu_csr_rdata),
-    .lsu_wbu_ecall(lsu_wbu_ecall),
-    .lsu_wbu_mret(lsu_wbu_mret),
-    .lsu_wbu_fencei(lsu_wbu_fencei),
-    .lsu_wbu_branch(lsu_wbu_branch),
-    .lsu_wbu_jump(lsu_wbu_jump),
-    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem),
-    .lsu_wbu_csr_wen(lsu_wbu_csr_wen),
-    .lsu_wbu_npc(lsu_wbu_npc),
-    .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata),
-    .lsu_wbu_cycle_done(lsu_wbu_cycle_done),
+    .lsu_wbu_reg_wen(lsu_wbu_reg_wen_i),
+    .lsu_wbu_func3(lsu_wbu_func3_i),
+    .lsu_wbu_exu_result(lsu_wbu_exu_result_i),
+    .lsu_wbu_rd_idx(lsu_wbu_rd_idx_i),
+    .lsu_wbu_csr_idx(lsu_wbu_csr_idx_i),
+    .lsu_wbu_csr_rdata(lsu_wbu_csr_rdata_i),
+    .lsu_wbu_ecall(lsu_wbu_ecall_i),
+    .lsu_wbu_mret(lsu_wbu_mret_i),
+    .lsu_wbu_fencei(lsu_wbu_fencei_i),
+    .lsu_wbu_branch(lsu_wbu_branch_i),
+    .lsu_wbu_jump(lsu_wbu_jump_i),
+    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_i),
+    .lsu_wbu_csr_wen(lsu_wbu_csr_wen_i),
+    .lsu_wbu_npc(lsu_wbu_npc_i),
+    .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata_i),
+    .lsu_wbu_cycle_done(lsu_wbu_cycle_done_i),
 
-    .lsu_wbu_valid(lsu_wbu_valid),
-    .wbu_lsu_ready(wbu_lsu_ready),
+    .lsu_wbu_valid(lsu_wbu_valid_o),
+    .wbu_lsu_ready(wbu_lsu_ready_i),
 
     .wbu_rf_wdata(wbu_rf_wdata),
     .wbu_csr_wdata(wbu_csr_wdata),

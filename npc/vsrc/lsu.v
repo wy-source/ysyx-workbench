@@ -127,7 +127,7 @@ end
 
 //valid/ready
 assign lsu_wbu_valid = exu_lsu_mem_r ? io_r_done : (exu_lsu_valid & lsu_exu_ready);
-assign lsu_exu_ready = wbu_lsu_ready;
+assign lsu_exu_ready = exu_lsu_mem_r ? io_r_done : exu_lsu_valid;
 
 // No LSU LFSR simulation
 `ifndef LFSR_SIM_LSU

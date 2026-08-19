@@ -56,7 +56,7 @@ assign idu_exu_csr_rdata = rf_idu_csr_rdata;
 
 // valid/ready
 assign idu_exu_valid = ifu_idu_valid & idu_ifu_ready;
-assign idu_ifu_ready = exu_idu_ready & rf_idu_done;
+assign idu_ifu_ready = ifu_idu_valid;  // only combinational logic here
 
 reg [2:0] imm_type;
 

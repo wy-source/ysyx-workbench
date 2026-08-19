@@ -17,10 +17,10 @@ module ppconn #(
 
   assign in_ready = !out_valid || out_ready;
 
-  always @(posedge clk or posedge reset) begin
+  always @(posedge clk) begin
     if (reset) begin
       out_valid <= 1'b0;
-      out_data  <= '0;
+      out_data  <= {WIDTH{1'b0}};
     end else if (in_ready) begin
       out_valid <= in_valid;
       if (in_valid) begin

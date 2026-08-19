@@ -136,7 +136,7 @@ always @(posedge clk) begin
         ifu_idu_pc <= RESET_PC;
         inst_fetch <= 1'b1;
     end else begin
-      if (cycle_done) begin
+      if (idu_ifu_ready) begin
         if (wbu_redirect) begin
           ifu_idu_pc <= wbu_ifu_npc;
         end else begin

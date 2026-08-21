@@ -256,7 +256,7 @@ wire [31:0] wbu_rf_wdata;
 wire [31:0] wbu_csr_wdata;
 wire wbu_rf_reg_wen;
 wire wbu_rf_csr_wen;
-wire rf_idu_done;
+wire rf_wbu_done;
 
 ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .clk    (clock),
@@ -270,7 +270,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .rs1      (rf_idu_rs1),
   .rs2      (rf_idu_rs2),
   .rdata_x  (rf_idu_reg_x),
-  .rf_done (rf_idu_done),
+  .rf_done (rf_wbu_done),
 
   .csr_wen(wbu_rf_csr_wen),
   .csr_w_idx   (wbu_rf_csr_idx),
@@ -341,7 +341,6 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .rf_idu_rs2      (rf_idu_rs2),
   .rf_idu_rdata_x  (rf_idu_reg_x),
   .rf_idu_csr_rdata(rf_idu_csr_rdata),
-  .rf_idu_done     (rf_idu_done),
 
   .idu_exu_pc        (idu_exu_pc_o),
   .idu_exu_opcode    (idu_exu_opcode_o),
@@ -729,7 +728,9 @@ ysyx_24110012_wbu my_wbu(
     .wbu_ifu_pc(wbu_ifu_npc),
     .wbu_redirect(wbu_redirect),
     .wbu_fencei(wbu_fencei),
-    .wbu_cycle_done(wbu_cycle_done)
+    .wbu_cycle_done(wbu_cycle_done),
+
+    .wbu_rf_done(rf_wbu_done)
 );
 
 // AXI arbiter

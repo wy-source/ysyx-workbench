@@ -5,7 +5,6 @@ module ysyx_24110012_ifu(
     input wire reset,
     input wire cycle_done,
 
-    input wire icache_flush_done,
 
     output reg [31:0] ifu_idu_pc,
     output reg [31:0] ifu_idu_inst,
@@ -63,7 +62,6 @@ assign wvalid = 1'b0;
 assign bready = 1'b0;
 assign awsize = 3'b010;
 assign arsize = 3'b010;
-assign ifu_idu_cycle_done = icache_flush_done;
 assign inst_fetched = rvalid && rready;
 
 `ifndef SYNTHESIS

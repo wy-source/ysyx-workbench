@@ -168,7 +168,6 @@ ysyx_24110012_ifu my_ifu(
     .reset(reset),
     .cycle_done(cycle_done),
 
-    .icache_flush_done(icache_flush_done),
 
     .ifu_idu_pc(ifu_idu_pc_o),
     .ifu_idu_inst(ifu_idu_inst_o),
@@ -270,7 +269,6 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .rs1      (rf_idu_rs1),
   .rs2      (rf_idu_rs2),
   .rdata_x  (rf_idu_reg_x),
-  .rf_done (rf_wbu_done),
 
   .csr_wen(wbu_rf_csr_wen),
   .csr_w_idx   (wbu_rf_csr_idx),
@@ -730,7 +728,7 @@ ysyx_24110012_wbu my_wbu(
     .wbu_fencei(wbu_fencei),
     .wbu_cycle_done(wbu_cycle_done),
 
-    .wbu_rf_done(rf_wbu_done)
+    .icache_flush_done(icache_flush_done),
 );
 
 // AXI arbiter

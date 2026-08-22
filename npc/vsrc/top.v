@@ -728,7 +728,7 @@ ysyx_24110012_wbu my_wbu(
     .wbu_fencei(wbu_fencei),
     .wbu_cycle_done(wbu_cycle_done),
 
-    .icache_flush_done(icache_flush_done),
+    .icache_flush_done(icache_flush_done)
 );
 
 // AXI arbiter

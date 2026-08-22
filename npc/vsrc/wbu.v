@@ -33,7 +33,7 @@ module ysyx_24110012_wbu(
   output wire wbu_fencei,
   output wire wbu_cycle_done,
 
-  input wire icache_flush_done,
+  input wire icache_flush_done
 );
   wire wbu_redirect_i;
 
@@ -47,7 +47,19 @@ module ysyx_24110012_wbu(
   localparam CSR_MEPC    = 12'h341;
 
   //valid/ready
-  assign wbu_cycle_done = lsu_wbu_fencei ? icache_flush_done : 1'b1;
+  always @(*) begin
+    if (lsu_wbu_fencei) begin
+      // 1. fence.i
+      wbu_cycle_done = icache_flush_done;
+    end else if (lsu_wbu_reg_wen || lsu_wbu_csr_wen) begin
+      // 2. RF write is always done
+      wbu_cycle_done = 1'b1;
+    end else begin
+      // 3. lsu
+      wbu_cycle_done = lsu_wbu_cycle_done;
+    end
+  end
+
   assign wbu_lsu_ready = wbu_cycle_done;
 
   always @(*) begin

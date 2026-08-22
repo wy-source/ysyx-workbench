@@ -64,18 +64,20 @@ module ysyx_24110012_arbiter #(
   // ar_grant to know which host is using mem and send to regfile to use
   assign mem_r_grant = ar_grant;
 
+  // Higher-index master has higher priority for write channel
   always @(*) begin
     aw_grant_next = aw_grant;
-    for (aw_grant_i = NUM_MASTERS - 1; aw_grant_i >= 0; aw_grant_i = aw_grant_i - 1) begin
+    for (aw_grant_i = 0; aw_grant_i < NUM_MASTERS; aw_grant_i = aw_grant_i + 1) begin
       if (m_awvalid[aw_grant_i]) begin
         aw_grant_next = aw_grant_i[MASTER_INDEX_WIDTH-1:0];
       end
     end
   end
 
+  // Higher-index master has higher priority for read channel
   always @(*) begin
     ar_grant_next = ar_grant;
-    for (ar_grant_i = NUM_MASTERS -1; ar_grant_i >= 0; ar_grant_i = ar_grant_i - 1) begin
+    for (ar_grant_i = 0; ar_grant_i < NUM_MASTERS; ar_grant_i = ar_grant_i + 1) begin
       if (m_arvalid[ar_grant_i]) begin
         ar_grant_next = ar_grant_i[MASTER_INDEX_WIDTH-1:0];
       end
@@ -89,7 +91,7 @@ module ysyx_24110012_arbiter #(
     end else begin
       if (s_arvalid && s_arready && !ar_active) begin
         ar_active <= 1'b1;
-      end else if (s_rvalid && s_rready && ar_active) begin
+      end else if (s_rvalid && s_rready && (s_rlast || s_arlen == 0) && ar_active) begin
         ar_active <= 1'b0;
       end
 
@@ -112,7 +114,7 @@ module ysyx_24110012_arbiter #(
          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
         aw_grant <= aw_grant_next;
       end
-      if ((s_rvalid && s_rready) ||
+      if ((s_rvalid && s_rready && (s_rlast || s_arlen == 0)) ||
          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
          (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid)) begin
         ar_grant <= ar_grant_next;

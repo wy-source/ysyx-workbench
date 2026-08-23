@@ -3,6 +3,7 @@ module ppconn #(
 ) (
   input wire clk,
   input wire reset,
+  input wire flush,
 
   //upstream
   input  wire             in_valid,
@@ -18,7 +19,7 @@ module ppconn #(
   assign in_ready = !out_valid || out_ready;
 
   always @(posedge clk) begin
-    if (reset) begin
+    if (reset || flush) begin
       out_valid <= 1'b0;
       out_data  <= {WIDTH{1'b0}};
     end else if (in_ready) begin

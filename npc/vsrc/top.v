@@ -291,6 +291,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   ) if_id_ppconn (
   .clk  (clock),
   .reset(reset),
+  .flush(wbu_redirect),
 
   .in_valid(ifu_idu_valid_i),
   .in_ready(idu_ifu_ready_o),
@@ -381,6 +382,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   ) id_ex_ppconn (
   .clk  (clock),
   .reset(reset),
+  .flush(wbu_redirect),
 
   .in_valid(idu_exu_valid_i),
   .in_ready(exu_idu_ready_i),
@@ -513,6 +515,7 @@ wire lsu_bvalid, lsu_bready;
   ) ex_ls_ppconn (
   .clk  (clock),
   .reset(reset),
+  .flush(wbu_redirect),
 
   .in_valid(exu_lsu_valid_i),
   .in_ready(lsu_exu_ready_i),
@@ -659,6 +662,7 @@ wire lsu_bvalid, lsu_bready;
   ) ls_wb_ppconn (
   .clk  (clock),
   .reset(reset),
+  .flush(wbu_redirect),
 
   .in_valid(lsu_wbu_valid_i),
   .in_ready(wbu_lsu_ready_i),

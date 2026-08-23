@@ -130,15 +130,27 @@ module ysyx_24110012_arbiter #(
     ar_grant_oh[ar_grant] = 1'b1;
   end
 
+  wire write_req = |m_awvalid;
+  wire read_req  = |m_arvalid;
+
+  // Read/Write mutual exclusion and arbitration logic:
+  // 1. While a read transaction is in progress (ar_active), write requests are blocked;
+  //    while a write transaction is in progress (aw_active), read requests are blocked.
+  // 2. When idle and both read and write are requested simultaneously, compare master index
+  //    (LSU index 1 > IFU index 0), higher index wins; tie defaults to read preference.
+  wire aw_prio_higher = (aw_grant_next > ar_grant_next);
+  wire aw_enable = !ar_active && write_req && (!read_req || aw_prio_higher);
+  wire ar_enable = !aw_active && read_req  && (!write_req || !aw_prio_higher);
+
   assign s_awaddr  = m_awaddr[aw_grant];
   assign s_awsize  = m_awsize[aw_grant];
-  assign s_awvalid = m_awvalid[aw_grant];
+  assign s_awvalid = aw_enable ? m_awvalid[aw_grant] : 1'b0;
 
   // awready signal distribution
   genvar i;
   generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_aw_ready
-      assign m_awready[i] = aw_grant_oh[i] & s_awready;
+      assign m_awready[i] = aw_grant_oh[i] & s_awready & aw_enable;
     end
   endgenerate
 
@@ -167,23 +179,23 @@ module ysyx_24110012_arbiter #(
   // read address channel multiplexer
   assign s_araddr  = m_araddr[ar_grant];
   assign s_arsize  = m_arsize[ar_grant];
-  assign s_arvalid = m_arvalid[ar_grant];
+  assign s_arvalid = ar_enable ? m_arvalid[ar_grant] : 1'b0;
   assign s_arburst = m_arburst[ar_grant];
   assign s_arlen   = m_arlen[ar_grant];
 
   // arready signal distribution
   generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_ar_ready
-      assign m_arready[i] = ar_grant_oh[i] & s_arready;
+      assign m_arready[i] = ar_grant_oh[i] & s_arready & ar_enable;
     end
   endgenerate
 
-  // read data channel demultiplexer
+  // read data channel demultiplexer (data return phase is not gated by ar_enable; routed by latched ar_grant)
   generate
     for (i = 0; i < NUM_MASTERS; i = i + 1) begin : gen_r_channel
       assign m_rdata[i]  = s_rdata;
       assign m_rvalid[i] = ar_grant_oh[i] & s_rvalid;
-      assign m_rlast[i] = ar_grant_oh[i] & s_rlast;
+      assign m_rlast[i]  = ar_grant_oh[i] & s_rlast;
     end
   endgenerate
 

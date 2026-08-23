@@ -50,9 +50,11 @@ module ysyx_24110012_GPR_CSR_File #(
     end
   end
 
-  // read
-  assign rs1     = (rs1_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs1_idx];
-  assign rs2     = (rs2_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs2_idx];
+  // read with internal write-first forwarding (WBU to IDU hazard resolution)
+  assign rs1 = (rs1_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
+  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs1_idx)) ? rd : rf[rs1_idx];
+  assign rs2 = (rs2_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
+  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs2_idx)) ? rd : rf[rs2_idx];
   assign rdata_x = rf[{GPR_ADDR_WIDTH{1'b0}}+10];
 
 

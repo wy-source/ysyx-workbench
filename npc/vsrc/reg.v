@@ -100,13 +100,13 @@ module ysyx_24110012_GPR_CSR_File #(
 
   always @(*) begin
     case (csr_r_idx)
-      CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
-      CSR_MTVEC  : csr_rdata = csr_mtvec;
-      CSR_MEPC   : csr_rdata = csr_mepc;
-      CSR_MCAUSE : csr_rdata = csr_mcause;
+      CSR_MSTATUS   : csr_rdata = CSR_MSTATUS_DIFF;
+      CSR_MTVEC     : csr_rdata = (csr_wen && (csr_w_idx == CSR_MTVEC))  ? csr_wdata : csr_mtvec;
+      CSR_MEPC      : csr_rdata = (csr_wen && (csr_w_idx == CSR_MEPC))   ? csr_wdata : csr_mepc;
+      CSR_MCAUSE    : csr_rdata = (csr_wen && (csr_w_idx == CSR_MCAUSE)) ? csr_wdata : csr_mcause;
       CSR_MVENDORID : csr_rdata = CSR_MVENDORID_VAL;
-      CSR_MARCHID : csr_rdata = CSR_MARCHID_VAL;
-      default    : csr_rdata = {CSR_DATA_WIDTH{1'b0}};
+      CSR_MARCHID   : csr_rdata = CSR_MARCHID_VAL;
+      default       : csr_rdata = {CSR_DATA_WIDTH{1'b0}};
     endcase
   end
 

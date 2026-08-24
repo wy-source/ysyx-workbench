@@ -26,7 +26,6 @@ module ysyx_24110012_GPR_CSR_File #(
   input [GPR_DATA_WIDTH-1:0] rd,
   input [GPR_ADDR_WIDTH-1:0] rs1_idx, rs2_idx,
   output [GPR_DATA_WIDTH-1:0] rs1, rs2, rdata_x,
-  output reg rf_done,
 
   input csr_wen,
   input [CSR_ADDR_WIDTH-1:0] csr_r_idx,
@@ -37,30 +36,25 @@ module ysyx_24110012_GPR_CSR_File #(
 
   // GPR registers
   reg [GPR_DATA_WIDTH-1:0] rf [2**GPR_ADDR_WIDTH-1:0];
-  reg rf_w_done, csr_w_done;
-
-  assign rf_done = rf_w_done || csr_w_done;
 
   // write
   always @(posedge clk) begin
-    rf_w_done <= 1'b0;
     if (rf_wen) begin
       if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
         rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
-        rf_w_done  <= 1'b1;
       end else begin
         rf[rd_idx] <= rd;
-        rf_w_done  <= 1'b1;
       end
     end else if (csr_wen == 1'b1) begin
       rf[rd_idx] <= rd;
-      rf_w_done  <= 1'b1;
     end
   end
 
-  // read
-  assign rs1     = (rs1_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs1_idx];
-  assign rs2     = (rs2_idx == 0) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs2_idx];
+  // read with internal write-first forwarding (WBU to IDU hazard resolution)
+  assign rs1 = (rs1_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
+  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs1_idx)) ? rd : rf[rs1_idx];
+  assign rs2 = (rs2_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
+  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs2_idx)) ? rd : rf[rs2_idx];
   assign rdata_x = rf[{GPR_ADDR_WIDTH{1'b0}}+10];
 
 
@@ -83,9 +77,7 @@ module ysyx_24110012_GPR_CSR_File #(
   always @(posedge clk) begin
     if (reset) begin
       csr_mstatus   <= CSR_MSTATUS_DIFF;
-      csr_w_done    <= 1'b0;
     end else begin
-      csr_w_done <= 1'b0;
       if (csr_wen) begin
       case (csr_w_idx)
         CSR_MSTATUS: begin
@@ -102,20 +94,19 @@ module ysyx_24110012_GPR_CSR_File #(
         end
         default    : ;
       endcase
-      csr_w_done <= 1'b1;
       end
     end
   end
 
   always @(*) begin
     case (csr_r_idx)
-      CSR_MSTATUS: csr_rdata = CSR_MSTATUS_DIFF;
-      CSR_MTVEC  : csr_rdata = csr_mtvec;
-      CSR_MEPC   : csr_rdata = csr_mepc;
-      CSR_MCAUSE : csr_rdata = csr_mcause;
+      CSR_MSTATUS   : csr_rdata = CSR_MSTATUS_DIFF;
+      CSR_MTVEC     : csr_rdata = (csr_wen && (csr_w_idx == CSR_MTVEC))  ? csr_wdata : csr_mtvec;
+      CSR_MEPC      : csr_rdata = (csr_wen && (csr_w_idx == CSR_MEPC))   ? csr_wdata : csr_mepc;
+      CSR_MCAUSE    : csr_rdata = (csr_wen && (csr_w_idx == CSR_MCAUSE)) ? csr_wdata : csr_mcause;
       CSR_MVENDORID : csr_rdata = CSR_MVENDORID_VAL;
-      CSR_MARCHID : csr_rdata = CSR_MARCHID_VAL;
-      default    : csr_rdata = {CSR_DATA_WIDTH{1'b0}};
+      CSR_MARCHID   : csr_rdata = CSR_MARCHID_VAL;
+      default       : csr_rdata = {CSR_DATA_WIDTH{1'b0}};
     endcase
   end
 

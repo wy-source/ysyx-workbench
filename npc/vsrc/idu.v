@@ -16,7 +16,6 @@ module ysyx_24110012_idu #(
     input wire [31:0] rf_idu_rs2,
     input [31:0] rf_idu_rdata_x,
     input [31:0] rf_idu_csr_rdata,
-    input rf_idu_done,
 
     output reg [31:0] idu_exu_pc,
     output reg [6:0] idu_exu_opcode,
@@ -124,9 +123,6 @@ always @(*) begin
         idu_exu_mret = 1'b1; // mret instruction flag
     end else if (ifu_idu_inst == FENCEI) begin
         idu_exu_fencei = 1'b1; // fence.i instruction flag
-    end
-    if (rf_idu_done) begin
-        idu_exu_cycle_done = 1'b1;
     end
     // others handled by 1st always block
 end

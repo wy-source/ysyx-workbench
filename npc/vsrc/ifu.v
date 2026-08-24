@@ -5,7 +5,6 @@ module ysyx_24110012_ifu(
     input wire reset,
     input wire cycle_done,
 
-    input wire icache_flush_done,
 
     output reg [31:0] ifu_idu_pc,
     output reg [31:0] ifu_idu_inst,
@@ -53,7 +52,7 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 `else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
-reg inst_fetch;
+reg inst_fetch, inst_fetched;
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -63,7 +62,7 @@ assign wvalid = 1'b0;
 assign bready = 1'b0;
 assign awsize = 3'b010;
 assign arsize = 3'b010;
-assign ifu_idu_cycle_done = icache_flush_done;
+assign inst_fetched = rvalid && rready;
 
 `ifndef SYNTHESIS
 assert property (@(posedge clk) awready == 1'b0) else
@@ -136,7 +135,7 @@ always @(posedge clk) begin
         ifu_idu_pc <= RESET_PC;
         inst_fetch <= 1'b1;
     end else begin
-      if (idu_ifu_ready) begin
+      if (idu_ifu_ready && inst_fetched) begin
         if (wbu_redirect) begin
           ifu_idu_pc <= wbu_ifu_npc;
         end else begin

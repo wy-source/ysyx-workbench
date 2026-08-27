@@ -53,6 +53,7 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
 reg inst_fetch, inst_fetched;
+reg [31:0] req_pc;
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -75,7 +76,7 @@ always @(posedge clk) begin
     ifu_idu_inst <= 32'b0;
     ifu_idu_valid <= 1'b0;
     if (inst_fetch) begin
-       araddr <= ifu_idu_pc;
+       araddr <= req_pc;
        arvalid <= 1'b1;
     end
     if (arvalid && arready) begin
@@ -86,6 +87,7 @@ always @(posedge clk) begin
         araddr <= 32'b0;
         ifu_idu_valid <= 1'b1;
         ifu_idu_inst <= rdata;
+        ifu_idu_pc <= req_pc;
         rready <= 1'b0;
     end
     if (idu_ifu_ready && ifu_idu_valid) begin
@@ -130,23 +132,23 @@ always @(posedge clk) begin
 end
 `endif
 
-always @(posedge clk) begin
+  always @(posedge clk) begin
     if (reset) begin
-        ifu_idu_pc <= RESET_PC;
-        inst_fetch <= 1'b1;
+      req_pc     <= RESET_PC;
+      ifu_idu_pc <= RESET_PC;
+      inst_fetch <= 1'b1;
     end else begin
       if (idu_ifu_ready && inst_fetched) begin
-        if (wbu_redirect) begin
-          ifu_idu_pc <= wbu_ifu_npc;
-        end else begin
-          ifu_idu_pc <= ifu_idu_pc + 4;
-        end
+        req_pc     <= ifu_idu_pc + 4;
+        inst_fetch <= 1'b1;
+      end else if (wbu_redirect) begin
+        req_pc <= wbu_ifu_npc;
         inst_fetch <= 1'b1;
       end else begin
         inst_fetch <= 1'b0;
       end
     end
-end
+  end
 
 `ifndef SYNTHESIS
 // Function to get PC value from C++

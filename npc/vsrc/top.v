@@ -385,11 +385,11 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .flush(wbu_redirect),
 
   .in_valid(idu_exu_valid_i),
-  .in_ready(exu_idu_ready_i),
+  .in_ready(exu_idu_ready_o),
   .in_data (id_ex_packet_i),
 
   .out_valid(idu_exu_valid_o),
-  .out_ready(exu_idu_ready_o),
+  .out_ready(exu_idu_ready_i),
   .out_data (id_ex_packet_o)
   );
 
@@ -518,11 +518,11 @@ wire lsu_bvalid, lsu_bready;
   .flush(wbu_redirect),
 
   .in_valid(exu_lsu_valid_i),
-  .in_ready(lsu_exu_ready_i),
+  .in_ready(lsu_exu_ready_o),
   .in_data (ex_ls_packet_i),
 
   .out_valid(exu_lsu_valid_o),
-  .out_ready(lsu_exu_ready_o),
+  .out_ready(lsu_exu_ready_i),
   .out_data (ex_ls_packet_o)
   );
 
@@ -665,11 +665,11 @@ wire lsu_bvalid, lsu_bready;
   .flush(wbu_redirect),
 
   .in_valid(lsu_wbu_valid_i),
-  .in_ready(wbu_lsu_ready_i),
+  .in_ready(wbu_lsu_ready_o),
   .in_data (ls_wb_packet_i),
 
   .out_valid(lsu_wbu_valid_o),
-  .out_ready(wbu_lsu_ready_o),
+  .out_ready(wbu_lsu_ready_i),
   .out_data (ls_wb_packet_o)
   );
 

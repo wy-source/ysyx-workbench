@@ -38,7 +38,7 @@ __EXPORT void difftest_regcpy(void *dut, bool direction) {
   uint8_t i = 0;
   if (direction == DIFFTEST_TO_REF) {
     // Get the value of the registers from the DUT
-    get_npc_gpr_regs(r_npc);
+    //get_npc_gpr_regs(r_npc);
     for (i = 0; i < sizeof(r_nemu->gpr)/sizeof(r_nemu->gpr[0]); i++) {
       r_nemu->gpr[i] = r_npc->gpr[i];
     }

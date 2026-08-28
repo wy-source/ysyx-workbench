@@ -134,6 +134,7 @@ extern "C" int isa_exec_once(Decode *s) {
     s->pc = get_pc();
     s->snpc = s->pc + 4;
     s->dnpc = get_npc();
+    get_npc_gpr_regs(&cpu);
     return 1;
   }
   return 0;

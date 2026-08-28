@@ -47,21 +47,20 @@ module ysyx_24110012_wbu(
 
   localparam CSR_MEPC    = 12'h341;
 
+  reg cycle_done_r;
+
   //valid/ready
-  always @(*) begin
-    if (lsu_wbu_fencei) begin
-      // 1. fence.i
-      wbu_cycle_done = icache_flush_done;
-    end else if (lsu_wbu_reg_wen || lsu_wbu_csr_wen) begin
-      // 2. RF write is always done
-      wbu_cycle_done = 1'b1;
+  assign wbu_lsu_ready = lsu_wbu_fencei ? icache_flush_done : 1'b1;
+
+  always @(posedge clk) begin
+    if (reset) begin
+      cycle_done_r <= 1'b0;
     end else begin
-      // 3. lsu
-      wbu_cycle_done = lsu_wbu_cycle_done;
+      cycle_done_r <= lsu_wbu_valid && wbu_lsu_ready;
     end
   end
 
-  assign wbu_lsu_ready = wbu_cycle_done;
+  assign wbu_cycle_done = cycle_done_r;
 
   always @(*) begin
     // Jump/Branch:

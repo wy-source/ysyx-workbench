@@ -64,20 +64,21 @@ module ysyx_24110012_arbiter #(
   // ar_grant to know which host is using mem and send to regfile to use
   assign mem_r_grant = ar_grant;
 
-  // Higher-index master has higher priority for write channel
+  // Lower-index master has higher priority for write channel.
+  // At the top level, master 0 is LSU and master 1 is IFU/icache.
   always @(*) begin
     aw_grant_next = aw_grant;
-    for (aw_grant_i = 0; aw_grant_i < NUM_MASTERS; aw_grant_i = aw_grant_i + 1) begin
+    for (aw_grant_i = NUM_MASTERS - 1; aw_grant_i >= 0; aw_grant_i = aw_grant_i - 1) begin
       if (m_awvalid[aw_grant_i]) begin
         aw_grant_next = aw_grant_i[MASTER_INDEX_WIDTH-1:0];
       end
     end
   end
 
-  // Higher-index master has higher priority for read channel
+  // Lower-index master has higher priority for read channel.
   always @(*) begin
     ar_grant_next = ar_grant;
-    for (ar_grant_i = 0; ar_grant_i < NUM_MASTERS; ar_grant_i = ar_grant_i + 1) begin
+    for (ar_grant_i = NUM_MASTERS - 1; ar_grant_i >= 0; ar_grant_i = ar_grant_i - 1) begin
       if (m_arvalid[ar_grant_i]) begin
         ar_grant_next = ar_grant_i[MASTER_INDEX_WIDTH-1:0];
       end
@@ -136,11 +137,11 @@ module ysyx_24110012_arbiter #(
   // Read/Write mutual exclusion and arbitration logic:
   // 1. While a read transaction is in progress (ar_active), write requests are blocked;
   //    while a write transaction is in progress (aw_active), read requests are blocked.
-  // 2. When idle and both read and write are requested simultaneously, compare master index
-  //    (LSU index 1 > IFU index 0), higher index wins; tie defaults to read preference.
-  wire aw_prio_higher = (aw_grant_next > ar_grant_next);
-  wire aw_enable = !ar_active && write_req && (!read_req || aw_prio_higher);
-  wire ar_enable = !aw_active && read_req  && (!write_req || !aw_prio_higher);
+  // 2. When idle and both read and write are requested simultaneously, the lower master
+  //    index wins (LSU index 0 before IFU/icache index 1); a tie defaults to read.
+  wire aw_has_priority = (aw_grant_next < ar_grant_next);
+  wire aw_enable = !ar_active && write_req && (!read_req || aw_has_priority);
+  wire ar_enable = !aw_active && read_req  && (!write_req || !aw_has_priority);
 
   assign s_awaddr  = m_awaddr[aw_grant];
   assign s_awsize  = m_awsize[aw_grant];

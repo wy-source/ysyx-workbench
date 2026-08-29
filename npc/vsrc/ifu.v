@@ -52,7 +52,7 @@ parameter RESET_PC = RESET_BASE; // Initial PC value
 `else
 parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
-reg inst_fetch, inst_fetched;
+reg inst_fetch;
 reg [31:0] req_pc;
 
 assign awaddr = 32'b0;
@@ -63,7 +63,9 @@ assign wvalid = 1'b0;
 assign bready = 1'b0;
 assign awsize = 3'b010;
 assign arsize = 3'b010;
-assign inst_fetched = rvalid && rready;
+
+reg flush_inflight;
+reg [31:0] inflight_pc;
 
 `ifndef SYNTHESIS
 assert property (@(posedge clk) awready == 1'b0) else
@@ -73,26 +75,41 @@ assert property (@(posedge clk) awready == 1'b0) else
 `ifndef LFSR_SIM
 
 always @(posedge clk) begin
+  if (reset) begin
     ifu_idu_inst <= 32'b0;
     ifu_idu_valid <= 1'b0;
-    if (inst_fetch) begin
+    arvalid <= 1'b0;
+    rready <= 1'b0;
+  end else begin
+    if (inst_fetch && !arvalid && !rready) begin
        araddr <= req_pc;
        arvalid <= 1'b1;
     end
     if (arvalid && arready) begin
-        rready <= 1'b1;
-        arvalid <= 1'b0;
+        inflight_pc <= araddr;
+        rready      <= 1'b1;
+        arvalid     <= 1'b0;
     end
     if (rvalid && rready) begin
-        araddr <= 32'b0;
-        ifu_idu_valid <= 1'b1;
-        ifu_idu_inst <= rdata;
-        ifu_idu_pc <= req_pc;
-        rready <= 1'b0;
+      araddr <= 32'b0;
+      rready <= 1'b0;
+      if (flush_inflight || wbu_redirect) begin
+          flush_inflight <= 1'b0;
+          ifu_idu_valid <= 1'b0;
+          ifu_idu_pc <= 32'b0;
+          ifu_idu_inst <= 32'b0;
+          araddr  <= wbu_redirect ? wbu_ifu_npc : req_pc;
+          arvalid <= 1'b1;
+      end else begin
+          ifu_idu_valid <= 1'b1;
+          ifu_idu_pc <= inflight_pc;
+          ifu_idu_inst <= rdata;
+      end
     end
     if (idu_ifu_ready && ifu_idu_valid) begin
         ifu_idu_valid <= 1'b0;
     end
+  end
 end
 
 `else
@@ -138,12 +155,17 @@ end
       ifu_idu_pc <= RESET_PC;
       inst_fetch <= 1'b1;
     end else begin
-      if (idu_ifu_ready && inst_fetched) begin
+      if (ifu_idu_valid && idu_ifu_ready) begin
         req_pc     <= ifu_idu_pc + 4;
         inst_fetch <= 1'b1;
       end else if (wbu_redirect) begin
         req_pc <= wbu_ifu_npc;
         inst_fetch <= 1'b1;
+        if (arvalid || rready) begin
+          flush_inflight <= 1'b1;
+        end else begin
+          flush_inflight <= 1'b0;
+        end
       end else begin
         inst_fetch <= 1'b0;
       end

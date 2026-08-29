@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ifu_idu_pc_o;
+    return ls_wb_packet_o.pc;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,7 +101,7 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ifu_idu_inst_o;
+    return ls_wb_packet_o.inst;
 endfunction
 
 
@@ -363,6 +363,9 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 
   assign id_ex_packet_i.pc         = idu_exu_pc_o;
+`ifndef SYNTHESIS
+  assign id_ex_packet_i.inst       = ifu_idu_inst_i;
+`endif
   assign id_ex_packet_i.opcode     = idu_exu_opcode_o;
   assign id_ex_packet_i.func3      = idu_exu_func3_o;
   assign id_ex_packet_i.func7      = idu_exu_func7_o;
@@ -489,6 +492,10 @@ wire lsu_bvalid, lsu_bready;
 
   ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
 
+`ifndef SYNTHESIS
+  assign ex_ls_packet_i.pc         = idu_exu_pc_i;
+  assign ex_ls_packet_i.inst       = id_ex_packet_o.inst;
+`endif
   assign ex_ls_packet_i.reg_wen = exu_lsu_reg_wen_o;
   assign ex_ls_packet_i.mem_w = exu_lsu_mem_w_o;
   assign ex_ls_packet_i.mem_r = exu_lsu_mem_r_o;
@@ -640,6 +647,10 @@ wire lsu_bvalid, lsu_bready;
 
   ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
 
+`ifndef SYNTHESIS
+  assign ls_wb_packet_i.pc         = ex_ls_packet_o.pc;
+  assign ls_wb_packet_i.inst       = ex_ls_packet_o.inst;
+`endif
   assign ls_wb_packet_i.reg_wen     = lsu_wbu_reg_wen_o;
   assign ls_wb_packet_i.func3       = lsu_wbu_func3_o;
   assign ls_wb_packet_i.exu_result  = lsu_wbu_exu_result_o;

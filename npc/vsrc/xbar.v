@@ -142,6 +142,7 @@ module ysyx_24110012_xbar #(
 
   assign s_arready = m_arready[master_index_ar];
   assign s_rdata   = m_rdata[master_index_ar];
+  assign s_rlast   = m_rlast[master_index_ar];
   assign s_rvalid  = m_rvalid[master_index_ar];
 
 endmodule

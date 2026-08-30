@@ -109,6 +109,11 @@ export "DPI-C" function get_cycle_done;
 function bit get_cycle_done();
     return cycle_done;
 endfunction
+
+export "DPI-C" function get_lsu_wbu_valid_o;
+function bit get_lsu_wbu_valid_o();
+    return lsu_wbu_valid_o;
+endfunction
 // DPI-C end
 
 // add error handler for AXI illegal access

@@ -83,6 +83,7 @@ reg mem_sign_ext_q;
 
 wire io_r_done;
 reg io_w_done;
+reg w_active, r_active;
 
 // the device(sram/flash) value is returned by 4byte aligned
 wire [4:0] offset = {araddr[1:0], 3'b000};
@@ -141,7 +142,7 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (exu_lsu_mem_r) begin
+  if (exu_lsu_mem_r && !r_active) begin
     araddr <= exu_lsu_mem_addr;
     mem_rmask_q <= exu_lsu_mem_mask;
     mem_sign_ext_q <= exu_lsu_mem_sign_ext;
@@ -164,6 +165,7 @@ always@(posedge clk) begin
 
   if (arvalid && arready) begin
     arvalid <= 1'b0;
+    r_active <= 1'b1;
   end
 
   if (rvalid) begin
@@ -177,6 +179,7 @@ always@(posedge clk) begin
     araddr <= 32'b0;
     mem_rmask_q <= 3'b000;
     mem_sign_ext_q <= 1'b0;
+    r_active <= 1'b0;
   end
 end
 
@@ -189,7 +192,7 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (exu_lsu_mem_w) begin
+  if (exu_lsu_mem_w && !w_active) begin
     awaddr <= exu_lsu_mem_addr;
     awvalid <= 1'b1;
     wdata <= (exu_lsu_mem_mask == 3'b111) ? exu_lsu_mem_wdata:
@@ -205,6 +208,7 @@ always@(posedge clk) begin
 
   if (awready && awvalid) begin
     awvalid <= 1'b0;
+    w_active <= 1'b1;
   end
 
   if (wvalid && wready) begin
@@ -220,6 +224,7 @@ always@(posedge clk) begin
   if (bvalid && bready) begin
     bready <= 1'b0;
     awaddr <= 32'b0;
+    w_active <= 1'b0;
     io_w_done <= 1'b0;
   end
 end

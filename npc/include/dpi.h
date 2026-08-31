@@ -28,3 +28,4 @@ extern "C" int get_pc();
 extern "C" int get_npc();
 extern "C" int get_inst();
 extern "C" bool get_cycle_done();
+extern "C" bool get_lsu_wbu_valid_o();

@@ -62,8 +62,8 @@ assign exu_lsu_rs2 = idu_exu_rs2;
 assign exu_lsu_func3 = idu_exu_func3;
 
 //valid/ready
-assign exu_lsu_valid = idu_exu_valid & exu_idu_ready;
-assign exu_idu_ready = idu_exu_valid;  // only combinational logic here
+assign exu_lsu_valid = idu_exu_valid;
+assign exu_idu_ready = lsu_exu_ready;  // only combinational logic here
 
 // parse control logic
 always @(*) begin

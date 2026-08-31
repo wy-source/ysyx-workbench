@@ -51,8 +51,8 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
     return;
   }
 #endif
-  setup_scope("cpu.my_ifu");
-  npc->pc = get_pc_npc();
+  setup_scope("cpu");
+  npc->pc = get_pc();
 }
 
 extern "C" void isa_reg_display() {
@@ -69,8 +69,8 @@ extern "C" void isa_reg_display() {
     if (i % 4 == 0)
       printf("\n");
   }
-  setup_scope("cpu.my_ifu");
-  printf("reg %-4s value 0x%08x\n", "pc", get_pc_npc());
+  setup_scope("cpu");
+  printf("reg %-4s value 0x%08x\n", "pc", get_pc());
 }
 
 extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
@@ -84,10 +84,10 @@ extern "C" word_t isa_reg_str2val(const char *s, bool *success) {
     return get_gpr_npc(0);
   }
 
-  setup_scope("cpu.my_ifu");
   if (!strcmp(s, "pc")) {
+    setup_scope("cpu");
     *success = true;
-    return get_pc_npc();
+    return get_pc();
   }
 
   setup_scope("cpu.regfile");

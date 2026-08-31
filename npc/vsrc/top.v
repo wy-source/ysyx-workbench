@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ifu_idu_pc_o;
+    return ls_wb_packet_o.pc;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,13 +101,18 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ifu_idu_inst_o;
+    return ls_wb_packet_o.inst;
 endfunction
 
 
 export "DPI-C" function get_cycle_done;
 function bit get_cycle_done();
     return cycle_done;
+endfunction
+
+export "DPI-C" function get_lsu_wbu_valid_o;
+function bit get_lsu_wbu_valid_o();
+    return lsu_wbu_valid_o;
 endfunction
 // DPI-C end
 
@@ -154,9 +159,14 @@ wire [2:0] ifu_awsize;
 wire ifu_idu_valid_i, idu_ifu_ready_i;
 wire ifu_idu_valid_o, idu_ifu_ready_o;
 
-// wires from WBU
+// wires from WBU & EXU for redirect
 wire wbu_redirect;
 wire [31:0] wbu_ifu_npc;
+wire exu_redirect;
+wire [31:0] exu_redirect_pc;
+
+wire redirect = wbu_redirect | exu_redirect;
+wire [31:0] redirect_pc = wbu_redirect ? wbu_ifu_npc : exu_redirect_pc;
 
 wire [31:0] ifu_idu_pc_o;
 wire [31:0] ifu_idu_inst_o;
@@ -176,8 +186,8 @@ ysyx_24110012_ifu my_ifu(
     .ifu_idu_valid(ifu_idu_valid_i),
     .idu_ifu_ready(idu_ifu_ready_o),
 
-    .wbu_ifu_npc(wbu_ifu_npc),
-    .wbu_redirect(wbu_redirect),
+    .wbu_ifu_npc(redirect_pc),
+    .wbu_redirect(redirect),
 
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),
@@ -291,7 +301,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   ) if_id_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(redirect),
 
   .in_valid(ifu_idu_valid_i),
   .in_ready(idu_ifu_ready_o),
@@ -309,6 +319,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   // pipeline stage handshake for idu/exu
   wire idu_exu_valid_i, exu_idu_ready_i;
   wire idu_exu_valid_o, exu_idu_ready_o;
+  wire my_idu_exu_valid, my_idu_ifu_ready;
 
   wire [31:0] idu_exu_pc_o;
   wire [ 6:0] idu_exu_opcode_o;
@@ -330,7 +341,7 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .ifu_idu_cycle_done(ifu_idu_cycle_done_i),
 
   .ifu_idu_valid(ifu_idu_valid_o),
-  .idu_ifu_ready(idu_ifu_ready_i),
+  .idu_ifu_ready(my_idu_ifu_ready),
 
   // get rs values from rf
   .idu_rf_rs1_idx  (idu_rs1_idx),
@@ -356,13 +367,24 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .idu_exu_fencei    (idu_exu_fencei_o),
   .idu_exu_cycle_done(idu_exu_cycle_done_o),
 
-  .idu_exu_valid(idu_exu_valid_i),
+  .idu_exu_valid(my_idu_exu_valid),
   .exu_idu_ready(exu_idu_ready_o)
   );
+
+  wire priv_stall =
+    (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret || id_ex_packet_o.fencei)) ||
+    (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret || ex_ls_packet_o.fencei)) ||
+    (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret || ls_wb_packet_o.fencei));
+
+  assign idu_ifu_ready_i = my_idu_ifu_ready & !priv_stall;
+  assign idu_exu_valid_i = my_idu_exu_valid & !priv_stall;
 
   id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 
   assign id_ex_packet_i.pc         = idu_exu_pc_o;
+`ifndef SYNTHESIS
+  assign id_ex_packet_i.inst       = ifu_idu_inst_i;
+`endif
   assign id_ex_packet_i.opcode     = idu_exu_opcode_o;
   assign id_ex_packet_i.func3      = idu_exu_func3_o;
   assign id_ex_packet_i.func7      = idu_exu_func7_o;
@@ -382,14 +404,14 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   ) id_ex_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(redirect),
 
   .in_valid(idu_exu_valid_i),
-  .in_ready(exu_idu_ready_i),
+  .in_ready(exu_idu_ready_o),
   .in_data (id_ex_packet_i),
 
   .out_valid(idu_exu_valid_o),
-  .out_ready(exu_idu_ready_o),
+  .out_ready(exu_idu_ready_i),
   .out_data (id_ex_packet_o)
   );
 
@@ -478,6 +500,9 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .lsu_exu_ready(lsu_exu_ready_o)
   );
 
+  assign exu_redirect = idu_exu_valid_o && lsu_exu_ready_o && (exu_lsu_branch_o || exu_lsu_jump_o);
+  assign exu_redirect_pc = exu_lsu_npc_o;
+
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;
 wire [31:0] lsu_araddr, lsu_rdata;
 wire lsu_awrvalid, lsu_awrready, lsu_wvalid, lsu_wready;
@@ -489,6 +514,10 @@ wire lsu_bvalid, lsu_bready;
 
   ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
 
+`ifndef SYNTHESIS
+  assign ex_ls_packet_i.pc         = idu_exu_pc_i;
+  assign ex_ls_packet_i.inst       = id_ex_packet_o.inst;
+`endif
   assign ex_ls_packet_i.reg_wen = exu_lsu_reg_wen_o;
   assign ex_ls_packet_i.mem_w = exu_lsu_mem_w_o;
   assign ex_ls_packet_i.mem_r = exu_lsu_mem_r_o;
@@ -518,11 +547,11 @@ wire lsu_bvalid, lsu_bready;
   .flush(wbu_redirect),
 
   .in_valid(exu_lsu_valid_i),
-  .in_ready(lsu_exu_ready_i),
+  .in_ready(lsu_exu_ready_o),
   .in_data (ex_ls_packet_i),
 
   .out_valid(exu_lsu_valid_o),
-  .out_ready(lsu_exu_ready_o),
+  .out_ready(lsu_exu_ready_i),
   .out_data (ex_ls_packet_o)
   );
 
@@ -640,6 +669,10 @@ wire lsu_bvalid, lsu_bready;
 
   ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
 
+`ifndef SYNTHESIS
+  assign ls_wb_packet_i.pc         = ex_ls_packet_o.pc;
+  assign ls_wb_packet_i.inst       = ex_ls_packet_o.inst;
+`endif
   assign ls_wb_packet_i.reg_wen     = lsu_wbu_reg_wen_o;
   assign ls_wb_packet_i.func3       = lsu_wbu_func3_o;
   assign ls_wb_packet_i.exu_result  = lsu_wbu_exu_result_o;
@@ -665,11 +698,11 @@ wire lsu_bvalid, lsu_bready;
   .flush(wbu_redirect),
 
   .in_valid(lsu_wbu_valid_i),
-  .in_ready(wbu_lsu_ready_i),
+  .in_ready(wbu_lsu_ready_o),
   .in_data (ls_wb_packet_i),
 
   .out_valid(lsu_wbu_valid_o),
-  .out_ready(wbu_lsu_ready_o),
+  .out_ready(wbu_lsu_ready_i),
   .out_data (ls_wb_packet_o)
   );
 

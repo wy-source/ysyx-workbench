@@ -138,7 +138,7 @@ void flash_read(int32_t addr, int32_t *data) {
 #if defined(CONFIG_STORAGE_LOG)
   static int read_count = 0;
   read_count++;
-  if (read_count % 10000 == 0)
+  //if (read_count % 10000 == 0)
     printf("flash read addr 0x%x, data 0x%x\n", addr, *data);
 #endif
 }

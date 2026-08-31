@@ -6,6 +6,9 @@ typedef struct packed {
 
 typedef struct packed {
   logic [31:0] pc;
+`ifndef SYNTHESIS
+  logic [31:0] inst;
+`endif
   logic [6:0]  opcode;
   logic [2:0]  func3;
   logic [6:0]  func7;
@@ -22,6 +25,10 @@ typedef struct packed {
 } id_ex_packet_t;
 
 typedef struct packed {
+`ifndef SYNTHESIS
+  logic [31:0] pc;
+  logic [31:0] inst;
+`endif
   logic        reg_wen;
   logic        mem_w;
   logic        mem_r;         // whether read mem
@@ -46,6 +53,10 @@ typedef struct packed {
 
 
 typedef struct packed {
+`ifndef SYNTHESIS
+  logic [31:0] pc;
+  logic [31:0] inst;
+`endif
   logic        reg_wen;
   logic [2:0]  func3;
   logic [31:0] exu_result;

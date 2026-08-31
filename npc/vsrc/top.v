@@ -89,7 +89,7 @@ module ysyx_24110012 (
 // Function to get PC value from C++
 export "DPI-C" function get_pc;
 function int get_pc();
-    return ls_wb_packet_o.pc;
+    return done_pc;
 endfunction
 
 // Function to get NPC value from C++
@@ -101,7 +101,7 @@ endfunction
 // Function to get instruction value from C++
 export "DPI-C" function get_inst;
 function int get_inst();
-    return ls_wb_packet_o.inst;
+    return done_inst;
 endfunction
 
 
@@ -767,6 +767,17 @@ ysyx_24110012_wbu my_wbu(
 
     .icache_flush_done(icache_flush_done)
 );
+
+`ifndef SYNTHESIS
+  reg [31:0] done_inst;
+  reg [31:0] done_pc;
+  always @(posedge clock) begin
+    if (lsu_wbu_valid_o) begin
+      done_inst <= ls_wb_packet_o.inst;
+      done_pc <= ls_wb_packet_o.pc;
+    end
+  end
+`endif
 
 // AXI arbiter
 parameter NUM_MASTERS = 2'b10;

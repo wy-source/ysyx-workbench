@@ -128,13 +128,11 @@ extern "C" int isa_exec_once(Decode *s) {
 #endif
       s->cycles_per_exec++;
       s->exe_done = get_cycle_done();
-      if (get_lsu_wbu_valid_o()) {
-        s->isa.inst.val = get_inst();
-        s->pc           = get_pc();
-      }
     } while (!s->exe_done);
-    s->snpc = s->pc + 4;
-    s->dnpc = get_npc();
+    s->pc           = get_pc();
+    s->isa.inst.val = get_inst();
+    s->snpc         = s->pc + 4;
+    s->dnpc         = get_npc();
     get_npc_gpr_regs(&cpu);
     return 1;
   }

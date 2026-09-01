@@ -50,7 +50,7 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_cycle_done,
 
   output wire lsu_wbu_valid,
-  output wire wbu_lsu_ready,
+  input wire wbu_lsu_ready,
 
   // AR
   output reg [31:0] araddr,
@@ -127,8 +127,15 @@ always @(*) begin
 end
 
 //valid/ready
-assign lsu_wbu_valid = exu_lsu_mem_r ? io_r_done : exu_lsu_mem_w ? io_w_done : (exu_lsu_valid & lsu_exu_ready);
-assign lsu_exu_ready = exu_lsu_mem_r ? io_r_done : exu_lsu_mem_w ? io_w_done : exu_lsu_valid;
+// Check whether LSU current task is completed (read done / write done / non-memory inst directly done)
+wire lsu_done = exu_lsu_mem_r ? io_r_done : 
+                exu_lsu_mem_w ? io_w_done : 1'b1;
+
+// LSU output is valid only when upstream input is valid and current stage execution is done
+assign lsu_wbu_valid = exu_lsu_valid && lsu_done;
+
+// Ready to accept next request only when current task is done and downstream is ready
+assign lsu_exu_ready = lsu_done && wbu_lsu_ready;
 
 // No LSU LFSR simulation
 `ifndef LFSR_SIM_LSU

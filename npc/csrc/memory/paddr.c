@@ -215,7 +215,7 @@ uint16_t sdram_read(int bank, int row, int col, int chip_id) {
 #if defined(CONFIG_STORAGE_LOG)
   static int read_count = 0;
   read_count++;
-  if (read_count % 10000 == 0)
+  //if (read_count % 10000 == 0)
     printf(" sdram read addr 0x%x, sdram_ptr content 0x%04x\n ", addr,
            sdram_ptr[chip_id][addr]);
 #endif

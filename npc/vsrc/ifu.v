@@ -81,7 +81,13 @@ always @(posedge clk) begin
     arvalid <= 1'b0;
     rready <= 1'b0;
   end else begin
-    if (inst_fetch && !arvalid && !rready) begin
+    if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
+       ifu_idu_valid <= 1'b0;
+       ifu_idu_pc <= 32'b0;
+       ifu_idu_inst <= 32'b0;
+       araddr <= wbu_ifu_npc;
+       arvalid <= 1'b1;
+    end else if (inst_fetch && !arvalid && !rready) begin
        araddr <= req_pc;
        arvalid <= 1'b1;
     end
@@ -155,10 +161,7 @@ end
       ifu_idu_pc <= RESET_PC;
       inst_fetch <= 1'b1;
     end else begin
-      if (ifu_idu_valid && idu_ifu_ready) begin
-        req_pc     <= ifu_idu_pc + 4;
-        inst_fetch <= 1'b1;
-      end else if (wbu_redirect) begin
+      if (wbu_redirect) begin
         req_pc <= wbu_ifu_npc;
         inst_fetch <= 1'b1;
         if (arvalid || rready) begin
@@ -166,6 +169,9 @@ end
         end else begin
           flush_inflight <= 1'b0;
         end
+      end else if (ifu_idu_valid && idu_ifu_ready) begin
+        req_pc     <= ifu_idu_pc + 4;
+        inst_fetch <= 1'b1;
       end else begin
         inst_fetch <= 1'b0;
       end

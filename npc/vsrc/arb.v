@@ -90,13 +90,13 @@ module ysyx_24110012_arbiter #(
       ar_active <= 1'b0;
       aw_active <= 1'b0;
     end else begin
-      if (s_arvalid && s_arready && !ar_active) begin
+      if (s_arvalid && !ar_active) begin
         ar_active <= 1'b1;
       end else if (s_rvalid && s_rready && (s_rlast || s_arlen == 0) && ar_active) begin
         ar_active <= 1'b0;
       end
 
-      if (s_awvalid && s_awready && !aw_active) begin
+      if (s_awvalid && !aw_active) begin
         aw_active <= 1'b1;
       end else if (s_bvalid && s_bready && aw_active) begin
         aw_active <= 1'b0;

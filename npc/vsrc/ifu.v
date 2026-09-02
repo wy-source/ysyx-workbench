@@ -108,11 +108,11 @@ always @(posedge clk) begin
       rready <= 1'b0;
       if (flush_inflight || wbu_redirect || flush) begin
           flush_inflight <= 1'b0;
-          ifu_idu_valid <= 1'b0;
-          ifu_idu_pc <= 32'b0;
-          ifu_idu_inst <= 32'b0;
-        araddr  <= wbu_redirect ? wbu_ifu_npc : req_pc;
-          arvalid <= 1'b1;
+          ifu_idu_valid  <= 1'b0;
+          ifu_idu_pc     <= 32'b0;
+          ifu_idu_inst   <= 32'b0;
+          araddr         <= wbu_redirect ? wbu_ifu_npc : req_pc;
+          arvalid        <= 1'b1;
       end else begin
           ifu_idu_valid <= 1'b1;
           ifu_idu_pc <= inflight_pc;

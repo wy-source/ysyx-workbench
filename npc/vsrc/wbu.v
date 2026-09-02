@@ -43,7 +43,7 @@ module ysyx_24110012_wbu(
   assign wbu_fencei = lsu_wbu_fencei;
   assign wbu_redirect_i = lsu_wbu_valid && wbu_lsu_ready &&
                           (lsu_wbu_ecall || lsu_wbu_mret);
-  assign wbu_redirect = wbu_redirect_i;
+  assign wbu_redirect = lsu_wbu_valid ? wbu_redirect_i : 1'b0;
 
   localparam CSR_MEPC    = 12'h341;
 

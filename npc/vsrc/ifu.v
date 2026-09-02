@@ -15,6 +15,7 @@ module ysyx_24110012_ifu(
 
     input wire [31:0] wbu_ifu_npc,
     input wire wbu_redirect,
+    input wire flush,
 
     // AR
     output reg [31:0] araddr,
@@ -82,11 +83,17 @@ always @(posedge clk) begin
     rready <= 1'b0;
   end else begin
     if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
-       ifu_idu_valid <= 1'b0;
-       ifu_idu_pc <= 32'b0;
-       ifu_idu_inst <= 32'b0;
-       araddr <= wbu_ifu_npc;
-       arvalid <= 1'b1;
+        ifu_idu_valid <= 1'b0;
+        ifu_idu_pc    <= 32'b0;
+        ifu_idu_inst  <= 32'b0;
+        araddr        <= wbu_ifu_npc;
+        arvalid       <= 1'b1;
+    end else if (flush && !arvalid && !rready && !flush_inflight) begin
+        ifu_idu_valid <= 1'b0;
+        ifu_idu_pc    <= 32'b0;
+        ifu_idu_inst  <= 32'b0;
+        araddr        <= req_pc;
+        arvalid       <= 1'b1;
     end else if (inst_fetch && !arvalid && !rready) begin
        araddr <= req_pc;
        arvalid <= 1'b1;
@@ -99,13 +106,13 @@ always @(posedge clk) begin
     if (rvalid && rready) begin
       araddr <= 32'b0;
       rready <= 1'b0;
-      if (flush_inflight || wbu_redirect) begin
+      if (flush_inflight || wbu_redirect || flush) begin
           flush_inflight <= 1'b0;
-          ifu_idu_valid <= 1'b0;
-          ifu_idu_pc <= 32'b0;
-          ifu_idu_inst <= 32'b0;
-          araddr  <= wbu_redirect ? wbu_ifu_npc : req_pc;
-          arvalid <= 1'b1;
+          ifu_idu_valid  <= 1'b0;
+          ifu_idu_pc     <= 32'b0;
+          ifu_idu_inst   <= 32'b0;
+          araddr         <= wbu_redirect ? wbu_ifu_npc : req_pc;
+          arvalid        <= 1'b1;
       end else begin
           ifu_idu_valid <= 1'b1;
           ifu_idu_pc <= inflight_pc;
@@ -163,6 +170,13 @@ end
     end else begin
       if (wbu_redirect) begin
         req_pc <= wbu_ifu_npc;
+        inst_fetch <= 1'b1;
+        if (arvalid || rready) begin
+          flush_inflight <= 1'b1;
+        end else begin
+          flush_inflight <= 1'b0;
+        end
+      end else if (flush) begin
         inst_fetch <= 1'b1;
         if (arvalid || rready) begin
           flush_inflight <= 1'b1;

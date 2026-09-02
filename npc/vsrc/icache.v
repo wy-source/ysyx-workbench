@@ -134,12 +134,15 @@ module ysyx_24110012_icache #(
       miss_req_word_data <= 32'b0;
 
       invalidate_cache_arrays();
-    end else if (flush) begin
-      state <= STATE_IDLE;
-      invalidate_cache_arrays();
-      flush_done <= 1'b1;
     end else begin
-      flush_done <= 1'b0;
+
+      if (flush) begin
+        invalidate_cache_arrays();
+        flush_done <= 1'b1;
+      end else begin
+        flush_done <= 1'b0;
+      end
+
       if (ifu_resp_valid && ifu_resp_ready) begin
         ifu_resp_valid <= 1'b0;
       end
@@ -198,7 +201,11 @@ module ysyx_24110012_icache #(
             // WORDS_PER_LINE perhaps bigger than 1 so need loop here
             if (miss_fill_cnt == WORDS_PER_LINE - 1) begin
               tag_array[miss_index]   <= miss_tag;
-              valid_array[miss_index] <= 1'b1;
+              if (flush) begin
+                valid_array[miss_index] <= 1'b0;
+              end else begin
+                valid_array[miss_index] <= 1'b1;
+              end
 
               ifu_resp_data           <= miss_req_word_data;
               if (miss_word_off == miss_fill_cnt) begin

@@ -188,6 +188,7 @@ ysyx_24110012_ifu my_ifu(
 
     .wbu_ifu_npc(redirect_pc),
     .wbu_redirect(redirect),
+    .flush(wbu_fencei),
 
     .araddr(ifu_araddr),
     .arvalid(ifu_arvalid),

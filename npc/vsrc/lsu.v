@@ -131,8 +131,8 @@ end
 wire lsu_done = exu_lsu_mem_r ? io_r_done :
                 exu_lsu_mem_w ? io_w_done : 1'b1;
 
-// LSU output is valid only when upstream input is valid and current stage execution is done
-assign lsu_wbu_valid = exu_lsu_valid && lsu_exu_ready && lsu_done;
+// LSU output is valid only when upstream input is valid/ready recieved and current stage execution is done
+assign lsu_wbu_valid = exu_lsu_valid && lsu_done;
 
 // Ready to accept next request only when current task is done and downstream is ready
 assign lsu_exu_ready = lsu_done && wbu_lsu_ready;

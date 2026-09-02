@@ -254,6 +254,7 @@ ysyx_24110012_icache #(
 );
 
 wire [31:0] rf_idu_rs1, rf_idu_rs2, rf_idu_reg_x;
+wire [31:0] hazard_idu_rs1, hazard_idu_rs2;
 wire [31:0] rf_idu_csr_rdata;
 wire [11:0] idu_rf_csr_idx;
 wire [3:0] idu_rs1_idx, idu_rs2_idx, rd_idx;
@@ -266,6 +267,11 @@ wire [31:0] wbu_csr_wdata;
 wire wbu_rf_reg_wen;
 wire wbu_rf_csr_wen;
 wire rf_wbu_done;
+
+wire hazard_raw_stall;
+wire [31:0] hazard_ex_wdata = exu_lsu_result_o;
+wire [31:0] hazard_ls_wdata = lsu_wbu_wb_from_mem_o ? lsu_wbu_mem_rdata_o : lsu_wbu_exu_result_o;
+wire [31:0] hazard_wb_wdata = wbu_rf_wdata;
 
 ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .clk    (clock),
@@ -285,6 +291,37 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .csr_r_idx   (idu_rf_csr_idx),
   .csr_wdata (wbu_csr_wdata),
   .csr_rdata (rf_idu_csr_rdata)
+);
+
+hazard #(
+  .ADDR_WIDTH(4),
+  .DATA_WIDTH(32)
+) my_hazard (
+  .rs1_idx   (idu_rs1_idx),
+  .rs2_idx   (idu_rs2_idx),
+  .rs1_rf    (rf_idu_rs1),
+  .rs2_rf    (rf_idu_rs2),
+
+  .ex_valid  (idu_exu_valid_o),
+  .ex_wen    (exu_lsu_reg_wen_o),
+  .ex_is_load(exu_lsu_wb_from_mem_o),
+  .ex_rd_idx (id_ex_packet_o.rd_idx),
+  .ex_wdata  (hazard_ex_wdata),
+
+  .ls_valid  (exu_lsu_valid_o),
+  .ls_wen    (exu_lsu_reg_wen_i),
+  .ls_is_load(exu_lsu_wb_from_mem_i),
+  .ls_rd_idx (exu_lsu_rd_idx_i),
+  .ls_wdata  (hazard_ls_wdata),
+
+  .wb_valid  (lsu_wbu_valid_o),
+  .wb_wen    (wbu_rf_reg_wen),
+  .wb_rd_idx (wbu_rf_idx),
+  .wb_wdata  (hazard_wb_wdata),
+
+  .rs1_fwd   (hazard_idu_rs1),
+  .rs2_fwd   (hazard_idu_rs2),
+  .raw_stall (hazard_raw_stall)
 );
 
   wire [31:0] ifu_idu_pc_i;
@@ -347,8 +384,8 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
   .idu_rf_rs1_idx  (idu_rs1_idx),
   .idu_rf_rs2_idx  (idu_rs2_idx),
   .idu_rf_csr_idx  (idu_rf_csr_idx),
-  .rf_idu_rs1      (rf_idu_rs1),
-  .rf_idu_rs2      (rf_idu_rs2),
+  .rf_idu_rs1      (hazard_idu_rs1),
+  .rf_idu_rs2      (hazard_idu_rs2),
   .rf_idu_rdata_x  (rf_idu_reg_x),
   .rf_idu_csr_rdata(rf_idu_csr_rdata),
 
@@ -376,8 +413,10 @@ ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
     (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret || ex_ls_packet_o.fencei)) ||
     (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret || ls_wb_packet_o.fencei));
 
-  assign idu_ifu_ready_i = my_idu_ifu_ready & !priv_stall;
-  assign idu_exu_valid_i = my_idu_exu_valid & !priv_stall;
+  wire hazard_stall = hazard_raw_stall;
+
+  assign idu_ifu_ready_i = my_idu_ifu_ready & !priv_stall & !hazard_stall;
+  assign idu_exu_valid_i = my_idu_exu_valid & !priv_stall & !hazard_stall;
 
   id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 

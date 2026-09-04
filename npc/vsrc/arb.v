@@ -139,7 +139,7 @@ module ysyx_24110012_arbiter #(
   //    while a write transaction is in progress (aw_active), read requests are blocked.
   // 2. When idle and both read and write are requested simultaneously, the lower master
   //    index wins (LSU index 0 before IFU/icache index 1); a tie defaults to read.
-  wire aw_has_priority = (aw_grant_next < ar_grant_next);
+  wire aw_has_priority = (aw_grant_next < ar_grant_next) ? aw_active : ar_active;
   wire aw_enable = !ar_active && write_req && (!read_req || aw_has_priority);
   wire ar_enable = !aw_active && read_req  && (!write_req || !aw_has_priority);
 

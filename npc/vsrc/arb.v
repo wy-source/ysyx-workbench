@@ -117,7 +117,7 @@ module ysyx_24110012_arbiter #(
       end
       if ((s_rvalid && s_rready && (s_rlast || s_arlen == 0)) ||
          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
-         (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid)) begin
+         (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid && !s_arvalid)) begin
         ar_grant <= ar_grant_next;
       end
     end

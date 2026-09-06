@@ -115,6 +115,7 @@ module ysyx_24110012_arbiter #(
          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
         aw_grant <= aw_grant_next;
       end
+      // s_arvalid is not needed to check for write as ifu only read
       if ((s_rvalid && s_rready && (s_rlast || s_arlen == 0)) ||
          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
          (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid && !s_arvalid)) begin

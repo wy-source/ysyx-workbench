@@ -114,6 +114,8 @@ export "DPI-C" function get_lsu_wbu_valid_o;
 function bit get_lsu_wbu_valid_o();
     return lsu_wbu_valid_o;
 endfunction
+
+import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
 // DPI-C end
 
 // add error handler for AXI illegal access
@@ -387,7 +389,6 @@ hazard #(
   .idu_rf_csr_idx  (idu_rf_csr_idx),
   .rf_idu_rs1      (hazard_idu_rs1),
   .rf_idu_rs2      (hazard_idu_rs2),
-  .rf_idu_rdata_x  (rf_idu_reg_x),
   .rf_idu_csr_rdata(rf_idu_csr_rdata),
 
   .idu_exu_pc        (idu_exu_pc_o),
@@ -809,12 +810,16 @@ ysyx_24110012_wbu my_wbu(
 );
 
 `ifndef SYNTHESIS
+  localparam [31:0] EBREAK = 32'h00100073;
   reg [31:0] done_inst;
   reg [31:0] done_pc;
   always @(posedge clock) begin
-    if (lsu_wbu_valid_o) begin
+    if (lsu_wbu_valid_o && wbu_lsu_ready_i) begin
       done_inst <= ls_wb_packet_o.inst;
       done_pc <= ls_wb_packet_o.pc;
+      if (ls_wb_packet_o.inst == EBREAK) begin
+        ebreak_catch(ls_wb_packet_o.pc, rf_idu_reg_x);
+      end
     end
   end
 `endif

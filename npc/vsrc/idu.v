@@ -14,7 +14,6 @@ module ysyx_24110012_idu #(
     output reg [11:0] idu_rf_csr_idx,
     input wire [31:0] rf_idu_rs1,
     input wire [31:0] rf_idu_rs2,
-    input [31:0] rf_idu_rdata_x,
     input [31:0] rf_idu_csr_rdata,
 
     output reg [31:0] idu_exu_pc,
@@ -35,10 +34,6 @@ module ysyx_24110012_idu #(
     output wire idu_exu_valid,
     input wire exu_idu_ready
 );
-
-`ifndef SYNTHESIS 
-import "DPI-C" function void ebreak_catch(input int pc, input int rdata_x);
-`endif
 
 parameter MRET   = 32'h30200073;
 parameter EBREAK = 32'h00100073;
@@ -112,11 +107,8 @@ always @(*) begin
     idu_exu_fencei = 1'b0;
     idu_exu_cycle_done = ifu_idu_cycle_done;
     if (ifu_idu_inst == EBREAK) begin
-        // catch ebreak
+        // mark cycle done for ebreak; trap handling is retired in WBU
         idu_exu_cycle_done = 1'b1;
-`ifndef SYNTHESIS 
-        ebreak_catch(ifu_idu_pc, rf_idu_rdata_x);
-`endif
     end else if (ifu_idu_inst == ECALL) begin
         idu_exu_ecall = 1'b1; // ecall instruction flag
     end else if (ifu_idu_inst == MRET) begin

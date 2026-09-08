@@ -95,7 +95,7 @@ endfunction
 // Function to get NPC value from C++
 export "DPI-C" function get_npc;
 function int get_npc();
-    return wbu_ifu_npc;
+  return done_npc;
 endfunction
 
 // Function to get instruction value from C++
@@ -813,10 +813,16 @@ ysyx_24110012_wbu my_wbu(
   localparam [31:0] EBREAK = 32'h00100073;
   reg [31:0] done_inst;
   reg [31:0] done_pc;
+  reg [31:0] done_npc;
   always @(posedge clock) begin
     if (lsu_wbu_valid_o && wbu_lsu_ready_i) begin
       done_inst <= ls_wb_packet_o.inst;
       done_pc <= ls_wb_packet_o.pc;
+      if (ls_wb_packet_o.ecall || ls_wb_packet_o.mret) begin
+        done_npc <= ls_wb_packet_o.csr_rdata;
+      end else begin
+        done_npc <= ls_wb_packet_o.npc + 32'd4;
+      end
       if (ls_wb_packet_o.inst == EBREAK) begin
         ebreak_catch(ls_wb_packet_o.pc, rf_idu_reg_x);
       end

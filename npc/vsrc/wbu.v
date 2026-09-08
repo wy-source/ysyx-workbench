@@ -38,7 +38,9 @@ module ysyx_24110012_wbu(
   wire wbu_redirect_i;
 
   assign wbu_rf_idx = lsu_wbu_rd_idx;
-  assign wbu_rf_csr_wen = lsu_wbu_valid && wbu_lsu_ready && lsu_wbu_csr_wen;
+  // ecall needs to commit trap CSRs (mepc/mcause) even though it is not a CSR instruction.
+  assign wbu_rf_csr_wen = lsu_wbu_valid && wbu_lsu_ready &&
+                          (lsu_wbu_csr_wen || lsu_wbu_ecall);
   assign wbu_rf_reg_wen = lsu_wbu_valid && wbu_lsu_ready && lsu_wbu_reg_wen;
   assign wbu_fencei = lsu_wbu_valid && lsu_wbu_fencei;
   assign wbu_redirect_i = lsu_wbu_valid && wbu_lsu_ready &&

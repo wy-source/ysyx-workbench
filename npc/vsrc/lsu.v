@@ -149,7 +149,7 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (exu_lsu_mem_r && !r_active) begin
+  if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
     araddr <= exu_lsu_mem_addr;
     mem_rmask_q <= exu_lsu_mem_mask;
     mem_sign_ext_q <= exu_lsu_mem_sign_ext;
@@ -199,7 +199,7 @@ always@(posedge clk) begin
   end
 `endif
 
-  if (exu_lsu_mem_w && !w_active) begin
+  if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
     awaddr <= exu_lsu_mem_addr;
     awvalid <= 1'b1;
     wdata <= (exu_lsu_mem_mask == 3'b111) ? exu_lsu_mem_wdata:

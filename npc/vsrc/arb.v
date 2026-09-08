@@ -90,13 +90,13 @@ module ysyx_24110012_arbiter #(
       ar_active <= 1'b0;
       aw_active <= 1'b0;
     end else begin
-      if (s_arvalid && s_arready && !ar_active) begin
+      if (s_arvalid && !ar_active) begin
         ar_active <= 1'b1;
       end else if (s_rvalid && s_rready && (s_rlast || s_arlen == 0) && ar_active) begin
         ar_active <= 1'b0;
       end
 
-      if (s_awvalid && s_awready && !aw_active) begin
+      if (s_awvalid && !aw_active) begin
         aw_active <= 1'b1;
       end else if (s_bvalid && s_bready && aw_active) begin
         aw_active <= 1'b0;
@@ -115,9 +115,10 @@ module ysyx_24110012_arbiter #(
          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
         aw_grant <= aw_grant_next;
       end
+      // s_arvalid is not needed to check for write as ifu only read
       if ((s_rvalid && s_rready && (s_rlast || s_arlen == 0)) ||
          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
-         (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid)) begin
+         (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid && !s_arvalid)) begin
         ar_grant <= ar_grant_next;
       end
     end
@@ -139,7 +140,7 @@ module ysyx_24110012_arbiter #(
   //    while a write transaction is in progress (aw_active), read requests are blocked.
   // 2. When idle and both read and write are requested simultaneously, the lower master
   //    index wins (LSU index 0 before IFU/icache index 1); a tie defaults to read.
-  wire aw_has_priority = (aw_grant_next < ar_grant_next);
+  wire aw_has_priority = (aw_grant_next < ar_grant_next) ? aw_active : ar_active;
   wire aw_enable = !ar_active && write_req && (!read_req || aw_has_priority);
   wire ar_enable = !aw_active && read_req  && (!write_req || !aw_has_priority);
 

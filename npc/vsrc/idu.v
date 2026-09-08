@@ -64,6 +64,7 @@ reg [2:0] imm_type;
     idu_rf_csr_idx = (ifu_idu_inst == MRET) ? CSR_MEPC :
                       (ifu_idu_inst == ECALL) ? CSR_MTVEC :
                       ifu_idu_inst[31:20];  // CSR address for CSR instructions
+    idu_exu_csr_idx = ifu_idu_inst[31:20];  // pass CSR address to EXU
   end
 
 always @(*) begin

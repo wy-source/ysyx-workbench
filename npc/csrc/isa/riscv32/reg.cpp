@@ -48,6 +48,7 @@ extern "C" void get_npc_gpr_regs(CPU_state *npc) {
   if (difftest_is_skip()) {
     setup_scope("cpu");
     npc->pc = get_npc();
+    printf("skip and update npc->pc to 0x%08x\n", npc->pc);
     return;
   }
 #endif

@@ -122,6 +122,7 @@ void difftest_step(vaddr_t pc, vaddr_t npc) {
     // to skip the checking of an instruction, just copy the reg state to reference design
     ref_difftest_regcpy(&cpu, DIFFTEST_TO_REF);
     is_skip_ref = false;
+    printf("Skip the checking at pc = " FMT_WORD "\n", pc);
     return;
   }
 

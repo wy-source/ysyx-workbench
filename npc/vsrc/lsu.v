@@ -137,17 +137,28 @@ assign lsu_wbu_valid = exu_lsu_valid && lsu_done;
 // Ready to accept next request only when current task is done and downstream is ready
 assign lsu_exu_ready = lsu_done && wbu_lsu_ready;
 
+`ifdef DIFF_TEST
+wire ar_skip_region =
+  (araddr >= SKIP_START && araddr <= SKIP_R1) ||
+  (araddr >= SKIP_R2 && araddr <= SKIP_END);
+wire aw_skip_region =
+  (awaddr >= SKIP_START && awaddr <= SKIP_R1) ||
+  (awaddr >= SKIP_R2 && awaddr <= SKIP_END);
+
+always @(posedge clk) begin
+  // Skip only when this LSU instruction is actually accepted by downstream.
+  if (lsu_wbu_valid && wbu_lsu_ready) begin
+    if ((exu_lsu_mem_r && ar_skip_region) || (exu_lsu_mem_w && aw_skip_region)) begin
+      difftest_skip_ref();
+    end
+  end
+end
+`endif
+
 // No LSU LFSR simulation
 `ifndef LFSR_SIM_LSU
 
 always@(posedge clk) begin
-
-  // Skip difftest for memory-mapped IO
-`ifdef DIFF_TEST
-  if ((araddr >= SKIP_START && araddr <= SKIP_R1) || (araddr >= SKIP_R2 && araddr <= SKIP_END)) begin
-    difftest_skip_ref();
-  end
-`endif
 
   if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
     araddr <= exu_lsu_mem_addr;
@@ -191,13 +202,6 @@ always@(posedge clk) begin
 end
 
 always@(posedge clk) begin
-
-`ifdef DIFF_TEST
-  // Skip difftest for memory-mapped IO
-  if ((awaddr >= SKIP_START && awaddr <= SKIP_R1) || (awaddr >= SKIP_R2 && awaddr <= SKIP_END)) begin
-    difftest_skip_ref();
-  end
-`endif
 
   if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
     awaddr <= exu_lsu_mem_addr;
@@ -247,13 +251,6 @@ reg [4:0] rready_delay_cnt;
 reg rready_start;
 
 always@(posedge clk) begin
-
-  // Skip difftest for memory-mapped IO
-`ifdef DIFF_TEST
-  if ((araddr >= SKIP_START && araddr <= SKIP_R1) || (araddr >= SKIP_R2 && araddr <= SKIP_END)) begin
-    difftest_skip_ref();
-  end
-`endif
 
   if (exu_lsu_mem_r) begin
     araddr <= exu_lsu_mem_addr;
@@ -335,13 +332,6 @@ reg [4:0] bready_delay_cnt;
 reg bready_start;
 
 always@(posedge clk) begin
-
-`ifdef DIFF_TEST
-  // Skip difftest for memory-mapped IO
-  if ((awaddr >= SKIP_START && awaddr <= SKIP_R1) || (awaddr >= SKIP_R2 && awaddr <= SKIP_END)) begin
-    difftest_skip_ref();
-  end
-`endif
 
   if (exu_lsu_mem_w) begin
     awaddr <= exu_lsu_mem_addr;

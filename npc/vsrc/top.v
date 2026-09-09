@@ -541,7 +541,7 @@ hazard #(
   .lsu_exu_ready(lsu_exu_ready_o)
   );
 
-  assign exu_redirect = idu_exu_valid_o && lsu_exu_ready_o && (exu_lsu_branch_o || exu_lsu_jump_o);
+  assign exu_redirect = idu_exu_valid_o && lsu_exu_ready_o && (exu_lsu_branch_o );
   assign exu_redirect_pc = exu_lsu_npc_o;
 
 wire lsu_arvalid, lsu_arready, lsu_rvalid, lsu_rready;

@@ -23,7 +23,6 @@
 #else
 # define DEVICE_BASE 0xd0000000
 #endif
-
 #define MMIO_BASE 0xd0000000
 
 #define SERIAL_PORT     (DEVICE_BASE + 0x00003f8)

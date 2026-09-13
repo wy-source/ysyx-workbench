@@ -1,3 +1,5 @@
+`include "pipe_def.svh"
+
 module ysyx_24110012 (
     input clock,
     input reset,
@@ -337,7 +339,7 @@ hazard #(
   assign if_id_packet_i.inst = ifu_idu_inst_o;
   assign if_id_packet_i.cycle_done = ifu_idu_cycle_done_o;
   ppconn #(
-  .WIDTH($bits(if_id_packet_t))
+  .WIDTH($bits(if_id_packet_i))
   ) if_id_ppconn (
   .clk  (clock),
   .reset(reset),
@@ -441,7 +443,7 @@ hazard #(
   assign id_ex_packet_i.cycle_done = idu_exu_cycle_done_o;
 
   ppconn #(
-  .WIDTH($bits(id_ex_packet_t))
+  .WIDTH($bits(id_ex_packet_i))
   ) id_ex_ppconn (
   .clk  (clock),
   .reset(reset),
@@ -581,7 +583,7 @@ wire lsu_bvalid, lsu_bready;
   assign ex_ls_packet_i.cycle_done = exu_lsu_cycle_done_o;
 
   ppconn #(
-  .WIDTH($bits(ex_ls_packet_t))
+  .WIDTH($bits(ex_ls_packet_i))
   ) ex_ls_ppconn (
   .clk  (clock),
   .reset(reset),
@@ -732,7 +734,7 @@ wire lsu_bvalid, lsu_bready;
   assign ls_wb_packet_i.cycle_done  = lsu_wbu_cycle_done_o;
 
   ppconn #(
-  .WIDTH($bits(ls_wb_packet_t))
+  .WIDTH($bits(ls_wb_packet_i))
   ) ls_wb_ppconn (
   .clk  (clock),
   .reset(reset),

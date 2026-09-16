@@ -1264,6 +1264,9 @@ ysyx_24110012_vuart u_vuart(
   reg [63:0] idu_csr_cnt = 64'b0;
   reg [63:0] idu_br_cnt = 64'b0;
   reg [63:0] exu_cnt = 64'b0;
+  reg [63:0] redirect_cnt = 64'b0;
+  reg [63:0] exu_redirect_cnt = 64'b0;
+  reg [63:0] wbu_redirect_cnt = 64'b0;
 
   reg [63:0] calc_cycles = 64'b0;
   reg [63:0] mem_cycles = 64'b0;
@@ -1283,6 +1286,18 @@ ysyx_24110012_vuart u_vuart(
   wire ifu_rsp_fire = ifu_rvalid && ifu_rready;
   wire lsu_req_fire = (lsu_arvalid && lsu_arready) || (lsu_awrvalid && lsu_awrready);
   wire lsu_rsp_fire = (lsu_rvalid && lsu_rready) || (lsu_bvalid && lsu_bready);
+
+  always @(posedge clock) begin
+    if (redirect) begin
+      redirect_cnt <= redirect_cnt + 64'd1;
+    end
+    if (exu_redirect) begin
+      exu_redirect_cnt <= exu_redirect_cnt + 64'd1;
+    end
+    if (wbu_redirect) begin
+      wbu_redirect_cnt <= wbu_redirect_cnt + 64'd1;
+    end
+  end
 
   always @(posedge clock) begin
     if (ifu_rvalid && ifu_rready) begin
@@ -1382,6 +1397,21 @@ ysyx_24110012_vuart u_vuart(
   export "DPI-C" function get_exu_cnt;
   function longint unsigned get_exu_cnt();
     return exu_cnt;
+  endfunction
+
+  export "DPI-C" function get_redirect_cnt;
+  function longint unsigned get_redirect_cnt();
+    return redirect_cnt;
+  endfunction
+
+  export "DPI-C" function get_exu_redirect_cnt;
+  function longint unsigned get_exu_redirect_cnt();
+    return exu_redirect_cnt;
+  endfunction
+
+  export "DPI-C" function get_wbu_redirect_cnt;
+  function longint unsigned get_wbu_redirect_cnt();
+    return wbu_redirect_cnt;
   endfunction
 
   export "DPI-C" function get_idu_calc_cnt;

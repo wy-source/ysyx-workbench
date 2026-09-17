@@ -114,6 +114,9 @@ extern "C" void perf_cnt_display() {
   uint64_t idu_cnt = get_idu_cnt();
   uint64_t ifu_cnt = get_ifu_cnt();
   uint64_t exu_cnt = get_exu_cnt();
+  uint64_t redirect_cnt = get_redirect_cnt();
+  uint64_t exu_redirect_cnt = get_exu_redirect_cnt();
+  uint64_t wbu_redirect_cnt = get_wbu_redirect_cnt();
   uint64_t ifu_cycles = get_ifu_cycles();
   uint64_t lsu_cycles = get_lsu_cycles();
 
@@ -152,6 +155,9 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "idu_cnt", (unsigned long long)idu_cnt);
   printf("| %-20s | %18llu |\n", "ifu_cnt", (unsigned long long)ifu_cnt);
   printf("| %-20s | %18llu |\n", "exu_cnt", (unsigned long long)exu_cnt);
+  printf("| %-20s | %18llu |\n", "redirect_cnt", (unsigned long long)redirect_cnt);
+  printf("| %-20s | %18llu |\n", "exu_redirect_cnt", (unsigned long long)exu_redirect_cnt);
+  printf("| %-20s | %18llu |\n", "wbu_redirect_cnt", (unsigned long long)wbu_redirect_cnt);
   printf("+----------------------+--------------------+\n");
   printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);

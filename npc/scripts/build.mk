@@ -47,6 +47,12 @@ ifdef CONFIG_PERF
 VERILATOR_FLAGS += -DPERF
 endif
 
+# disable hazard forwarding for a no-forward baseline measurement while keeping
+# stall detection active for data hazard analysis.
+ifdef NO_FORWARD
+VERILATOR_FLAGS += -DNO_FORWARD
+endif
+
 ifdef CONFIG_NPC
 VERILATOR_FLAGS += -DNPC
 endif

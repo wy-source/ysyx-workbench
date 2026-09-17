@@ -1267,6 +1267,9 @@ ysyx_24110012_vuart u_vuart(
   reg [63:0] redirect_cnt = 64'b0;
   reg [63:0] exu_redirect_cnt = 64'b0;
   reg [63:0] wbu_redirect_cnt = 64'b0;
+  reg [63:0] hazard_event_cnt = 64'b0;
+  reg [63:0] hazard_cycle_cnt = 64'b0;
+  reg        hazard_raw_stall_prev = 1'b0;
 
   reg [63:0] calc_cycles = 64'b0;
   reg [63:0] mem_cycles = 64'b0;
@@ -1297,6 +1300,14 @@ ysyx_24110012_vuart u_vuart(
     if (wbu_redirect) begin
       wbu_redirect_cnt <= wbu_redirect_cnt + 64'd1;
     end
+
+    if (hazard_raw_stall && !hazard_raw_stall_prev) begin
+      hazard_event_cnt <= hazard_event_cnt + 64'd1;
+    end
+    if (hazard_raw_stall) begin
+      hazard_cycle_cnt <= hazard_cycle_cnt + 64'd1;
+    end
+    hazard_raw_stall_prev <= hazard_raw_stall;
   end
 
   always @(posedge clock) begin
@@ -1462,6 +1473,16 @@ ysyx_24110012_vuart u_vuart(
   export "DPI-C" function get_lsu_cycles;
   function longint unsigned get_lsu_cycles();
     return lsu_cycles;
+  endfunction
+
+  export "DPI-C" function get_hazard_event_cnt;
+  function longint unsigned get_hazard_event_cnt();
+    return hazard_event_cnt;
+  endfunction
+
+  export "DPI-C" function get_hazard_cycle_cnt;
+  function longint unsigned get_hazard_cycle_cnt();
+    return hazard_cycle_cnt;
   endfunction
 `endif
 

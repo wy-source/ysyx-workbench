@@ -14,6 +14,7 @@
 !formal/*
 !*.vh
 !*.sv
+!*.svh
 build/
 include/config/
 include/generated

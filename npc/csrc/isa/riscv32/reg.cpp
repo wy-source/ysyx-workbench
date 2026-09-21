@@ -117,6 +117,9 @@ extern "C" void perf_cnt_display() {
   uint64_t redirect_cnt = get_redirect_cnt();
   uint64_t exu_redirect_cnt = get_exu_redirect_cnt();
   uint64_t wbu_redirect_cnt = get_wbu_redirect_cnt();
+  uint64_t redirect_cycles = get_redirect_cycles();
+  uint64_t exu_redirect_cycles = get_exu_redirect_cycles();
+  uint64_t wbu_redirect_cycles = get_wbu_redirect_cycles();
   uint64_t ifu_cycles = get_ifu_cycles();
   uint64_t lsu_cycles = get_lsu_cycles();
   uint64_t hazard_event_cnt = get_hazard_event_cnt();
@@ -128,6 +131,9 @@ extern "C" void perf_cnt_display() {
   double br_avg = (idu_br_cnt == 0) ? 0.0 : (double)get_br_cycles() / idu_br_cnt;
   double ifu_avg = (ifu_cnt == 0) ? 0.0 : (double)ifu_cycles / ifu_cnt;
   double lsu_avg = (lsu_cnt == 0) ? 0.0 : (double)lsu_cycles / lsu_cnt;
+  double redirect_avg = (redirect_cnt == 0) ? 0.0 : (double)redirect_cycles / redirect_cnt;
+  double exu_redirect_avg = (exu_redirect_cnt == 0) ? 0.0 : (double)exu_redirect_cycles / exu_redirect_cnt;
+  double wbu_redirect_avg = (wbu_redirect_cnt == 0) ? 0.0 : (double)wbu_redirect_cycles / wbu_redirect_cnt;
 
   setup_scope("cpu.my_icache");
   uint64_t ihit_cnt         = get_ihit_cnt();
@@ -161,6 +167,9 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "exu_redirect_cnt", (unsigned long long)exu_redirect_cnt);
   printf("| %-20s | %18llu |\n", "wbu_redirect_cnt", (unsigned long long)wbu_redirect_cnt);
   printf("+----------------------+--------------------+\n");
+  printf("| %-20s | %18llu |\n", "redirect_cycles", (unsigned long long)redirect_cycles);
+  printf("| %-20s | %18llu |\n", "exu_redr_cycles", (unsigned long long)exu_redirect_cycles);
+  printf("| %-20s | %18llu |\n", "wbu_redr_cycles", (unsigned long long)wbu_redirect_cycles);
   printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
   printf("| %-20s | %18llu |\n", "hazard_event_cnt", (unsigned long long)hazard_event_cnt);
@@ -176,6 +185,9 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18.2f |\n", "mem avg cycles", mem_avg);
   printf("| %-20s | %18.2f |\n", "csr avg cycles", csr_avg);
   printf("| %-20s | %18.2f |\n", "br avg cycles", br_avg);
+  printf("| %-20s | %18.2f |\n", "redirect avg cycles", redirect_avg);
+  printf("| %-20s | %18.2f |\n", "exu_redr avg cycles", exu_redirect_avg);
+  printf("| %-20s | %18.2f |\n", "wbu_redr avg cycles", wbu_redirect_avg);
   printf("| %-20s | %18.2f |\n", "ifu avg cycles", ifu_avg);
   printf("| %-20s | %18.2f |\n", "lsu avg cycles", lsu_avg);
   printf("| %-20s | %18.2f |\n", "ihit avg cycles", ihit_avg);

@@ -13,3 +13,6 @@
 [submodule "cachesim"]
 	path = cachesim
 	url = git@github.com:wy-source/cachesim.git
+[submodule "branchsim"]
+	path = branchsim
+	url = git@github.com:wy-source/branchsim.git

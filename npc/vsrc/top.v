@@ -1267,6 +1267,11 @@ ysyx_24110012_vuart u_vuart(
   reg [63:0] redirect_cnt = 64'b0;
   reg [63:0] exu_redirect_cnt = 64'b0;
   reg [63:0] wbu_redirect_cnt = 64'b0;
+  reg [63:0] redirect_cycles = 64'b0;
+  reg [63:0] exu_redirect_cycles = 64'b0;
+  reg [63:0] wbu_redirect_cycles = 64'b0;
+  reg        exu_redirect_busy = 1'b0;
+  reg        wbu_redirect_busy = 1'b0;
   reg [63:0] hazard_event_cnt = 64'b0;
   reg [63:0] hazard_cycle_cnt = 64'b0;
   reg        hazard_raw_stall_prev = 1'b0;
@@ -1291,6 +1296,35 @@ ysyx_24110012_vuart u_vuart(
   wire lsu_rsp_fire = (lsu_rvalid && lsu_rready) || (lsu_bvalid && lsu_bready);
 
   always @(posedge clock) begin
+    if (reset) begin
+      exu_redirect_busy <= 1'b0;
+      wbu_redirect_busy <= 1'b0;
+    end else begin
+      if (wbu_redirect) begin
+        wbu_redirect_busy <= 1'b1;
+        exu_redirect_busy <= 1'b0;
+      end else if (exu_redirect) begin
+        exu_redirect_busy <= 1'b1;
+      end else if (idu_exu_valid_o) begin
+        exu_redirect_busy <= 1'b0;
+        wbu_redirect_busy <= 1'b0;
+      end
+    end
+  end
+
+  always @(posedge clock) begin
+    if (!reset) begin
+      if (wbu_redirect_busy && !idu_exu_valid_o) begin
+        wbu_redirect_cycles <= wbu_redirect_cycles + 64'd1;
+      end
+      if (exu_redirect_busy && !idu_exu_valid_o) begin
+        exu_redirect_cycles <= exu_redirect_cycles + 64'd1;
+      end
+      if ((wbu_redirect_busy || exu_redirect_busy) && !idu_exu_valid_o) begin
+        redirect_cycles <= redirect_cycles + 64'd1;
+      end
+    end
+
     if (redirect) begin
       redirect_cnt <= redirect_cnt + 64'd1;
     end
@@ -1423,6 +1457,21 @@ ysyx_24110012_vuart u_vuart(
   export "DPI-C" function get_wbu_redirect_cnt;
   function longint unsigned get_wbu_redirect_cnt();
     return wbu_redirect_cnt;
+  endfunction
+
+  export "DPI-C" function get_redirect_cycles;
+  function longint unsigned get_redirect_cycles();
+    return redirect_cycles;
+  endfunction
+
+  export "DPI-C" function get_exu_redirect_cycles;
+  function longint unsigned get_exu_redirect_cycles();
+    return exu_redirect_cycles;
+  endfunction
+
+  export "DPI-C" function get_wbu_redirect_cycles;
+  function longint unsigned get_wbu_redirect_cycles();
+    return wbu_redirect_cycles;
   endfunction
 
   export "DPI-C" function get_idu_calc_cnt;

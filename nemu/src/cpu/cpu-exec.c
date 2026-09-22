@@ -90,8 +90,6 @@ static bool is_branch_trace_inst(Decode *s, bool *taken) {
 
   switch (opcode) {
     case 0x63:
-    case 0x67:
-    case 0x6f:
       *taken = (s->dnpc != s->snpc);
       return true;
     default:

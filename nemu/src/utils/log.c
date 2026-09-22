@@ -198,6 +198,8 @@ void init_log_branch(const char *log_file) {
     FILE *fp = fopen(log_file, "w");
     Assert(fp, "Can not open '%s'", log_file);
     log_fp_branch = fp;
+    fprintf(log_fp_branch, "pc,inst,type,target,taken,dnpc\n");
+    fflush(log_fp_branch);
   }
   Log("Branch Log is written to %s", log_file ? log_file : "disabled");
 }

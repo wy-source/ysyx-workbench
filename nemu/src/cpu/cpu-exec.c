@@ -84,13 +84,41 @@ static bool decode_jal_jalr_func(Decode *_this) {
 #endif
 
 #ifdef CONFIG_BTRACE
-static bool is_branch_trace_inst(Decode *s, bool *taken) {
+static inline int32_t decode_btype_imm(uint32_t inst) {
+  uint32_t imm12 = (inst >> 31) & 0x1;
+  uint32_t imm11 = (inst >> 7) & 0x1;
+  uint32_t imm10_5 = (inst >> 25) & 0x3f;
+  uint32_t imm4_1 = (inst >> 8) & 0xf;
+  uint32_t imm = (imm12 << 12) | (imm11 << 11) | (imm10_5 << 5) | (imm4_1 << 1);
+
+  if (imm12 != 0) {
+    imm |= 0xffffe000;
+  }
+  return (int32_t)imm;
+}
+
+static const char *branch_type_name(uint32_t funct3) {
+  switch (funct3) {
+    case 0x0: return "beq";
+    case 0x1: return "bne";
+    case 0x4: return "blt";
+    case 0x5: return "bge";
+    case 0x6: return "bltu";
+    case 0x7: return "bgeu";
+    default: return "unknown";
+  }
+}
+
+static bool is_branch_trace_inst(Decode *s, bool *taken, const char **type, vaddr_t *target) {
 #ifdef CONFIG_ISA_riscv
-  uint32_t opcode = s->isa.inst.val & OPTMASK;
+  uint32_t inst = s->isa.inst.val;
+  uint32_t opcode = inst & OPTMASK;
 
   switch (opcode) {
     case 0x63:
       *taken = (s->dnpc != s->snpc);
+      *type = branch_type_name((inst >> 12) & 0x7);
+      *target = s->pc + decode_btype_imm(inst);
       return true;
     default:
       return false;
@@ -102,13 +130,15 @@ static bool is_branch_trace_inst(Decode *s, bool *taken) {
 
 static void trace_branch(Decode *s) {
   bool taken = false;
+  const char *type = NULL;
+  vaddr_t target = 0;
 
-  if (!is_branch_trace_inst(s, &taken)) {
+  if (!is_branch_trace_inst(s, &taken, &type, &target)) {
     return;
   }
 
-  log_btrace("pc=" FMT_WORD " inst=0x%08x taken=%d dnpc=" FMT_WORD "\n",
-      s->pc, s->isa.inst.val, taken, s->dnpc);
+  log_btrace(FMT_WORD ",0x%08x,%s," FMT_WORD ",%d," FMT_WORD "\n",
+      s->pc, s->isa.inst.val, type, target, taken, s->dnpc);
 }
 #endif
 

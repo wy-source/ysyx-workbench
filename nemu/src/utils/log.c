@@ -21,6 +21,7 @@ extern uint64_t g_nr_guest_inst;
 FILE *log_fp = NULL;
 FILE *log_fp_mem = NULL;
 FILE *log_fp_func = NULL;
+FILE *log_fp_branch = NULL;
 FILE *log_fp_dev = NULL;
 FILE *log_fp_except = NULL;
 
@@ -190,6 +191,15 @@ void init_log_func(const char *log_file) {
     log_fp_func = fp;
   }
   Log("Func Log is written to %s", log_file? log_file : "stdout");
+}
+
+void init_log_branch(const char *log_file) {
+  if (log_file != NULL) {
+    FILE *fp = fopen(log_file, "w");
+    Assert(fp, "Can not open '%s'", log_file);
+    log_fp_branch = fp;
+  }
+  Log("Branch Log is written to %s", log_file ? log_file : "disabled");
 }
 
 void init_log_dev(const char *log_file) {

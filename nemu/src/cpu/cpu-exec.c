@@ -83,11 +83,45 @@ static bool decode_jal_jalr_func(Decode *_this) {
 }
 #endif
 
+#ifdef CONFIG_BTRACE
+static bool is_branch_trace_inst(Decode *s, bool *taken) {
+#ifdef CONFIG_ISA_riscv
+  uint32_t opcode = s->isa.inst.val & OPTMASK;
+
+  switch (opcode) {
+    case 0x63:
+    case 0x67:
+    case 0x6f:
+      *taken = (s->dnpc != s->snpc);
+      return true;
+    default:
+      return false;
+  }
+#else
+  return false;
+#endif
+}
+
+static void trace_branch(Decode *s) {
+  bool taken = false;
+
+  if (!is_branch_trace_inst(s, &taken)) {
+    return;
+  }
+
+  log_btrace("pc=" FMT_WORD " inst=0x%08x taken=%d dnpc=" FMT_WORD "\n",
+      s->pc, s->isa.inst.val, taken, s->dnpc);
+}
+#endif
+
 static void trace_and_difftest(Decode *_this, vaddr_t dnpc) {
 #ifdef CONFIG_ITRACE_COND
   MUXDEF(CONFIG_ITRACE_COMPRESS, log_pc(_this->pc),
          log_write("%s\n", _this->logbuf));
   log_wr_iringbuf("%s", _this->logbuf);
+#endif
+#ifdef CONFIG_BTRACE
+  trace_branch(_this);
 #endif
 #ifdef CONFIG_FTRACE
   if (decode_jal_jalr_func(_this)) log_ftrace("%s", _this->ftracebuf);

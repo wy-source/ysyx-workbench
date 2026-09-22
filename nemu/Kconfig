@@ -172,6 +172,11 @@ config FTRACE
   bool "Enable function call tracer"
   default n
 
+config BTRACE
+  depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
+  bool "Enable branch instruction tracer"
+  default n
+
 config DTRACE
   depends on TRACE && TARGET_NATIVE_ELF && ENGINE_INTERPRETER
   bool "Enable device memory access tracer"

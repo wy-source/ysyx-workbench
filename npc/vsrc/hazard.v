@@ -1,3 +1,5 @@
+//`define NO_FORWARD
+
 module hazard #(
   parameter integer ADDR_WIDTH = 4,
   parameter integer DATA_WIDTH = 32

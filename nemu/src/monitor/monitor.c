@@ -20,6 +20,7 @@ void init_rand();
 void init_log(const char *log_file);
 void init_log_mem(const char *log_file);
 void init_log_func(const char *log_file);
+void init_log_branch(const char *log_file);
 void init_log_dev(const char *log_file);
 void init_log_except(const char *log_file);
 void init_elf(const char* elf_file);
@@ -47,6 +48,7 @@ void sdb_set_batch_mode();
 static char *log_file = NULL;
 static char *log_file_m = NULL;
 static char *log_file_f = NULL;
+static char *log_file_b = NULL;
 static char *log_file_d = NULL;
 static char *log_file_except = NULL;
 static char *elf_file = NULL;
@@ -84,6 +86,7 @@ static int parse_args(int argc, char *argv[]) {
     {"log"      , required_argument, NULL, 'l'},
     {"log_m"    , required_argument, NULL, 'm'},
     {"log_f"    , required_argument, NULL, 'f'},
+    {"log_b"    , required_argument, NULL, 'r'},
     {"log_d"    , required_argument, NULL, 'x'},
     {"log_v"    , required_argument, NULL, 'v'},
     {"ld_elf"   , required_argument, NULL, 'e'},
@@ -93,13 +96,14 @@ static int parse_args(int argc, char *argv[]) {
     {0          , 0                , NULL,  0 },
   };
   int o;
-  while ( (o = getopt_long(argc, argv, "-bhl:m:e:f:d:p:x:v:", table, NULL)) != -1) {
+  while ( (o = getopt_long(argc, argv, "-bhl:m:e:f:r:d:p:x:v:", table, NULL)) != -1) {
     switch (o) {
       case 'b': sdb_set_batch_mode(); break;
       case 'p': sscanf(optarg, "%d", &difftest_port); break;
       case 'l': log_file = optarg; break;
       case 'm': log_file_m = optarg; break;
       case 'f': log_file_f = optarg; break;
+      case 'r': log_file_b = optarg; break;
       case 'x': log_file_d = optarg; break;
       case 'v': log_file_except = optarg; break;
       case 'e': elf_file = optarg; break;
@@ -111,6 +115,7 @@ static int parse_args(int argc, char *argv[]) {
         printf("\t-l,--log=FILE           output log to FILE\n");
         printf("\t-m,--log_m=FILE         output mtrace log to FILE\n");
         printf("\t-f,--log_f=FILE         output ftrace log to FILE\n");
+        printf("\t-r,--log_b=FILE         output btrace log to FILE\n");
         printf("\t-x,--log_d=FILE         output dtrace log to FILE\n");
         printf("\t-v,--log_v=FILE         output etrace log to FILE\n");
         printf("\t-e,--ld_elf=FILE        load elf FILE\n");
@@ -136,6 +141,7 @@ void init_monitor(int argc, char *argv[]) {
   init_log(log_file);
   init_log_mem(log_file_m);
   init_log_func(log_file_f);
+  init_log_branch(log_file_b);
   init_log_dev(log_file_d);
   init_log_except(log_file_except);
 

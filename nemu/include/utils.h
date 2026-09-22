@@ -122,6 +122,16 @@ extern struct inst_ringbuf iringbuf;
   } while (0) \
 )
 
+#define log_btrace(...) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
+  do { \
+    extern FILE* log_fp_branch; \
+    if (log_fp_branch != NULL) { \
+      fprintf(log_fp_branch, __VA_ARGS__); \
+      fflush(log_fp_branch); \
+    } \
+  } while (0) \
+)
+
 #define log_dtrace(dev, addr, len, type) IFDEF(CONFIG_TARGET_NATIVE_ELF, \
   do { \
     extern FILE* log_fp_dev; \

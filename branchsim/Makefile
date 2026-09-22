@@ -1,0 +1,15 @@
+CC ?= gcc
+CFLAGS ?= -O2 -Wall -Wextra -std=c11
+
+TARGET = branchsim
+SRCS = main.c
+
+all: $(TARGET)
+
+$(TARGET): $(SRCS)
+	$(CC) $(CFLAGS) -o $@ $(SRCS)
+
+clean:
+	rm -f $(TARGET)
+
+.PHONY: all clean

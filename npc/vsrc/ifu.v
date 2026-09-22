@@ -55,6 +55,10 @@ parameter RESET_PC = RESET_PC_FLASH; // Initial PC value
 `endif
 reg inst_fetch;
 reg [31:0] req_pc;
+wire redirect_hit_req_pc = wbu_redirect && (req_pc == wbu_ifu_npc);
+wire redirect_hit_idu_pc = wbu_redirect && ifu_idu_valid && (ifu_idu_pc == wbu_ifu_npc);
+wire redirect_hit_inflight_pc = wbu_redirect && (flush_inflight || (arvalid && (araddr == wbu_ifu_npc)) || (rready && (inflight_pc == wbu_ifu_npc)));
+wire redirect_need_flush = wbu_redirect && !(redirect_hit_req_pc || redirect_hit_idu_pc || redirect_hit_inflight_pc);
 
 assign awaddr = 32'b0;
 assign awvalid = 1'b0;
@@ -82,7 +86,7 @@ always @(posedge clk) begin
     arvalid <= 1'b0;
     rready <= 1'b0;
   end else begin
-    if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
+    if (redirect_need_flush && !arvalid && !rready && !flush_inflight) begin
         ifu_idu_valid <= 1'b0;
         ifu_idu_pc    <= 32'b0;
         ifu_idu_inst  <= 32'b0;
@@ -106,12 +110,12 @@ always @(posedge clk) begin
     if (rvalid && rready) begin
       araddr <= 32'b0;
       rready <= 1'b0;
-      if (flush_inflight || wbu_redirect || flush) begin
+      if (flush_inflight || redirect_need_flush || flush) begin
           flush_inflight <= 1'b0;
           ifu_idu_valid  <= 1'b0;
           ifu_idu_pc     <= 32'b0;
           ifu_idu_inst   <= 32'b0;
-          araddr         <= wbu_redirect ? wbu_ifu_npc : req_pc;
+        araddr         <= redirect_need_flush ? wbu_ifu_npc : req_pc;
           arvalid        <= 1'b1;
       end else begin
           ifu_idu_valid <= 1'b1;
@@ -169,11 +173,16 @@ end
       inst_fetch <= 1'b1;
     end else begin
       if (wbu_redirect) begin
-        req_pc <= wbu_ifu_npc;
-        inst_fetch <= 1'b1;
-        if (arvalid || rready) begin
-          flush_inflight <= 1'b1;
+        if (redirect_need_flush) begin
+          req_pc <= wbu_ifu_npc;
+          inst_fetch <= 1'b1;
+          if (arvalid || rready) begin
+            flush_inflight <= 1'b1;
+          end else begin
+            flush_inflight <= 1'b0;
+          end
         end else begin
+          inst_fetch <= 1'b0;
           flush_inflight <= 1'b0;
         end
       end else if (flush) begin

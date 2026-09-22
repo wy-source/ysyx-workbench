@@ -334,6 +334,7 @@ hazard #(
   wire ifu_idu_cycle_done_i;
 
   if_id_packet_t if_id_packet_i, if_id_packet_o;
+  wire if_id_flush = redirect && (if_id_packet_o.pc != redirect_pc);
 
   assign if_id_packet_i.pc = ifu_idu_pc_o;
   assign if_id_packet_i.inst = ifu_idu_inst_o;
@@ -343,7 +344,7 @@ hazard #(
   ) if_id_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(redirect),
+  .flush(if_id_flush),
 
   .in_valid(ifu_idu_valid_i),
   .in_ready(idu_ifu_ready_o),
@@ -441,13 +442,14 @@ hazard #(
   assign id_ex_packet_i.mret       = idu_exu_mret_o;
   assign id_ex_packet_i.fencei     = idu_exu_fencei_o;
   assign id_ex_packet_i.cycle_done = idu_exu_cycle_done_o;
+  wire id_ex_flush = redirect && (id_ex_packet_o.pc != redirect_pc);
 
   ppconn #(
   .WIDTH($bits(id_ex_packet_i))
   ) id_ex_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(redirect),
+  .flush(id_ex_flush),
 
   .in_valid(idu_exu_valid_i),
   .in_ready(exu_idu_ready_o),
@@ -556,6 +558,7 @@ wire [2:0] lsu_arsize, lsu_awsize;
 wire lsu_bvalid, lsu_bready;
 
   ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
+  wire ex_ls_flush = wbu_redirect && (ex_ls_packet_o.pc != wbu_ifu_npc);
 
 `ifndef SYNTHESIS
   assign ex_ls_packet_i.pc         = idu_exu_pc_i;
@@ -587,7 +590,7 @@ wire lsu_bvalid, lsu_bready;
   ) ex_ls_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(ex_ls_flush),
 
   .in_valid(exu_lsu_valid_i),
   .in_ready(lsu_exu_ready_o),
@@ -732,13 +735,14 @@ wire lsu_bvalid, lsu_bready;
   assign ls_wb_packet_i.npc         = lsu_wbu_npc_o;
   assign ls_wb_packet_i.mem_rdata   = lsu_wbu_mem_rdata_o;
   assign ls_wb_packet_i.cycle_done  = lsu_wbu_cycle_done_o;
+  wire ls_wb_flush = wbu_redirect && (ls_wb_packet_o.pc != wbu_ifu_npc);
 
   ppconn #(
   .WIDTH($bits(ls_wb_packet_i))
   ) ls_wb_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(ls_wb_flush),
 
   .in_valid(lsu_wbu_valid_i),
   .in_ready(wbu_lsu_ready_o),

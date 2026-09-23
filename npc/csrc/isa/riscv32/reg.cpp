@@ -116,9 +116,13 @@ extern "C" void perf_cnt_display() {
   uint64_t exu_cnt = get_exu_cnt();
   uint64_t redirect_cnt = get_redirect_cnt();
   uint64_t exu_redirect_cnt = get_exu_redirect_cnt();
+  uint64_t branch_redirect_cnt = get_branch_redirect_cnt();
+  uint64_t jump_redirect_cnt = get_jump_redirect_cnt();
   uint64_t wbu_redirect_cnt = get_wbu_redirect_cnt();
   uint64_t redirect_cycles = get_redirect_cycles();
   uint64_t exu_redirect_cycles = get_exu_redirect_cycles();
+  uint64_t branch_redirect_cycles = get_branch_redirect_cycles();
+  uint64_t jump_redirect_cycles = get_jump_redirect_cycles();
   uint64_t wbu_redirect_cycles = get_wbu_redirect_cycles();
   uint64_t ifu_cycles = get_ifu_cycles();
   uint64_t lsu_cycles = get_lsu_cycles();
@@ -165,10 +169,14 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "exu_cnt", (unsigned long long)exu_cnt);
   printf("| %-20s | %18llu |\n", "redirect_cnt", (unsigned long long)redirect_cnt);
   printf("| %-20s | %18llu |\n", "exu_redirect_cnt", (unsigned long long)exu_redirect_cnt);
+  printf("| %-20s | %18llu |\n", "branch_redirect_cnt", (unsigned long long)branch_redirect_cnt);
+  printf("| %-20s | %18llu |\n", "jump_redirect_cnt", (unsigned long long)jump_redirect_cnt);
   printf("| %-20s | %18llu |\n", "wbu_redirect_cnt", (unsigned long long)wbu_redirect_cnt);
   printf("+----------------------+--------------------+\n");
   printf("| %-20s | %18llu |\n", "redirect_cycles", (unsigned long long)redirect_cycles);
   printf("| %-20s | %18llu |\n", "exu_redr_cycles", (unsigned long long)exu_redirect_cycles);
+  printf("| %-20s | %18llu |\n", "branch_redr_cycles", (unsigned long long)branch_redirect_cycles);
+  printf("| %-20s | %18llu |\n", "jump_redr_cycles", (unsigned long long)jump_redirect_cycles);
   printf("| %-20s | %18llu |\n", "wbu_redr_cycles", (unsigned long long)wbu_redirect_cycles);
   printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);

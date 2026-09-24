@@ -1282,7 +1282,7 @@ ysyx_24110012_vuart u_vuart(
   reg [1:0]  exu_redirect_type = 2'b00;
   reg        wbu_redirect_busy = 1'b0;
   reg [63:0] hazard_event_cnt = 64'b0;
-  reg [63:0] hazard_cycle_cnt = 64'b0;
+  reg [63:0] hazard_cycles = 64'b0;
   reg        hazard_raw_stall_prev = 1'b0;
 
   reg [63:0] calc_cycles = 64'b0;
@@ -1379,7 +1379,7 @@ ysyx_24110012_vuart u_vuart(
       hazard_event_cnt <= hazard_event_cnt + 64'd1;
     end
     if (hazard_raw_stall) begin
-      hazard_cycle_cnt <= hazard_cycle_cnt + 64'd1;
+      hazard_cycles <= hazard_cycles + 64'd1;
     end
     hazard_raw_stall_prev <= hazard_raw_stall;
   end
@@ -1609,9 +1609,9 @@ ysyx_24110012_vuart u_vuart(
     return hazard_event_cnt;
   endfunction
 
-  export "DPI-C" function get_hazard_cycle_cnt;
-  function longint unsigned get_hazard_cycle_cnt();
-    return hazard_cycle_cnt;
+  export "DPI-C" function get_hazard_cycles;
+  function longint unsigned get_hazard_cycles();
+    return hazard_cycles;
   endfunction
 `endif
 

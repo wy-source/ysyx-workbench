@@ -73,7 +73,7 @@ uint64_t get_imiss_lat_cycles();
 uint64_t get_ifu_cycles();
 uint64_t get_lsu_cycles();
 uint64_t get_hazard_event_cnt();
-uint64_t get_hazard_cycle_cnt();
+uint64_t get_hazard_cycles();
 void perf_cnt_display();
 #endif
 

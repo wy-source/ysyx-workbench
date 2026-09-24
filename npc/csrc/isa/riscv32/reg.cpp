@@ -131,7 +131,7 @@ extern "C" void perf_cnt_display() {
   uint64_t ifu_cycles = get_ifu_cycles();
   uint64_t lsu_cycles = get_lsu_cycles();
   uint64_t hazard_event_cnt = get_hazard_event_cnt();
-  uint64_t hazard_cycle_cnt = get_hazard_cycle_cnt();
+  uint64_t hazard_cycles = get_hazard_cycles();
 
   double calc_avg = (idu_calc_cnt == 0) ? 0.0 : (double)get_calc_cycles() / idu_calc_cnt;
   double mem_avg = (idu_mem_cnt == 0) ? 0.0 : (double)get_mem_cycles() / idu_mem_cnt;
@@ -191,7 +191,7 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
   printf("| %-20s | %18llu |\n", "hazard_event_cnt", (unsigned long long)hazard_event_cnt);
-  printf("| %-20s | %18llu |\n", "hazard_cycle_cnt", (unsigned long long)hazard_cycle_cnt);
+  printf("| %-20s | %18llu |\n", "hazard_cycles", (unsigned long long)hazard_cycles);
   printf("| %-20s | %18llu |\n", "ihit_cnt", (unsigned long long)ihit_cnt);
   printf("| %-20s | %18llu |\n", "imiss_cnt", (unsigned long long)imiss_cnt);
   printf("| %-20s | %18llu |\n", "ihit_lat_cycles",

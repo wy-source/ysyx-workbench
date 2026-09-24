@@ -1268,17 +1268,21 @@ ysyx_24110012_vuart u_vuart(
   reg [63:0] exu_redirect_cnt = 64'b0;
   reg [63:0] branch_redirect_cnt = 64'b0;
   reg [63:0] jump_redirect_cnt = 64'b0;
+  reg [63:0] jal_redirect_cnt = 64'b0;
+  reg [63:0] jalr_redirect_cnt = 64'b0;
   reg [63:0] wbu_redirect_cnt = 64'b0;
   reg [63:0] redirect_cycles = 64'b0;
   reg [63:0] exu_redirect_cycles = 64'b0;
   reg [63:0] branch_redirect_cycles = 64'b0;
   reg [63:0] jump_redirect_cycles = 64'b0;
+  reg [63:0] jal_redirect_cycles = 64'b0;
+  reg [63:0] jalr_redirect_cycles = 64'b0;
   reg [63:0] wbu_redirect_cycles = 64'b0;
   reg        exu_redirect_busy = 1'b0;
   reg [1:0]  exu_redirect_type = 2'b00;
   reg        wbu_redirect_busy = 1'b0;
   reg [63:0] hazard_event_cnt = 64'b0;
-  reg [63:0] hazard_cycle_cnt = 64'b0;
+  reg [63:0] hazard_cycles = 64'b0;
   reg        hazard_raw_stall_prev = 1'b0;
 
   reg [63:0] calc_cycles = 64'b0;
@@ -1312,7 +1316,13 @@ ysyx_24110012_vuart u_vuart(
         exu_redirect_type <= 2'b00;
       end else if (exu_redirect) begin
         exu_redirect_busy <= 1'b1;
-        exu_redirect_type <= exu_lsu_branch_o ? 2'b01 : 2'b10;
+        if (exu_lsu_branch_o) begin
+          exu_redirect_type <= 2'b01;
+        end else if (idu_exu_opcode_i == `OPT_J_JAL) begin
+          exu_redirect_type <= 2'b10;
+        end else begin
+          exu_redirect_type <= 2'b11;
+        end
       end else if (idu_exu_valid_o) begin
         exu_redirect_busy <= 1'b0;
         exu_redirect_type <= 2'b00;
@@ -1330,8 +1340,13 @@ ysyx_24110012_vuart u_vuart(
         exu_redirect_cycles <= exu_redirect_cycles + 64'd1;
         if (exu_redirect_type == 2'b01) begin
           branch_redirect_cycles <= branch_redirect_cycles + 64'd1;
-        end else if (exu_redirect_type == 2'b10) begin
+        end else begin
           jump_redirect_cycles <= jump_redirect_cycles + 64'd1;
+          if (exu_redirect_type == 2'b10) begin
+            jal_redirect_cycles <= jal_redirect_cycles + 64'd1;
+          end else if (exu_redirect_type == 2'b11) begin
+            jalr_redirect_cycles <= jalr_redirect_cycles + 64'd1;
+          end
         end
       end
       if ((wbu_redirect_busy || exu_redirect_busy) && !idu_exu_valid_o) begin
@@ -1349,6 +1364,11 @@ ysyx_24110012_vuart u_vuart(
       end
       if (exu_lsu_jump_o) begin
         jump_redirect_cnt <= jump_redirect_cnt + 64'd1;
+        if (idu_exu_opcode_i == `OPT_J_JAL) begin
+          jal_redirect_cnt <= jal_redirect_cnt + 64'd1;
+        end else if (idu_exu_opcode_i == `OPT_I_JALR) begin
+          jalr_redirect_cnt <= jalr_redirect_cnt + 64'd1;
+        end
       end
     end
     if (wbu_redirect) begin
@@ -1359,7 +1379,7 @@ ysyx_24110012_vuart u_vuart(
       hazard_event_cnt <= hazard_event_cnt + 64'd1;
     end
     if (hazard_raw_stall) begin
-      hazard_cycle_cnt <= hazard_cycle_cnt + 64'd1;
+      hazard_cycles <= hazard_cycles + 64'd1;
     end
     hazard_raw_stall_prev <= hazard_raw_stall;
   end
@@ -1484,6 +1504,16 @@ ysyx_24110012_vuart u_vuart(
     return jump_redirect_cnt;
   endfunction
 
+  export "DPI-C" function get_jal_redirect_cnt;
+  function longint unsigned get_jal_redirect_cnt();
+    return jal_redirect_cnt;
+  endfunction
+
+  export "DPI-C" function get_jalr_redirect_cnt;
+  function longint unsigned get_jalr_redirect_cnt();
+    return jalr_redirect_cnt;
+  endfunction
+
   export "DPI-C" function get_wbu_redirect_cnt;
   function longint unsigned get_wbu_redirect_cnt();
     return wbu_redirect_cnt;
@@ -1507,6 +1537,16 @@ ysyx_24110012_vuart u_vuart(
   export "DPI-C" function get_jump_redirect_cycles;
   function longint unsigned get_jump_redirect_cycles();
     return jump_redirect_cycles;
+  endfunction
+
+  export "DPI-C" function get_jal_redirect_cycles;
+  function longint unsigned get_jal_redirect_cycles();
+    return jal_redirect_cycles;
+  endfunction
+
+  export "DPI-C" function get_jalr_redirect_cycles;
+  function longint unsigned get_jalr_redirect_cycles();
+    return jalr_redirect_cycles;
   endfunction
 
   export "DPI-C" function get_wbu_redirect_cycles;
@@ -1569,9 +1609,9 @@ ysyx_24110012_vuart u_vuart(
     return hazard_event_cnt;
   endfunction
 
-  export "DPI-C" function get_hazard_cycle_cnt;
-  function longint unsigned get_hazard_cycle_cnt();
-    return hazard_cycle_cnt;
+  export "DPI-C" function get_hazard_cycles;
+  function longint unsigned get_hazard_cycles();
+    return hazard_cycles;
   endfunction
 `endif
 

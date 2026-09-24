@@ -56,11 +56,15 @@ uint64_t get_redirect_cnt();
 uint64_t get_exu_redirect_cnt();
 uint64_t get_branch_redirect_cnt();
 uint64_t get_jump_redirect_cnt();
+uint64_t get_jal_redirect_cnt();
+uint64_t get_jalr_redirect_cnt();
 uint64_t get_wbu_redirect_cnt();
 uint64_t get_redirect_cycles();
 uint64_t get_exu_redirect_cycles();
 uint64_t get_branch_redirect_cycles();
 uint64_t get_jump_redirect_cycles();
+uint64_t get_jal_redirect_cycles();
+uint64_t get_jalr_redirect_cycles();
 uint64_t get_wbu_redirect_cycles();
 uint64_t get_ihit_cnt();
 uint64_t get_imiss_cnt();
@@ -69,7 +73,7 @@ uint64_t get_imiss_lat_cycles();
 uint64_t get_ifu_cycles();
 uint64_t get_lsu_cycles();
 uint64_t get_hazard_event_cnt();
-uint64_t get_hazard_cycle_cnt();
+uint64_t get_hazard_cycles();
 void perf_cnt_display();
 #endif
 

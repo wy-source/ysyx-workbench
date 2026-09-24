@@ -118,16 +118,20 @@ extern "C" void perf_cnt_display() {
   uint64_t exu_redirect_cnt = get_exu_redirect_cnt();
   uint64_t branch_redirect_cnt = get_branch_redirect_cnt();
   uint64_t jump_redirect_cnt = get_jump_redirect_cnt();
+  uint64_t jal_redirect_cnt = get_jal_redirect_cnt();
+  uint64_t jalr_redirect_cnt = get_jalr_redirect_cnt();
   uint64_t wbu_redirect_cnt = get_wbu_redirect_cnt();
   uint64_t redirect_cycles = get_redirect_cycles();
   uint64_t exu_redirect_cycles = get_exu_redirect_cycles();
   uint64_t branch_redirect_cycles = get_branch_redirect_cycles();
   uint64_t jump_redirect_cycles = get_jump_redirect_cycles();
+  uint64_t jal_redirect_cycles = get_jal_redirect_cycles();
+  uint64_t jalr_redirect_cycles = get_jalr_redirect_cycles();
   uint64_t wbu_redirect_cycles = get_wbu_redirect_cycles();
   uint64_t ifu_cycles = get_ifu_cycles();
   uint64_t lsu_cycles = get_lsu_cycles();
   uint64_t hazard_event_cnt = get_hazard_event_cnt();
-  uint64_t hazard_cycle_cnt = get_hazard_cycle_cnt();
+  uint64_t hazard_cycles = get_hazard_cycles();
 
   double calc_avg = (idu_calc_cnt == 0) ? 0.0 : (double)get_calc_cycles() / idu_calc_cnt;
   double mem_avg = (idu_mem_cnt == 0) ? 0.0 : (double)get_mem_cycles() / idu_mem_cnt;
@@ -137,6 +141,8 @@ extern "C" void perf_cnt_display() {
   double lsu_avg = (lsu_cnt == 0) ? 0.0 : (double)lsu_cycles / lsu_cnt;
   double redirect_avg = (redirect_cnt == 0) ? 0.0 : (double)redirect_cycles / redirect_cnt;
   double exu_redirect_avg = (exu_redirect_cnt == 0) ? 0.0 : (double)exu_redirect_cycles / exu_redirect_cnt;
+  double jal_redirect_avg = (jal_redirect_cnt == 0) ? 0.0 : (double)jal_redirect_cycles / jal_redirect_cnt;
+  double jalr_redirect_avg = (jalr_redirect_cnt == 0) ? 0.0 : (double)jalr_redirect_cycles / jalr_redirect_cnt;
   double wbu_redirect_avg = (wbu_redirect_cnt == 0) ? 0.0 : (double)wbu_redirect_cycles / wbu_redirect_cnt;
 
   setup_scope("cpu.my_icache");
@@ -171,17 +177,21 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "exu_redirect_cnt", (unsigned long long)exu_redirect_cnt);
   printf("| %-20s | %18llu |\n", "branch_redirect_cnt", (unsigned long long)branch_redirect_cnt);
   printf("| %-20s | %18llu |\n", "jump_redirect_cnt", (unsigned long long)jump_redirect_cnt);
+  printf("| %-20s | %18llu |\n", "jal_redirect_cnt", (unsigned long long)jal_redirect_cnt);
+  printf("| %-20s | %18llu |\n", "jalr_redirect_cnt", (unsigned long long)jalr_redirect_cnt);
   printf("| %-20s | %18llu |\n", "wbu_redirect_cnt", (unsigned long long)wbu_redirect_cnt);
   printf("+----------------------+--------------------+\n");
   printf("| %-20s | %18llu |\n", "redirect_cycles", (unsigned long long)redirect_cycles);
   printf("| %-20s | %18llu |\n", "exu_redr_cycles", (unsigned long long)exu_redirect_cycles);
   printf("| %-20s | %18llu |\n", "branch_redr_cycles", (unsigned long long)branch_redirect_cycles);
   printf("| %-20s | %18llu |\n", "jump_redr_cycles", (unsigned long long)jump_redirect_cycles);
+  printf("| %-20s | %18llu |\n", "jal_redr_cycles", (unsigned long long)jal_redirect_cycles);
+  printf("| %-20s | %18llu |\n", "jalr_redr_cycles", (unsigned long long)jalr_redirect_cycles);
   printf("| %-20s | %18llu |\n", "wbu_redr_cycles", (unsigned long long)wbu_redirect_cycles);
   printf("| %-20s | %18llu |\n", "ifu_cycles", (unsigned long long)ifu_cycles);
   printf("| %-20s | %18llu |\n", "lsu_cycles", (unsigned long long)lsu_cycles);
   printf("| %-20s | %18llu |\n", "hazard_event_cnt", (unsigned long long)hazard_event_cnt);
-  printf("| %-20s | %18llu |\n", "hazard_cycle_cnt", (unsigned long long)hazard_cycle_cnt);
+  printf("| %-20s | %18llu |\n", "hazard_cycles", (unsigned long long)hazard_cycles);
   printf("| %-20s | %18llu |\n", "ihit_cnt", (unsigned long long)ihit_cnt);
   printf("| %-20s | %18llu |\n", "imiss_cnt", (unsigned long long)imiss_cnt);
   printf("| %-20s | %18llu |\n", "ihit_lat_cycles",
@@ -195,6 +205,8 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18.2f |\n", "br avg cycles", br_avg);
   printf("| %-20s | %18.2f |\n", "redirect avg cycles", redirect_avg);
   printf("| %-20s | %18.2f |\n", "exu_redr avg cycles", exu_redirect_avg);
+  printf("| %-20s | %18.2f |\n", "jal_redr avg cycles", jal_redirect_avg);
+  printf("| %-20s | %18.2f |\n", "jalr_redr avg cycles", jalr_redirect_avg);
   printf("| %-20s | %18.2f |\n", "wbu_redr avg cycles", wbu_redirect_avg);
   printf("| %-20s | %18.2f |\n", "ifu avg cycles", ifu_avg);
   printf("| %-20s | %18.2f |\n", "lsu avg cycles", lsu_avg);

@@ -185,51 +185,51 @@ extern "C" void perf_cnt_display() {
   printf("| %-20s | %18llu |\n", "jal_redirect_cnt", (unsigned long long)jal_redirect_cnt);
   printf("| %-20s | %18llu |\n", "jalr_redirect_cnt", (unsigned long long)jalr_redirect_cnt);
   printf("| %-20s | %18llu |\n", "wbu_redirect_cnt", (unsigned long long)wbu_redirect_cnt);
-  printf("+----------------------+--------------------+\n");
-  printf("| %-20s | %18s |\n", "Metric", "Value");
-  printf("+----------------------+--------------------+\n");
-  printf("| %-20s | %llu (%.2f%%) |\n", "redirect_cycles",
+  printf("+----------------------+----------------------+\n");
+  printf("| %-20s | %20s |\n", "Metric", "Value");
+  printf("+----------------------+----------------------+\n");
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "redirect_cycles",
          (unsigned long long)redirect_cycles,
          redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "exu_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "exu_redr_cycles",
          (unsigned long long)exu_redirect_cycles,
          exu_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "branch_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "branch_redr_cycles",
          (unsigned long long)branch_redirect_cycles,
          branch_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "jump_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "jump_redr_cycles",
          (unsigned long long)jump_redirect_cycles,
          jump_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "jal_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "jal_redr_cycles",
          (unsigned long long)jal_redirect_cycles,
          jal_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "jalr_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "jalr_redr_cycles",
          (unsigned long long)jalr_redirect_cycles,
          jalr_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "wbu_redr_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "wbu_redr_cycles",
          (unsigned long long)wbu_redirect_cycles,
          wbu_redirect_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "ifu_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "ifu_cycles",
          (unsigned long long)ifu_cycles, ifu_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "lsu_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "lsu_cycles",
          (unsigned long long)lsu_cycles, lsu_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "hazard_event_cnt",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "hazard_event_cnt",
          (unsigned long long)hazard_event_cnt,
          hazard_event_cnt * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "hazard_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "hazard_cycles",
          (unsigned long long)hazard_cycles,
          hazard_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "ihit_cnt",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "ihit_cnt",
          (unsigned long long)ihit_cnt, ihit_cnt * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "imiss_cnt",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "imiss_cnt",
          (unsigned long long)imiss_cnt, imiss_cnt * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "ihit_lat_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "ihit_lat_cycles",
          (unsigned long long)ihit_lat_cycles,
          ihit_lat_cycles * total_cycle_percent);
-  printf("| %-20s | %llu (%.2f%%) |\n", "imiss_lat_cycles",
+  printf("| %-20s | %10llu (%6.2f%%) |\n", "imiss_lat_cycles",
          (unsigned long long)imiss_lat_cycles,
          imiss_lat_cycles * total_cycle_percent);
-  printf("+----------------------+--------------------+\n");
+  printf("+----------------------+----------------------+\n");
   printf("| %-20s | %18.2f |\n", "calc avg cycles", calc_avg);
   printf("| %-20s | %18.2f |\n", "mem avg cycles", mem_avg);
   printf("| %-20s | %18.2f |\n", "csr avg cycles", csr_avg);

@@ -412,10 +412,16 @@ hazard #(
   .exu_idu_ready(exu_idu_ready_o)
   );
 
+  // wire priv_stall =
+  //   (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret || id_ex_packet_o.fencei)) ||
+  //   (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret || ex_ls_packet_o.fencei)) ||
+  //   (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret || ls_wb_packet_o.fencei));
+
   wire priv_stall =
-    (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret || id_ex_packet_o.fencei)) ||
-    (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret || ex_ls_packet_o.fencei)) ||
-    (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret || ls_wb_packet_o.fencei));
+    (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret )) ||
+    (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret )) ||
+    (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret ));
+
 
   wire hazard_stall = hazard_raw_stall;
 

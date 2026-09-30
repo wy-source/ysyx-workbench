@@ -102,9 +102,8 @@ module ysyx_24110012_wbu(
         if (lsu_wbu_func3 == 3'b010) begin
           wbu_rf_wdata = lsu_wbu_exu_result;
         end
-      end else begin
-      wbu_rf_wdata = lsu_wbu_exu_result;
       end
+      wbu_rf_wdata = lsu_wbu_exu_result;
     end
   end
 endmodule

@@ -17,10 +17,10 @@ module shifter (
 );
     wire sign_bit              = shift_input[31];
     wire [31:0] sign_extension = {32{sign_bit}};
-    wire [31:0] right_shift    = shift_input >> (shift_count % 32);
+    wire [31:0] right_shift    = shift_input >> (shift_count[4:0]);
     wire [31:0] sign_padded    = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
 
-    assign shift_output = (shift_type == `FUNC_SH_L) ? (shift_input << (shift_count % 32)) :
+    assign shift_output = (shift_type == `FUNC_SH_L) ? (shift_input << (shift_count[4:0])) :
                          (shift_type == `FUNC_SH_AR ? sign_padded : right_shift);
 endmodule
 

@@ -34,7 +34,7 @@ module ysyx_24110012_lsu(
 
   output wire lsu_wbu_reg_wen,
   output wire [2:0] lsu_wbu_func3,
-  output wire [31:0] lsu_wbu_exu_result,
+  output wire [31:0] lsu_wbu_wdata,
   output wire [3:0] lsu_wbu_rd_idx,
   output wire [11:0] lsu_wbu_csr_idx,
   output wire [31:0] lsu_wbu_csr_rdata,
@@ -46,7 +46,6 @@ module ysyx_24110012_lsu(
   output reg lsu_wbu_wb_from_mem,
   output wire lsu_wbu_csr_wen,
   output wire [31:0] lsu_wbu_npc,
-  output reg [31:0] lsu_wbu_mem_rdata,
   output wire lsu_wbu_cycle_done,
 
   output wire lsu_wbu_valid,
@@ -78,6 +77,7 @@ module ysyx_24110012_lsu(
 );
 
 reg [31:0] rdata_ext;
+reg [31:0] lsu_wbu_mem_rdata;
 reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
 reg mem_sign_ext_q;
 
@@ -98,7 +98,7 @@ assign io_r_done = rvalid && rready;
 assign lsu_wbu_wb_from_mem = exu_lsu_wb_from_mem;
 assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
-assign lsu_wbu_exu_result = exu_lsu_result;
+assign lsu_wbu_wdata = exu_lsu_wb_from_mem ? lsu_wbu_mem_rdata : exu_lsu_result;
 assign lsu_wbu_rd_idx = exu_lsu_rd_idx;
 assign lsu_wbu_csr_idx = exu_lsu_csr_idx;
 assign lsu_wbu_csr_rdata = exu_lsu_csr_rdata;

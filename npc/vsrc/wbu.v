@@ -4,7 +4,7 @@ module ysyx_24110012_wbu(
 
   input wire lsu_wbu_reg_wen,
   input wire [2:0] lsu_wbu_func3,
-  input wire [31:0] lsu_wbu_exu_result,
+  input wire [31:0] lsu_wbu_wdata,
   input wire [4:0] lsu_wbu_rd_idx,
   input wire [11:0] lsu_wbu_csr_idx,
   input wire [31:0] lsu_wbu_csr_rdata,
@@ -16,7 +16,6 @@ module ysyx_24110012_wbu(
   input wire lsu_wbu_wb_from_mem,
   input wire lsu_wbu_csr_wen,
   input wire [31:0] lsu_wbu_npc,
-  input wire [31:0] lsu_wbu_mem_rdata,
   input wire lsu_wbu_cycle_done,
 
   input wire lsu_wbu_valid,
@@ -70,7 +69,7 @@ module ysyx_24110012_wbu(
     wbu_ifu_pc = lsu_wbu_npc;
 
     // Provide default value
-    wbu_csr_wdata = lsu_wbu_exu_result;
+    wbu_csr_wdata = lsu_wbu_wdata;
     wbu_rf_csr_idx = lsu_wbu_csr_idx;
 
     // Ecall:
@@ -92,18 +91,18 @@ module ysyx_24110012_wbu(
   always @(*) begin
     // wb_from_mem is only set when read is done from lsu
     if (lsu_wbu_wb_from_mem) begin
-      wbu_rf_wdata = lsu_wbu_mem_rdata;
+      wbu_rf_wdata = lsu_wbu_wdata;
     end else begin
       if (lsu_wbu_reg_wen) begin
-        wbu_rf_wdata = lsu_wbu_exu_result;
+        wbu_rf_wdata = lsu_wbu_wdata;
       end else if (lsu_wbu_csr_wen) begin
         wbu_rf_wdata = lsu_wbu_csr_rdata;
         // this is for csrrs instruction - csrrs, R(rd) = SR(csr); SR(csr) = src1|SR(csr);
         if (lsu_wbu_func3 == 3'b010) begin
-          wbu_rf_wdata = lsu_wbu_exu_result;
+          wbu_rf_wdata = lsu_wbu_wdata;
         end
       end
-      wbu_rf_wdata = lsu_wbu_exu_result;
+      wbu_rf_wdata = lsu_wbu_wdata;
     end
   end
 endmodule

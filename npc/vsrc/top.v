@@ -221,12 +221,12 @@ wire [2:0] icache_arsize;
 wire [1:0] icache_arburst;
 wire [7:0] icache_arlen;
 
-localparam integer ICACHE_BLOCK_BYTES = 16;
-localparam integer ICACHE_NUM_LINES   = 64;
-
 `ifdef CONFIG_ICACHE_TEST
-localparam integer ICACHE_BLOCK_BYTES = 16;
+localparam integer ICACHE_BLOCK_BYTES = 32;
 localparam integer ICACHE_NUM_LINES   = 64;
+`else
+localparam integer ICACHE_BLOCK_BYTES = 8;
+localparam integer ICACHE_NUM_LINES   = 4;
 `endif
 
 // Wires from WBU
@@ -343,7 +343,7 @@ hazard #(
   ) if_id_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(redirect),
+  .flush(redirect | wbu_fencei),
 
   .in_valid(ifu_idu_valid_i),
   .in_ready(idu_ifu_ready_o),
@@ -412,16 +412,10 @@ hazard #(
   .exu_idu_ready(exu_idu_ready_o)
   );
 
-  // wire priv_stall =
-  //   (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret || id_ex_packet_o.fencei)) ||
-  //   (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret || ex_ls_packet_o.fencei)) ||
-  //   (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret || ls_wb_packet_o.fencei));
-
   wire priv_stall =
     (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret )) ||
     (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret )) ||
     (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret ));
-
 
   wire hazard_stall = hazard_raw_stall;
 
@@ -453,7 +447,7 @@ hazard #(
   ) id_ex_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(redirect),
+  .flush(redirect | wbu_fencei),
 
   .in_valid(idu_exu_valid_i),
   .in_ready(exu_idu_ready_o),
@@ -593,7 +587,7 @@ wire lsu_bvalid, lsu_bready;
   ) ex_ls_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(wbu_redirect | wbu_fencei),
 
   .in_valid(exu_lsu_valid_i),
   .in_ready(lsu_exu_ready_o),
@@ -744,7 +738,7 @@ wire lsu_bvalid, lsu_bready;
   ) ls_wb_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect),
+  .flush(wbu_redirect | wbu_fencei),
 
   .in_valid(lsu_wbu_valid_i),
   .in_ready(wbu_lsu_ready_o),

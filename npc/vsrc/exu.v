@@ -270,7 +270,6 @@ ysyx_24110012_alu u_alu (
 // update dynamic next pc
 always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
-    exu_lsu_result = alu_out;
     if (idu_exu_valid) begin
       case (idu_exu_opcode)
         `OPT_B: begin  // B-Type
@@ -287,7 +286,11 @@ always @(*) begin
         end
         default: begin
           exu_lsu_branch = 0;  // not a branch instruction
-          exu_lsu_result    = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
+          if (exu_lsu_ecall) begin
+            exu_lsu_result = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
+          end else begin
+            exu_lsu_result = alu_out;
+          end
         end
       endcase
     end

@@ -26,6 +26,7 @@ module ysyx_24110012_lsu(
   input exu_lsu_jump,
   input exu_lsu_wb_from_mem,
   input exu_lsu_csr_wen,
+  input [31:0] exu_lsu_npc,
   input exu_lsu_cycle_done,
 
   input wire exu_lsu_valid,
@@ -44,6 +45,7 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_jump,
   output reg lsu_wbu_wb_from_mem,
   output wire lsu_wbu_csr_wen,
+  output wire [31:0] lsu_wbu_npc,
   output reg [31:0] lsu_wbu_mem_rdata,
   output wire lsu_wbu_cycle_done,
 
@@ -106,6 +108,7 @@ assign lsu_wbu_fencei = exu_lsu_fencei;
 assign lsu_wbu_branch = exu_lsu_branch;
 assign lsu_wbu_jump = exu_lsu_jump;
 assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
+assign lsu_wbu_npc = exu_lsu_npc;
 // read data will be set to rd regs so it does not affect cycle_done signal
 assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 

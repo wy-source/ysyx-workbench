@@ -47,6 +47,7 @@ typedef struct packed {
   logic        jump;          // whether JAL/JALR
   logic        wb_from_mem;   // 1 for mem, 0 for ALU
   logic        csr_wen;       // CSR write enable
+  logic [31:0] npc;
   logic        cycle_done;
 } ex_ls_packet_t;
 
@@ -69,6 +70,7 @@ typedef struct packed {
   logic        jump;
   logic        wb_from_mem;
   logic        csr_wen;
+  logic [31:0] npc;
   logic [31:0] mem_rdata;
   logic        cycle_done;
 } ls_wb_packet_t;

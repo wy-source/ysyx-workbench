@@ -38,6 +38,7 @@ module ysyx_24110012_exu (
     output reg         exu_lsu_jump,         // whether JAL/JALR
     output wire        exu_lsu_wb_from_mem,  // 1 for mem, 0 for ALU
     output reg         exu_lsu_csr_wen,      // CSR write enable
+    output reg  [31:0] exu_lsu_npc,
     output reg         exu_lsu_cycle_done,
 
     output wire exu_lsu_valid,
@@ -267,6 +268,8 @@ ysyx_24110012_alu u_alu (
     .alu_out(alu_out)
 );
 
+assign exu_lsu_result = alu_out;
+
 // update dynamic next pc
 always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
@@ -275,22 +278,18 @@ always @(*) begin
         `OPT_B: begin  // B-Type
           if (alu_out == 32'b1) exu_lsu_branch = 1;  // branch taken
           else exu_lsu_branch = 0;  // branch not taken
-          exu_lsu_result     = idu_exu_pc + idu_exu_imm;
+          exu_lsu_npc        = idu_exu_pc + idu_exu_imm;
           exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
         end
         `OPT_I_JALR: begin
-          exu_lsu_result = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
+          exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
         end
         `OPT_J_JAL: begin
-          exu_lsu_result = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
+          exu_lsu_npc = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
         end
         default: begin
           exu_lsu_branch = 0;  // not a branch instruction
-          if (exu_lsu_ecall) begin
-            exu_lsu_result = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
-          end else begin
-            exu_lsu_result = alu_out;
-          end
+          exu_lsu_npc    = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
         end
       endcase
     end

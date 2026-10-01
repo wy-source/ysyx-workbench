@@ -59,7 +59,7 @@ typedef struct packed {
 `endif
   logic        reg_wen;
   logic [2:0]  func3;
-  logic [31:0] exu_result;
+  logic [31:0] wdata;
   logic [3:0]  rd_idx;
   logic [11:0] csr_idx;
   logic [31:0] csr_rdata;
@@ -68,9 +68,7 @@ typedef struct packed {
   logic        fencei;
   logic        branch;
   logic        jump;
-  logic        wb_from_mem;
   logic        csr_wen;
   logic [31:0] npc;
-  logic [31:0] mem_rdata;
   logic        cycle_done;
 } ls_wb_packet_t;

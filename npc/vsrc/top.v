@@ -275,7 +275,7 @@ wire rf_wbu_done;
 
 wire hazard_raw_stall;
 wire [31:0] hazard_ex_wdata = exu_lsu_result_o;
-wire [31:0] hazard_ls_wdata = lsu_wbu_wb_from_mem_o ? lsu_wbu_mem_rdata_o : lsu_wbu_exu_result_o;
+wire [31:0] hazard_ls_wdata = lsu_wbu_wdata_o;
 wire [31:0] hazard_wb_wdata = wbu_rf_wdata;
 
 ysyx_24110012_GPR_CSR_File #(4, 32, 12, 32) regfile(
@@ -635,12 +635,12 @@ wire lsu_bvalid, lsu_bready;
 
   wire lsu_wbu_valid_i, wbu_lsu_ready_o;
   wire lsu_wbu_valid_o, wbu_lsu_ready_i;
-  wire [31:0] lsu_wbu_mem_rdata_o, lsu_wbu_exu_result_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
+  wire [31:0] lsu_wbu_wdata_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
   wire [ 4:0] lsu_wbu_rd_idx_o;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
   wire lsu_wbu_reg_wen_o, lsu_wbu_ecall_o, lsu_wbu_mret_o, lsu_wbu_fencei_o, lsu_wbu_cycle_done_o;
-  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_wb_from_mem_o, lsu_wbu_csr_wen_o;
+  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_csr_wen_o;
 
   ysyx_24110012_lsu my_lsu (
   .clk(clock),
@@ -672,7 +672,7 @@ wire lsu_bvalid, lsu_bready;
 
   .lsu_wbu_reg_wen    (lsu_wbu_reg_wen_o),
   .lsu_wbu_func3      (lsu_wbu_func3_o),
-  .lsu_wbu_exu_result (lsu_wbu_exu_result_o),
+  .lsu_wbu_wdata      (lsu_wbu_wdata_o),
   .lsu_wbu_rd_idx     (lsu_wbu_rd_idx_o),
   .lsu_wbu_csr_idx    (lsu_wbu_csr_idx_o),
   .lsu_wbu_csr_rdata  (lsu_wbu_csr_rdata_o),
@@ -681,10 +681,8 @@ wire lsu_bvalid, lsu_bready;
   .lsu_wbu_fencei     (lsu_wbu_fencei_o),
   .lsu_wbu_branch     (lsu_wbu_branch_o),
   .lsu_wbu_jump       (lsu_wbu_jump_o),
-  .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_o),
   .lsu_wbu_csr_wen    (lsu_wbu_csr_wen_o),
   .lsu_wbu_npc        (lsu_wbu_npc_o),
-  .lsu_wbu_mem_rdata  (lsu_wbu_mem_rdata_o),
   .lsu_wbu_cycle_done (lsu_wbu_cycle_done_o),
 
   .lsu_wbu_valid(lsu_wbu_valid_i),
@@ -718,7 +716,7 @@ wire lsu_bvalid, lsu_bready;
 `endif
   assign ls_wb_packet_i.reg_wen     = lsu_wbu_reg_wen_o;
   assign ls_wb_packet_i.func3       = lsu_wbu_func3_o;
-  assign ls_wb_packet_i.exu_result  = lsu_wbu_exu_result_o;
+  assign ls_wb_packet_i.wdata       = lsu_wbu_wdata_o;
   assign ls_wb_packet_i.rd_idx      = lsu_wbu_rd_idx_o;
   assign ls_wb_packet_i.csr_idx     = lsu_wbu_csr_idx_o;
   assign ls_wb_packet_i.csr_rdata   = lsu_wbu_csr_rdata_o;
@@ -727,10 +725,8 @@ wire lsu_bvalid, lsu_bready;
   assign ls_wb_packet_i.fencei      = lsu_wbu_fencei_o;
   assign ls_wb_packet_i.branch      = lsu_wbu_branch_o;
   assign ls_wb_packet_i.jump        = lsu_wbu_jump_o;
-  assign ls_wb_packet_i.wb_from_mem = lsu_wbu_wb_from_mem_o;
   assign ls_wb_packet_i.csr_wen     = lsu_wbu_csr_wen_o;
   assign ls_wb_packet_i.npc         = lsu_wbu_npc_o;
-  assign ls_wb_packet_i.mem_rdata   = lsu_wbu_mem_rdata_o;
   assign ls_wb_packet_i.cycle_done  = lsu_wbu_cycle_done_o;
 
   ppconn #(
@@ -749,16 +745,16 @@ wire lsu_bvalid, lsu_bready;
   .out_data (ls_wb_packet_o)
   );
 
-  wire [31:0] lsu_wbu_mem_rdata_i, lsu_wbu_exu_result_i, lsu_wbu_npc_i, lsu_wbu_csr_rdata_i;
+  wire [31:0] lsu_wbu_wdata_i, lsu_wbu_npc_i, lsu_wbu_csr_rdata_i;
   wire [ 4:0] lsu_wbu_rd_idx_i;
   wire [11:0] lsu_wbu_csr_idx_i;
   wire [ 2:0] lsu_wbu_func3_i;
   wire lsu_wbu_reg_wen_i, lsu_wbu_ecall_i, lsu_wbu_mret_i, lsu_wbu_fencei_i, lsu_wbu_cycle_done_i;
-  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_wb_from_mem_i, lsu_wbu_csr_wen_i;
+  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_csr_wen_i;
 
   assign lsu_wbu_reg_wen_i = ls_wb_packet_o.reg_wen;
   assign lsu_wbu_func3_i = ls_wb_packet_o.func3;
-  assign lsu_wbu_exu_result_i = ls_wb_packet_o.exu_result;
+  assign lsu_wbu_wdata_i = ls_wb_packet_o.wdata;
   assign lsu_wbu_rd_idx_i = ls_wb_packet_o.rd_idx;
   assign lsu_wbu_csr_idx_i = ls_wb_packet_o.csr_idx;
   assign lsu_wbu_csr_rdata_i = ls_wb_packet_o.csr_rdata;
@@ -767,10 +763,8 @@ wire lsu_bvalid, lsu_bready;
   assign lsu_wbu_fencei_i = ls_wb_packet_o.fencei;
   assign lsu_wbu_branch_i = ls_wb_packet_o.branch;
   assign lsu_wbu_jump_i = ls_wb_packet_o.jump;
-  assign lsu_wbu_wb_from_mem_i = ls_wb_packet_o.wb_from_mem;
   assign lsu_wbu_csr_wen_i = ls_wb_packet_o.csr_wen;
   assign lsu_wbu_npc_i = ls_wb_packet_o.npc;
-  assign lsu_wbu_mem_rdata_i = ls_wb_packet_o.mem_rdata;
   assign lsu_wbu_cycle_done_i = ls_wb_packet_o.cycle_done;
 
 ysyx_24110012_wbu my_wbu(
@@ -779,7 +773,7 @@ ysyx_24110012_wbu my_wbu(
 
     .lsu_wbu_reg_wen(lsu_wbu_reg_wen_i),
     .lsu_wbu_func3(lsu_wbu_func3_i),
-    .lsu_wbu_exu_result(lsu_wbu_exu_result_i),
+    .lsu_wbu_wdata(lsu_wbu_wdata_i),
     .lsu_wbu_rd_idx(lsu_wbu_rd_idx_i),
     .lsu_wbu_csr_idx(lsu_wbu_csr_idx_i),
     .lsu_wbu_csr_rdata(lsu_wbu_csr_rdata_i),
@@ -788,10 +782,8 @@ ysyx_24110012_wbu my_wbu(
     .lsu_wbu_fencei(lsu_wbu_fencei_i),
     .lsu_wbu_branch(lsu_wbu_branch_i),
     .lsu_wbu_jump(lsu_wbu_jump_i),
-    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_i),
     .lsu_wbu_csr_wen(lsu_wbu_csr_wen_i),
     .lsu_wbu_npc(lsu_wbu_npc_i),
-    .lsu_wbu_mem_rdata(lsu_wbu_mem_rdata_i),
     .lsu_wbu_cycle_done(lsu_wbu_cycle_done_i),
 
     .lsu_wbu_valid(lsu_wbu_valid_o),

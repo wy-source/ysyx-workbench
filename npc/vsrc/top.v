@@ -650,6 +650,7 @@ wire lsu_bvalid, lsu_bready;
   .exu_lsu_mem_r       (exu_lsu_mem_r_i),
   .exu_lsu_mem_sign_ext(exu_lsu_mem_sign_ext_i),
   .exu_lsu_mem_mask    (exu_lsu_mem_mask_i),
+  .exu_lsu_mem_addr    (exu_lsu_result_i),
   .exu_lsu_func3       (exu_lsu_func3_i),
   .exu_lsu_result      (exu_lsu_result_i),
   .exu_lsu_mem_wdata   (exu_lsu_rs2_i),

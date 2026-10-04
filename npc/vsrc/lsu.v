@@ -12,7 +12,6 @@ module ysyx_24110012_lsu(
   input exu_lsu_mem_w,
   input exu_lsu_mem_sign_ext,
   input [2:0] exu_lsu_mem_mask,
-  input [31:0] exu_lsu_mem_addr,
   input [2:0] exu_lsu_func3,
   input [31:0] exu_lsu_result,
   input [31:0] exu_lsu_mem_wdata,
@@ -79,6 +78,7 @@ reg [31:0] rdata_ext;
 reg [31:0] lsu_wbu_mem_rdata;
 reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
 reg mem_sign_ext_q;
+wire [31:0] exu_lsu_mem_addr;
 
 wire io_r_done;
 reg io_w_done;
@@ -109,6 +109,7 @@ assign lsu_wbu_csr_wen = exu_lsu_csr_wen;
 assign lsu_wbu_npc = exu_lsu_npc;
 // read data will be set to rd regs so it does not affect cycle_done signal
 assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
+assign exu_lsu_mem_addr = exu_lsu_result;
 
 always @(*) begin
   case (mem_rmask_q)

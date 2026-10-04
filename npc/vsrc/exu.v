@@ -273,6 +273,8 @@ assign exu_lsu_result = alu_out;
 // update dynamic next pc
 always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
+    exu_lsu_branch = 0;
+    exu_lsu_npc = idu_exu_pc;
     if (idu_exu_valid) begin
       case (idu_exu_opcode)
         `OPT_B: begin  // B-Type

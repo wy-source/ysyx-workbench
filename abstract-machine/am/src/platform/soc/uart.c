@@ -91,14 +91,14 @@ int uart_set_line_control(uart_data_bits_t data_bits,
     return -1;
   }
 
-  //outb(LCR_REG, lcr);
+  outb(LCR_REG, lcr);
 
   return 0;
 }
 
 int uart_init(const uart_config_t *config) {
   // 1. disable intr
-  //outb(IER_REG, 0x00);
+  outb(IER_REG, 0x00);
 
   // 2. set baud rate
   if (uart_set_baud_rate(config->baud_rate) != 0) {
@@ -112,13 +112,13 @@ int uart_init(const uart_config_t *config) {
   }
 
   // 4. enable FIFO with 14-byte threshold
-  //outb(FCR_REG, 0xC7); // enable FIFO, clear, 14-byte trigger level
+  outb(FCR_REG, 0xC7); // enable FIFO, clear, 14-byte trigger level
 
   // 5. set modem control register
-  //outb(MCR_REG, 0x0B); // IRQs enabled, RTS/DSR set
+  outb(MCR_REG, 0x0B); // IRQs enabled, RTS/DSR set
 
   // 6. restore to normal mode
-  //outb(MCR_REG, 0x0F);
+  outb(MCR_REG, 0x0F);
 
   return 0;
 }

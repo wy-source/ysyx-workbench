@@ -131,13 +131,7 @@ __attribute__((section(".ssboot"))) void _trm_init() {
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));
   __asm__ volatile("csrr %0, marchid" : "=r"(marchid));
   printf("mvendorid(ascii code) = 0x%x, marchid = %x\n", mvendorid, marchid);
-  // asm volatile("li a0, 0;"
-  //              "li a1, 0x10000000;" // change UART_TX to the correct address
-  //              "li t1, 0x41;"       // 0x41 = 'A'
-  //              "sb t1, (a1);"
-  //              :
-  //              :
-  //              : "a0", "a1", "t0", "t1", "memory");
+
 
   int ret = main(mainargs);
   halt(ret);

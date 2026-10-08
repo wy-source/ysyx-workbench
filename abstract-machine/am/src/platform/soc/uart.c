@@ -91,7 +91,7 @@ int uart_set_line_control(uart_data_bits_t data_bits,
     return -1;
   }
 
-  outb(LCR_REG, lcr);
+  //outb(LCR_REG, lcr);
 
   return 0;
 }

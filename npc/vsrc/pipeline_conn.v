@@ -21,7 +21,6 @@ module ppconn #(
   always @(posedge clk) begin
     if (reset || flush) begin
       out_valid <= 1'b0;
-      out_data  <= {WIDTH{1'b0}};
     end else if (in_ready) begin
       out_valid <= in_valid;
       if (in_valid) begin

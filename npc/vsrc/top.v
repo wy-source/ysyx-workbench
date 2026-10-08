@@ -1248,6 +1248,7 @@ ysyx_24110012_vuart u_vuart(
 
 // idu/exu is combinational, so we calc their cnt here.
 `ifdef PERF
+`ifndef SYNTHESIS
   reg [63:0] lsu_cnt = 64'b0;
   reg [63:0] ifu_cnt = 64'b0;
   reg [63:0] idu_cnt = 64'b0;
@@ -1455,7 +1456,6 @@ ysyx_24110012_vuart u_vuart(
     end
   end
 
-`ifndef SYNTHESIS
   export "DPI-C" function get_lsu_cnt;
   function longint unsigned get_lsu_cnt();
     return lsu_cnt;

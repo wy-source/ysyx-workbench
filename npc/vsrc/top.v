@@ -640,7 +640,7 @@ wire lsu_bvalid, lsu_bready;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
   wire lsu_wbu_reg_wen_o, lsu_wbu_ecall_o, lsu_wbu_mret_o, lsu_wbu_fencei_o, lsu_wbu_cycle_done_o;
-  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_wb_from_mem_o, lsu_wbu_csr_wen_o;
+  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_csr_wen_o;
 
   ysyx_24110012_lsu my_lsu (
   .clk(clock),
@@ -681,7 +681,6 @@ wire lsu_bvalid, lsu_bready;
   .lsu_wbu_fencei     (lsu_wbu_fencei_o),
   .lsu_wbu_branch     (lsu_wbu_branch_o),
   .lsu_wbu_jump       (lsu_wbu_jump_o),
-  .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_o),
   .lsu_wbu_csr_wen    (lsu_wbu_csr_wen_o),
   .lsu_wbu_npc        (lsu_wbu_npc_o),
   .lsu_wbu_cycle_done (lsu_wbu_cycle_done_o),
@@ -726,7 +725,6 @@ wire lsu_bvalid, lsu_bready;
   assign ls_wb_packet_i.fencei      = lsu_wbu_fencei_o;
   assign ls_wb_packet_i.branch      = lsu_wbu_branch_o;
   assign ls_wb_packet_i.jump        = lsu_wbu_jump_o;
-  assign ls_wb_packet_i.wb_from_mem = lsu_wbu_wb_from_mem_o;
   assign ls_wb_packet_i.csr_wen     = lsu_wbu_csr_wen_o;
   assign ls_wb_packet_i.npc         = lsu_wbu_npc_o;
   assign ls_wb_packet_i.cycle_done  = lsu_wbu_cycle_done_o;
@@ -752,7 +750,7 @@ wire lsu_bvalid, lsu_bready;
   wire [11:0] lsu_wbu_csr_idx_i;
   wire [ 2:0] lsu_wbu_func3_i;
   wire lsu_wbu_reg_wen_i, lsu_wbu_ecall_i, lsu_wbu_mret_i, lsu_wbu_fencei_i, lsu_wbu_cycle_done_i;
-  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_wb_from_mem_i, lsu_wbu_csr_wen_i;
+  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_csr_wen_i;
 
   assign lsu_wbu_reg_wen_i = ls_wb_packet_o.reg_wen;
   assign lsu_wbu_func3_i = ls_wb_packet_o.func3;
@@ -765,7 +763,6 @@ wire lsu_bvalid, lsu_bready;
   assign lsu_wbu_fencei_i = ls_wb_packet_o.fencei;
   assign lsu_wbu_branch_i = ls_wb_packet_o.branch;
   assign lsu_wbu_jump_i = ls_wb_packet_o.jump;
-  assign lsu_wbu_wb_from_mem_i = ls_wb_packet_o.wb_from_mem;
   assign lsu_wbu_csr_wen_i = ls_wb_packet_o.csr_wen;
   assign lsu_wbu_npc_i = ls_wb_packet_o.npc;
   assign lsu_wbu_cycle_done_i = ls_wb_packet_o.cycle_done;
@@ -785,7 +782,6 @@ ysyx_24110012_wbu my_wbu(
     .lsu_wbu_fencei(lsu_wbu_fencei_i),
     .lsu_wbu_branch(lsu_wbu_branch_i),
     .lsu_wbu_jump(lsu_wbu_jump_i),
-    .lsu_wbu_wb_from_mem(lsu_wbu_wb_from_mem_i),
     .lsu_wbu_csr_wen(lsu_wbu_csr_wen_i),
     .lsu_wbu_npc(lsu_wbu_npc_i),
     .lsu_wbu_cycle_done(lsu_wbu_cycle_done_i),

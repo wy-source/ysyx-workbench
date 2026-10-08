@@ -68,7 +68,6 @@ typedef struct packed {
   logic        fencei;
   logic        branch;
   logic        jump;
-  logic        wb_from_mem;
   logic        csr_wen;
   logic [31:0] npc;
   logic        cycle_done;

@@ -43,7 +43,6 @@ module ysyx_24110012_lsu(
   output wire lsu_wbu_fencei,
   output wire lsu_wbu_branch,
   output wire lsu_wbu_jump,
-  output reg lsu_wbu_wb_from_mem,
   output wire lsu_wbu_csr_wen,
   output wire [31:0] lsu_wbu_npc,
   output wire lsu_wbu_cycle_done,
@@ -95,7 +94,6 @@ localparam [31:0] SKIP_R2    = 32'h10000000;
 localparam [31:0] SKIP_END   = 32'h22000000;
 
 assign io_r_done = rvalid && rready;
-assign lsu_wbu_wb_from_mem = exu_lsu_wb_from_mem;
 assign lsu_wbu_reg_wen = exu_lsu_reg_wen;
 assign lsu_wbu_func3 = exu_lsu_func3;
 assign lsu_wbu_wdata = exu_lsu_wb_from_mem ? lsu_wbu_mem_rdata : exu_lsu_result;

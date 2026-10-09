@@ -74,59 +74,63 @@ endmodule
 // endmodule
 
 module comparator (
-    input  [3:0] cmp_type,    // 比较类型
-    input wire [31:0] a,      // 操作数 A
-    input wire [31:0] b,      // 操作数 B
-    output reg [31:0] cmp_out // 比较结果 (1 为真，0 为假)
+  input       [ 3:0] cmp_type,  // compare type
+  input  wire [31:0] a,         // op A
+  input  wire [31:0] b,         // op B
+  output reg  [31:0] cmp_out    // Comparison result (1 for True, 0 for False)
 );
 
-    // 1. 减法控制逻辑：A - B = A + ~B + 1
-    wire [31:0] b_operand = ~b;  // 将 B 按位取反
-    wire        cin_signal = 1'b1; // 进位置 1，完成 +1 补码转换
+  // 1. Subtraction control logic: A - B = A + ~B + 1
+  wire [31:0] b_operand = ~b;  // Bitwise inversion of B
+  wire        cin_signal = 1'b1;  // Set carry-in to 1 to complete 2's complement
 
-    wire [31:0] sub_sum;
-    wire        sub_carry;
+  wire [31:0] sub_sum;
+  wire        sub_carry;
 
-    // 例化带 cin 的加法器执行减法
-    adder sub_adder (
-        .a(a),
-        .b(b_operand),
-        .cin(cin_signal),
-        .sum(sub_sum),
-        .carry(sub_carry)
-    );
+  // Instantiate the adder with carry-in to perform subtraction
+  adder sub_adder (
+  .a    (a),
+  .b    (b_operand),
+  .cin  (cin_signal),
+  .sum  (sub_sum),
+  .carry(sub_carry)
+  );
 
-    // 2. 提取状态标志位 (Flags)
-    // Zero Flag: 减法结果全为 0 则为 1
-    wire zero = (sub_sum == 32'b0);
+  // 2. Extract status flags
 
-    // Unsigned Less Than (无符号小于):
-    // 在减法 A + ~B + 1 中，如果 A < B，则加法器不会产生进位，即 sub_carry == 0
-    wire unsigned_lt = ~sub_carry;
+  // Zero Flag: High if the subtraction result is exactly zero
+  wire zero = (sub_sum == 32'b0);
 
-    // Signed Less Than (有符号小于):
-    // 需要结合溢出标志 (Overflow) 进行修正。
-    // 溢出条件：被减数 A 和 减数 B 符号不同，且结果符号与 A 不同
-    wire sign_a   = a[31];
-    wire sign_b   = b[31];
-    wire sign_res = sub_sum[31];
-    wire overflow = (sign_a ^ sign_b) & (sign_res ^ sign_a);
+  // Unsigned Less Than Flag:
+  // For A + ~B + 1, if A < B, no carry-out is generated (i.e., sub_carry == 0)
+  wire unsigned_lt = ~sub_carry;
 
-    // 有符号小于公式：结果为负且未溢出，或者结果为正但溢出了
-    wire signed_lt = sign_res ^ overflow;
+  // Signed Less Than Flag:
+  // Requires overflow correction.
+  // Overflow occurs when operands A and B have different signs,
+  // and the result sign differs from operand A's sign.
+  wire sign_a = a[31];
+  wire sign_b = b[31];
+  wire sign_res = sub_sum[31];
+  wire overflow = (sign_a ^ sign_b) & (sign_res ^ sign_a);
 
-    // 3. 根据 cmp_type 选择输出结果
-    always @(*) begin
-        case (cmp_type)
-            `FUNC_EQ:  cmp_out = {31'b0, zero};           // A == B
-            `FUNC_NEQ:  cmp_out = {31'b0, ~zero};          // A != B
-            `FUNC_LESS:  cmp_out = {31'b0, unsigned_lt};    // A < B  (无符号)
-            `FUNC_BGE:  cmp_out = {31'b0, ~unsigned_lt};   // A >= B (无符号)
-            `FUNC_LESS_SIGN:  cmp_out = {31'b0, signed_lt};      // A < B  (有符号)
-            `FUNC_BGE_SIGN:  cmp_out = {31'b0, ~signed_lt};     // A >= B (有符号)
-            default: cmp_out = 32'b0;
-        endcase
-    end
+  // Signed Less Than: Negative result without overflow, or positive result with overflow
+
+  wire signed_lt = sign_res ^ overflow;
+
+  // 3. Select output based on comparison type
+
+  always @(*) begin
+    case (cmp_type)
+      `FUNC_EQ:        cmp_out = {31'b0, zero};  // A == B
+      `FUNC_NEQ:       cmp_out = {31'b0, ~zero};  // A != B
+      `FUNC_LESS:      cmp_out = {31'b0, unsigned_lt};  // A < B  (unsigned)
+      `FUNC_BGE:       cmp_out = {31'b0, ~unsigned_lt};  // A >= B (unsigned)
+      `FUNC_LESS_SIGN: cmp_out = {31'b0, signed_lt};  // A < B  (signed)
+      `FUNC_BGE_SIGN:  cmp_out = {31'b0, ~signed_lt};  // A >= B (signed)
+      default:         cmp_out = 32'b0;
+    endcase
+  end
 endmodule
 
 module ysyx_24110012_alu(

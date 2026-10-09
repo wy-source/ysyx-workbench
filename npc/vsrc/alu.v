@@ -129,7 +129,6 @@ module comparator (
     end
 endmodule
 
-
 module ysyx_24110012_alu(
     input  [3:0] alu_type,
     input  [31:0] alu_p1,

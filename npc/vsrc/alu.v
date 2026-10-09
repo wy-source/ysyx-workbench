@@ -127,7 +127,6 @@ module comparator (
             default: cmp_out = 32'b0;
         endcase
     end
-
 endmodule
 
 

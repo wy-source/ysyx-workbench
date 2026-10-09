@@ -1,51 +1,51 @@
 //lui
-`define OPT_U_LUI 7'b0110111
+`define ysyx_24110012_OPT_U_LUI 7'b0110111
 
 //auipc
-`define OPT_U_AUIPC 7'b0010111
+`define ysyx_24110012_OPT_U_AUIPC 7'b0010111
 
 //jal
-`define OPT_J_JAL 7'b1101111
+`define ysyx_24110012_OPT_J_JAL 7'b1101111
 
 //jalr
-`define OPT_I_JALR 7'b1100111
+`define ysyx_24110012_OPT_I_JALR 7'b1100111
 
 //beq, bne, blt, bge, bltu, bgeu
-`define OPT_B 7'b1100011
+`define ysyx_24110012_OPT_B 7'b1100011
 
 //lb, lh, lw, lbu, lhu
-`define OPT_I_LOAD 7'b0000011
+`define ysyx_24110012_OPT_I_LOAD 7'b0000011
 
 //sb, sh, sw
-`define OPT_S_STORE 7'b0100011
+`define ysyx_24110012_OPT_S_STORE 7'b0100011
 
 //addi, slti, sltiu, xori, ori, andi, slli，srli, srai
-`define OPT_I_LOGIC 7'b0010011 
+`define ysyx_24110012_OPT_I_LOGIC 7'b0010011
 
 //add, sub, sll, slt, sltu, xor, srl, sra, or, and
-`define OPT_R_LOGIC 7'b0110011
+`define ysyx_24110012_OPT_R_LOGIC 7'b0110011
 
 //fence, fence.i
-`define OPT_I_FENCE 7'b0001111
+`define ysyx_24110012_OPT_I_FENCE 7'b0001111
 
 //ecall, ebreak, csrrw, csrrs, csrrc, csrrwi, csrrsi, csrrci
-`define OPT_I_EC 7'b1110011
+`define ysyx_24110012_OPT_I_EC 7'b1110011
 
-`define FUNC_ADD 4'b0000
-`define FUNC_SUB 4'b0001
-`define FUNC_AND 4'b0010
-`define FUNC_OR 4'b0011
-`define FUNC_XOR 4'b0100
-`define FUNC_NOR 4'b0101
-`define FUNC_LESS 4'b0110
-`define FUNC_LESS_SIGN 4'b0111
-`define FUNC_BGE 4'b1000
-`define FUNC_BGE_SIGN 4'b1001
-`define FUNC_EQ 4'b1010
-`define FUNC_NEQ 4'b1011
-`define FUNC_SH_L 4'b1100
-`define FUNC_SH_R 4'b1101
-`define FUNC_SH_AR 4'b1110
+`define ysyx_24110012_FUNC_ADD 4'b0000
+`define ysyx_24110012_FUNC_SUB 4'b0001
+`define ysyx_24110012_FUNC_AND 4'b0010
+`define ysyx_24110012_FUNC_OR 4'b0011
+`define ysyx_24110012_FUNC_XOR 4'b0100
+`define ysyx_24110012_FUNC_NOR 4'b0101
+`define ysyx_24110012_FUNC_LESS 4'b0110
+`define ysyx_24110012_FUNC_LESS_SIGN 4'b0111
+`define ysyx_24110012_FUNC_BGE 4'b1000
+`define ysyx_24110012_FUNC_BGE_SIGN 4'b1001
+`define ysyx_24110012_FUNC_EQ 4'b1010
+`define ysyx_24110012_FUNC_NEQ 4'b1011
+`define ysyx_24110012_FUNC_SH_L 4'b1100
+`define ysyx_24110012_FUNC_SH_R 4'b1101
+`define ysyx_24110012_FUNC_SH_AR 4'b1110
 
 typedef struct packed {
   logic [31:0] pc;
@@ -260,7 +260,7 @@ module ysyx_24110012_GPR_CSR_File #(
 endmodule
 //`include "opcode_defines.v"
 
-module adder (
+module ysyx_24110012_adder (
   input  wire [31:0] a,     // operator 1
   input  wire [31:0] b,     // operator 2
   input  wire        cin,
@@ -270,7 +270,7 @@ module adder (
   assign {carry, sum} = {1'b0, a} + {1'b0, b} + {32'b0, cin};
 endmodule
 
-module shifter (
+module ysyx_24110012_shifter (
   input [3:0] shift_type,
   input wire [31:0] shift_input,
   input wire [31:0] shift_count,
@@ -281,11 +281,12 @@ module shifter (
   wire [31:0] right_shift = shift_input >> (shift_count[4:0]);
   wire [31:0] sign_padded = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
 
-  assign shift_output = (shift_type == `FUNC_SH_L) ?
-  (shift_input << (shift_count[4:0])) : (shift_type == `FUNC_SH_AR ? sign_padded : right_shift);
+  assign
+  shift_output = (shift_type == `ysyx_24110012_FUNC_SH_L) ? (shift_input << (shift_count[4:0])) :
+  (shift_type == `ysyx_24110012_FUNC_SH_AR ? sign_padded : right_shift);
 endmodule
 
-module logicer (
+module ysyx_24110012_logicer (
   input [3:0] logic_type,
   input [31:0] a,
   input [31:0] b,
@@ -294,19 +295,19 @@ module logicer (
 
   always @(*) begin
     logic_out = 32'b0;  // Default output
-    if (logic_type == `FUNC_AND) begin  // AND
+    if (logic_type == `ysyx_24110012_FUNC_AND) begin  // AND
       logic_out = a & b;
-    end else if (logic_type == `FUNC_OR) begin  // OR
+    end else if (logic_type == `ysyx_24110012_FUNC_OR) begin  // OR
       logic_out = a | b;
-    end else if (logic_type == `FUNC_XOR) begin  // XOR
+    end else if (logic_type == `ysyx_24110012_FUNC_XOR) begin  // XOR
       logic_out = a ^ b;
-    end else if (logic_type == `FUNC_NOR) begin  // NOR
+    end else if (logic_type == `ysyx_24110012_FUNC_NOR) begin  // NOR
       logic_out = ~(a | b);
     end
   end
 endmodule
 
-// module comparator (
+//module ysyx_24110012_comparator (
 //     input  [3:0] cmp_type,      // compare type
 //     input wire [31:0] a,        // op1
 //     input wire [31:0] b,        // op2
@@ -321,19 +322,19 @@ endmodule
 //     always @(*) begin
 //         diff = $signed(a) - $signed(b);
 //         case (cmp_type)
-//             `FUNC_EQ: cmp_imter = (diff == 0);      // BEQ: rs1 == rs2
-//             `FUNC_NEQ: cmp_imter = (diff != 0);      // BNE: rs1 != rs2
-//             `FUNC_LESS_SIGN: cmp_imter = (diff < 0);       // BLT: rs1 < rs2 (signed)
-//             `FUNC_LESS: cmp_imter = (a < b);      // BLTU: rs1 < rs2 (unsigned)
-//             `FUNC_BGE_SIGN: cmp_imter = (diff >= 0);       // BGE: rs1 >= rs2 (signed)
-//             `FUNC_BGE: cmp_imter = (a >= b);      // BGEU: rs1 >= rs2 (unsigned)
+//             `ysyx_24110012_FUNC_EQ: cmp_imter = (diff == 0);      // BEQ: rs1 == rs2
+//             `ysyx_24110012_FUNC_NEQ: cmp_imter = (diff != 0);      // BNE: rs1 != rs2
+//             `ysyx_24110012_FUNC_LESS_SIGN: cmp_imter = (diff < 0);       // BLT: rs1 < rs2 (signed)
+//             `ysyx_24110012_FUNC_LESS: cmp_imter = (a < b);      // BLTU: rs1 < rs2 (unsigned)
+//             `ysyx_24110012_FUNC_BGE_SIGN: cmp_imter = (diff >= 0);       // BGE: rs1 >= rs2 (signed)
+//             `ysyx_24110012_FUNC_BGE: cmp_imter = (a >= b);      // BGEU: rs1 >= rs2 (unsigned)
 //             default: cmp_imter = 1'b0;            // Default case
 //         endcase
 //         cmp_out = {31'b0, cmp_imter}; // Set the output to 32 bits
 //     end
 // endmodule
 
-module comparator (
+module ysyx_24110012_comparator (
   input       [ 3:0] cmp_type,  // compare type
   input  wire [31:0] a,         // op A
   input  wire [31:0] b,         // op B
@@ -348,7 +349,7 @@ module comparator (
   wire        sub_carry;
 
   // Instantiate the adder with carry-in to perform subtraction
-  adder sub_adder (
+  ysyx_24110012_adder sub_adder (
   .a    (a),
   .b    (b_operand),
   .cin  (cin_signal),
@@ -382,13 +383,13 @@ module comparator (
 
   always @(*) begin
     case (cmp_type)
-      `FUNC_EQ:        cmp_out = {31'b0, zero};  // A == B
-      `FUNC_NEQ:       cmp_out = {31'b0, ~zero};  // A != B
-      `FUNC_LESS:      cmp_out = {31'b0, unsigned_lt};  // A < B  (unsigned)
-      `FUNC_BGE:       cmp_out = {31'b0, ~unsigned_lt};  // A >= B (unsigned)
-      `FUNC_LESS_SIGN: cmp_out = {31'b0, signed_lt};  // A < B  (signed)
-      `FUNC_BGE_SIGN:  cmp_out = {31'b0, ~signed_lt};  // A >= B (signed)
-      default:         cmp_out = 32'b0;
+      `ysyx_24110012_FUNC_EQ:        cmp_out = {31'b0, zero};  // A == B
+      `ysyx_24110012_FUNC_NEQ:       cmp_out = {31'b0, ~zero};  // A != B
+      `ysyx_24110012_FUNC_LESS:      cmp_out = {31'b0, unsigned_lt};  // A < B  (unsigned)
+      `ysyx_24110012_FUNC_BGE:       cmp_out = {31'b0, ~unsigned_lt};  // A >= B (unsigned)
+      `ysyx_24110012_FUNC_LESS_SIGN: cmp_out = {31'b0, signed_lt};  // A < B  (signed)
+      `ysyx_24110012_FUNC_BGE_SIGN:  cmp_out = {31'b0, ~signed_lt};  // A >= B (signed)
+      default:                       cmp_out = 32'b0;
     endcase
   end
 endmodule
@@ -407,7 +408,7 @@ module ysyx_24110012_alu (
   wire [31:0] cmp_out;
   wire add_carry;
 
-  adder my_adder (
+  ysyx_24110012_adder my_adder (
   .a    (alu_p1),
   .b    (alu_p2),
   .cin  (1'b0),
@@ -415,21 +416,21 @@ module ysyx_24110012_alu (
   .carry(add_carry)
   );
 
-  comparator u_comparator (
+  ysyx_24110012_comparator u_comparator (
   .cmp_type(alu_type),
   .a       (alu_p1),
   .b       (alu_p2),
   .cmp_out (cmp_out)
   );
 
-  logicer u_logicer (
+  ysyx_24110012_logicer u_logicer (
   .logic_type(alu_type),
   .a         (alu_p1),
   .b         (alu_p2),
   .logic_out (logic_out)
   );
 
-  shifter u_shifter (
+  ysyx_24110012_shifter u_shifter (
   .shift_type  (alu_type),
   .shift_input (alu_p1),
   .shift_count (alu_p2),
@@ -438,19 +439,23 @@ module ysyx_24110012_alu (
 
   always @(*) begin
     case (alu_type)
-      `FUNC_ADD: alu_out = add_out;
-      `FUNC_SUB: alu_out = add_out;
-      `FUNC_AND, `FUNC_OR, `FUNC_XOR, `FUNC_NOR: alu_out = logic_out;
-      `FUNC_EQ, `FUNC_NEQ, `FUNC_LESS, `FUNC_LESS_SIGN, `FUNC_BGE, `FUNC_BGE_SIGN:
+      `ysyx_24110012_FUNC_ADD: alu_out = add_out;
+      `ysyx_24110012_FUNC_SUB: alu_out = add_out;
+      `ysyx_24110012_FUNC_AND, `ysyx_24110012_FUNC_OR, `ysyx_24110012_FUNC_XOR,
+      `ysyx_24110012_FUNC_NOR:
+      alu_out = logic_out;
+      `ysyx_24110012_FUNC_EQ, `ysyx_24110012_FUNC_NEQ, `ysyx_24110012_FUNC_LESS,
+      `ysyx_24110012_FUNC_LESS_SIGN, `ysyx_24110012_FUNC_BGE, `ysyx_24110012_FUNC_BGE_SIGN:
       alu_out = cmp_out;
-      `FUNC_SH_L, `FUNC_SH_R, `FUNC_SH_AR: alu_out = shift_out;
+      `ysyx_24110012_FUNC_SH_L, `ysyx_24110012_FUNC_SH_R, `ysyx_24110012_FUNC_SH_AR:
+      alu_out = shift_out;
       default: alu_out = 32'b0;
     endcase
   end
 endmodule
 //`define NO_FORWARD
 
-module hazard #(
+module ysyx_24110012_hazard #(
   parameter integer ADDR_WIDTH = 4,
   parameter integer DATA_WIDTH = 32
 ) (
@@ -590,13 +595,13 @@ module ysyx_24110012_idu #(
   always @(*) begin
     imm_type = 3'b000;
     case (idu_exu_opcode)
-      `OPT_R_LOGIC:             imm_type = 3'b000;  // R-Type
-      `OPT_I_LOGIC:             imm_type = 3'b000;  // I-Type
-      `OPT_S_STORE:             imm_type = 3'b001;  // S-Type
-      `OPT_B:                   imm_type = 3'b010;  // B-Type
-      `OPT_U_LUI, `OPT_U_AUIPC: imm_type = 3'b011;  // U-Type
-      `OPT_J_JAL:               imm_type = 3'b100;  // J-Type
-      default:                  imm_type = 3'b000;  // Default value
+      `ysyx_24110012_OPT_R_LOGIC:                           imm_type = 3'b000;  // R-Type
+      `ysyx_24110012_OPT_I_LOGIC:                           imm_type = 3'b000;  // I-Type
+      `ysyx_24110012_OPT_S_STORE:                           imm_type = 3'b001;  // S-Type
+      `ysyx_24110012_OPT_B:                                 imm_type = 3'b010;  // B-Type
+      `ysyx_24110012_OPT_U_LUI, `ysyx_24110012_OPT_U_AUIPC: imm_type = 3'b011;  // U-Type
+      `ysyx_24110012_OPT_J_JAL:                             imm_type = 3'b100;  // J-Type
+      default:                                              imm_type = 3'b000;  // Default value
     endcase
   end
 
@@ -604,7 +609,7 @@ module ysyx_24110012_idu #(
   always @(*) begin
     case (imm_type)
       3'b000: begin  // I-Type
-        if (idu_exu_opcode == `OPT_I_LOGIC &&
+        if (idu_exu_opcode == `ysyx_24110012_OPT_I_LOGIC &&
             (idu_exu_func3 == 3'b001 || idu_exu_func3 == 3'b101)) begin
           // For shift instructions (slli, srli, srai)
           idu_exu_imm = {27'b0, ifu_idu_inst[24:20]};  // only use shamt field
@@ -942,13 +947,13 @@ module ysyx_24110012_exu (
     exu_lsu_csr_wen      = 1'b0;
 
     case (idu_exu_opcode)
-      `OPT_R_LOGIC: begin  // R-Type
+      `ysyx_24110012_OPT_R_LOGIC: begin  // R-Type
         exu_lsu_reg_wen = 1;
       end
-      `OPT_I_LOGIC: begin  // I-Type (addi)
+      `ysyx_24110012_OPT_I_LOGIC: begin  // I-Type (addi)
         exu_lsu_reg_wen = 1;
       end
-      `OPT_I_LOAD: begin  // I-Type (lw)
+      `ysyx_24110012_OPT_I_LOAD: begin  // I-Type (lw)
         exu_lsu_reg_wen = 1;
         exu_lsu_mem_r   = 1;  // read result from memory
         case (idu_exu_func3)
@@ -973,14 +978,14 @@ module ysyx_24110012_exu (
         endcase
         exu_lsu_wb_from_mem = 1;  // mem result
       end
-      `OPT_I_JALR: begin  // I-Type (jalr)
+      `ysyx_24110012_OPT_I_JALR: begin  // I-Type (jalr)
         exu_lsu_reg_wen = 1;
         exu_lsu_jump    = 1;  // jalr
       end
-      `OPT_I_EC: begin  // I-Type (ecall/ebreak/csr)
+      `ysyx_24110012_OPT_I_EC: begin  // I-Type (ecall/ebreak/csr)
         if (idu_exu_func3 != 3'b000) exu_lsu_csr_wen = 1'b1;
       end
-      `OPT_S_STORE: begin  // S-Type (sw)
+      `ysyx_24110012_OPT_S_STORE: begin  // S-Type (sw)
         exu_lsu_mem_w = 1;
         case (idu_exu_func3)
           3'b000:  exu_lsu_mem_mask = 3'b001;  // sb
@@ -989,13 +994,13 @@ module ysyx_24110012_exu (
           default: exu_lsu_mem_mask = 3'b000;  // default to sb
         endcase
       end
-      `OPT_B: begin  // B-Type (beq, bne)
+      `ysyx_24110012_OPT_B: begin  // B-Type (beq, bne)
         // let it be decided later with alu result
       end
-      `OPT_U_LUI, `OPT_U_AUIPC: begin  // U-Type (lui, auipc)
+      `ysyx_24110012_OPT_U_LUI, `ysyx_24110012_OPT_U_AUIPC: begin  // U-Type (lui, auipc)
         exu_lsu_reg_wen = 1;
       end
-      `OPT_J_JAL: begin  // J-Type (jal)
+      `ysyx_24110012_OPT_J_JAL: begin  // J-Type (jal)
         exu_lsu_reg_wen = 1;
         exu_lsu_jump    = 1;
       end
@@ -1021,109 +1026,109 @@ module ysyx_24110012_exu (
     alu_p2   = 32'b0;
 
     case (idu_exu_opcode)
-      `OPT_R_LOGIC: begin  // R-Type
+      `ysyx_24110012_OPT_R_LOGIC: begin  // R-Type
         alu_p1 = idu_exu_rs1;
         alu_p2 = idu_exu_rs2;
         if (idu_exu_func3 == 3'b000) begin
-          alu_type = `FUNC_ADD;  // add
+          alu_type = `ysyx_24110012_FUNC_ADD;  // add
           if (idu_exu_func7[5]) begin  // sub
             alu_p2 = ~idu_exu_rs2 + 1;
           end
         end else if (idu_exu_func3 == 3'b001) begin
-          alu_type = `FUNC_SH_L;  // sll
+          alu_type = `ysyx_24110012_FUNC_SH_L;  // sll
         end else if (idu_exu_func3 == 3'b010) begin
-          alu_type = `FUNC_LESS_SIGN;  // slt
+          alu_type = `ysyx_24110012_FUNC_LESS_SIGN;  // slt
         end else if (idu_exu_func3 == 3'b011) begin
-          alu_type = `FUNC_LESS;  // sltu
+          alu_type = `ysyx_24110012_FUNC_LESS;  // sltu
         end else if (idu_exu_func3 == 3'b100) begin
-          alu_type = `FUNC_XOR;  // xor
+          alu_type = `ysyx_24110012_FUNC_XOR;  // xor
         end else if (idu_exu_func3 == 3'b101) begin
-          alu_type = `FUNC_SH_R;  // srl/sra
+          alu_type = `ysyx_24110012_FUNC_SH_R;  // srl/sra
           if (idu_exu_func7[5]) begin  // sra
-            alu_type = `FUNC_SH_AR;
+            alu_type = `ysyx_24110012_FUNC_SH_AR;
           end
         end else if (idu_exu_func3 == 3'b110) begin
-          alu_type = `FUNC_OR;  // or
+          alu_type = `ysyx_24110012_FUNC_OR;  // or
         end else if (idu_exu_func3 == 3'b111) begin
-          alu_type = `FUNC_AND;  // and
+          alu_type = `ysyx_24110012_FUNC_AND;  // and
         end
       end
-      `OPT_I_LOGIC: begin  // I-Type
+      `ysyx_24110012_OPT_I_LOGIC: begin  // I-Type
         alu_p1 = idu_exu_rs1;
         alu_p2 = idu_exu_imm;
         case (idu_exu_func3)
-          3'b000: alu_type = `FUNC_ADD;  // addi
-          3'b010: alu_type = `FUNC_LESS_SIGN;  // slti
-          3'b011: alu_type = `FUNC_LESS;  // sltiu
-          3'b100: alu_type = `FUNC_XOR;  // xori
-          3'b110: alu_type = `FUNC_OR;  // ori
-          3'b111: alu_type = `FUNC_AND;  // andi
-          3'b001: alu_type = `FUNC_SH_L;  // slli
+          3'b000: alu_type = `ysyx_24110012_FUNC_ADD;  // addi
+          3'b010: alu_type = `ysyx_24110012_FUNC_LESS_SIGN;  // slti
+          3'b011: alu_type = `ysyx_24110012_FUNC_LESS;  // sltiu
+          3'b100: alu_type = `ysyx_24110012_FUNC_XOR;  // xori
+          3'b110: alu_type = `ysyx_24110012_FUNC_OR;  // ori
+          3'b111: alu_type = `ysyx_24110012_FUNC_AND;  // andi
+          3'b001: alu_type = `ysyx_24110012_FUNC_SH_L;  // slli
           3'b101: begin
-            alu_type = `FUNC_SH_R;  // srli
+            alu_type = `ysyx_24110012_FUNC_SH_R;  // srli
             if (idu_exu_func7[5] == 1'b1)  // srai
-              alu_type = `FUNC_SH_AR;
+              alu_type = `ysyx_24110012_FUNC_SH_AR;
           end
         endcase
       end
-      `OPT_I_LOAD: begin  // I-load Type
+      `ysyx_24110012_OPT_I_LOAD: begin  // I-load Type
         alu_p1   = idu_exu_rs1;
         alu_p2   = idu_exu_imm;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `OPT_I_JALR: begin  // I-jalr Type
+      `ysyx_24110012_OPT_I_JALR: begin  // I-jalr Type
         alu_p1   = idu_exu_pc;
         alu_p2   = 32'h4;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `OPT_S_STORE: begin  // S-Type
+      `ysyx_24110012_OPT_S_STORE: begin  // S-Type
         alu_p1   = idu_exu_rs1;
         alu_p2   = idu_exu_imm;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `OPT_I_EC: begin  // I-Type for csrrs
+      `ysyx_24110012_OPT_I_EC: begin  // I-Type for csrrs
         if (idu_exu_func3 == 3'b010) begin  // csrrs
           alu_p1   = idu_exu_rs1;
           alu_p2   = idu_exu_csr_rdata;
-          alu_type = `FUNC_OR;
+          alu_type = `ysyx_24110012_FUNC_OR;
         end
         if (idu_exu_func3 == 3'b001) begin  // csrrw
           alu_p1   = idu_exu_rs1;
           alu_p2   = 32'b0;
-          alu_type = `FUNC_OR;
+          alu_type = `ysyx_24110012_FUNC_OR;
         end
       end
-      `OPT_B: begin  // B-Type
+      `ysyx_24110012_OPT_B: begin  // B-Type
         alu_p1 = idu_exu_rs1;
         alu_p2 = idu_exu_rs2;
         case (idu_exu_func3)
-          3'b000: alu_type = `FUNC_EQ;  // beq
-          3'b001: alu_type = `FUNC_NEQ;  // bne
-          3'b100: alu_type = `FUNC_LESS_SIGN;  // blt
-          3'b101: alu_type = `FUNC_BGE_SIGN;  //bge
-          3'b110: alu_type = `FUNC_LESS;  // bltu
-          3'b111: alu_type = `FUNC_BGE;  //bgeu
+          3'b000: alu_type = `ysyx_24110012_FUNC_EQ;  // beq
+          3'b001: alu_type = `ysyx_24110012_FUNC_NEQ;  // bne
+          3'b100: alu_type = `ysyx_24110012_FUNC_LESS_SIGN;  // blt
+          3'b101: alu_type = `ysyx_24110012_FUNC_BGE_SIGN;  //bge
+          3'b110: alu_type = `ysyx_24110012_FUNC_LESS;  // bltu
+          3'b111: alu_type = `ysyx_24110012_FUNC_BGE;  //bgeu
           default: begin
             alu_p1   = idu_exu_rs1;
             alu_p2   = idu_exu_rs2;
-            alu_type = `FUNC_EQ;
+            alu_type = `ysyx_24110012_FUNC_EQ;
           end
         endcase
       end
-      `OPT_U_LUI: begin  // U-Type, use add to implement lui
+      `ysyx_24110012_OPT_U_LUI: begin  // U-Type, use add to implement lui
         alu_p1   = idu_exu_imm;
         alu_p2   = 32'b0;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `OPT_U_AUIPC: begin  // U-Type
+      `ysyx_24110012_OPT_U_AUIPC: begin  // U-Type
         alu_p1   = idu_exu_pc;
         alu_p2   = idu_exu_imm;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `OPT_J_JAL: begin  // J-Type
+      `ysyx_24110012_OPT_J_JAL: begin  // J-Type
         alu_p1   = idu_exu_pc;
         alu_p2   = 32'h4;
-        alu_type = `FUNC_ADD;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
       default: begin
         alu_type = 4'b0000;
@@ -1149,16 +1154,16 @@ module ysyx_24110012_exu (
     exu_lsu_npc        = idu_exu_pc;
     if (idu_exu_valid) begin
       case (idu_exu_opcode)
-        `OPT_B: begin  // B-Type
+        `ysyx_24110012_OPT_B: begin  // B-Type
           if (alu_out == 32'b1) exu_lsu_branch = 1;  // branch taken
           else exu_lsu_branch = 0;  // branch not taken
           exu_lsu_npc        = idu_exu_pc + idu_exu_imm;
           exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
         end
-        `OPT_I_JALR: begin
+        `ysyx_24110012_OPT_I_JALR: begin
           exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
         end
-        `OPT_J_JAL: begin
+        `ysyx_24110012_OPT_J_JAL: begin
           exu_lsu_npc = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
         end
         default: begin
@@ -2826,7 +2831,7 @@ module ysyx_24110012_vclint (
 
 endmodule
 
-module ppconn #(
+module ysyx_24110012_ppconn #(
   parameter WIDTH = 32
 ) (
   input wire clk,
@@ -3161,7 +3166,7 @@ module ysyx_24110012 (
   .csr_rdata(rf_idu_csr_rdata)
   );
 
-  hazard #(
+  ysyx_24110012_hazard #(
   .ADDR_WIDTH(4),
   .DATA_WIDTH(32)
   ) my_hazard (
@@ -3201,7 +3206,7 @@ module ysyx_24110012 (
   assign if_id_packet_i.pc         = ifu_idu_pc_o;
   assign if_id_packet_i.inst       = ifu_idu_inst_o;
   assign if_id_packet_i.cycle_done = ifu_idu_cycle_done_o;
-  ppconn #(
+  ysyx_24110012_ppconn #(
   .WIDTH($bits(if_id_packet_i))
   ) if_id_ppconn (
   .clk  (clock),
@@ -3304,7 +3309,7 @@ module ysyx_24110012 (
   assign id_ex_packet_i.fencei     = idu_exu_fencei_o;
   assign id_ex_packet_i.cycle_done = idu_exu_cycle_done_o;
 
-  ppconn #(
+  ysyx_24110012_ppconn #(
   .WIDTH($bits(id_ex_packet_i))
   ) id_ex_ppconn (
   .clk  (clock),
@@ -3444,7 +3449,7 @@ module ysyx_24110012 (
   assign ex_ls_packet_i.npc          = exu_lsu_npc_o;
   assign ex_ls_packet_i.cycle_done   = exu_lsu_cycle_done_o;
 
-  ppconn #(
+  ysyx_24110012_ppconn #(
   .WIDTH($bits(ex_ls_packet_i))
   ) ex_ls_ppconn (
   .clk  (clock),
@@ -3591,7 +3596,7 @@ module ysyx_24110012 (
   assign ls_wb_packet_i.npc        = lsu_wbu_npc_o;
   assign ls_wb_packet_i.cycle_done = lsu_wbu_cycle_done_o;
 
-  ppconn #(
+  ysyx_24110012_ppconn #(
   .WIDTH($bits(ls_wb_packet_i))
   ) ls_wb_ppconn (
   .clk  (clock),
@@ -4174,7 +4179,7 @@ ysyx_24110012_vuart u_vuart(
         exu_redirect_busy <= 1'b1;
         if (exu_lsu_branch_o) begin
           exu_redirect_type <= 2'b01;
-        end else if (idu_exu_opcode_i == `OPT_J_JAL) begin
+        end else if (idu_exu_opcode_i == `ysyx_24110012_OPT_J_JAL) begin
           exu_redirect_type <= 2'b10;
         end else begin
           exu_redirect_type <= 2'b11;
@@ -4220,9 +4225,9 @@ ysyx_24110012_vuart u_vuart(
       end
       if (exu_lsu_jump_o) begin
         jump_redirect_cnt <= jump_redirect_cnt + 64'd1;
-        if (idu_exu_opcode_i == `OPT_J_JAL) begin
+        if (idu_exu_opcode_i == `ysyx_24110012_OPT_J_JAL) begin
           jal_redirect_cnt <= jal_redirect_cnt + 64'd1;
-        end else if (idu_exu_opcode_i == `OPT_I_JALR) begin
+        end else if (idu_exu_opcode_i == `ysyx_24110012_OPT_I_JALR) begin
           jalr_redirect_cnt <= jalr_redirect_cnt + 64'd1;
         end
       end
@@ -4246,21 +4251,22 @@ ysyx_24110012_vuart u_vuart(
       idu_cnt <= idu_cnt + 64'd1;
       exu_cnt <= exu_cnt + 64'd1;
       case (ifu_rdata[6:0])
-        `OPT_U_AUIPC, `OPT_I_LOGIC, `OPT_U_LUI, `OPT_R_LOGIC: begin
+        `ysyx_24110012_OPT_U_AUIPC, `ysyx_24110012_OPT_I_LOGIC, `ysyx_24110012_OPT_U_LUI,
+        `ysyx_24110012_OPT_R_LOGIC: begin
           idu_calc_cnt <= idu_calc_cnt + 64'd1;
           calc_busy    <= 1'b1;
         end
-        `OPT_I_LOAD, `OPT_S_STORE: begin
+        `ysyx_24110012_OPT_I_LOAD, `ysyx_24110012_OPT_S_STORE: begin
           idu_mem_cnt <= idu_mem_cnt + 64'd1;
           mem_busy    <= 1'b1;
         end
-        `OPT_I_EC: begin
+        `ysyx_24110012_OPT_I_EC: begin
           if (ifu_rdata[14:12] != 3'b000) begin
             idu_csr_cnt <= idu_csr_cnt + 64'd1;
             csr_busy    <= 1'b1;
           end
         end
-        `OPT_B, `OPT_J_JAL, `OPT_I_JALR: begin
+        `ysyx_24110012_OPT_B, `ysyx_24110012_OPT_J_JAL, `ysyx_24110012_OPT_I_JALR: begin
           idu_br_cnt <= idu_br_cnt + 64'd1;
           br_busy    <= 1'b1;
         end

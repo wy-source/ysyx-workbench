@@ -74,13 +74,7 @@ endmodule
 // endmodule
 
 module comparator (
-    input  [2:0] cmp_type,    // 比较类型:
-                              // 3'b000: A == B (相等)
-                              // 3'b001: A != B (不相等)
-                              // 3'b010: A <  B (无符号小于)
-                              // 3'b011: A >= B (无符号大于等于)
-                              // 3'b100: A <  B (有符号小于)
-                              // 3'b101: A >= B (有符号大于等于)
+    input  [3:0] cmp_type,    // 比较类型
     input wire [31:0] a,      // 操作数 A
     input wire [31:0] b,      // 操作数 B
     output reg [31:0] cmp_out // 比较结果 (1 为真，0 为假)
@@ -161,7 +155,7 @@ adder my_adder (
 );
 
 comparator u_comparator (
-    .cmp_type(alu_type[2:0]),
+    .cmp_type(alu_type),
     .a(alu_p1),
     .b(alu_p2),
     .cmp_out(cmp_out)

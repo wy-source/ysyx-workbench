@@ -97,7 +97,6 @@ module comparator (
     );
 
     // 2. 提取状态标志位 (Flags)
-    
     // Zero Flag: 减法结果全为 0 则为 1
     wire zero = (sub_sum == 32'b0);
 
@@ -112,7 +111,7 @@ module comparator (
     wire sign_b   = b[31];
     wire sign_res = sub_sum[31];
     wire overflow = (sign_a ^ sign_b) & (sign_res ^ sign_a);
-    
+
     // 有符号小于公式：结果为负且未溢出，或者结果为正但溢出了
     wire signed_lt = sign_res ^ overflow;
 

@@ -1,5 +1,6 @@
 // PERF-only icache hit/miss stats. Keep this in a separate include so the
 // functional FSM/data path in icache.v stays focused.
+`ifndef SYNTHESIS
 longint unsigned ihit_cnt;
 longint unsigned imiss_cnt;
 longint unsigned ihit_lat_cycles;
@@ -50,7 +51,6 @@ always @(posedge clk) begin
   end
 end
 
-`ifndef SYNTHESIS
   export "DPI-C" function get_imiss_cnt;
   function automatic longint unsigned get_imiss_cnt();
     return imiss_cnt;

@@ -72,9 +72,9 @@ module ysyx_24110012_icache #(
       for (i = 0; i < NUM_LINES; i = i + 1) begin
         valid_array[i] <= 1'b0;
         tag_array[i]   <= {TAG_BITS{1'b0}};
-        for (j = 0; j < WORDS_PER_LINE; j = j + 1) begin
-          data_array[i][j] <= 32'b0;
-        end
+        // for (j = 0; j < WORDS_PER_LINE; j = j + 1) begin
+        //   data_array[i][j] <= 32'b0;
+        // end
       end
     end
   endtask

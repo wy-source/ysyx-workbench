@@ -2251,7 +2251,7 @@ module ysyx_24110012_icache #(
   wire    [                31:0] hit_word;
 
   integer                        i;
-  integer                        j;
+  //integer                        j;
 
   task automatic invalidate_cache_arrays;
     begin
@@ -2764,7 +2764,7 @@ module ysyx_24110012_vclint (
     end
   end
 
-  reg [31:0] araddr_p;
+  reg [7:0] araddr_p;
   reg [63:0] mtime;
 `ifdef LFSR_SIM
   reg [4:0] r_delay_cnt;
@@ -2778,7 +2778,7 @@ module ysyx_24110012_vclint (
     r_done <= 1'b0;  // default not done
     if (arvalid) begin
       arready  <= 1'b1;
-      araddr_p <= araddr;
+      araddr_p <= araddr[7:0];
 `ifdef LFSR_SIM
       difftest_skip_ref();
       // generate new lfsr here assuming arvalid once high
@@ -2820,7 +2820,7 @@ module ysyx_24110012_vclint (
       rvalid   <= 1'b0;
       rdata    <= 32'b0;
       r_done   <= 1'b1;
-      araddr_p <= 32'b0;
+      araddr_p <= 8'b0;
     end
   end
 

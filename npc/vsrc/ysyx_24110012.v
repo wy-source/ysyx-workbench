@@ -1581,6 +1581,7 @@ module ysyx_24110012_lsu (
 
 endmodule
 
+`ifdef NPC
 `ifndef SYNTHESIS
 import "DPI-C" function int npc_pmem_read(
   input int  raddr,
@@ -1711,6 +1712,7 @@ module ysyx_24110012_mem (
   end
 
 endmodule
+`endif
 
 module ysyx_24110012_wbu (
   input wire clk,

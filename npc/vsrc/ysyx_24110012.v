@@ -403,7 +403,6 @@ module ysyx_24110012_alu (
 
   wire [31:0] add_out;
   reg [31:0] logic_out;
-  reg shift_signed;
   reg [31:0] shift_out;
   wire [31:0] cmp_out;
   wire add_carry;
@@ -1183,6 +1182,7 @@ import "DPI-C" function void difftest_skip_ref();
 `endif
 module ysyx_24110012_lsu (
   input clk,
+  input reset,
 
   input exu_lsu_reg_wen,
   input exu_lsu_mem_r,
@@ -1331,6 +1331,16 @@ module ysyx_24110012_lsu (
 `ifndef LFSR_SIM_LSU
 
   always @(posedge clk) begin
+    if (reset) begin
+      arvalid        <= 1'b0;
+      rready         <= 1'b0;
+      awvalid        <= 1'b0;
+      wvalid         <= 1'b0;
+      bready         <= 1'b0;
+      io_w_done      <= 1'b0;
+      w_active       <= 1'b0;
+      r_active       <= 1'b0;
+    end
 
     if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
       araddr         <= exu_lsu_mem_addr;
@@ -2252,7 +2262,7 @@ module ysyx_24110012_icache #(
   wire    [                31:0] hit_word;
 
   integer                        i;
-  integer                        j;
+  //integer                        j;
 
   task automatic invalidate_cache_arrays;
     begin
@@ -2765,7 +2775,7 @@ module ysyx_24110012_vclint (
     end
   end
 
-  reg [31:0] araddr_p;
+  reg [7:0] araddr_p;
   reg [63:0] mtime;
 `ifdef LFSR_SIM
   reg [4:0] r_delay_cnt;
@@ -2779,7 +2789,7 @@ module ysyx_24110012_vclint (
     r_done <= 1'b0;  // default not done
     if (arvalid) begin
       arready  <= 1'b1;
-      araddr_p <= araddr;
+      araddr_p <= araddr[7:0];
 `ifdef LFSR_SIM
       difftest_skip_ref();
       // generate new lfsr here assuming arvalid once high
@@ -2821,7 +2831,7 @@ module ysyx_24110012_vclint (
       rvalid   <= 1'b0;
       rdata    <= 32'b0;
       r_done   <= 1'b1;
-      araddr_p <= 32'b0;
+      araddr_p <= 8'b0;
     end
   end
 
@@ -3507,6 +3517,7 @@ module ysyx_24110012 (
 
   ysyx_24110012_lsu my_lsu (
   .clk(clock),
+  .reset(reset),
 
   .exu_lsu_reg_wen     (exu_lsu_reg_wen_i),
   .exu_lsu_mem_w       (exu_lsu_mem_w_i),

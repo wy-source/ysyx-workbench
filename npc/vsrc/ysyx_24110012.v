@@ -1182,6 +1182,7 @@ import "DPI-C" function void difftest_skip_ref();
 `endif
 module ysyx_24110012_lsu (
   input clk,
+  input reset,
 
   input exu_lsu_reg_wen,
   input exu_lsu_mem_r,
@@ -1330,6 +1331,16 @@ module ysyx_24110012_lsu (
 `ifndef LFSR_SIM_LSU
 
   always @(posedge clk) begin
+    if (reset) begin
+      arvalid        <= 1'b0;
+      rready         <= 1'b0;
+      awvalid        <= 1'b0;
+      wvalid         <= 1'b0;
+      bready         <= 1'b0;
+      io_w_done      <= 1'b0;
+      w_active       <= 1'b0;
+      r_active       <= 1'b0;
+    end
 
     if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
       araddr         <= exu_lsu_mem_addr;
@@ -3506,6 +3517,7 @@ module ysyx_24110012 (
 
   ysyx_24110012_lsu my_lsu (
   .clk(clock),
+  .reset(reset),
 
   .exu_lsu_reg_wen     (exu_lsu_reg_wen_i),
   .exu_lsu_mem_w       (exu_lsu_mem_w_i),

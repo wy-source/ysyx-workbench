@@ -1219,7 +1219,7 @@ module ysyx_24110012_lsu (
   output wire lsu_wbu_mret,
   output wire lsu_wbu_fencei,
   output wire lsu_wbu_branch,
-  output wire lsu_wbu_jump,
+  //output wire lsu_wbu_jump,
   output wire lsu_wbu_csr_wen,
   output wire [31:0] lsu_wbu_npc,
   output wire lsu_wbu_cycle_done,
@@ -1281,7 +1281,7 @@ module ysyx_24110012_lsu (
   assign lsu_wbu_mret       = exu_lsu_mret;
   assign lsu_wbu_fencei     = exu_lsu_fencei;
   assign lsu_wbu_branch     = exu_lsu_branch;
-  assign lsu_wbu_jump       = exu_lsu_jump;
+  //assign lsu_wbu_jump       = exu_lsu_jump;
   assign lsu_wbu_csr_wen    = exu_lsu_csr_wen;
   assign lsu_wbu_npc        = exu_lsu_npc;
   // read data will be set to rd regs so it does not affect cycle_done signal
@@ -1728,7 +1728,7 @@ module ysyx_24110012_wbu (
   input wire lsu_wbu_mret,
   input wire lsu_wbu_fencei,
   input wire lsu_wbu_branch,
-  input wire lsu_wbu_jump,
+  //input wire lsu_wbu_jump,
   input wire lsu_wbu_csr_wen,
   input wire [31:0] lsu_wbu_npc,
   input wire lsu_wbu_cycle_done,
@@ -1825,7 +1825,7 @@ module ysyx_24110012_arbiter #(
   input clk,
   input reset,
 
-  output wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
+  //output wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant,
 
   input wire [NUM_MASTERS-1:0] m_awvalid,
   input wire [NUM_MASTERS-1:0][2:0] m_awsize,
@@ -1881,7 +1881,7 @@ module ysyx_24110012_arbiter #(
   integer aw_grant_i, ar_grant_i;
 
   // ar_grant to know which host is using mem and send to regfile to use
-  assign mem_r_grant = ar_grant;
+  //assign mem_r_grant = ar_grant;
 
   // Lower-index master has higher priority for write channel.
   // At the top level, master 0 is LSU and master 1 is IFU/icache.
@@ -3132,7 +3132,7 @@ module ysyx_24110012 (
   wire [31:0] hazard_idu_rs1, hazard_idu_rs2;
   wire [31:0] rf_idu_csr_rdata;
   wire [11:0] idu_rf_csr_idx;
-  wire [3:0] idu_rs1_idx, idu_rs2_idx, rd_idx;
+  wire [3:0] idu_rs1_idx, idu_rs2_idx;
 
   // wires from WBU
   wire [11:0] wbu_rf_csr_idx;
@@ -3509,7 +3509,7 @@ module ysyx_24110012 (
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
   wire lsu_wbu_reg_wen_o, lsu_wbu_ecall_o, lsu_wbu_mret_o, lsu_wbu_fencei_o, lsu_wbu_cycle_done_o;
-  wire lsu_wbu_branch_o, lsu_wbu_jump_o, lsu_wbu_csr_wen_o;
+  wire lsu_wbu_branch_o, lsu_wbu_csr_wen_o; //lsu_wbu_jump_o,
 
   ysyx_24110012_lsu my_lsu (
   .clk(clock),
@@ -3549,7 +3549,7 @@ module ysyx_24110012 (
   .lsu_wbu_mret      (lsu_wbu_mret_o),
   .lsu_wbu_fencei    (lsu_wbu_fencei_o),
   .lsu_wbu_branch    (lsu_wbu_branch_o),
-  .lsu_wbu_jump      (lsu_wbu_jump_o),
+  //.lsu_wbu_jump      (lsu_wbu_jump_o),
   .lsu_wbu_csr_wen   (lsu_wbu_csr_wen_o),
   .lsu_wbu_npc       (lsu_wbu_npc_o),
   .lsu_wbu_cycle_done(lsu_wbu_cycle_done_o),
@@ -3593,7 +3593,7 @@ module ysyx_24110012 (
   assign ls_wb_packet_i.mret       = lsu_wbu_mret_o;
   assign ls_wb_packet_i.fencei     = lsu_wbu_fencei_o;
   assign ls_wb_packet_i.branch     = lsu_wbu_branch_o;
-  assign ls_wb_packet_i.jump       = lsu_wbu_jump_o;
+  //assign ls_wb_packet_i.jump       = lsu_wbu_jump_o;
   assign ls_wb_packet_i.csr_wen    = lsu_wbu_csr_wen_o;
   assign ls_wb_packet_i.npc        = lsu_wbu_npc_o;
   assign ls_wb_packet_i.cycle_done = lsu_wbu_cycle_done_o;
@@ -3619,7 +3619,7 @@ module ysyx_24110012 (
   wire [11:0] lsu_wbu_csr_idx_i;
   wire [ 2:0] lsu_wbu_func3_i;
   wire lsu_wbu_reg_wen_i, lsu_wbu_ecall_i, lsu_wbu_mret_i, lsu_wbu_fencei_i, lsu_wbu_cycle_done_i;
-  wire lsu_wbu_branch_i, lsu_wbu_jump_i, lsu_wbu_csr_wen_i;
+  wire lsu_wbu_branch_i, lsu_wbu_csr_wen_i; //lsu_wbu_jump_i;
 
   assign lsu_wbu_reg_wen_i    = ls_wb_packet_o.reg_wen;
   assign lsu_wbu_func3_i      = ls_wb_packet_o.func3;
@@ -3631,7 +3631,7 @@ module ysyx_24110012 (
   assign lsu_wbu_mret_i       = ls_wb_packet_o.mret;
   assign lsu_wbu_fencei_i     = ls_wb_packet_o.fencei;
   assign lsu_wbu_branch_i     = ls_wb_packet_o.branch;
-  assign lsu_wbu_jump_i       = ls_wb_packet_o.jump;
+  //assign lsu_wbu_jump_i       = ls_wb_packet_o.jump;
   assign lsu_wbu_csr_wen_i    = ls_wb_packet_o.csr_wen;
   assign lsu_wbu_npc_i        = ls_wb_packet_o.npc;
   assign lsu_wbu_cycle_done_i = ls_wb_packet_o.cycle_done;
@@ -3650,7 +3650,7 @@ module ysyx_24110012 (
   .lsu_wbu_mret      (lsu_wbu_mret_i),
   .lsu_wbu_fencei    (lsu_wbu_fencei_i),
   .lsu_wbu_branch    (lsu_wbu_branch_i),
-  .lsu_wbu_jump      (lsu_wbu_jump_i),
+  //.lsu_wbu_jump      (lsu_wbu_jump_i),
   .lsu_wbu_csr_wen   (lsu_wbu_csr_wen_i),
   .lsu_wbu_npc       (lsu_wbu_npc_i),
   .lsu_wbu_cycle_done(lsu_wbu_cycle_done_i),
@@ -3696,7 +3696,7 @@ module ysyx_24110012 (
   // AXI arbiter
   parameter NUM_MASTERS = 2'b10;
   parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
-  wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
+  //wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
 
   wire [NUM_MASTERS-1:0] m_arb_awvalid, m_arb_awready, m_arb_wvalid, m_arb_wready, m_arb_bvalid,
   m_arb_bready;
@@ -3747,7 +3747,7 @@ module ysyx_24110012 (
   ysyx_24110012_arbiter #(32, 32, 2) mem_arbiter (
   .clk        (clock),
   .reset      (reset),
-  .mem_r_grant(mem_r_grant),
+  //.mem_r_grant(mem_r_grant),
   .m_awvalid  (m_arb_awvalid),
   .m_awsize   (m_arb_awsize),
   .m_awready  (m_arb_awready),

@@ -403,7 +403,6 @@ module ysyx_24110012_alu (
 
   wire [31:0] add_out;
   reg [31:0] logic_out;
-  reg shift_signed;
   reg [31:0] shift_out;
   wire [31:0] cmp_out;
   wire add_carry;
@@ -1339,16 +1338,16 @@ module ysyx_24110012_lsu (
       arvalid        <= 1'b1;
       case (exu_lsu_mem_mask)
         3'b001: begin  // lb
-          awsize = 3'b000;
-          arsize = 3'b000;
+          awsize <= 3'b000;
+          arsize <= 3'b000;
         end
         3'b011: begin  // lu
-          awsize = 3'b001;
-          arsize = 3'b001;
+          awsize <= 3'b001;
+          arsize <= 3'b001;
         end
         default: begin  // lw
-          awsize = 3'b010;
-          arsize = 3'b010;
+          awsize <= 3'b010;
+          arsize <= 3'b010;
         end
       endcase
     end
@@ -1625,7 +1624,6 @@ module ysyx_24110012_mem (
 );
 
   reg w_once;
-  reg [31:0] awaddr_p;
 
   reg [4:0] wready_delay_cnt;
   reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
@@ -1638,7 +1636,6 @@ module ysyx_24110012_mem (
 `endif
 
     if (awvalid) begin
-      awaddr_p <= awaddr;
       awready  <= 1'b1;
     end else begin
       awready <= 1'b0;
@@ -2592,7 +2589,6 @@ module ysyx_24110012_vuart (
 
   reg r_done, w_done;
   reg w_once;
-  reg [31:0] awaddr_p;
 
   reg [4:0] wready_delay_cnt;
   reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
@@ -2603,7 +2599,6 @@ module ysyx_24110012_vuart (
     else $error("awaddr is %h not 4-byte aligned.", awaddr);
 
     if (awvalid) begin
-      awaddr_p <= awaddr;
       awready  <= 1'b1;
     end else begin
       awready <= 1'b0;
@@ -2714,7 +2709,6 @@ module ysyx_24110012_vclint (
   input wire bready
 );
   reg r_done, w_done;
-  reg [31:0] awaddr_p;
 
 `ifdef LFSR_SIM
   reg w_once;
@@ -2730,7 +2724,6 @@ module ysyx_24110012_vclint (
 `endif
 
     if (awvalid) begin
-      awaddr_p <= awaddr;
       awready  <= 1'b1;
     end else begin
       awready <= 1'b0;

@@ -1591,137 +1591,6 @@ module ysyx_24110012_lsu (
 
 endmodule
 
-`ifdef NPC
-`ifndef SYNTHESIS
-import "DPI-C" function int npc_pmem_read(
-  input int  raddr,
-  input byte rmask
-);
-import "DPI-C" function void npc_pmem_write(
-  input int  waddr,
-  input int  wdata,
-  input byte wmask
-);
-`endif
-
-module ysyx_24110012_mem (
-  input clk,
-
-  // AR
-  input wire [31:0] araddr,
-  input wire arvalid,
-  output reg arready,
-
-  // R
-  output reg [31:0] rdata,
-  output reg rvalid,
-  input wire rready,
-
-  // AW
-  input wire [31:0] awaddr,
-  input wire awvalid,
-  output reg awready,
-
-  // W
-  input reg [31:0] wdata,
-  input wire [3:0] wstrb,
-  input wire wvalid,
-  output reg wready,
-
-  // B
-  output reg [1:0] bresp,
-  output reg bvalid,
-  input wire bready
-);
-
-  reg w_once;
-
-  reg [4:0] wready_delay_cnt;
-  reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
-
-  // mem write operation which requires all 4 byte aligned
-  always @(posedge clk) begin
-`ifndef SYNTHESIS
-    // assert (awaddr[1:0] == 2'b00) else
-    //   $error("awaddr is %h not 4-byte aligned.", awaddr);
-`endif
-
-    if (awvalid) begin
-      awready  <= 1'b1;
-    end else begin
-      awready <= 1'b0;
-    end
-
-    if (wvalid) begin
-      if (w_once == 1'b0) begin
-        npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
-        wready_lfsr <= {
-          wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
-        };
-      end
-      w_once <= 1'b1;
-      if (wready_delay_cnt == wready_lfsr) begin
-        wready_delay_cnt <= 5'b0;
-        wready           <= 1'b1;
-      end
-      wready_delay_cnt <= wready_delay_cnt + 1;
-    end
-
-    if (wready) begin
-      bresp   <= 2'b00;  // OKAY response
-      bvalid  <= 1'b1;  // indicate write response is valid
-      wready  <= 1'b0;
-      awready <= 1'b0;
-    end else if (bready) begin
-      wready <= 1'b0;
-      w_once <= 1'b0;
-      bvalid <= 1'b0;  // clear bvalid when bready is asserted
-    end
-  end
-
-  reg [31:0] araddr_p;
-  reg [4:0] r_delay_cnt;
-  reg [4:0] r_lfsr = 5'b00011;
-  reg r_once;
-
-  // mem read operation only supports 4-byte aligned read
-  always @(posedge clk) begin
-
-    if (arvalid) begin
-      arready  <= 1'b1;
-      araddr_p <= araddr;
-      // generate new lfsr here assuming arvalid once high
-      if (r_once == 1'b0) begin
-        r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
-      end
-    end else begin
-      arready <= 1'b0;
-    end
-
-    if (arvalid && arready) begin
-      rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
-      arready <= 1'b0;
-      r_once  <= 1'b1;  // add this for test purpose
-    end
-
-    if (r_once) begin
-      if (r_delay_cnt == r_lfsr) begin
-        r_delay_cnt <= 5'b0;
-        rvalid      <= 1'b1;
-        r_once      <= 1'b0;
-      end
-      r_delay_cnt <= r_delay_cnt + 1;
-    end
-
-    if (rvalid && rready) begin
-      rvalid <= 1'b0;
-      rdata  <= 32'b0;
-    end
-  end
-
-endmodule
-`endif
-
 module ysyx_24110012_wbu (
   input wire clk,
   input wire reset,
@@ -2101,36 +1970,42 @@ module ysyx_24110012_xbar #(
 
 );
 
-  // parameter P_MEM_START = 32'h8000_0000;
-  // parameter P_MEM_END = 32'h8100_0000;
+`ifdef NPC
+  parameter P_MEM_START = 32'h8000_0000;
+  parameter P_MEM_END = 32'h8100_0000;
 
-  // parameter P_DEV_BASE = 32'ha000_0000;
-  // parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
-  // parameter P_UART_END = P_UART_START + 32'h8;
+  parameter P_DEV_BASE = 32'ha000_0000;
+  parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
+  parameter P_UART_END = P_UART_START + 32'h8;
 
+`else
   parameter P_SOC_START = 32'h0f00_0000;
   parameter P_SOC_END = 32'hffff_ffff;
+
+`endif
 
   parameter P_CLINT_START = 32'h0200_0000;
   parameter P_CLINT_END = P_CLINT_START + 32'hffff;
 
+`ifdef NPC
   // indicate the write/read operation is done for all dev io
-  // 0 -> mem, 1 -> uart, 2 -> clint
-  // function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
-  //   return (addr >= P_UART_START) && (addr <= P_UART_END);
-  // endfunction
+  // 0 -> mem, 1 -> clint, 2 -> uart
+  function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
+    return (addr >= P_UART_START) && (addr <= P_UART_END);
+  endfunction
 
-  // function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);
-  //   return (addr >= P_MEM_START) && (addr < P_MEM_END);
-  // endfunction
+  function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);
+    return (addr >= P_MEM_START) && (addr < P_MEM_END);
+  endfunction
+`else
+  function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
+    addr_is_soc = (addr >= P_SOC_START) && (addr < P_SOC_END);
+  endfunction
+`endif
 
   // 0 -> soc, 1 -> clint
   function automatic logic addr_is_clint(input [DATA_WIDTH-1:0] addr);
     addr_is_clint = (addr >= P_CLINT_START) && (addr < P_CLINT_END);
-  endfunction
-
-  function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
-    addr_is_soc = (addr >= P_SOC_START) && (addr < P_SOC_END);
   endfunction
 
   localparam MASTER_INDEX_WIDTH = $clog2(NUM_MASTERS);
@@ -2140,13 +2015,21 @@ module ysyx_24110012_xbar #(
 
   // write op
   // this to consider the s_awaddr no change
-  // wire aw_sel_uart = addr_is_uart(s_awaddr);
-  // wire aw_sel_mem = addr_is_mem(s_awaddr);
+`ifdef NPC
+  wire aw_sel_uart = addr_is_uart(s_awaddr);
+  wire aw_sel_mem = addr_is_mem(s_awaddr);
+  wire aw_sel_clint = addr_is_clint(s_awaddr);
+`else
   wire aw_sel_soc = addr_is_soc(s_awaddr);
   wire aw_sel_clint = addr_is_clint(s_awaddr);
+`endif
 
+`ifdef NPC
+  assign master_index_aw = aw_sel_mem ? 2'b0 : aw_sel_clint ? 2'b1 : aw_sel_uart ? 2'b10 : 2'bxx;
+`else
   // 0 stands for mem, 1 stands for uart
   assign master_index_aw = aw_sel_clint ? 1'b1 : 1'b0;
+`endif
 
   genvar i_aw;
   generate
@@ -2168,12 +2051,21 @@ module ysyx_24110012_xbar #(
 
   // read op
   // this to consider the s_araddr no change
-  // wire ar_sel_uart = addr_is_uart(s_araddr);
-  // wire ar_sel_mem = addr_is_mem(s_araddr);
+`ifdef NPC
+  wire ar_sel_uart = addr_is_uart(s_araddr);
+  wire ar_sel_mem = addr_is_mem(s_araddr);
+  wire ar_sel_clint = addr_is_clint(s_araddr);
+`else
   wire ar_sel_soc = addr_is_soc(s_araddr);
   wire ar_sel_clint = addr_is_clint(s_araddr);
+`endif
+
+`ifdef NPC
+  assign master_index_ar = ar_sel_clint ? 1'b1 : ar_sel_mem ? 2'b0 : ar_sel_uart ? 2'b10 : 2'bxx;
+`else
   // 0 stands for mem, 1 stands for uart
   assign master_index_ar = ar_sel_clint ? 1'b1 : (ar_sel_soc ? 1'b0 : 1'bx);
+`endif
 
 
   genvar i_ar;
@@ -2836,6 +2728,88 @@ module ysyx_24110012_vclint (
   end
 
 endmodule
+
+`ifdef NPC
+module ysyx_24110012_vuart (
+    input clk,
+
+    // AR
+    input wire [31:0] araddr,
+    input wire arvalid,
+    output reg arready,
+
+    // R
+    output reg [31:0] rdata,
+    output reg rvalid,
+    input wire rready,
+
+    // AW
+    input wire [31:0] awaddr,
+    input wire awvalid,
+    output reg awready,
+
+    // W
+    input reg [31:0] wdata,
+    input wire [3:0] wstrb,
+    input wire wvalid,
+    output reg wready,
+
+    // B
+    output reg [1:0] bresp,
+    output reg bvalid,
+    input wire bready
+);
+
+  always @(posedge clk) begin
+    assert (awaddr[1:0] == 2'b00)
+    else $error("awaddr is %h not 4-byte aligned.", awaddr);
+
+    if (awvalid) begin
+      awready  <= 1'b1;
+    end else begin
+      awready <= 1'b0;
+    end
+
+    if (wvalid) begin
+      // the offset of the uart data is 0x0
+      $write("%c", wdata[7:0]);
+      wready <= 1'b1;
+    end
+
+    if (wready) begin
+      bresp   <= 2'b00;  // OKAY response
+      bvalid  <= 1'b1;  // indicate write response is valid
+      wready  <= 1'b0;
+      awready <= 1'b0;
+    end else if (bready) begin
+      wready <= 1'b0;
+      bvalid <= 1'b0;  // clear bvalid when bready is asserted
+    end
+  end
+
+  // should not be used for uart read in current design
+  always @(posedge clk) begin
+    if (arvalid) begin
+      arready  <= 1'b1;
+    end else begin
+      arready <= 1'b0;
+    end
+
+    if (arvalid && arready) begin
+      rdata   <= 32'b0;
+      arready <= 1'b0;
+      rvalid  <= 1'b1;
+    end
+
+
+    if (rvalid && rready) begin
+      rvalid <= 1'b0;
+      rdata  <= 32'b0;
+    end
+  end
+
+endmodule
+`endif
 
 module ysyx_24110012_ppconn #(
   parameter WIDTH = 32
@@ -4004,7 +3978,7 @@ ysyx_24110012_vuart u_vuart(
 );
 *********************/
   // XBAR
-  parameter NUM_XBAR_MASTERS = 2'b10;
+  parameter NUM_XBAR_MASTERS = 2'b11;
   wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
   m_xbar_bvalid, m_xbar_bready;
   wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_bresp;
@@ -4055,7 +4029,11 @@ ysyx_24110012_vuart u_vuart(
   assign m_xbar_rlast[0]   = io_master_rlast;
   // AXI arbiter end
 
+`ifndef NPC
   ysyx_24110012_xbar #(32, 32, 2) u_xbar (
+`else
+  ysyx_24110012_xbar #(32, 32, 3) u_xbar (
+`endif
   .clk      (clock),
   .s_awvalid(s_arb_awvalid),
   .s_awready(s_arb_awready),
@@ -4120,6 +4098,28 @@ ysyx_24110012_vuart u_vuart(
   .bvalid (m_xbar_bvalid[1]),
   .bready (m_xbar_bready[1])
   );
+
+`ifdef NPC
+ysyx_24110012_vuart u_vuart(
+    .clk(clock),
+    .araddr(m_xbar_araddr[2]),
+    .arvalid(m_xbar_arvalid[2]),
+    .arready(m_xbar_arready[2]),
+    .rdata(m_xbar_rdata[2]),
+    .rvalid(m_xbar_rvalid[2]),
+    .rready(m_xbar_rready[2]),
+    .awaddr(m_xbar_awaddr[2]),
+    .awvalid(m_xbar_awvalid[2]),
+    .awready(m_xbar_awready[2]),
+    .wdata(m_xbar_wdata[2]),
+    .wstrb(m_xbar_wstrb[2]),
+    .wvalid(m_xbar_wvalid[2]),
+    .wready(m_xbar_wready[2]),
+    .bresp(m_xbar_bresp[2]),
+    .bvalid(m_xbar_bvalid[2]),
+    .bready(m_xbar_bready[2])
+);
+`endif
 
   // idu/exu is combinational, so we calc their cnt here.
 `ifdef PERF
@@ -4488,6 +4488,121 @@ ysyx_24110012_vuart u_vuart(
 endmodule
 
 `ifdef NPC
+
+`ifndef __ICARUS__
+`ifndef SYNTHESIS
+import "DPI-C" function int npc_pmem_read(
+  input int  raddr,
+  input byte rmask
+);
+import "DPI-C" function void npc_pmem_write(
+  input int  waddr,
+  input int  wdata,
+  input byte wmask
+);
+`endif
+`endif
+
+module ysyx_24110012_mem (
+  input clk,
+
+  // AR
+  input wire [31:0] araddr,
+  input wire arvalid,
+  output reg arready,
+
+  // R
+  output reg [31:0] rdata,
+  output reg rvalid,
+  input wire rready,
+
+  // AW
+  input wire [31:0] awaddr,
+  input wire awvalid,
+  output reg awready,
+
+  // W
+  input reg [31:0] wdata,
+  input wire [3:0] wstrb,
+  input wire wvalid,
+  output reg wready,
+
+  // B
+  output reg [1:0] bresp,
+  output reg bvalid,
+  input wire bready
+);
+
+  reg w_once;
+
+  // mem write operation which requires all 4 byte aligned
+  always @(posedge clk) begin
+`ifndef SYNTHESIS
+    // assert (awaddr[1:0] == 2'b00) else
+    //   $error("awaddr is %h not 4-byte aligned.", awaddr);
+`endif
+
+    if (awvalid) begin
+      awready <= 1'b1;
+    end else begin
+      awready <= 1'b0;
+    end
+
+    if (wvalid) begin
+      if (w_once == 1'b0) begin
+`ifndef __ICARUS__
+        npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+`endif
+      end
+      w_once <= 1'b1;
+      wready <= 1'b1;
+    end
+
+    if (wready) begin
+      bresp   <= 2'b00;  // OKAY response
+      bvalid  <= 1'b1;  // indicate write response is valid
+      wready  <= 1'b0;
+      awready <= 1'b0;
+    end else if (bready) begin
+      wready <= 1'b0;
+      w_once <= 1'b0;
+      bvalid <= 1'b0;  // clear bvalid when bready is asserted
+    end
+  end
+
+  reg [31:0] araddr_p;
+  reg r_once;
+
+  // mem read operation only supports 4-byte aligned read
+  always @(posedge clk) begin
+
+    if (arvalid) begin
+      arready  <= 1'b1;
+      araddr_p <= araddr;
+    end else begin
+      arready <= 1'b0;
+    end
+
+    if (arvalid && arready) begin
+`ifndef __ICARUS__
+      rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
+`endif
+      arready <= 1'b0;
+      r_once  <= 1'b1;  // add this for test purpose
+    end
+
+    if (r_once) begin
+      rvalid <= 1'b1;
+      r_once <= 1'b0;
+    end
+
+    if (rvalid && rready) begin
+      rvalid <= 1'b0;
+      rdata  <= 32'b0;
+    end
+  end
+endmodule
+
 module ysyxSoCFull (
   input clock,
   input reset,

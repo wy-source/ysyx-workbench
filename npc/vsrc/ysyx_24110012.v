@@ -2761,8 +2761,8 @@ module ysyx_24110012_vuart (
 );
 
   always @(posedge clk) begin
-    assert (awaddr[1:0] == 2'b00)
-    else $error("awaddr is %h not 4-byte aligned.", awaddr);
+    assert (awaddr[1:0] == 2'b00) else
+    $error("awaddr is %h not 4-byte aligned.", awaddr);
 
     if (awvalid) begin
       awready  <= 1'b1;
@@ -4276,7 +4276,6 @@ ysyx_24110012_vuart u_vuart(
     return hazard_cycles;
   endfunction
 `endif
-
 `endif
 
 endmodule
@@ -4299,15 +4298,18 @@ import "DPI-C" function void npc_pmem_write(
 
 module ysyx_24110012_mem (
   input clk,
+  input reset,
 
   // AR
   input wire [31:0] araddr,
   input wire arvalid,
+  input wire [7:0] arlen,
   output reg arready,
 
   // R
   output reg [31:0] rdata,
   output reg rvalid,
+  output reg rlast,
   input wire rready,
 
   // AW
@@ -4316,7 +4318,7 @@ module ysyx_24110012_mem (
   output reg awready,
 
   // W
-  input reg [31:0] wdata,
+  input wire [31:0] wdata,
   input wire [3:0] wstrb,
   input wire wvalid,
   output reg wready,
@@ -4326,8 +4328,6 @@ module ysyx_24110012_mem (
   output reg bvalid,
   input wire bready
 );
-
-  reg w_once;
 
   // mem write operation which requires all 4 byte aligned
   always @(posedge clk) begin
@@ -4343,12 +4343,9 @@ module ysyx_24110012_mem (
     end
 
     if (wvalid) begin
-      if (w_once == 1'b0) begin
 `ifndef __ICARUS__
         npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
 `endif
-      end
-      w_once <= 1'b1;
       wready <= 1'b1;
     end
 
@@ -4359,36 +4356,27 @@ module ysyx_24110012_mem (
       awready <= 1'b0;
     end else if (bready) begin
       wready <= 1'b0;
-      w_once <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
     end
   end
-
-  reg [31:0] araddr_p;
-  reg r_once;
 
   // mem read operation only supports 4-byte aligned read
   always @(posedge clk) begin
 
     if (arvalid) begin
       arready  <= 1'b1;
-      araddr_p <= araddr;
     end else begin
       arready <= 1'b0;
     end
 
     if (arvalid && arready) begin
+      rvalid <= 1'b1;
 `ifndef __ICARUS__
       rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
 `endif
       arready <= 1'b0;
-      r_once  <= 1'b1;  // add this for test purpose
     end
 
-    if (r_once) begin
-      rvalid <= 1'b1;
-      r_once <= 1'b0;
-    end
 
     if (rvalid && rready) begin
       rvalid <= 1'b0;
@@ -4528,11 +4516,14 @@ module ysyxSoCFull (
 
   ysyx_24110012_mem my_mem (
   .clk    (clock),
+  .reset  (reset),
   .araddr (io_master_araddr),
   .arvalid(io_master_arvalid),
+  .arlen  (io_master_arlen),
   .arready(io_master_arready),
   .rdata  (io_master_rdata),
   .rvalid (io_master_rvalid),
+  .rlast  (io_master_rlast),
   .rready (io_master_rready),
   .awaddr (io_master_awaddr),
   .awvalid(io_master_awvalid),

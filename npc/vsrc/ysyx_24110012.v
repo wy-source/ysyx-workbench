@@ -2457,130 +2457,130 @@ module ysyx_24110012_icache #(
 
 endmodule
 
-/*
-import "DPI-C" function void difftest_skip_ref();
+// /*
+// import "DPI-C" function void difftest_skip_ref();
 
-module ysyx_24110012_vuart (
-    input clk,
+// module ysyx_24110012_vuart (
+//     input clk,
 
-    // AR
-    input wire [31:0] araddr,
-    input wire arvalid,
-    output reg arready,
+//     // AR
+//     input wire [31:0] araddr,
+//     input wire arvalid,
+//     output reg arready,
 
-    // R
-    output reg [31:0] rdata,
-    output reg rvalid,
-    input wire rready,
+//     // R
+//     output reg [31:0] rdata,
+//     output reg rvalid,
+//     input wire rready,
 
-    // AW
-    input wire [31:0] awaddr,
-    input wire awvalid,
-    output reg awready,
+//     // AW
+//     input wire [31:0] awaddr,
+//     input wire awvalid,
+//     output reg awready,
 
-    // W
-    input reg [31:0] wdata,
-    input wire [3:0] wstrb,
-    input wire wvalid,
-    output reg wready,
+//     // W
+//     input reg [31:0] wdata,
+//     input wire [3:0] wstrb,
+//     input wire wvalid,
+//     output reg wready,
 
-    // B
-    output reg [1:0] bresp,
-    output reg bvalid,
-    input wire bready
-);
+//     // B
+//     output reg [1:0] bresp,
+//     output reg bvalid,
+//     input wire bready
+// );
 
-  reg r_done, w_done;
-  reg w_once;
+//   reg r_done, w_done;
+//   reg w_once;
 
-  reg [4:0] wready_delay_cnt;
-  reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
+//   reg [4:0] wready_delay_cnt;
+//   reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
 
-  always @(posedge clk) begin
-    w_done <= 1'b0;
-    assert (awaddr[1:0] == 2'b00)
-    else $error("awaddr is %h not 4-byte aligned.", awaddr);
+//   always @(posedge clk) begin
+//     w_done <= 1'b0;
+//     assert (awaddr[1:0] == 2'b00)
+//     else $error("awaddr is %h not 4-byte aligned.", awaddr);
 
-    if (awvalid) begin
-      awready  <= 1'b1;
-    end else begin
-      awready <= 1'b0;
-    end
+//     if (awvalid) begin
+//       awready  <= 1'b1;
+//     end else begin
+//       awready <= 1'b0;
+//     end
 
-    if (wvalid) begin
-      if (w_once == 1'b0) begin
-        // the offset of the uart data is 0x0
-        $write("%c", wdata[7:0]);
-        // skip the difftest when uart write happens since nemu does not suppor device as ref
-        difftest_skip_ref();
-        wready_lfsr <= {
-          wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
-        };
-      end
-      w_once <= 1'b1;
-      if (wready_delay_cnt == wready_lfsr) begin
-        wready_delay_cnt <= 5'b0;
-        wready <= 1'b1;
-      end
-      wready_delay_cnt <= wready_delay_cnt + 1;
-    end
+//     if (wvalid) begin
+//       if (w_once == 1'b0) begin
+//         // the offset of the uart data is 0x0
+//         $write("%c", wdata[7:0]);
+//         // skip the difftest when uart write happens since nemu does not suppor device as ref
+//         difftest_skip_ref();
+//         wready_lfsr <= {
+//           wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
+//         };
+//       end
+//       w_once <= 1'b1;
+//       if (wready_delay_cnt == wready_lfsr) begin
+//         wready_delay_cnt <= 5'b0;
+//         wready <= 1'b1;
+//       end
+//       wready_delay_cnt <= wready_delay_cnt + 1;
+//     end
 
-    if (wready) begin
-      bresp   <= 2'b00;  // OKAY response
-      bvalid  <= 1'b1;  // indicate write response is valid
-      wready  <= 1'b0;
-      awready <= 1'b0;
-    end else if (bready) begin
-      wready <= 1'b0;
-      w_once <= 1'b0;
-      bvalid <= 1'b0;  // clear bvalid when bready is asserted
-      w_done <= 1'b1;
-    end
-  end
+//     if (wready) begin
+//       bresp   <= 2'b00;  // OKAY response
+//       bvalid  <= 1'b1;  // indicate write response is valid
+//       wready  <= 1'b0;
+//       awready <= 1'b0;
+//     end else if (bready) begin
+//       wready <= 1'b0;
+//       w_once <= 1'b0;
+//       bvalid <= 1'b0;  // clear bvalid when bready is asserted
+//       w_done <= 1'b1;
+//     end
+//   end
 
-  reg [31:0] araddr_p;
-  reg [4:0] r_delay_cnt;
-  reg [4:0] r_lfsr = 5'b00011;
-  reg r_once;
+//   reg [31:0] araddr_p;
+//   reg [4:0] r_delay_cnt;
+//   reg [4:0] r_lfsr = 5'b00011;
+//   reg r_once;
 
-  // should not be used for uart read in current design
-  always @(posedge clk) begin
-    r_done <= 1'b0;  // default not done
-    if (arvalid) begin
-      arready  <= 1'b1;
-      araddr_p <= araddr;
-      // generate new lfsr here assuming arvalid once high
-      if (r_once == 1'b0) begin
-        r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
-      end
-    end else begin
-      arready <= 1'b0;
-    end
+//   // should not be used for uart read in current design
+//   always @(posedge clk) begin
+//     r_done <= 1'b0;  // default not done
+//     if (arvalid) begin
+//       arready  <= 1'b1;
+//       araddr_p <= araddr;
+//       // generate new lfsr here assuming arvalid once high
+//       if (r_once == 1'b0) begin
+//         r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
+//       end
+//     end else begin
+//       arready <= 1'b0;
+//     end
 
-    if (arvalid && arready) begin
-      rdata   <= 32'b0;
-      arready <= 1'b0;
-      r_once  <= 1'b1;  // add this for test purpose
-    end
+//     if (arvalid && arready) begin
+//       rdata   <= 32'b0;
+//       arready <= 1'b0;
+//       r_once  <= 1'b1;  // add this for test purpose
+//     end
 
-    if (r_once) begin
-      if (r_delay_cnt == r_lfsr) begin
-        r_delay_cnt <= 5'b0;
-        rvalid <= 1'b1;
-        r_once <= 1'b0;
-      end
-      r_delay_cnt <= r_delay_cnt + 1;
-    end
+//     if (r_once) begin
+//       if (r_delay_cnt == r_lfsr) begin
+//         r_delay_cnt <= 5'b0;
+//         rvalid <= 1'b1;
+//         r_once <= 1'b0;
+//       end
+//       r_delay_cnt <= r_delay_cnt + 1;
+//     end
 
-    if (rvalid && rready) begin
-      rvalid <= 1'b0;
-      rdata  <= 32'b0;
-      r_done <= 1'b1;
-    end
-  end
+//     if (rvalid && rready) begin
+//       rvalid <= 1'b0;
+//       rdata  <= 32'b0;
+//       r_done <= 1'b1;
+//     end
+//   end
 
-endmodule
-*/
+// endmodule
+// */
 
 module ysyx_24110012_vclint (
   input clk,
@@ -2761,8 +2761,8 @@ module ysyx_24110012_vuart (
 );
 
   always @(posedge clk) begin
-    assert (awaddr[1:0] == 2'b00)
-    else $error("awaddr is %h not 4-byte aligned.", awaddr);
+    assert (awaddr[1:0] == 2'b00) else
+    $error("awaddr is %h not 4-byte aligned.", awaddr);
 
     if (awvalid) begin
       awready  <= 1'b1;
@@ -3771,212 +3771,6 @@ module ysyx_24110012 (
   .s_rlast    (s_arb_rlast)
   );
 
-  // let SOC to handle it
-  /*********************
-module top (
-    input clock,
-    input reset
-);
-
-// XBAR
-parameter NUM_XBAR_MASTERS = 2'b11;
-wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready, m_xbar_bvalid, m_xbar_bready;
-wire [NUM_XBAR_MASTERS-1:0] [1:0] m_xbar_bresp;
-wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_awaddr, m_xbar_wdata;
-wire [NUM_XBAR_MASTERS-1:0] [3:0] m_xbar_wstrb;
-wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
-wire [NUM_XBAR_MASTERS-1:0] [31:0] m_xbar_araddr, m_xbar_rdata;
-// XBAR end
-
-// AXI master
-wire io_m_awvalid, io_m_awready, io_m_wvalid, io_m_wready, io_m_wlast, io_m_bvalid, io_m_bready;
-wire [1:0] io_m_bresp, io_m_awburst;
-wire [31:0] io_m_awaddr, io_m_wdata;
-wire [3:0] io_m_awid, io_m_wstrb, io_m_bid;
-wire [7:0] io_m_awlen;
-wire [2:0] io_m_awsize;
-wire io_m_arvalid, io_m_arready, io_m_rvalid, io_m_rready;
-wire [3:0] io_m_arid, io_m_rid;
-wire [7:0] io_m_arlen;
-wire [2:0] io_m_arsize;
-wire io_m_rlast;
-wire [1:0] io_m_rresp, io_m_arburst;
-wire [31:0] io_m_araddr, io_m_rdata;
-// AXI master end
-
-// AXI slave unused signals
-wire        unused_awready;
-wire        unused_wready;
-wire        unused_bvalid;
-wire [1:0]  unused_bresp;
-wire [3:0]  unused_bid;
-wire        unused_arready;
-wire        unused_rvalid;
-wire [1:0]  unused_rresp;
-wire [31:0] unused_rdata;
-wire        unused_rlast;
-wire [3:0]  unused_rid;
-// AXI slave unused signals end
-
-ysyx_24110012 u_cpu (
-    .clock(clock),
-    .reset(reset),
-    .io_interrupt(1'b0),
-
-    // AXI4 Master Interface
-    // Write Address Channel
-    .io_master_awready(io_m_awready),
-    .io_master_awvalid(io_m_awvalid),
-    .io_master_awaddr(io_m_awaddr),
-    .io_master_awid(io_m_awid),
-    .io_master_awlen(io_m_awlen),
-    .io_master_awsize(io_m_awsize),
-    .io_master_awburst(io_m_awburst),
-
-    // Write Data Channel
-    .io_master_wready(io_m_wready),
-    .io_master_wvalid(io_m_wvalid),
-    .io_master_wdata(io_m_wdata),
-    .io_master_wstrb(io_m_wstrb),
-    .io_master_wlast(io_m_wlast),
-
-    // Write Response Channel
-    .io_master_bready(io_m_bready),
-    .io_master_bvalid(io_m_bvalid),
-    .io_master_bresp(io_m_bresp),
-    .io_master_bid(io_m_bid),
-
-    // Read Address Channel
-    .io_master_arready(io_m_arready),
-    .io_master_arvalid(io_m_arvalid),
-    .io_master_araddr(io_m_araddr),
-    .io_master_arid(io_m_arid),
-    .io_master_arlen(io_m_arlen),
-    .io_master_arsize(io_m_arsize),
-    .io_master_arburst(io_m_arburst),
-
-    // Read Data Channel
-    .io_master_rready(io_m_rready),
-    .io_master_rvalid(io_m_rvalid),
-    .io_master_rresp(io_m_rresp),
-    .io_master_rdata(io_m_rdata),
-    .io_master_rlast(io_m_rlast),
-    .io_master_rid(io_m_rid),
-
-    // AXI4 m Interface
-    // Write Address Channel
-    .io_slave_awready(unused_awready),
-    .io_slave_awvalid(1'b0),
-    .io_slave_awaddr(32'b0),
-    .io_slave_awid(4'b0),
-    .io_slave_awlen(8'b0),
-    .io_slave_awsize(3'b0),
-    .io_slave_awburst(2'b0),
-
-    // Write Data Channel
-    .io_slave_wready(unused_wready),
-    .io_slave_wvalid(1'b0),
-    .io_slave_wdata(32'b0),
-    .io_slave_wstrb(4'b0),
-    .io_slave_wlast(1'b0),
-    // Write Response Channel
-    .io_slave_bready(1'b0),
-    .io_slave_bvalid(unused_bvalid),
-    .io_slave_bresp(unused_bresp),
-    .io_slave_bid(unused_bid),
-    // Read Address Channel
-    .io_slave_arready(unused_arready),
-    .io_slave_arvalid(1'b0),
-    .io_slave_araddr(32'b0),
-    .io_slave_arid(4'b0),
-    .io_slave_arlen(8'b0),
-    .io_slave_arsize(3'b0),
-    .io_slave_arburst(2'b0),
-    // Read Data Channel
-    .io_slave_rready(1'b0),
-    .io_slave_rvalid(unused_rvalid),
-    .io_slave_rresp(unused_rresp),
-    .io_slave_rdata(unused_rdata),
-    .io_slave_rlast(unused_rlast),
-    .io_slave_rid(unused_rid)
-);
-
-ysyx_24110012_xbar #(32, 32, 3) u_xbar(
-  .clk(clock),
-  .s_awvalid(io_m_awvalid),
-  .s_awready(io_m_awready),
-  .s_awaddr(io_m_awaddr),
-  .s_wvalid(io_m_wvalid),
-  .s_wready(io_m_wready),
-  .s_wdata(io_m_wdata),
-  .s_wstrb(io_m_wstrb),
-  .s_bresp(io_m_bresp),
-  .s_bvalid(io_m_bvalid),
-  .s_bready(io_m_bready),
-  .s_arvalid(io_m_arvalid),
-  .s_arready(io_m_arready),
-  .s_araddr(io_m_araddr),
-  .s_rvalid(io_m_rvalid),
-  .s_rready(io_m_rready),
-  .s_rdata(io_m_rdata),
-  .m_awvalid(m_xbar_awvalid),
-  .m_awready(m_xbar_awready),
-  .m_awaddr(m_xbar_awaddr),
-  .m_wvalid(m_xbar_wvalid),
-  .m_wready(m_xbar_wready),
-  .m_wdata(m_xbar_wdata),
-  .m_wstrb(m_xbar_wstrb),
-  .m_bresp(m_xbar_bresp),
-  .m_bvalid(m_xbar_bvalid),
-  .m_bready(m_xbar_bready),
-  .m_arvalid(m_xbar_arvalid),
-  .m_arready(m_xbar_arready),
-  .m_araddr(m_xbar_araddr),
-  .m_rvalid(m_xbar_rvalid),
-  .m_rready(m_xbar_rready),
-  .m_rdata(m_xbar_rdata)
-);
-
-mem my_mem(
-    .clk(clock),
-    .araddr(m_xbar_araddr[0]),
-    .arvalid(m_xbar_arvalid[0]),
-    .arready(m_xbar_arready[0]),
-    .rdata(m_xbar_rdata[0]),
-    .rvalid(m_xbar_rvalid[0]),
-    .rready(m_xbar_rready[0]),
-    .awaddr(m_xbar_awaddr[0]),
-    .awvalid(m_xbar_awvalid[0]),
-    .awready(m_xbar_awready[0]),
-    .wdata(m_xbar_wdata[0]),
-    .wstrb(m_xbar_wstrb[0]),
-    .wvalid(m_xbar_wvalid[0]),
-    .wready(m_xbar_wready[0]),
-    .bresp(m_xbar_bresp[0]),
-    .bvalid(m_xbar_bvalid[0]),
-    .bready(m_xbar_bready[0])
-);
-
-ysyx_24110012_vuart u_vuart(
-    .clk(clock),
-    .araddr(m_xbar_araddr[1]),
-    .arvalid(m_xbar_arvalid[1]),
-    .arready(m_xbar_arready[1]),
-    .rdata(m_xbar_rdata[1]),
-    .rvalid(m_xbar_rvalid[1]),
-    .rready(m_xbar_rready[1]),
-    .awaddr(m_xbar_awaddr[1]),
-    .awvalid(m_xbar_awvalid[1]),
-    .awready(m_xbar_awready[1]),
-    .wdata(m_xbar_wdata[1]),
-    .wstrb(m_xbar_wstrb[1]),
-    .wvalid(m_xbar_wvalid[1]),
-    .wready(m_xbar_wready[1]),
-    .bresp(m_xbar_bresp[1]),
-    .bvalid(m_xbar_bvalid[1]),
-    .bready(m_xbar_bready[1])
-);
-*********************/
   // XBAR
   parameter NUM_XBAR_MASTERS = 2'b11;
   wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
@@ -4482,7 +4276,6 @@ ysyx_24110012_vuart u_vuart(
     return hazard_cycles;
   endfunction
 `endif
-
 `endif
 
 endmodule
@@ -4505,15 +4298,18 @@ import "DPI-C" function void npc_pmem_write(
 
 module ysyx_24110012_mem (
   input clk,
+  input reset,
 
   // AR
   input wire [31:0] araddr,
   input wire arvalid,
+  input wire [7:0] arlen,
   output reg arready,
 
   // R
   output reg [31:0] rdata,
   output reg rvalid,
+  output reg rlast,
   input wire rready,
 
   // AW
@@ -4522,7 +4318,7 @@ module ysyx_24110012_mem (
   output reg awready,
 
   // W
-  input reg [31:0] wdata,
+  input wire [31:0] wdata,
   input wire [3:0] wstrb,
   input wire wvalid,
   output reg wready,
@@ -4532,8 +4328,6 @@ module ysyx_24110012_mem (
   output reg bvalid,
   input wire bready
 );
-
-  reg w_once;
 
   // mem write operation which requires all 4 byte aligned
   always @(posedge clk) begin
@@ -4549,12 +4343,9 @@ module ysyx_24110012_mem (
     end
 
     if (wvalid) begin
-      if (w_once == 1'b0) begin
 `ifndef __ICARUS__
         npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
 `endif
-      end
-      w_once <= 1'b1;
       wready <= 1'b1;
     end
 
@@ -4565,42 +4356,116 @@ module ysyx_24110012_mem (
       awready <= 1'b0;
     end else if (bready) begin
       wready <= 1'b0;
-      w_once <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
     end
   end
 
-  reg [31:0] araddr_p;
-  reg r_once;
+// mem read operation only supports 4-byte aligned read
+  localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
+  reg [1:0] state, next_state;
+  reg [7:0] r_cnt;
+  reg [7:0] len_reg;
+  reg [31:0] read_addr;
 
-  // mem read operation only supports 4-byte aligned read
   always @(posedge clk) begin
-
-    if (arvalid) begin
-      arready  <= 1'b1;
-      araddr_p <= araddr;
+    if (reset) begin
+      state <= S_IDLE;
     end else begin
-      arready <= 1'b0;
-    end
-
-    if (arvalid && arready) begin
-`ifndef __ICARUS__
-      rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
-`endif
-      arready <= 1'b0;
-      r_once  <= 1'b1;  // add this for test purpose
-    end
-
-    if (r_once) begin
-      rvalid <= 1'b1;
-      r_once <= 1'b0;
-    end
-
-    if (rvalid && rready) begin
-      rvalid <= 1'b0;
-      rdata  <= 32'b0;
+      state <= next_state;
     end
   end
+
+  always @(*) begin
+    case (state)
+      S_IDLE: begin
+        if (arvalid) begin
+          next_state = S_AR;
+        end else begin
+          next_state = S_IDLE;
+        end
+      end
+      S_AR: begin
+        if (arvalid && arready) begin
+          next_state = S_R;
+        end else begin
+          next_state = S_AR;
+        end
+      end
+      S_R: begin
+        if (rvalid && rready && rlast) begin
+          next_state = S_IDLE;
+        end else begin
+          next_state = S_R;
+        end
+      end
+      default: next_state = S_IDLE;
+    endcase
+  end
+
+  always @(posedge clk) begin
+    if (reset) begin
+      r_cnt <= 8'b0;
+      len_reg <= 8'b0;
+      read_addr <= 32'b0;
+    end else begin
+      case (state)
+        S_IDLE: begin
+          r_cnt <= 8'b0;
+          len_reg <= 8'b0;
+          arready <= 1'b1;
+          rvalid <= 1'b0;
+          rlast  <= 1'b0;
+        end
+        S_AR: begin
+          if (arvalid && arready) begin
+            len_reg <= arlen;
+            read_addr <= araddr;
+          end
+        end
+        S_R: begin
+          rvalid <= 1'b1;
+          rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+          rlast  <= (r_cnt == len_reg);
+          if (rvalid && rready) begin
+            r_cnt <= r_cnt + 8'd1;
+            read_addr <= read_addr + 32'd4;
+          end
+        end
+        default: begin
+          r_cnt <= 8'b0;
+          len_reg <= 8'b0;
+          read_addr <= 32'b0;
+          arready <= 1'b0;
+          rvalid <= 1'b0;
+          rlast  <= 1'b0;
+        end
+      endcase
+    end
+  end
+
+//   always @(posedge clk) begin
+
+//     if (arvalid) begin
+//       arready  <= 1'b1;
+//     end else begin
+//       arready <= 1'b0;
+//     end
+
+//     if (arvalid && arready) begin
+//       rvalid <= 1'b1;
+// `ifndef __ICARUS__
+//       rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
+// `endif
+//       arready <= 1'b0;
+//     end
+
+
+//     if (rvalid && rready) begin
+//       rvalid <= 1'b0;
+//       rdata  <= 32'b0;
+//     end
+//   end
+
 endmodule
 
 module ysyxSoCFull (
@@ -4734,11 +4599,14 @@ module ysyxSoCFull (
 
   ysyx_24110012_mem my_mem (
   .clk    (clock),
+  .reset  (reset),
   .araddr (io_master_araddr),
   .arvalid(io_master_arvalid),
+  .arlen  (io_master_arlen),
   .arready(io_master_arready),
   .rdata  (io_master_rdata),
   .rvalid (io_master_rvalid),
+  .rlast  (io_master_rlast),
   .rready (io_master_rready),
   .awaddr (io_master_awaddr),
   .awvalid(io_master_awvalid),

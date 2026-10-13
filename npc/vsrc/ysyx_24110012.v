@@ -4392,7 +4392,7 @@ module ysyx_24110012_mem (
         end
       end
       S_R: begin
-        if (rvalid && rready && rlast) begin
+        if (rlast) begin
           next_state = S_IDLE;
         end else begin
           next_state = S_R;

@@ -4360,29 +4360,114 @@ module ysyx_24110012_mem (
     end
   end
 
-  // mem read operation only supports 4-byte aligned read
+// mem read operation only supports 4-byte aligned read
+  localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
+  reg [1:0] state, next_state;
+  reg [7:0] r_cnt;
+  reg [7:0] len_reg;
+  reg [31:0] read_addr;
+
   always @(posedge clk) begin
-
-    if (arvalid) begin
-      arready  <= 1'b1;
+    if (reset) begin
+      state <= S_IDLE;
     end else begin
-      arready <= 1'b0;
-    end
-
-    if (arvalid && arready) begin
-      rvalid <= 1'b1;
-`ifndef __ICARUS__
-      rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
-`endif
-      arready <= 1'b0;
-    end
-
-
-    if (rvalid && rready) begin
-      rvalid <= 1'b0;
-      rdata  <= 32'b0;
+      state <= next_state;
     end
   end
+
+  always @(*) begin
+    case (state)
+      S_IDLE: begin
+        if (arvalid) begin
+          next_state = S_AR;
+        end else begin
+          next_state = S_IDLE;
+        end
+      end
+      S_AR: begin
+        if (arvalid && arready) begin
+          next_state = S_R;
+        end else begin
+          next_state = S_AR;
+        end
+      end
+      S_R: begin
+        if (rlast) begin
+          next_state = S_IDLE;
+        end else begin
+          next_state = S_R;
+        end
+      end
+      default: next_state = S_IDLE;
+    endcase
+  end
+
+  always @(posedge clk) begin
+    if (reset) begin
+      r_cnt <= 8'b0;
+      len_reg <= 8'b0;
+      read_addr <= 32'b0;
+    end else begin
+      case (state)
+        S_IDLE: begin
+          r_cnt <= 8'b0;
+          len_reg <= 8'b0;
+          arready <= 1'b0;
+          rvalid <= 1'b0;
+          rlast  <= 1'b0;
+          rdata <= 32'b0;
+        end
+        S_AR: begin
+          arready <= 1'b1;
+          if (arvalid && arready) begin
+            len_reg <= arlen;
+            read_addr <= araddr;
+          end
+        end
+        S_R: begin
+          rvalid <= 1'b1;
+          rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+          rlast  <= (r_cnt == len_reg);
+          if (rvalid && rready) begin
+            r_cnt <= r_cnt + 8'd1;
+            read_addr <= read_addr + 32'd4;
+          end
+        end
+        default: begin
+          r_cnt <= 8'b0;
+          len_reg <= 8'b0;
+          read_addr <= 32'b0;
+          arready <= 1'b0;
+          rvalid <= 1'b0;
+          rlast  <= 1'b0;
+        end
+      endcase
+    end
+  end
+
+//   always @(posedge clk) begin
+
+//     if (arvalid) begin
+//       arready  <= 1'b1;
+//     end else begin
+//       arready <= 1'b0;
+//     end
+
+//     if (arvalid && arready) begin
+//       rvalid <= 1'b1;
+// `ifndef __ICARUS__
+//       rdata   <= npc_pmem_read(araddr, {5'b0, 3'b111});
+// `endif
+//       arready <= 1'b0;
+//     end
+
+
+//     if (rvalid && rready) begin
+//       rvalid <= 1'b0;
+//       rdata  <= 32'b0;
+//     end
+//   end
+
 endmodule
 
 module ysyxSoCFull (

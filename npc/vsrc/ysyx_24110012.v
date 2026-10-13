@@ -4412,11 +4412,12 @@ module ysyx_24110012_mem (
         S_IDLE: begin
           r_cnt <= 8'b0;
           len_reg <= 8'b0;
-          arready <= 1'b1;
+          arready <= 1'b0;
           rvalid <= 1'b0;
           rlast  <= 1'b0;
         end
         S_AR: begin
+          arready <= 1'b1;
           if (arvalid && arready) begin
             len_reg <= arlen;
             read_addr <= araddr;

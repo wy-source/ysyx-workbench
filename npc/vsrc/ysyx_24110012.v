@@ -4415,21 +4415,27 @@ module ysyx_24110012_mem (
           arready <= 1'b0;
           rvalid <= 1'b0;
           rlast  <= 1'b0;
+          rdata <= 32'b0;
         end
         S_AR: begin
           arready <= 1'b1;
           if (arvalid && arready) begin
             len_reg <= arlen;
             read_addr <= araddr;
+            arready <= 1'b0;
           end
         end
         S_R: begin
-          rvalid <= 1'b1;
-          rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
-          rlast  <= (r_cnt == len_reg);
+          if (rready) begin
+            rvalid <= 1'b1;
+            rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+            rlast  <= (r_cnt == len_reg);
+          end
           if (rvalid && rready) begin
+            rvalid <= 1'b0;
             r_cnt <= r_cnt + 8'd1;
             read_addr <= read_addr + 32'd4;
+            rdata <= 32'b0;
           end
         end
         default: begin

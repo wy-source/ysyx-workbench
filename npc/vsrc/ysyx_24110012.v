@@ -4362,7 +4362,7 @@ module ysyx_24110012_mem (
         end
       end
       S_W_W: begin
-        if (wvalid) begin
+        if (wvalid && wready) begin
           w_next_state = S_W_B;
         end else begin
           w_next_state = S_W_W;

@@ -4330,33 +4330,93 @@ module ysyx_24110012_mem (
 );
 
   // mem write operation which requires all 4 byte aligned
-  always @(posedge clk) begin
 `ifndef SYNTHESIS
     // assert (awaddr[1:0] == 2'b00) else
     //   $error("awaddr is %h not 4-byte aligned.", awaddr);
 `endif
+  localparam S_W_IDLE = 2'b00, S_W_AW = 2'b01, S_W_W = 2'b10, S_W_B = 2'b11;
+  reg [1:0] w_state, w_next_state;
 
-    if (awvalid) begin
-      awready <= 1'b1;
+  always @(posedge clk) begin
+    if (reset) begin
+        w_state <= S_W_IDLE;
     end else begin
+        w_state <= w_next_state;
+    end
+  end
+
+  always @(*) begin
+    case (w_state)
+      S_W_IDLE: begin
+        if (awvalid) begin
+          w_next_state = S_W_AW;
+        end else begin
+          w_next_state = S_W_IDLE;
+        end
+      end
+      S_W_AW: begin
+        if (awvalid && awready) begin
+          w_next_state = S_W_W;
+        end else begin
+          w_next_state = S_W_AW;
+        end
+      end
+      S_W_W: begin
+        if (wvalid && wready) begin
+          w_next_state = S_W_B;
+        end else begin
+          w_next_state = S_W_W;
+        end
+      end
+      S_W_B: begin
+        if (bready) begin
+          w_next_state = S_W_IDLE;
+        end else begin
+          w_next_state = S_W_B;
+        end
+      end
+      default: w_next_state = S_W_IDLE;
+    endcase
+  end
+
+   always @(posedge clk) begin
+    if (reset) begin
       awready <= 1'b0;
-    end
-
-    if (wvalid) begin
-`ifndef __ICARUS__
-        npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
-`endif
-      wready <= 1'b1;
-    end
-
-    if (wready) begin
-      bresp   <= 2'b00;  // OKAY response
-      bvalid  <= 1'b1;  // indicate write response is valid
       wready  <= 1'b0;
-      awready <= 1'b0;
-    end else if (bready) begin
-      wready <= 1'b0;
-      bvalid <= 1'b0;  // clear bvalid when bready is asserted
+      bvalid  <= 1'b0;
+      bresp   <= 2'b00;
+    end else begin
+      case (w_state)
+        S_W_IDLE: begin
+          awready <= 1'b0;
+          wready  <= 1'b0;
+          bvalid  <= 1'b0;
+          bresp   <= 2'b00;
+        end
+        S_W_AW: begin
+          awready <= 1'b1;
+          if (awvalid && awready) begin
+            awready <= 1'b0;
+          end
+        end
+        S_W_W: begin
+          wready <= 1'b1;
+          if (wvalid && wready) begin
+`ifndef __ICARUS__
+            npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+`endif
+            wready <= 1'b0;
+            awready <= 1'b0;
+          end
+        end
+        S_W_B: begin
+          bvalid  <= 1'b1;  // indicate write response is valid
+          bresp   <= 2'b00;  // OKAY response
+          if (bvalid && bready) begin
+            bvalid <= 1'b0;  // clear bvalid when bready is asserted
+          end
+        end
+      endcase
     end
   end
 

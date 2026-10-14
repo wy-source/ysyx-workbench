@@ -4486,8 +4486,8 @@ module ysyx_24110012_mem (
           end
         end
         S_R: begin
+          rvalid <= 1'b1;
           if (rready) begin
-            rvalid <= 1'b1;
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
             rlast  <= (r_cnt == len_reg);
           end

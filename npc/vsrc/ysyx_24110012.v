@@ -4527,7 +4527,6 @@ module ysyxSoCFull (
 
   assign io_master_bid   = 4'b0;
   assign io_master_rresp = 2'b00;
-  //assign io_master_rlast = io_master_rvalid;
   assign io_master_rid   = 4'b0;
 
   ysyx_24110012 cpu (

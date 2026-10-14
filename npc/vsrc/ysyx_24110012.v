@@ -4400,6 +4400,7 @@ module ysyx_24110012_mem (
           end
         end
         S_W_W: begin
+          wready <= 1'b1;
           if (wvalid && wready) begin
 `ifndef __ICARUS__
             npc_pmem_write(awaddr, wdata, {4'b0, wstrb});

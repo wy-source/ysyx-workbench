@@ -4410,10 +4410,8 @@ module ysyx_24110012_mem (
           end
         end
         S_W_B: begin
-          if (bready) begin
-            bresp   <= 2'b00;  // OKAY response
-            bvalid  <= 1'b1;  // indicate write response is valid
-          end
+          bvalid  <= 1'b1;  // indicate write response is valid
+          bresp   <= 2'b00;  // OKAY response
           if (bvalid && bready) begin
             bvalid <= 1'b0;  // clear bvalid when bready is asserted
           end

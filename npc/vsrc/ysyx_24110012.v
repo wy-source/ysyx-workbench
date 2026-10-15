@@ -116,7 +116,7 @@ typedef struct packed {
   logic        mret;
   logic        fencei;
   logic        branch;
-  logic        jump;
+//  logic        jump;
   logic        csr_wen;
   logic [31:0] npc;
   logic        cycle_done;

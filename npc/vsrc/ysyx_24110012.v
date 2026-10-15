@@ -4420,30 +4420,6 @@ module ysyx_24110012_mem (
     end
   end
 
-//     if (awvalid) begin
-//       awready <= 1'b1;
-//     end else begin
-//       awready <= 1'b0;
-//     end
-
-//     if (wvalid) begin
-// `ifndef __ICARUS__
-//         npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
-// `endif
-//       wready <= 1'b1;
-//     end
-
-//     if (wready) begin
-//       bresp   <= 2'b00;  // OKAY response
-//       bvalid  <= 1'b1;  // indicate write response is valid
-//       wready  <= 1'b0;
-//       awready <= 1'b0;
-//     end else if (bready) begin
-//       wready <= 1'b0;
-//       bvalid <= 1'b0;  // clear bvalid when bready is asserted
-//     end
-//   end
-
 // mem read operation only supports 4-byte aligned read
   localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
   reg [1:0] state, next_state;
@@ -4510,8 +4486,8 @@ module ysyx_24110012_mem (
           end
         end
         S_R: begin
+          rvalid <= 1'b1;
           if (rready) begin
-            rvalid <= 1'b1;
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
             rlast  <= (r_cnt == len_reg);
           end

@@ -116,7 +116,7 @@ typedef struct packed {
   logic        mret;
   logic        fencei;
   logic        branch;
-  logic        jump;
+//  logic        jump;
   logic        csr_wen;
   logic [31:0] npc;
   logic        cycle_done;
@@ -1180,6 +1180,7 @@ endmodule
 `ifdef DIFF_TEST
 import "DPI-C" function void difftest_skip_ref();
 `endif
+
 module ysyx_24110012_lsu (
   input clk,
   input reset,
@@ -3772,7 +3773,11 @@ module ysyx_24110012 (
   );
 
   // XBAR
-  parameter NUM_XBAR_MASTERS = 2'b11;
+`ifdef NPC
+  localparam integer NUM_XBAR_MASTERS = 3;
+`else
+  localparam integer NUM_XBAR_MASTERS = 2;
+`endif
   wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
   m_xbar_bvalid, m_xbar_bready;
   wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_bresp;
@@ -3823,11 +3828,7 @@ module ysyx_24110012 (
   assign m_xbar_rlast[0]   = io_master_rlast;
   // AXI arbiter end
 
-`ifndef NPC
-  ysyx_24110012_xbar #(32, 32, 2) u_xbar (
-`else
-  ysyx_24110012_xbar #(32, 32, 3) u_xbar (
-`endif
+  ysyx_24110012_xbar #(32, 32, NUM_XBAR_MASTERS) u_xbar (
   .clk      (clock),
   .s_awvalid(s_arb_awvalid),
   .s_awready(s_arb_awready),
@@ -3915,7 +3916,7 @@ ysyx_24110012_vuart u_vuart(
 );
 `endif
 
-  // idu/exu is combinational, so we calc their cnt here.
+ // idu/exu is combinational, so we calc their cnt here.
 `ifdef PERF
 `ifndef SYNTHESIS
   reg  [63:0] lsu_cnt = 64'b0;
@@ -4277,7 +4278,6 @@ ysyx_24110012_vuart u_vuart(
   endfunction
 `endif
 `endif
-
 endmodule
 
 `ifdef NPC

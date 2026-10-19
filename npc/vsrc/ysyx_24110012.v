@@ -1363,7 +1363,7 @@ module ysyx_24110012_lsu (
   always @(*) begin
     case (state)
       S_IDLE: begin
-        if (exu_lsu_valid && exu_lsu_mem_r) begin
+        if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
           next_state = S_AR;
         end else begin
           next_state = S_IDLE;
@@ -1394,6 +1394,7 @@ module ysyx_24110012_lsu (
       araddr         <= 32'b0;
       mem_rmask_q    <= 3'b000;
       mem_sign_ext_q <= 1'b0;
+      r_active       <= 1'b0;
     end else begin
       case (state)
         S_IDLE: begin
@@ -1403,6 +1404,7 @@ module ysyx_24110012_lsu (
           mem_rmask_q    <= 3'b000;
           mem_sign_ext_q <= 1'b0;
           io_r_done      <= 1'b0;
+          r_active       <= 1'b0;
         end
         S_AR: begin
           arvalid        <= 1'b1;
@@ -1410,6 +1412,7 @@ module ysyx_24110012_lsu (
           mem_rmask_q    <= exu_lsu_mem_mask;
           mem_sign_ext_q <= exu_lsu_mem_sign_ext;
           set_mem_sizes(exu_lsu_mem_mask);
+          r_active       <= 1'b1;
         end
         S_R: begin
           if (rvalid) begin
@@ -1425,6 +1428,7 @@ module ysyx_24110012_lsu (
           mem_rmask_q    <= 3'b000;
           mem_sign_ext_q <= 1'b0;
           io_r_done      <= 1'b0;
+          r_active       <= 1'b0;
         end
       endcase
     end

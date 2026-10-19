@@ -3084,7 +3084,7 @@ module ysyx_24110012 (
 `endif
 
   wire cycle_done, wbu_cycle_done;
-  assign cycle_done = wbu_cycle_done;
+  assign cycle_done = wbu_cycle_done | exu_redirect;
 
   // IFU AR/R
   wire [31:0] ifu_araddr, ifu_rdata;
@@ -3759,6 +3759,8 @@ module ysyx_24110012 (
       if (ls_wb_packet_o.inst == EBREAK) begin
         ebreak_catch(ls_wb_packet_o.pc, rf_idu_reg_x);
       end
+    end else if (exu_redirect) begin
+      done_pc <= idu_exu_pc_i;
     end
   end
 `endif

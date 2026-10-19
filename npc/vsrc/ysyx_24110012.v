@@ -1415,8 +1415,8 @@ module ysyx_24110012_lsu (
           r_active       <= 1'b1;
         end
         S_R: begin
+          arvalid           <= 1'b0;
           if (rvalid) begin
-            arvalid           <= 1'b0;
             rready            <= 1'b1;
             lsu_wbu_mem_rdata <= rdata_ext;
             io_r_done         <= 1'b1;

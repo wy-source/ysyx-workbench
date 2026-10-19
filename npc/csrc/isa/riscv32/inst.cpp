@@ -16,6 +16,9 @@
 #include <verilated.h>
 #include <verilated_fst_c.h>
 #include "VysyxSoCFull.h"
+#include <time.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <cpu/decode.h>
 #include <cpu/ifetch.h>
 #include <memory/paddr.h>
@@ -36,6 +39,25 @@ void nvboard_bind_all_pins(TOP_NAME* top);
 static VerilatedContext *contextp = NULL;
 static VysyxSoCFull *top = NULL;
 static VerilatedFstC *tfp = NULL;
+
+static void check_exec_timeout(const struct timespec *exec_start) {
+  struct timespec now;
+  time_t elapsed_sec;
+  long elapsed_nsec;
+
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  elapsed_sec = now.tv_sec - exec_start->tv_sec;
+  elapsed_nsec = now.tv_nsec - exec_start->tv_nsec;
+  if (elapsed_nsec < 0) {
+    elapsed_sec--;
+    elapsed_nsec += 1000000000L;
+  }
+  if (elapsed_sec > 3 || (elapsed_sec == 3 && elapsed_nsec >= 0)) {
+    fprintf(stderr, "isa_exec_once timeout after 3 seconds\n");
+    deinit_verilator_env();
+    exit(EXIT_FAILURE);
+  }
+}
 
 void verilator_signal_handler(int signum) {
   deinit_verilator_env();
@@ -112,22 +134,27 @@ extern "C" int isa_exec_once(Decode *s) {
   setup_scope("cpu");
   if(!contextp->gotFinish()) {
     s->cycles_per_exec = 0;
+    struct timespec exec_start;
+    clock_gettime(CLOCK_MONOTONIC, &exec_start);
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
     do {
       for (uint32_t i = 0; i < 2; i++) {
-      top->clock = !top->clock;
-      top->eval();
+        top->clock = !top->clock;
+        top->eval();
 #ifdef CONFIG_WTRACE
-      tfp->dump(contextp->time());
+        tfp->dump(contextp->time());
 #endif
-      contextp->timeInc(1);
+        contextp->timeInc(1);
       }
 #ifdef CONFIG_NVBOARD
       nvboard_update();
 #endif
       s->cycles_per_exec++;
       s->exe_done = get_cycle_done();
+      if (!s->exe_done) {
+        check_exec_timeout(&exec_start);
+      }
     } while (!s->exe_done);
     s->pc           = get_pc();
     s->isa.inst.val = get_inst();

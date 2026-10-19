@@ -4516,6 +4516,7 @@ module ysyx_24110012_mem (
   reg [7:0] r_cnt;
   reg [7:0] len_reg;
   reg [31:0] read_addr;
+  reg mem_r_active;
 
   always @(posedge clk) begin
     if (reset) begin
@@ -4528,7 +4529,7 @@ module ysyx_24110012_mem (
   always @(*) begin
     case (state)
       S_IDLE: begin
-        if (arvalid) begin
+        if (arvalid && !mem_r_active) begin
           next_state = S_AR;
         end else begin
           next_state = S_IDLE;
@@ -4550,6 +4551,18 @@ module ysyx_24110012_mem (
       end
       default: next_state = S_IDLE;
     endcase
+  end
+
+  always @(posedge clk) begin
+    if (reset) begin
+      mem_r_active <= 1'b0;
+    end else begin
+      if (state == S_IDLE && arvalid && !mem_r_active) begin
+        mem_r_active <= 1'b1;
+      end else if (state == S_R && rlast) begin
+        mem_r_active <= 1'b0;
+      end
+    end
   end
 
   always @(posedge clk) begin

@@ -3084,7 +3084,7 @@ module ysyx_24110012 (
 `endif
 
   wire cycle_done, wbu_cycle_done;
-  assign cycle_done = wbu_cycle_done | exu_redirect;
+  assign cycle_done = wbu_cycle_done;
 
   // IFU AR/R
   wire [31:0] ifu_araddr, ifu_rdata;

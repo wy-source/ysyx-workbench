@@ -1483,6 +1483,7 @@ module ysyx_24110012_lsu (
       exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
       wstrb <= (exu_lsu_mem_mask == 3'b111) ?
       4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
+      w_active <= 1'b1;
     end
 
 
@@ -1492,7 +1493,6 @@ module ysyx_24110012_lsu (
 
     if (awready && awvalid) begin
       awvalid  <= 1'b0;
-      w_active <= 1'b1;
     end
 
     if (wvalid && wready) begin

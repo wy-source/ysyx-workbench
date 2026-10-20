@@ -2851,6 +2851,7 @@ module ysyx_24110012_vuart (
     input wire bready
 );
 
+  reg wvalid_q;
   always @(posedge clk) begin
     assert (awaddr[1:0] == 2'b00) else
     $error("awaddr is %h not 4-byte aligned.", awaddr);
@@ -2861,7 +2862,8 @@ module ysyx_24110012_vuart (
       awready <= 1'b0;
     end
 
-    if (wvalid) begin
+    wvalid_q <= wvalid;
+    if (!wvalid_q &&wvalid) begin
       // the offset of the uart data is 0x0
       $write("%c", wdata[7:0]);
       wready <= 1'b1;

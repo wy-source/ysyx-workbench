@@ -1377,7 +1377,7 @@ module ysyx_24110012_lsu (
         end
       end
       S_R: begin
-        if (rready) begin
+        if (rvalid) begin
           next_state = S_IDLE;
         end else begin
           next_state = S_R;

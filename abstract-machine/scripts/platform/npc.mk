@@ -23,7 +23,7 @@ NPCFLAGS += -x $(IMAGE_ELF_DIR)/npc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
 
 # batch mode
-# NPCFLAGS += -b
+NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include

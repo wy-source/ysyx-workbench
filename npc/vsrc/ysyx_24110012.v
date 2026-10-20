@@ -1377,7 +1377,7 @@ module ysyx_24110012_lsu (
         end
       end
       S_R: begin
-        if (rready) begin
+        if (rvalid) begin
           next_state = S_IDLE;
         end else begin
           next_state = S_R;
@@ -4589,8 +4589,10 @@ module ysyx_24110012_mem (
           end
         end
         S_R: begin
-          rvalid <= 1'b1;
-          rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+          if (!rlast) begin
+            rvalid <= 1'b1;
+            rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+          end
           if (rready) begin
             rlast  <= (r_cnt == len_reg);
           end

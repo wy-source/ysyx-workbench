@@ -1396,7 +1396,7 @@ module ysyx_24110012_lsu (
       mem_sign_ext_q <= 1'b0;
       r_active       <= 1'b0;
     end else begin
-      case (state)
+      case (next_state)
         S_IDLE: begin
           arvalid        <= 1'b0;
           rready         <= 1'b0;

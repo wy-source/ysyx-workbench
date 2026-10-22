@@ -1419,8 +1419,6 @@ module ysyx_24110012_lsu (
           if (rvalid) begin
             rready            <= 1'b1;
             lsu_wbu_mem_rdata <= rdata_ext;
-          end else begin
-            rready <= 1'b0;
           end
         end
         default: begin

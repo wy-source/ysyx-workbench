@@ -1350,127 +1350,127 @@ module ysyx_24110012_lsu (
   // No LSU LFSR simulation
 `ifndef LFSR_SIM_LSU
 
-  // localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
-  // reg [1:0] state, next_state;
+  localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
+  reg [1:0] state, next_state;
 
-  // always @(posedge clk) begin
-  //   if (reset) begin
-  //     state <= S_IDLE;
-  //   end else begin
-  //     state <= next_state;
-  //   end
-  // end
+  always @(posedge clk) begin
+    if (reset) begin
+      state <= S_IDLE;
+    end else begin
+      state <= next_state;
+    end
+  end
 
-  // always @(*) begin
-  //   case (state)
-  //     S_IDLE: begin
-  //       if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
-  //         next_state = S_AR;
-  //       end else begin
-  //         next_state = S_IDLE;
-  //       end
-  //     end
-  //     S_AR: begin
-  //       if (arready) begin
-  //         next_state = S_R;
-  //       end else begin
-  //         next_state = S_AR;
-  //       end
-  //     end
-  //     S_R: begin
-  //       if (rvalid) begin
-  //         next_state = S_IDLE;
-  //       end else begin
-  //         next_state = S_R;
-  //       end
-  //     end
-  //     default: next_state = S_IDLE;
-  //   endcase
-  // end
-
-  // always @(posedge clk) begin
-  //   if (reset) begin
-  //     arvalid        <= 1'b0;
-  //     rready         <= 1'b0;
-  //     araddr         <= 32'b0;
-  //     mem_rmask_q    <= 3'b000;
-  //     mem_sign_ext_q <= 1'b0;
-  //     r_active       <= 1'b0;
-  //   end else begin
-  //     case (state)
-  //       S_IDLE: begin
-  //         arvalid        <= 1'b0;
-  //         rready         <= 1'b0;
-  //         araddr         <= 32'b0;
-  //         mem_rmask_q    <= 3'b000;
-  //         mem_sign_ext_q <= 1'b0;
-  //         r_active       <= 1'b0;
-  //       end
-  //       S_AR: begin
-  //         arvalid        <= 1'b1;
-  //         araddr         <= exu_lsu_mem_addr;
-  //         mem_rmask_q    <= exu_lsu_mem_mask;
-  //         mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-  //         set_mem_sizes(exu_lsu_mem_mask);
-  //         r_active       <= 1'b1;
-  //       end
-  //       S_R: begin
-  //         arvalid           <= 1'b0;
-  //         if (rvalid) begin
-  //           rready            <= 1'b1;
-  //           lsu_wbu_mem_rdata <= rdata_ext;
-  //         end
-  //       end
-  //       default: begin
-  //         rready         <= 1'b0;
-  //         araddr         <= 32'b0;
-  //         mem_rmask_q    <= 3'b000;
-  //         mem_sign_ext_q <= 1'b0;
-  //         r_active       <= 1'b0;
-  //       end
-  //     endcase
-  //   end
-  // end
+  always @(*) begin
+    case (state)
+      S_IDLE: begin
+        if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
+          next_state = S_AR;
+        end else begin
+          next_state = S_IDLE;
+        end
+      end
+      S_AR: begin
+        if (arready) begin
+          next_state = S_R;
+        end else begin
+          next_state = S_AR;
+        end
+      end
+      S_R: begin
+        if (rvalid) begin
+          next_state = S_IDLE;
+        end else begin
+          next_state = S_R;
+        end
+      end
+      default: next_state = S_IDLE;
+    endcase
+  end
 
   always @(posedge clk) begin
     if (reset) begin
       arvalid        <= 1'b0;
       rready         <= 1'b0;
-      awvalid        <= 1'b0;
-      wvalid         <= 1'b0;
-      bready         <= 1'b0;
-      io_w_done      <= 1'b0;
-      w_active       <= 1'b0;
-      r_active       <= 1'b0;
-    end
-
-    if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
-      araddr         <= exu_lsu_mem_addr;
-      mem_rmask_q    <= exu_lsu_mem_mask;
-      mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-      arvalid        <= 1'b1;
-      set_mem_sizes(exu_lsu_mem_mask);
-    end
-
-    if (arvalid && arready) begin
-      arvalid  <= 1'b0;
-      r_active <= 1'b1;
-    end
-
-    if (rvalid) begin
-      arvalid           <= 1'b0;
-      rready            <= 1'b1;
-      lsu_wbu_mem_rdata <= rdata_ext;
-    end
-
-    if (rvalid && rready) begin
-      rready         <= 1'b0;
       araddr         <= 32'b0;
       mem_rmask_q    <= 3'b000;
       mem_sign_ext_q <= 1'b0;
       r_active       <= 1'b0;
+    end else begin
+      case (next_state)
+        S_IDLE: begin
+          arvalid        <= 1'b0;
+          rready         <= 1'b0;
+          araddr         <= 32'b0;
+          mem_rmask_q    <= 3'b000;
+          mem_sign_ext_q <= 1'b0;
+          r_active       <= 1'b0;
+        end
+        S_AR: begin
+          arvalid        <= 1'b1;
+          araddr         <= exu_lsu_mem_addr;
+          mem_rmask_q    <= exu_lsu_mem_mask;
+          mem_sign_ext_q <= exu_lsu_mem_sign_ext;
+          set_mem_sizes(exu_lsu_mem_mask);
+          r_active       <= 1'b1;
+        end
+        S_R: begin
+          arvalid           <= 1'b0;
+          if (rvalid) begin
+            rready            <= 1'b1;
+            lsu_wbu_mem_rdata <= rdata_ext;
+          end
+        end
+        default: begin
+          rready         <= 1'b0;
+          araddr         <= 32'b0;
+          mem_rmask_q    <= 3'b000;
+          mem_sign_ext_q <= 1'b0;
+          r_active       <= 1'b0;
+        end
+      endcase
     end
   end
+
+  // always @(posedge clk) begin
+  //   if (reset) begin
+  //     arvalid        <= 1'b0;
+  //     rready         <= 1'b0;
+  //     awvalid        <= 1'b0;
+  //     wvalid         <= 1'b0;
+  //     bready         <= 1'b0;
+  //     io_w_done      <= 1'b0;
+  //     w_active       <= 1'b0;
+  //     r_active       <= 1'b0;
+  //   end
+
+  //   if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
+  //     araddr         <= exu_lsu_mem_addr;
+  //     mem_rmask_q    <= exu_lsu_mem_mask;
+  //     mem_sign_ext_q <= exu_lsu_mem_sign_ext;
+  //     arvalid        <= 1'b1;
+  //     set_mem_sizes(exu_lsu_mem_mask);
+  //   end
+
+  //   if (arvalid && arready) begin
+  //     arvalid  <= 1'b0;
+  //     r_active <= 1'b1;
+  //   end
+
+  //   if (rvalid) begin
+  //     arvalid           <= 1'b0;
+  //     rready            <= 1'b1;
+  //     lsu_wbu_mem_rdata <= rdata_ext;
+  //   end
+
+  //   if (rvalid && rready) begin
+  //     rready         <= 1'b0;
+  //     araddr         <= 32'b0;
+  //     mem_rmask_q    <= 3'b000;
+  //     mem_sign_ext_q <= 1'b0;
+  //     r_active       <= 1'b0;
+  //   end
+  // end
 
   always @(posedge clk) begin
 

@@ -52,8 +52,8 @@ static void check_exec_timeout(const struct timespec *exec_start) {
     elapsed_sec--;
     elapsed_nsec += 1000000000L;
   }
-  if (elapsed_sec > 8 || (elapsed_sec == 8 && elapsed_nsec >= 0)) {
-    fprintf(stderr, "isa_exec_once timeout after 8 seconds\n");
+  if (elapsed_sec > 3 || (elapsed_sec == 3 && elapsed_nsec >= 0)) {
+    fprintf(stderr, "isa_exec_once timeout after 3 seconds\n");
     deinit_verilator_env();
     exit(EXIT_FAILURE);
   }

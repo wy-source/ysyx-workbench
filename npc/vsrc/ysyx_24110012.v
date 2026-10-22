@@ -1271,6 +1271,7 @@ module ysyx_24110012_lsu (
   localparam [31:0] SKIP_R2 = 32'h10000000;
   localparam [31:0] SKIP_END = 32'h22000000;
 
+  assign io_r_done          = rvalid && rready;
   assign lsu_wbu_reg_wen    = exu_lsu_reg_wen;
   assign lsu_wbu_func3      = exu_lsu_func3;
   assign lsu_wbu_wdata      = exu_lsu_wb_from_mem ? lsu_wbu_mem_rdata : exu_lsu_result;
@@ -1403,7 +1404,6 @@ module ysyx_24110012_lsu (
           araddr         <= 32'b0;
           mem_rmask_q    <= 3'b000;
           mem_sign_ext_q <= 1'b0;
-          io_r_done      <= 1'b0;
           r_active       <= 1'b0;
         end
         S_AR: begin
@@ -1417,15 +1417,15 @@ module ysyx_24110012_lsu (
         S_R: begin
           arvalid           <= 1'b0;
           rready            <= 1'b1;
-          lsu_wbu_mem_rdata <= rdata_ext;
-          io_r_done         <= 1'b1;
+          if (rvalid) begin
+            lsu_wbu_mem_rdata <= rdata_ext;
+          end
         end
         default: begin
           rready         <= 1'b0;
           araddr         <= 32'b0;
           mem_rmask_q    <= 3'b000;
           mem_sign_ext_q <= 1'b0;
-          io_r_done      <= 1'b0;
           r_active       <= 1'b0;
         end
       endcase

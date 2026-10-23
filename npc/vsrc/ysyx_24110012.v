@@ -1412,9 +1412,9 @@ module ysyx_24110012_lsu (
           mem_rmask_q    <= exu_lsu_mem_mask;
           mem_sign_ext_q <= exu_lsu_mem_sign_ext;
           set_mem_sizes(exu_lsu_mem_mask);
-          r_active       <= 1'b1;
         end
         S_R: begin
+          r_active          <= 1'b1;
           arvalid           <= 1'b0;
           if (rvalid) begin
             rready            <= 1'b1;

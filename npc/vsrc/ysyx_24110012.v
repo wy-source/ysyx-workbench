@@ -1371,14 +1371,14 @@ module ysyx_24110012_lsu (
         end
       end
       S_AR: begin
-        if (rvalid) begin
+        if (arvalid && arready) begin
           next_state = S_R;
         end else begin
           next_state = S_AR;
         end
       end
       S_R: begin
-        if (rready) begin
+        if (rvalid && rready) begin
           next_state = S_IDLE;
         end else begin
           next_state = S_R;

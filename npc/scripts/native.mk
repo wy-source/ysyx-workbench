@@ -31,7 +31,7 @@ override ARGS += $(ARGS_DIFF)
 # Command to execute NPC
 IMG ?=
 ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
-NPC_EXEC := $(BINARY)
+NPC_EXEC := vvp $(BINARY)
 else
 NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
 endif

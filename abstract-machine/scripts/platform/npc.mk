@@ -22,6 +22,8 @@ NPCFLAGS += -f $(IMAGE_ELF_DIR)/npc-log-func.txt
 NPCFLAGS += -x $(IMAGE_ELF_DIR)/npc-log-devmem.txt
 NPCFLAGS += -e $(IMAGE).elf
 
+IVER_ARGS ?= $(IMAGE_ELF_DIR)/mem_iverilog.txt
+
 # batch mode
 NPCFLAGS += -b
 
@@ -39,7 +41,7 @@ image: $(IMAGE).elf
 
 
 run: image
-	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
+	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IVER_ARGS="$(IVER_ARGS)" IMG=$(IMAGE).bin
 
 gdb:
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin

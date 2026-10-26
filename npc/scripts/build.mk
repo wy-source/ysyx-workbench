@@ -103,6 +103,10 @@ $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE)
 else
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 endif
+ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
+	@ echo + IVERILOG working 100MHz
+	iverilog -g2012 $(VSRCS) -o $(BINARY)
+else
 	@ echo + VERILATOR working
 	mkdir -p $(dir $@)
 	$(VERILATOR) --build --exe $(VSRCS) \
@@ -112,6 +116,7 @@ endif
 	--top-module $(TOP_MODULE) -o $@ $^ \
 	$(addprefix -CFLAGS , $(CXXFLAGS)) \
 	$(addprefix -LDFLAGS , $(LDFLAGS))
+endif
 
 clean:
 	-rm -rf $(BUILD_DIR)

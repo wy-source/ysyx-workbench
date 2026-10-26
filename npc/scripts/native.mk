@@ -30,7 +30,11 @@ override ARGS += $(ARGS_DIFF)
 
 # Command to execute NPC
 IMG ?=
+ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
+NPC_EXEC := $(BINARY)
+else
 NPC_EXEC := $(BINARY) $(ARGS) $(IMG)
+endif
 
 run-env: $(BINARY) $(DIFF_REF_SO) compile_git
 

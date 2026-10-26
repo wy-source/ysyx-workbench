@@ -72,7 +72,9 @@ choice
   prompt "Platform type"
   default SOC
 config NPC
-  bool "emulated devices"
+  bool "NPC + C Emulated devices"
+config NPC_IVERILOG
+  bool "NPC + vuart"
 config SOC
   bool "SOC devices"
 endchoice

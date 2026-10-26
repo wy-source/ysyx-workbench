@@ -53,8 +53,13 @@ ifdef NO_FORWARD
 VERILATOR_FLAGS += -DNO_FORWARD
 endif
 
+ifdef CONFIG_NPC_IVERILOG
+IVERILOG_FLAGS += -g2012
+endif
+
 ifdef CONFIG_NPC
 VERILATOR_FLAGS += -DNPC
+IVERILOG_FLAGS += -DNPC
 endif
 
 ifeq ($(CC),clang)
@@ -105,7 +110,7 @@ $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 endif
 ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
 	@ echo + IVERILOG working 100MHz
-	iverilog -g2012 $(VSRCS) -o $(BINARY)
+	iverilog $(IVERILOG_FLAGS) $(VSRCS) -o $(BINARY)
 else
 	@ echo + VERILATOR working
 	mkdir -p $(dir $@)

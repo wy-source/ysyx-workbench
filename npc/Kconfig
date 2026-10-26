@@ -72,11 +72,18 @@ choice
   prompt "Platform type"
   default SOC
 config NPC
-  bool "NPC + C Emulated devices"
-config NPC_IVERILOG
-  bool "NPC + vuart"
+  bool "NPC + Core"
 config SOC
   bool "SOC devices"
+endchoice
+
+choice
+  prompt "Verilog Simuatlion"
+  default verilator
+config NPC_IVERILOG
+  bool "NPC iverilog build"
+config NPC_VERILATOR
+  bool "NPC verilator build"
 endchoice
 
 menu "Build Options"

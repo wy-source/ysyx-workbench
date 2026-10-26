@@ -15,4 +15,9 @@
 
 #VSRCS += $(wildcard vsrc/*.sv)
 #VSRCS += $(wildcard vsrc/*.v)
+ifdef CONFIG_NPC
 VSRCS += vsrc/ysyx_24110012.v
+ifdef CONFIG_NPC_IVERILOG
+VSRCS += vsrc/test/npc.v
+endif
+endif

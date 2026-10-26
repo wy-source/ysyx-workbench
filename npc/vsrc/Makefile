@@ -18,7 +18,7 @@ $(shell mkdir -p $(BUILD_DIR))
 #	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
 
 # project source
-VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
+#VSRCS = $(shell find $(abspath ./vsrc) -name "*.v")
 
 # rules for NVboard
 #include $(NVBOARD_HOME)/scripts/nvboard.mk

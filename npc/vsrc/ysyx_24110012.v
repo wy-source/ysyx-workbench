@@ -544,11 +544,11 @@ module ysyx_24110012_idu #(
   output reg [6:0] idu_exu_opcode,
   output reg [2:0] idu_exu_func3,
   output reg [6:0] idu_exu_func7,
-  output wire [31:0] idu_exu_imm,
-  output wire [31:0] idu_exu_rs1,
-  output wire [31:0] idu_exu_rs2,
-  output wire [3:0] idu_exu_rd_idx,
-  output wire [11:0] idu_exu_csr_idx,
+  output reg [31:0] idu_exu_imm,
+  output reg [31:0] idu_exu_rs1,
+  output reg [31:0] idu_exu_rs2,
+  output reg [3:0] idu_exu_rd_idx,
+  output reg [11:0] idu_exu_csr_idx,
   output reg [31:0] idu_exu_csr_rdata,
   output reg idu_exu_ecall,
   output reg idu_exu_mret,
@@ -671,7 +671,7 @@ module ysyx_24110012_ifu (
   output reg [31:0] ifu_idu_inst,
   output reg ifu_idu_cycle_done,
 
-  output wire ifu_idu_valid,
+  output reg ifu_idu_valid,
   input  wire idu_ifu_ready,
 
   input wire [31:0] wbu_ifu_npc,
@@ -905,7 +905,7 @@ module ysyx_24110012_exu (
   output reg         exu_lsu_fencei,
   output reg         exu_lsu_branch,        // whether branch instruction
   output reg         exu_lsu_jump,          // whether JAL/JALR
-  output wire        exu_lsu_wb_from_mem,   // 1 for mem, 0 for ALU
+  output reg         exu_lsu_wb_from_mem,   // 1 for mem, 0 for ALU
   output reg         exu_lsu_csr_wen,       // CSR write enable
   output reg  [31:0] exu_lsu_npc,
   output reg         exu_lsu_cycle_done,
@@ -1802,7 +1802,7 @@ module ysyx_24110012_wbu (
 
   output reg [31:0] wbu_rf_wdata,
   output reg [31:0] wbu_csr_wdata,
-  output wire [4:0] wbu_rf_idx,
+  output wire [3:0] wbu_rf_idx,
   output reg [11:0] wbu_rf_csr_idx,
   output wire wbu_rf_csr_wen,
   output wire wbu_rf_reg_wen,
@@ -2138,14 +2138,14 @@ module ysyx_24110012_xbar #(
   output wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_awaddr,
   output wire [NUM_MASTERS-1:0][2:0] m_awsize,
   output wire [NUM_MASTERS-1:0] m_wvalid,
-  input reg [NUM_MASTERS-1:0] m_wready,
+  input wire [NUM_MASTERS-1:0] m_wready,
   output wire [NUM_MASTERS-1:0][DATA_WIDTH-1:0] m_wdata,
   output wire [NUM_MASTERS-1:0][DATA_WIDTH/8-1:0] m_wstrb,
   input wire [NUM_MASTERS-1:0][1:0] m_bresp,
-  input reg [NUM_MASTERS-1:0] m_bvalid,
+  input wire [NUM_MASTERS-1:0] m_bvalid,
   output wire [NUM_MASTERS-1:0] m_bready,
   output wire [NUM_MASTERS-1:0] m_arvalid,
-  input reg [NUM_MASTERS-1:0] m_arready,
+  input wire [NUM_MASTERS-1:0] m_arready,
   output wire [NUM_MASTERS-1:0][ADDR_WIDTH-1:0] m_araddr,
   output wire [NUM_MASTERS-1:0][2:0] m_arsize,
   output wire [NUM_MASTERS-1:0][1:0] m_arburst,
@@ -2788,7 +2788,7 @@ module ysyx_24110012_vclint (
   output reg awready,
 
   // W
-  input reg [31:0] wdata,
+  input wire [31:0] wdata,
   input wire [3:0] wstrb,
   input wire wvalid,
   output reg wready,
@@ -2936,7 +2936,7 @@ module ysyx_24110012_vuart (
     output reg awready,
 
     // W
-    input reg [31:0] wdata,
+    input wire [31:0] wdata,
     input wire [3:0] wstrb,
     input wire wvalid,
     output reg wready,
@@ -3674,7 +3674,7 @@ module ysyx_24110012 (
   wire lsu_wbu_valid_i, wbu_lsu_ready_o;
   wire lsu_wbu_valid_o, wbu_lsu_ready_i;
   wire [31:0] lsu_wbu_wdata_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
-  wire [ 4:0] lsu_wbu_rd_idx_o;
+  wire [ 3:0] lsu_wbu_rd_idx_o;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
   wire lsu_wbu_reg_wen_o, lsu_wbu_ecall_o, lsu_wbu_mret_o, lsu_wbu_fencei_o, lsu_wbu_cycle_done_o;
@@ -3857,7 +3857,9 @@ module ysyx_24110012 (
         done_npc <= ls_wb_packet_o.npc + 32'd4;
       end
       if (ls_wb_packet_o.inst == EBREAK) begin
+`ifndef __ICARUS__
         ebreak_catch(ls_wb_packet_o.pc, rf_idu_reg_x);
+`endif
       end
     end
   end

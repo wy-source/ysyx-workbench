@@ -105,11 +105,16 @@ hw_app: $(BINARY)
 # Link all files to generate the final binary
 ifdef CONFIG_NVBOARD
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE)
-else
+else ifdef CONFIG_NPC
+ifndef CONFIG_NPC_IVERILOG
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
+else
+$(BINARY)::
+endif
 endif
 ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
 	@ echo + IVERILOG working 100MHz
+	@ mkdir -p build
 	iverilog $(IVERILOG_FLAGS) $(VSRCS) -o $(BINARY)
 else
 	@ echo + VERILATOR working

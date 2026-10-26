@@ -34,6 +34,9 @@ image: $(IMAGE).elf
 	$(OBJDUMP) -S $(IMAGE).elf > $(IMAGE)_s.txt
 	@echo + OBJCOPY "->" $(IMAGE_REL).bin
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
+	@echo + OBJCOPY "->" build/mem_iverilog.txt
+	@$(OBJCOPY) -O verilog --adjust-vma=-0x80000000 $(IMAGE).elf build/mem_iverilog.txt
+
 
 run: image
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin

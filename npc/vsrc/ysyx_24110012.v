@@ -1271,7 +1271,7 @@ module ysyx_24110012_lsu (
   localparam [31:0] SKIP_R2 = 32'h10000000;
   localparam [31:0] SKIP_END = 32'h22000000;
 
-  assign io_r_done = r_active && rvalid && rready;
+  assign io_r_done          = rvalid && rready;
   assign lsu_wbu_reg_wen    = exu_lsu_reg_wen;
   assign lsu_wbu_func3      = exu_lsu_func3;
   assign lsu_wbu_wdata      = exu_lsu_wb_from_mem ? lsu_wbu_mem_rdata : exu_lsu_result;
@@ -1371,14 +1371,14 @@ module ysyx_24110012_lsu (
         end
       end
       S_AR: begin
-        if (arready) begin
+        if (arvalid && arready) begin
           next_state = S_R;
         end else begin
           next_state = S_AR;
         end
       end
       S_R: begin
-        if (rvalid) begin
+        if (rvalid && rready) begin
           next_state = S_IDLE;
         end else begin
           next_state = S_R;
@@ -1412,9 +1412,9 @@ module ysyx_24110012_lsu (
           mem_rmask_q    <= exu_lsu_mem_mask;
           mem_sign_ext_q <= exu_lsu_mem_sign_ext;
           set_mem_sizes(exu_lsu_mem_mask);
-          r_active       <= 1'b1;
         end
         S_R: begin
+          r_active          <= 1'b1;
           arvalid           <= 1'b0;
           if (rvalid) begin
             rready            <= 1'b1;
@@ -1472,44 +1472,138 @@ module ysyx_24110012_lsu (
   //   end
   // end
 
+  localparam S_W_IDLE = 2'b00, S_W_AW = 2'b01, S_W_W = 2'b10, S_W_B = 2'b11;
+  reg [1:0] w_state, w_next_state;
+
   always @(posedge clk) begin
-
-    if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
-      awaddr <= exu_lsu_mem_addr;
-      awvalid <= 1'b1;
-      wdata <= (exu_lsu_mem_mask == 3'b111) ?
-      exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
-      wstrb <= (exu_lsu_mem_mask == 3'b111) ?
-      4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
-      w_active <= 1'b1;
-    end
-
-
-    if (awvalid) begin
-      wvalid <= 1'b1;
-    end
-
-    if (awready && awvalid) begin
-      awvalid  <= 1'b0;
-    end
-
-    if (wvalid && wready) begin
-      wvalid <= 1'b0;
-      wstrb  <= 4'b0;  // prevent continuous writing
-    end
-
-    if (bvalid) begin
-      bready    <= 1'b1;
-      io_w_done <= 1'b1;
-    end
-
-    if (bvalid && bready) begin
-      bready    <= 1'b0;
-      awaddr    <= 32'b0;
-      w_active  <= 1'b0;
-      io_w_done <= 1'b0;
+    if (reset) begin
+      w_state <= S_W_IDLE;
+    end else begin
+      w_state <= w_next_state;
     end
   end
+
+  always @(*) begin
+    case (w_state)
+      S_W_IDLE: begin
+        if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
+          w_next_state = S_W_AW;
+        end else begin
+          w_next_state = S_W_IDLE;
+        end
+      end
+      S_W_AW: begin
+        if (wvalid && wready) begin
+          w_next_state = S_W_B;
+        end else if (awvalid && awready) begin
+          w_next_state = S_W_W;
+        end else begin
+          w_next_state = S_W_AW;
+        end
+      end
+      S_W_W: begin
+        if (wvalid && wready) begin
+          w_next_state = S_W_B;
+        end else begin
+          w_next_state = S_W_W;
+        end
+      end
+      S_W_B: begin
+        if (bvalid && bready) begin
+          w_next_state = S_W_IDLE;
+        end else begin
+          w_next_state = S_W_B;
+        end
+      end
+      default: w_next_state = S_W_IDLE;
+    endcase
+  end
+
+  always @(posedge clk) begin
+    if (reset) begin
+      awvalid   <= 1'b0;
+      wvalid    <= 1'b0;
+      bready    <= 1'b0;
+      w_active  <= 1'b0;
+      io_w_done <= 1'b0;
+      awaddr    <= 32'b0;
+    end else begin
+      case (w_next_state)
+        S_W_IDLE: begin
+          awvalid   <= 1'b0;
+          wvalid    <= 1'b0;
+          bready    <= 1'b0;
+          w_active  <= 1'b0;
+          io_w_done <= 1'b0;
+          awaddr    <= 32'b0;
+        end
+        S_W_AW: begin
+          awaddr <= exu_lsu_mem_addr;
+          awvalid <= 1'b1;
+          wdata <= (exu_lsu_mem_mask == 3'b111) ?
+          exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
+          wstrb <= (exu_lsu_mem_mask == 3'b111) ?
+          4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
+          w_active <= 1'b1;
+          if (awvalid) begin
+            wvalid <= 1'b1;
+          end
+        end
+        S_W_W: begin
+          wvalid <= 1'b1;
+          awvalid <= 1'b0;
+        end
+        S_W_B: begin
+          awvalid <= 1'b0;
+          wvalid <= 1'b0;
+          wstrb  <= 4'b0;
+          if (bvalid) begin
+            bready    <= 1'b1;
+            io_w_done <= 1'b1;
+          end
+        end
+      endcase
+    end
+  end
+
+  // always @(posedge clk) begin
+
+  //   if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
+  //     awaddr <= exu_lsu_mem_addr;
+  //     awvalid <= 1'b1;
+  //     wdata <= (exu_lsu_mem_mask == 3'b111) ?
+  //     exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
+  //     wstrb <= (exu_lsu_mem_mask == 3'b111) ?
+  //     4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
+  //     w_active <= 1'b1;
+  //   end
+
+
+  //   if (awvalid) begin
+  //     wvalid <= 1'b1;
+  //   end
+
+  //   if (awready && awvalid) begin
+  //     awvalid  <= 1'b0;
+  //   end
+
+  //   if (wvalid && wready) begin
+  //     wvalid <= 1'b0;
+  //     wstrb  <= 4'b0;  // prevent continuous writing
+  //   end
+
+  //   if (bvalid) begin
+  //     bready    <= 1'b1;
+  //     io_w_done <= 1'b1;
+  //   end
+
+  //   if (bvalid && bready) begin
+  //     bready    <= 1'b0;
+  //     awaddr    <= 32'b0;
+  //     w_active  <= 1'b0;
+  //     io_w_done <= 1'b0;
+  //   end
+  // end
 
 `else
 

@@ -41,7 +41,7 @@ run-env: $(BINARY) $(DIFF_REF_SO) compile_git
 run: run-env
 	$(call git_commit, "run NPC")
 	echo "running $(NPC_EXEC)"
-	echo "under $(pwd)"
+	echo "under $$(pwd)"
 	$(NPC_EXEC)
 
 gdb: run-env

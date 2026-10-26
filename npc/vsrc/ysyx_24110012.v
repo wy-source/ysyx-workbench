@@ -4513,6 +4513,14 @@ module ysyx_24110012_mem (
   input wire bready
 );
 
+`ifdef __ICARUS__
+  reg [31:0] mem_iverilog [0:1023];  // 4KB memory
+
+  initial begin
+    $readmemh("build/mem_iverilog.txt", mem_iverilog);
+  end
+`endif
+
   // mem write operation which requires all 4 byte aligned
 `ifndef SYNTHESIS
     // assert (awaddr[1:0] == 2'b00) else
@@ -4588,6 +4596,11 @@ module ysyx_24110012_mem (
           if (wvalid && wready) begin
 `ifndef __ICARUS__
             npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+`else
+            if (wstrb[0]) mem_iverilog[awaddr[11:2]][7:0]   <= wdata[7:0];
+            if (wstrb[1]) mem_iverilog[awaddr[11:2]][15:8]  <= wdata[15:8];
+            if (wstrb[2]) mem_iverilog[awaddr[11:2]][23:16] <= wdata[23:16];
+            if (wstrb[3]) mem_iverilog[awaddr[11:2]][31:24] <= wdata[31:24];
 `endif
             wready <= 1'b0;
             awready <= 1'b0;
@@ -4685,7 +4698,11 @@ module ysyx_24110012_mem (
         S_R: begin
           if (!rlast) begin
             rvalid <= 1'b1;
+`ifndef __ICARUS__
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+`else
+            radat a <= mem_iverilog[read_addr[11:2]];
+`endif
           end
           if (rready) begin
             rlast  <= (r_cnt == len_reg);

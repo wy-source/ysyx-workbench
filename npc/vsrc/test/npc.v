@@ -42,7 +42,7 @@ module tb_ysyxSoCFull;
   // 5. Simulation control and waveform dumping
   initial begin
     // Create VCD waveform file
-    $dumpfile("sim_ysyxSoCFull.fsd");
+    $dumpfile("build/sim_ysyxSoCFull.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
 
     #1000

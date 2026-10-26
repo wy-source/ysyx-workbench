@@ -123,11 +123,11 @@ typedef struct packed {
 } ls_wb_packet_t;
 
 module ysyx_24110012_GPR_CSR_File #(
-  GPR_ADDR_WIDTH     = 1,
-  GPR_DATA_WIDTH     = 1,
-  CSR_ADDR_WIDTH     = 1,
-  CSR_DATA_WIDTH     = 1,
-  MASTER_INDEX_WIDTH = 1
+  parameter GPR_ADDR_WIDTH     = 1,
+  parameter GPR_DATA_WIDTH     = 1,
+  parameter CSR_ADDR_WIDTH     = 1,
+  parameter CSR_DATA_WIDTH     = 1,
+  parameter MASTER_INDEX_WIDTH = 1
 ) (
   input clk,
   input reset,
@@ -225,6 +225,7 @@ module ysyx_24110012_GPR_CSR_File #(
 
 
 
+`ifndef __ICARUS__
 `ifndef SYNTHESIS
   // DPI-C function to access rf
   export "DPI-C" function get_gpr_npc;
@@ -239,9 +240,7 @@ module ysyx_24110012_GPR_CSR_File #(
       return 0;  // Return 0 for invalid index
     end
   endfunction
-`endif
 
-`ifndef SYNTHESIS
   // DPI-C function to access csr
   export "DPI-C" function get_csr_npc;
 
@@ -255,6 +254,7 @@ module ysyx_24110012_GPR_CSR_File #(
       default: return 0;
     endcase
   endfunction
+`endif
 `endif
 
 endmodule
@@ -524,7 +524,7 @@ endmodule
 
 //`include "opcode_defines.v"
 module ysyx_24110012_idu #(
-  ADDR_WIDTH = 4
+  parameter ADDR_WIDTH = 4
 ) (
   input [31:0] ifu_idu_inst,
   input [31:0] ifu_idu_pc,
@@ -729,9 +729,11 @@ module ysyx_24110012_ifu (
   reg flush_inflight;
   reg [31:0] inflight_pc;
 
+`ifndef __ICARUS__
 `ifndef SYNTHESIS
   assert property (@(posedge clk) awready == 1'b0)
   else $error("AWR should be 0 in PC update module");
+`endif
 `endif
 
 `ifndef LFSR_SIM
@@ -853,12 +855,14 @@ module ysyx_24110012_ifu (
     end
   end
 
+`ifndef __ICARUS__
 `ifndef SYNTHESIS
   // Function to get PC value from C++
   export "DPI-C" function get_pc_npc;
   function int get_pc_npc();
     return ifu_idu_pc;
   endfunction
+`endif
 `endif
 
 endmodule
@@ -3116,6 +3120,7 @@ module ysyx_24110012 (
   output [ 3:0] io_slave_rid
 );
 
+`ifndef __ICARUS__
 `ifndef SYNTHESIS
   // DPI-C
   // Function to get PC value from C++
@@ -3175,6 +3180,7 @@ module ysyx_24110012 (
       $fatal("AXI4 Slave Read Response Error: io_slave_rresp = %b", io_slave_rresp);
     end
   end
+`endif
 `endif
 
   wire cycle_done, wbu_cycle_done;
@@ -4701,7 +4707,7 @@ module ysyx_24110012_mem (
 `ifndef __ICARUS__
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
 `else
-            radat a <= mem_iverilog[read_addr[11:2]];
+            rdata <= mem_iverilog[read_addr[11:2]];
 `endif
           end
           if (rready) begin

@@ -4523,9 +4523,12 @@ module ysyx_24110012_mem (
 
 `ifdef __ICARUS__
   reg [31:0] mem_iverilog [0:1023];  // 4KB memory
+  reg [1023:0] mem_file;
 
   initial begin
-    $readmemh("build/mem_iverilog.txt", mem_iverilog);
+    if (!$value$plusargs("mem=%s", mem_file))
+      mem_file = "build/mem_iverilog.txt";
+    $readmemh(mem_file, mem_iverilog);
   end
 `endif
 

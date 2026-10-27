@@ -4529,10 +4529,21 @@ module ysyx_24110012_mem (
   reg [31:0] mem_iverilog [0:1023];  // 4KB memory
   reg [1023:0] mem_file;
 
+  function automatic [31:0] le_word;
+    input [31:0] w;
+    begin
+      le_word = {w[7:0], w[15:8], w[23:16], w[31:24]};
+    end
+  endfunction
+
   initial begin
+    integer i;
     if (!$value$plusargs("mem=%s", mem_file))
       mem_file = "build/mem_iverilog.txt";
     $readmemh(mem_file, mem_iverilog);
+    for (i = 0; i < 1024; i = i + 1) begin
+      mem_iverilog[i] = le_word(mem_iverilog[i]);
+    end
   end
 `endif
 

@@ -36,8 +36,8 @@ image: $(IMAGE).elf
 	$(OBJDUMP) -S $(IMAGE).elf > $(IMAGE)_s.txt
 	@echo + OBJCOPY "->" $(IMAGE_REL).bin
 	@$(OBJCOPY) -S --set-section-flags .bss=alloc,contents -O binary $(IMAGE).elf $(IMAGE).bin
-	@echo + OBJCOPY "->" build/mem_iverilog.txt
-	@$(OBJCOPY) -O verilog --adjust-vma=-0x80000000 --verilog-data-width=4 $(IMAGE).elf build/mem_iverilog.txt
+	@echo + OBJCOPY "->" $(IMAGE_ELF_DIR)/mem_iverilog.txt
+	@$(OBJCOPY) -I binary -O verilog --verilog-data-width=4 $(IMAGE).bin $(IMAGE_ELF_DIR)/mem_iverilog.txt
 
 
 run: image

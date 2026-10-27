@@ -45,7 +45,7 @@ module tb_ysyxSoCFull;
     $dumpfile("build/sim_ysyxSoCFull.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
 
-    #100000
+    #1000000
     //wait (u_dut.cpu.ifu_idu_inst_o == 32'h00100073);
     $display("[TB INFO] Simulation finished.");
     $finish;

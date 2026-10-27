@@ -3221,6 +3221,9 @@ module ysyx_24110012 (
   wire ifu_idu_cycle_done_o;
   wire icache_flush_done;
 
+  // Wires from WBU
+  wire wbu_fencei;
+
   ysyx_24110012_ifu my_ifu (
   .clk       (clock),
   .reset     (reset),
@@ -3273,9 +3276,6 @@ module ysyx_24110012 (
   localparam integer ICACHE_NUM_LINES = 4;
 `endif
 
-  // Wires from WBU
-  wire wbu_fencei;
-
   ysyx_24110012_icache #(
   .BLOCK_BYTES(ICACHE_BLOCK_BYTES),
   .NUM_LINES  (ICACHE_NUM_LINES)
@@ -3317,6 +3317,8 @@ module ysyx_24110012 (
   wire wbu_rf_csr_wen;
   wire rf_wbu_done;
 
+  wire [31:0] exu_lsu_result_o;
+  wire [31:0] lsu_wbu_wdata_o;
   wire hazard_raw_stall;
   wire [31:0] hazard_ex_wdata = exu_lsu_result_o;
   wire [31:0] hazard_ls_wdata = lsu_wbu_wdata_o;
@@ -3341,6 +3343,17 @@ module ysyx_24110012 (
   .csr_wdata(wbu_csr_wdata),
   .csr_rdata(rf_idu_csr_rdata)
   );
+
+  wire idu_exu_valid_o, exu_idu_ready_o;
+  wire exu_lsu_reg_wen_o;
+  wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
+  wire exu_lsu_valid_o, lsu_exu_ready_i;
+  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
+  wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
+  wire exu_lsu_reg_wen_i;
+  wire [ 3:0] exu_lsu_rd_idx_i;
+
+  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 
   ysyx_24110012_hazard #(
   .ADDR_WIDTH(4),
@@ -3404,7 +3417,6 @@ module ysyx_24110012 (
 
   // pipeline stage handshake for idu/exu
   wire idu_exu_valid_i, exu_idu_ready_i;
-  wire idu_exu_valid_o, exu_idu_ready_o;
   wire my_idu_exu_valid, my_idu_ifu_ready;
 
   wire [31:0] idu_exu_pc_o;
@@ -3456,6 +3468,9 @@ module ysyx_24110012 (
   .exu_idu_ready(exu_idu_ready_o)
   );
 
+  ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
+  ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
+
   wire priv_stall = (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret)) ||
   (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret)) ||
   (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret));
@@ -3465,7 +3480,6 @@ module ysyx_24110012 (
   assign idu_ifu_ready_i = my_idu_ifu_ready & !priv_stall & !hazard_stall;
   assign idu_exu_valid_i = my_idu_exu_valid & !priv_stall & !hazard_stall;
 
-  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 
   assign id_ex_packet_i.pc = idu_exu_pc_o;
 `ifndef SYNTHESIS
@@ -3528,14 +3542,11 @@ module ysyx_24110012 (
   assign idu_exu_cycle_done_i = id_ex_packet_o.cycle_done;
 
   wire exu_lsu_valid_i, lsu_exu_ready_o;
-  wire exu_lsu_reg_wen_o;
   wire [31:0] exu_lsu_rs2_o, exu_lsu_npc_o;
-  wire [31:0] exu_lsu_result_o;
   wire [ 3:0] exu_lsu_rd_idx_o;
   wire [11:0] exu_lsu_csr_idx_o;
   wire [31:0] exu_lsu_csr_rdata_o;
   wire exu_lsu_ecall_o, exu_lsu_mret_o, exu_lsu_fencei_o, exu_lsu_cycle_done_o;
-  wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
   wire exu_lsu_mem_w_o, exu_lsu_mem_r_o;
   wire [2:0] exu_lsu_mem_mask_o;
   wire exu_lsu_mem_sign_ext_o;
@@ -3598,7 +3609,6 @@ module ysyx_24110012 (
   wire [2:0] lsu_arsize, lsu_awsize;
   wire lsu_bvalid, lsu_bready;
 
-  ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
 
 `ifndef SYNTHESIS
   assign ex_ls_packet_i.pc   = idu_exu_pc_i;
@@ -3641,15 +3651,11 @@ module ysyx_24110012 (
   .out_data (ex_ls_packet_o)
   );
 
-  wire exu_lsu_valid_o, lsu_exu_ready_i;
-  wire exu_lsu_reg_wen_i;
   wire [31:0] exu_lsu_rs2_i, exu_lsu_npc_i;
   wire [31:0] exu_lsu_result_i;
-  wire [ 3:0] exu_lsu_rd_idx_i;
   wire [11:0] exu_lsu_csr_idx_i;
   wire [31:0] exu_lsu_csr_rdata_i;
   wire exu_lsu_ecall_i, exu_lsu_mret_i, exu_lsu_fencei_i, exu_lsu_cycle_done_i;
-  wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
   wire exu_lsu_mem_w_i, exu_lsu_mem_r_i;
   wire [2:0] exu_lsu_mem_mask_i;
   wire exu_lsu_mem_sign_ext_i;
@@ -3677,8 +3683,7 @@ module ysyx_24110012 (
   assign exu_lsu_cycle_done_i   = ex_ls_packet_o.cycle_done;
 
   wire lsu_wbu_valid_i, wbu_lsu_ready_o;
-  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
-  wire [31:0] lsu_wbu_wdata_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
+  wire [31:0] lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
   wire [ 3:0] lsu_wbu_rd_idx_o;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
@@ -3752,7 +3757,6 @@ module ysyx_24110012 (
   .bready (lsu_bready)
   );
 
-  ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
 
 `ifndef SYNTHESIS
   assign ls_wb_packet_i.pc   = ex_ls_packet_o.pc;

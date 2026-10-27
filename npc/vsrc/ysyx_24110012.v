@@ -937,17 +937,17 @@ module ysyx_24110012_exu (
   // parse control logic
   always @(*) begin
 
-    // provide default value
-    exu_lsu_reg_wen      = 1'b0;
-    exu_lsu_mem_w        = 1'b0;
-    exu_lsu_mem_r        = 1'b0;
-    exu_lsu_mem_mask     = 3'b000;
-    exu_lsu_mem_sign_ext = 1'b0;
+    // // provide default value
+    // exu_lsu_reg_wen      = 1'b0;
+    // exu_lsu_mem_w        = 1'b0;
+    // exu_lsu_mem_r        = 1'b0;
+    // exu_lsu_mem_mask     = 3'b000;
+    // exu_lsu_mem_sign_ext = 1'b0;
 
-    exu_lsu_branch       = 1'b0;
-    exu_lsu_jump         = 1'b0;
-    exu_lsu_wb_from_mem  = 1'b0;
-    exu_lsu_csr_wen      = 1'b0;
+    // exu_lsu_branch       = 1'b0;
+    // exu_lsu_jump         = 1'b0;
+    // exu_lsu_wb_from_mem  = 1'b0;
+    // exu_lsu_csr_wen      = 1'b0;
 
     case (idu_exu_opcode)
       `ysyx_24110012_OPT_R_LOGIC: begin  // R-Type
@@ -1016,6 +1016,7 @@ module ysyx_24110012_exu (
         exu_lsu_branch       = 1'b0;
         exu_lsu_jump         = 1'b0;
         exu_lsu_wb_from_mem  = 1'b0;
+        exu_lsu_csr_wen      = 1'b0;
       end
     endcase
   end

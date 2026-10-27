@@ -4541,7 +4541,7 @@ module ysyx_24110012_mem (
     integer i;
     if (!$value$plusargs("mem=%s", mem_file))
       mem_file = "build/mem_iverilog.txt";
-    $readmemh(mem_file, mem_iverilog);
+      $readmemh(mem_file, mem_iverilog);
     for (i = 0; i < 1024; i = i + 1) begin
       mem_iverilog[i] = le_word(mem_iverilog[i]);
     end

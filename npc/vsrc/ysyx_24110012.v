@@ -2809,8 +2809,10 @@ module ysyx_24110012_vclint (
   always @(posedge clk) begin
     w_done <= 1'b0;
 `ifndef SYNTHESIS
-    assert (awaddr[1:0] == 2'b00)
-    else $error("awaddr is %h not 4-byte aligned.", awaddr);
+    if (awvalid) begin
+      assert (awaddr[1:0] == 2'b00)
+      else $error("awaddr is %h not 4-byte aligned.", awaddr);
+    end
 `endif
 
     if (awvalid) begin
@@ -2949,8 +2951,10 @@ module ysyx_24110012_vuart (
 
   reg wvalid_q;
   always @(posedge clk) begin
-    assert (awaddr[1:0] == 2'b00) else
-    $error("awaddr is %h not 4-byte aligned.", awaddr);
+    if (awvalid) begin
+      assert (awaddr[1:0] == 2'b00) else
+      $error("awaddr is %h not 4-byte aligned.", awaddr);
+    end
 
     if (awvalid) begin
       awready  <= 1'b1;

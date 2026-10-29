@@ -153,12 +153,7 @@ module ysyx_24110012_GPR_CSR_File #(
 
   // write
   always @(posedge clk) begin
-    if (reset) begin
-      integer i;
-      for (i = 0; i < 2 ** GPR_ADDR_WIDTH; i = i + 1) begin
-        rf[i] <= {GPR_DATA_WIDTH{1'b0}};
-      end
-    end else if (rf_wen) begin
+    if (rf_wen) begin
       if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
         rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
       end else begin
@@ -196,9 +191,6 @@ module ysyx_24110012_GPR_CSR_File #(
   always @(posedge clk) begin
     if (reset) begin
       csr_mstatus <= CSR_MSTATUS_DIFF;
-      csr_mtvec   <= {CSR_DATA_WIDTH{1'b0}};
-      csr_mepc    <= {CSR_DATA_WIDTH{1'b0}};
-      csr_mcause  <= {CSR_DATA_WIDTH{1'b0}};
     end else begin
       if (csr_wen) begin
         case (csr_w_idx)
@@ -733,7 +725,6 @@ module ysyx_24110012_ifu (
   assign bready  = 1'b0;
   assign awsize  = 3'b010;
   assign arsize  = 3'b010;
-  assign ifu_idu_cycle_done = 1'b0;
 
   reg flush_inflight;
   reg [31:0] inflight_pc;
@@ -750,26 +741,17 @@ module ysyx_24110012_ifu (
   always @(posedge clk) begin
     if (reset) begin
       ifu_idu_inst  <= 32'b0;
-      ifu_idu_pc    <= RESET_PC;
       ifu_idu_valid <= 1'b0;
-      araddr        <= RESET_PC;
-      inflight_pc   <= RESET_PC;
       arvalid       <= 1'b0;
       rready        <= 1'b0;
     end else begin
-      if (idu_ifu_ready && ifu_idu_valid) begin
-        ifu_idu_valid <= 1'b0;
-      end
-      if (wbu_redirect || flush) begin
-        ifu_idu_valid <= 1'b0;
-      end
-      if (wbu_redirect && !arvalid && !rready) begin
+      if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
         ifu_idu_valid <= 1'b0;
         ifu_idu_pc    <= 32'b0;
         ifu_idu_inst  <= 32'b0;
         araddr        <= wbu_ifu_npc;
         arvalid       <= 1'b1;
-      end else if (flush && !arvalid && !rready) begin
+      end else if (flush && !arvalid && !rready && !flush_inflight) begin
         ifu_idu_valid <= 1'b0;
         ifu_idu_pc    <= 32'b0;
         ifu_idu_inst  <= 32'b0;
@@ -788,6 +770,7 @@ module ysyx_24110012_ifu (
         araddr <= 32'b0;
         rready <= 1'b0;
         if (flush_inflight || wbu_redirect || flush) begin
+          flush_inflight <= 1'b0;
           ifu_idu_valid  <= 1'b0;
           ifu_idu_pc     <= 32'b0;
           ifu_idu_inst   <= 32'b0;
@@ -799,6 +782,9 @@ module ysyx_24110012_ifu (
           ifu_idu_inst  <= rdata;
         end
       end
+      if (idu_ifu_ready && ifu_idu_valid) begin
+        ifu_idu_valid <= 1'b0;
+      end
     end
   end
 
@@ -808,22 +794,10 @@ module ysyx_24110012_ifu (
   reg arvalid_start;
 
   always @(posedge clk) begin
-    if (reset) begin
-      ifu_idu_pc       <= RESET_PC;
-      ifu_idu_inst     <= 32'b0;
-      ifu_idu_valid    <= 1'b0;
-      araddr           <= RESET_PC;
-      arvalid          <= 1'b0;
-      rready           <= 1'b0;
-      inflight_pc      <= RESET_PC;
-      arvalid_lfsr     <= 5'b00101;
-      arvalid_delay_cnt <= 5'b0;
-      arvalid_start    <= 1'b0;
-    end else begin
     ifu_idu_inst  <= 32'b0;
     ifu_idu_valid <= 1'b0;
     if (inst_fetch) begin
-      araddr <= req_pc;
+      araddr <= ifu_idu_pc;
       if (arvalid_start == 1'b0) begin
         arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
       end
@@ -839,17 +813,14 @@ module ysyx_24110012_ifu (
       end
     end
     if (arvalid && arready) begin
-      inflight_pc <= araddr;
       rready  <= 1'b1;
       arvalid <= 1'b0;
     end
     if (rvalid && rready) begin
       araddr        <= 32'b0;
       ifu_idu_valid <= 1'b1;
-      ifu_idu_pc    <= inflight_pc;
       ifu_idu_inst  <= rdata;
       rready        <= 1'b0;
-    end
     end
   end
 `endif
@@ -857,29 +828,30 @@ module ysyx_24110012_ifu (
   always @(posedge clk) begin
     if (reset) begin
       req_pc     <= RESET_PC;
+      ifu_idu_pc <= RESET_PC;
       inst_fetch <= 1'b1;
     end else begin
       if (wbu_redirect) begin
         req_pc     <= wbu_ifu_npc;
         inst_fetch <= 1'b1;
+        if (arvalid || rready) begin
+          flush_inflight <= 1'b1;
+        end else begin
+          flush_inflight <= 1'b0;
+        end
       end else if (flush) begin
         inst_fetch <= 1'b1;
+        if (arvalid || rready) begin
+          flush_inflight <= 1'b1;
+        end else begin
+          flush_inflight <= 1'b0;
+        end
       end else if (ifu_idu_valid && idu_ifu_ready) begin
         req_pc     <= ifu_idu_pc + 4;
         inst_fetch <= 1'b1;
       end else begin
         inst_fetch <= 1'b0;
       end
-    end
-  end
-
-  always @(posedge clk) begin
-    if (reset) begin
-      flush_inflight <= 1'b0;
-    end else if (rvalid && rready) begin
-      flush_inflight <= 1'b0;
-    end else if (wbu_redirect || flush) begin
-      flush_inflight <= arvalid || rready;
     end
   end
 
@@ -972,6 +944,7 @@ module ysyx_24110012_exu (
     exu_lsu_mem_mask     = 3'b000;
     exu_lsu_mem_sign_ext = 1'b0;
 
+    exu_lsu_branch       = 1'b0;
     exu_lsu_jump         = 1'b0;
     exu_lsu_wb_from_mem  = 1'b0;
     exu_lsu_csr_wen      = 1'b0;
@@ -1040,6 +1013,7 @@ module ysyx_24110012_exu (
         exu_lsu_mem_r        = 1'b0;
         exu_lsu_mem_mask     = 3'b000;
         exu_lsu_mem_sign_ext = 1'b0;
+        exu_lsu_branch       = 1'b0;
         exu_lsu_jump         = 1'b0;
         exu_lsu_wb_from_mem  = 1'b0;
         exu_lsu_csr_wen      = 1'b0;
@@ -1335,8 +1309,7 @@ module ysyx_24110012_lsu (
 
   //valid/ready
   // Check whether LSU current task is completed (read done / write done / non-memory inst directly done)
-  wire lsu_done = !exu_lsu_valid ? 1'b1 :
-  exu_lsu_mem_r ? io_r_done : exu_lsu_mem_w ? io_w_done : 1'b1;
+  wire lsu_done = exu_lsu_mem_r ? io_r_done : exu_lsu_mem_w ? io_w_done : 1'b1;
 
   // LSU output is valid only when upstream input is valid/ready recieved and current stage execution is done
   assign lsu_wbu_valid = exu_lsu_valid && lsu_done;
@@ -1360,13 +1333,24 @@ module ysyx_24110012_lsu (
   end
 `endif
 
-  function automatic [2:0] mem_size(input [2:0] mem_mask);
-    case (mem_mask)
-      3'b001: mem_size = 3'b000;
-      3'b011: mem_size = 3'b001;
-      default: mem_size = 3'b010;
-    endcase
-  endfunction
+  task automatic set_mem_sizes(input [2:0] mem_mask);
+    begin
+      case (mem_mask)
+        3'b001: begin  // lb
+          awsize = 3'b000;
+          arsize = 3'b000;
+        end
+        3'b011: begin  // lu
+          awsize = 3'b001;
+          arsize = 3'b001;
+        end
+        default: begin  // lw
+          awsize = 3'b010;
+          arsize = 3'b010;
+        end
+      endcase
+    end
+  endtask
 
   // No LSU LFSR simulation
 `ifndef LFSR_SIM_LSU
@@ -1414,7 +1398,6 @@ module ysyx_24110012_lsu (
       arvalid        <= 1'b0;
       rready         <= 1'b0;
       araddr         <= 32'b0;
-      arsize         <= 3'b010;
       mem_rmask_q    <= 3'b000;
       mem_sign_ext_q <= 1'b0;
       r_active       <= 1'b0;
@@ -1433,7 +1416,7 @@ module ysyx_24110012_lsu (
           araddr         <= exu_lsu_mem_addr;
           mem_rmask_q    <= exu_lsu_mem_mask;
           mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-          arsize         <= mem_size(exu_lsu_mem_mask);
+          set_mem_sizes(exu_lsu_mem_mask);
         end
         S_R: begin
           r_active          <= 1'b1;
@@ -1549,9 +1532,6 @@ module ysyx_24110012_lsu (
       w_active  <= 1'b0;
       io_w_done <= 1'b0;
       awaddr    <= 32'b0;
-      awsize    <= 3'b010;
-      wdata     <= 32'b0;
-      wstrb     <= 4'b0;
     end else begin
       case (w_next_state)
         S_W_IDLE: begin
@@ -1564,7 +1544,6 @@ module ysyx_24110012_lsu (
         end
         S_W_AW: begin
           awaddr <= exu_lsu_mem_addr;
-          awsize <= mem_size(exu_lsu_mem_mask);
           awvalid <= 1'b1;
           wdata <= (exu_lsu_mem_mask == 3'b111) ?
           exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
@@ -1850,8 +1829,7 @@ module ysyx_24110012_wbu (
   reg cycle_done_r;
 
   //valid/ready
-  assign wbu_lsu_ready = !lsu_wbu_valid ? 1'b1 :
-  lsu_wbu_fencei ? icache_flush_done : 1'b1;
+  assign wbu_lsu_ready = lsu_wbu_fencei ? icache_flush_done : 1'b1;
 
   always @(posedge clk) begin
     if (reset) begin
@@ -2235,12 +2213,10 @@ module ysyx_24110012_xbar #(
 `endif
 
 `ifdef NPC
-  wire aw_mapped = aw_sel_mem || aw_sel_clint || aw_sel_uart;
-  assign master_index_aw = aw_sel_clint ? 1 : aw_sel_uart ? 2 : 0;
+  assign master_index_aw = aw_sel_mem ? 2'b0 : aw_sel_clint ? 2'b1 : aw_sel_uart ? 2'b10 : 2'bxx;
 `else
   // 0 stands for mem, 1 stands for uart
-  wire aw_mapped = aw_sel_soc || aw_sel_clint;
-  assign master_index_aw = aw_sel_clint ? 1 : 0;
+  assign master_index_aw = aw_sel_clint ? 1'b1 : 1'b0;
 `endif
 
   genvar i_aw;
@@ -2248,18 +2224,18 @@ module ysyx_24110012_xbar #(
     for (i_aw = 0; i_aw < NUM_MASTERS; i_aw = i_aw + 1) begin : gen_xbar_w
       assign m_awaddr[i_aw]  = (i_aw == master_index_aw) ? s_awaddr : '0;
       assign m_awsize[i_aw]  = (i_aw == master_index_aw) ? s_awsize : '0;
-      assign m_awvalid[i_aw] = aw_mapped && (i_aw == master_index_aw) && s_awvalid;
+      assign m_awvalid[i_aw] = (i_aw == master_index_aw) ? s_awvalid : 1'b0;
       assign m_wdata[i_aw]   = (i_aw == master_index_aw) ? s_wdata : '0;
       assign m_wstrb[i_aw]   = (i_aw == master_index_aw) ? s_wstrb : '0;
-      assign m_wvalid[i_aw]  = aw_mapped && (i_aw == master_index_aw) && s_wvalid;
-      assign m_bready[i_aw]  = aw_mapped && (i_aw == master_index_aw) && s_bready;
+      assign m_wvalid[i_aw]  = (i_aw == master_index_aw) ? s_wvalid : 1'b0;
+      assign m_bready[i_aw]  = (i_aw == master_index_aw) ? s_bready : 1'b0;
     end
   endgenerate
 
-  assign s_awready = aw_mapped && m_awready[master_index_aw];
-  assign s_wready  = aw_mapped && m_wready[master_index_aw];
-  assign s_bresp   = aw_mapped ? m_bresp[master_index_aw] : 2'b11;
-  assign s_bvalid  = aw_mapped && m_bvalid[master_index_aw];
+  assign s_awready = m_awready[master_index_aw];
+  assign s_wready  = m_wready[master_index_aw];
+  assign s_bresp   = m_bresp[master_index_aw];
+  assign s_bvalid  = m_bvalid[master_index_aw];
 
   // read op
   // this to consider the s_araddr no change
@@ -2273,12 +2249,10 @@ module ysyx_24110012_xbar #(
 `endif
 
 `ifdef NPC
-  wire ar_mapped = ar_sel_mem || ar_sel_clint || ar_sel_uart;
-  assign master_index_ar = ar_sel_clint ? 1 : ar_sel_uart ? 2 : 0;
+  assign master_index_ar = ar_sel_clint ? 1'b1 : ar_sel_mem ? 2'b0 : ar_sel_uart ? 2'b10 : 2'bxx;
 `else
   // 0 stands for mem, 1 stands for uart
-  wire ar_mapped = ar_sel_soc || ar_sel_clint;
-  assign master_index_ar = ar_sel_clint ? 1 : 0;
+  assign master_index_ar = ar_sel_clint ? 1'b1 : (ar_sel_soc ? 1'b0 : 1'bx);
 `endif
 
 
@@ -2287,17 +2261,17 @@ module ysyx_24110012_xbar #(
     for (i_ar = 0; i_ar < NUM_MASTERS; i_ar = i_ar + 1) begin : gen_xbar_r
       assign m_araddr[i_ar]  = (i_ar == master_index_ar) ? s_araddr : '0;
       assign m_arsize[i_ar]  = (i_ar == master_index_ar) ? s_arsize : '0;
-      assign m_arvalid[i_ar] = ar_mapped && (i_ar == master_index_ar) && s_arvalid;
-      assign m_rready[i_ar]  = ar_mapped && (i_ar == master_index_ar) && s_rready;
+      assign m_arvalid[i_ar] = (i_ar == master_index_ar) ? s_arvalid : 1'b0;
+      assign m_rready[i_ar]  = (i_ar == master_index_ar) ? s_rready : 1'b0;
       assign m_arburst[i_ar] = (i_ar == master_index_ar) ? s_arburst : 2'b0;
       assign m_arlen[i_ar]   = (i_ar == master_index_ar) ? s_arlen : 8'b0;
     end
   endgenerate
 
-  assign s_arready = ar_mapped && m_arready[master_index_ar];
-  assign s_rdata   = ar_mapped ? m_rdata[master_index_ar] : '0;
-  assign s_rlast   = ar_mapped && m_rlast[master_index_ar];
-  assign s_rvalid  = ar_mapped && m_rvalid[master_index_ar];
+  assign s_arready = m_arready[master_index_ar];
+  assign s_rdata   = m_rdata[master_index_ar];
+  assign s_rlast   = m_rlast[master_index_ar];
+  assign s_rvalid  = m_rvalid[master_index_ar];
 
 endmodule
 
@@ -2421,7 +2395,6 @@ module ysyx_24110012_icache #(
       state              <= STATE_IDLE;
       ifu_resp_valid     <= 1'b0;
       ifu_resp_data      <= 32'b0;
-      flush_done         <= 1'b0;
 
       mem_araddr         <= 32'b0;
       mem_arvalid        <= 1'b0;

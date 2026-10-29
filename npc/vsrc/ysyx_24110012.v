@@ -153,7 +153,12 @@ module ysyx_24110012_GPR_CSR_File #(
 
   // write
   always @(posedge clk) begin
-    if (rf_wen) begin
+    if (reset) begin
+      integer i;
+      for (i = 0; i < 2 ** GPR_ADDR_WIDTH; i = i + 1) begin
+        rf[i] <= {GPR_DATA_WIDTH{1'b0}};
+      end
+    end else if (rf_wen) begin
       if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
         rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
       end else begin
@@ -3125,23 +3130,6 @@ module ysyx_24110012 (
   output [ 3:0] io_slave_rid
 );
 
-  // Declare cross-stage signals before their first use for Icarus elaboration.
-  wire wbu_fencei;
-  wire idu_exu_valid_o, exu_idu_ready_o;
-  wire exu_lsu_valid_o, lsu_exu_ready_i;
-  wire exu_lsu_reg_wen_o;
-  wire [31:0] exu_lsu_result_o;
-  wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
-  wire exu_lsu_reg_wen_i;
-  wire [ 3:0] exu_lsu_rd_idx_i;
-  wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
-  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
-  wire [31:0] lsu_wbu_wdata_o, lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
-
-  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
-  ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
-  ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
-
 `ifndef __ICARUS__
 `ifndef SYNTHESIS
   // DPI-C
@@ -3238,6 +3226,9 @@ module ysyx_24110012 (
   wire ifu_idu_cycle_done_o;
   wire icache_flush_done;
 
+  // Wires from WBU
+  wire wbu_fencei;
+
   ysyx_24110012_ifu my_ifu (
   .clk       (clock),
   .reset     (reset),
@@ -3331,6 +3322,8 @@ module ysyx_24110012 (
   wire wbu_rf_csr_wen;
   wire rf_wbu_done;
 
+  wire [31:0] exu_lsu_result_o;
+  wire [31:0] lsu_wbu_wdata_o;
   wire hazard_raw_stall;
   wire [31:0] hazard_ex_wdata = exu_lsu_result_o;
   wire [31:0] hazard_ls_wdata = lsu_wbu_wdata_o;
@@ -3355,6 +3348,17 @@ module ysyx_24110012 (
   .csr_wdata(wbu_csr_wdata),
   .csr_rdata(rf_idu_csr_rdata)
   );
+
+  wire idu_exu_valid_o, exu_idu_ready_o;
+  wire exu_lsu_reg_wen_o;
+  wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
+  wire exu_lsu_valid_o, lsu_exu_ready_i;
+  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
+  wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
+  wire exu_lsu_reg_wen_i;
+  wire [ 3:0] exu_lsu_rd_idx_i;
+
+  id_ex_packet_t id_ex_packet_i, id_ex_packet_o;
 
   ysyx_24110012_hazard #(
   .ADDR_WIDTH(4),
@@ -3469,6 +3473,9 @@ module ysyx_24110012 (
   .exu_idu_ready(exu_idu_ready_o)
   );
 
+  ex_ls_packet_t ex_ls_packet_i, ex_ls_packet_o;
+  ls_wb_packet_t ls_wb_packet_i, ls_wb_packet_o;
+
   wire priv_stall = (idu_exu_valid_o && (id_ex_packet_o.ecall || id_ex_packet_o.mret)) ||
   (exu_lsu_valid_o && (ex_ls_packet_o.ecall || ex_ls_packet_o.mret)) ||
   (lsu_wbu_valid_o && (ls_wb_packet_o.ecall || ls_wb_packet_o.mret));
@@ -3477,6 +3484,7 @@ module ysyx_24110012 (
 
   assign idu_ifu_ready_i = my_idu_ifu_ready & !priv_stall & !hazard_stall;
   assign idu_exu_valid_i = my_idu_exu_valid & !priv_stall & !hazard_stall;
+
 
   assign id_ex_packet_i.pc = idu_exu_pc_o;
 `ifndef SYNTHESIS
@@ -3606,6 +3614,7 @@ module ysyx_24110012 (
   wire [2:0] lsu_arsize, lsu_awsize;
   wire lsu_bvalid, lsu_bready;
 
+
 `ifndef SYNTHESIS
   assign ex_ls_packet_i.pc   = idu_exu_pc_i;
   assign ex_ls_packet_i.inst = id_ex_packet_o.inst;
@@ -3679,6 +3688,7 @@ module ysyx_24110012 (
   assign exu_lsu_cycle_done_i   = ex_ls_packet_o.cycle_done;
 
   wire lsu_wbu_valid_i, wbu_lsu_ready_o;
+  wire [31:0] lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
   wire [ 3:0] lsu_wbu_rd_idx_o;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
@@ -3751,6 +3761,7 @@ module ysyx_24110012 (
   .bvalid (lsu_bvalid),
   .bready (lsu_bready)
   );
+
 
 `ifndef SYNTHESIS
   assign ls_wb_packet_i.pc   = ex_ls_packet_o.pc;

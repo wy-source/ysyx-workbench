@@ -4531,7 +4531,7 @@ module ysyx_24110012_mem (
 );
 
 `ifdef __ICARUS__
-  reg [31:0] mem_iverilog [0:1023];  // 4KB memory
+  reg [31:0] mem_iverilog [0:4095];  // 4KB memory
   reg [1023:0] mem_file;
 
   function automatic [31:0] le_word;
@@ -4545,7 +4545,7 @@ module ysyx_24110012_mem (
     integer i;
     if (!$value$plusargs("mem=%s", mem_file)) mem_file = "build/mem_iverilog.txt";
     $readmemh(mem_file, mem_iverilog);
-    for (i = 0; i < 1024; i = i + 1) begin
+    for (i = 0; i < 4096; i = i + 1) begin
       mem_iverilog[i] = le_word(mem_iverilog[i]);
     end
   end
@@ -4627,10 +4627,10 @@ module ysyx_24110012_mem (
 `ifndef __ICARUS__
             npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
 `else
-            if (wstrb[0]) mem_iverilog[awaddr[11:2]][7:0]   <= wdata[7:0];
-            if (wstrb[1]) mem_iverilog[awaddr[11:2]][15:8]  <= wdata[15:8];
-            if (wstrb[2]) mem_iverilog[awaddr[11:2]][23:16] <= wdata[23:16];
-            if (wstrb[3]) mem_iverilog[awaddr[11:2]][31:24] <= wdata[31:24];
+            if (wstrb[0]) mem_iverilog[awaddr[13:2]][7:0]   <= wdata[7:0];
+            if (wstrb[1]) mem_iverilog[awaddr[13:2]][15:8]  <= wdata[15:8];
+            if (wstrb[2]) mem_iverilog[awaddr[13:2]][23:16] <= wdata[23:16];
+            if (wstrb[3]) mem_iverilog[awaddr[13:2]][31:24] <= wdata[31:24];
 `endif
             wready <= 1'b0;
             awready <= 1'b0;
@@ -4731,7 +4731,7 @@ module ysyx_24110012_mem (
 `ifndef __ICARUS__
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
 `else
-            rdata <= mem_iverilog[read_addr[11:2]];
+            rdata <= mem_iverilog[read_addr[13:2]];
 `endif
           end
           if (rready) begin

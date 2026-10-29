@@ -19,6 +19,16 @@ module tb_ysyxSoCFull;
   // 3. Generate clock signal (10ns period -> 100MHz clock frequency)
   always #5 clock = ~clock;
 
+  integer fd;
+
+  initial begin
+    fd = $fopen("build/exec_trace.txt", "w");
+    if (fd == 0) begin
+      $display("Failed to open trace file");
+      $finish;
+    end
+  end
+
   // 4. Control reset assertion for exactly 10 clock cycles
   initial begin
     // Initialize inputs
@@ -47,10 +57,8 @@ module tb_ysyxSoCFull;
   always @(posedge clock) begin
     if (!reset) begin
       if (u_dut.cpu.done_pc !== last_done_pc || u_dut.cpu.done_inst !== last_done_inst) begin
-        $display("[TB INFO] exec pc=%h inst=%h at time %t",
-                 u_dut.cpu.done_pc,
-                 u_dut.cpu.done_inst,
-                 $time);
+        $fdisplay(fd, "[TB INFO] [time %t] exec pc=%h inst=%h", $time, u_dut.cpu.done_pc,
+                  u_dut.cpu.done_inst);
         last_done_pc   <= u_dut.cpu.done_pc;
         last_done_inst <= u_dut.cpu.done_inst;
       end
@@ -67,6 +75,10 @@ module tb_ysyxSoCFull;
     //wait (u_dut.cpu.ifu_idu_inst_o == 32'h00100073);
     $display("[TB INFO] Simulation finished.");
     $finish;
+  end
+
+  final begin
+    $fclose(fd);
   end
 
 endmodule

@@ -153,12 +153,12 @@ module ysyx_24110012_GPR_CSR_File #(
 
   // write
   always @(posedge clk) begin
-    // if (reset) begin
-    //   integer i;
-    //   for (i = 0; i < 2**GPR_ADDR_WIDTH; i = i + 1) begin
-    //     rf[i] <= {GPR_DATA_WIDTH{1'b0}};
-    //   end
-    // end
+    if (reset) begin
+      integer i;
+      for (i = 0; i < 2**GPR_ADDR_WIDTH; i = i + 1) begin
+        rf[i] <= {GPR_DATA_WIDTH{1'b0}};
+      end
+    end
     if (rf_wen) begin
       if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
         rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};

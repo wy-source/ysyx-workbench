@@ -69,6 +69,7 @@ extern "C" void init_verilator_env (int argc, char *argv[]) {
 
   contextp = new VerilatedContext;
   contextp->commandArgs(argc, argv);
+    Verilated::randReset(2);
 
 #ifdef CONFIG_WTRACE
   contextp->traceEverOn(true);

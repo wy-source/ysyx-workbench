@@ -30,7 +30,7 @@ BINARY = $(BUILD_DIR)/V$(NAME)$(SO)
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
+VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial unique --x-assign unique
 
 # Chisel-generated AsyncQueue index expressions can trigger WIDTH false positives
 # on some Verilator versions; keep simulation flow unblocked.

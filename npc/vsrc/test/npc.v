@@ -57,8 +57,9 @@ module tb_ysyxSoCFull;
   always @(posedge clock) begin
     if (!reset) begin
       if (u_dut.cpu.done_pc !== last_done_pc || u_dut.cpu.done_inst !== last_done_inst) begin
-        $fdisplay(fd, "[TB INFO] [time %t] exec pc=%h inst=%h", $time, u_dut.cpu.done_pc,
-                  u_dut.cpu.done_inst);
+        //$fdisplay(fd, "[TB INFO] [time %t] exec pc=%h inst=%h", $time, u_dut.cpu.done_pc,
+        //          u_dut.cpu.done_inst);
+        $fdisplay(fd, "pc=%h inst=%h", u_dut.cpu.done_pc, u_dut.cpu.done_inst);
         last_done_pc   <= u_dut.cpu.done_pc;
         last_done_inst <= u_dut.cpu.done_inst;
       end

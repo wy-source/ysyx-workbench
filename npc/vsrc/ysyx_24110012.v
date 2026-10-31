@@ -1786,7 +1786,7 @@ module ysyx_24110012_wbu (
   input wire lsu_wbu_reg_wen,
   input wire [2:0] lsu_wbu_func3,
   input wire [31:0] lsu_wbu_wdata,
-  input wire [4:0] lsu_wbu_rd_idx,
+  input wire [3:0] lsu_wbu_rd_idx,
   input wire [11:0] lsu_wbu_csr_idx,
   input wire [31:0] lsu_wbu_csr_rdata,
   input wire lsu_wbu_ecall,
@@ -3794,7 +3794,7 @@ module ysyx_24110012 (
   );
 
   wire [31:0] lsu_wbu_wdata_i, lsu_wbu_npc_i, lsu_wbu_csr_rdata_i;
-  wire [ 4:0] lsu_wbu_rd_idx_i;
+  wire [ 3:0] lsu_wbu_rd_idx_i;
   wire [11:0] lsu_wbu_csr_idx_i;
   wire [ 2:0] lsu_wbu_func3_i;
   wire lsu_wbu_reg_wen_i, lsu_wbu_ecall_i, lsu_wbu_mret_i, lsu_wbu_fencei_i, lsu_wbu_cycle_done_i;

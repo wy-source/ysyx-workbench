@@ -32,6 +32,7 @@ static void *lut[128] = {
 
 #ifdef CONFIG_NPC_IVERILOG
 bool ioe_init() {
+  __am_timer_init();
   return true;
 }
 #else

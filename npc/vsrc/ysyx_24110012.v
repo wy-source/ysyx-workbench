@@ -2773,6 +2773,7 @@ endmodule
 
 module ysyx_24110012_vclint (
   input clk,
+  input reset,
 
   // AR
   input wire [31:0] araddr,
@@ -2869,6 +2870,15 @@ module ysyx_24110012_vclint (
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
+    if (reset) begin
+      arready <= 1'b0;
+      rvalid  <= 1'b0;
+      rlast   <= 1'b0;
+      rdata   <= 32'b0;
+      araddr_p <= 8'b0;
+      mtime   <= 64'b0;
+      r_done  <= 1'b0;
+    end else begin
     mtime  <= mtime + 1;
     r_done <= 1'b0;  // default not done
     if (arvalid) begin
@@ -2886,12 +2896,10 @@ module ysyx_24110012_vclint (
     end
 
     if (arvalid && arready) begin
-      if (araddr_p[7:0] == 8'h0) begin
+      if (araddr_p[7:0] == 8'h48) begin
         rdata <= mtime[31:0];
-      end else if (araddr_p[7:0] == 8'h04) begin
+      end else if (araddr_p[7:0] == 8'h4c) begin
         rdata <= mtime[63:32];
-      end else begin
-        rdata <= 32'b0;
       end
       rvalid  <= 1'b1;
       rlast   <= 1'b1;
@@ -2919,6 +2927,7 @@ module ysyx_24110012_vclint (
       r_done   <= 1'b1;
       araddr_p <= 8'b0;
     end
+  end
   end
 
 endmodule
@@ -4084,6 +4093,7 @@ module ysyx_24110012 (
 
   ysyx_24110012_vclint u_vclint (
   .clk    (clock),
+  .reset  (reset),
   .araddr (m_xbar_araddr[1]),
   .arvalid(m_xbar_arvalid[1]),
   .arready(m_xbar_arready[1]),

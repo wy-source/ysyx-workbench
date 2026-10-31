@@ -1,4 +1,5 @@
 `timescale 1ns / 100ps
+//`define WAVE_DUMP
 
 module tb_ysyxSoCFull;
 
@@ -56,8 +57,10 @@ module tb_ysyxSoCFull;
   // 5. Simulation control and waveform dumping
   initial begin
     // Create VCD waveform file
-    $dumpfile("build/sim_ysyxSoCFull.fsd");
+`ifdef WAVE_DUMP
+    $dumpfile("build/riscv-iverilog.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
+`endif
 
     fork : stop_conditions
       begin
@@ -65,7 +68,7 @@ module tb_ysyxSoCFull;
         $display("[TB INFO] EBREAK retired; simulation finished.");
       end
       begin
-        repeat (2500001) @(posedge clock);
+        repeat (8000001) @(posedge clock);
         $display("[TB INFO] Cycle limit exceeded; last retired pc=%h inst=%h",
                  u_dut.cpu.done_pc, u_dut.cpu.done_inst);
       end

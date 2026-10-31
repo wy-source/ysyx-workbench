@@ -2782,6 +2782,7 @@ module ysyx_24110012_vclint (
   // R
   output reg [31:0] rdata,
   output reg rvalid,
+  output reg rlast,
   input wire rready,
 
   // AW
@@ -2893,6 +2894,7 @@ module ysyx_24110012_vclint (
         rdata <= 32'b0;
       end
       rvalid  <= 1'b1;
+      rlast   <= 1'b1;
       arready <= 1'b0;
 `ifdef LFSR_SIM
       r_once <= 1'b1;  // add this for test purpose
@@ -2912,6 +2914,7 @@ module ysyx_24110012_vclint (
 
     if (rvalid && rready) begin
       rvalid   <= 1'b0;
+      rlast    <= 1'b0;
       rdata    <= 32'b0;
       r_done   <= 1'b1;
       araddr_p <= 8'b0;
@@ -4082,6 +4085,7 @@ module ysyx_24110012 (
   .arvalid(m_xbar_arvalid[1]),
   .arready(m_xbar_arready[1]),
   .rdata  (m_xbar_rdata[1]),
+  .rlast  (m_xbar_rlast[1]),
   .rvalid (m_xbar_rvalid[1]),
   .rready (m_xbar_rready[1]),
   .awaddr (m_xbar_awaddr[1]),

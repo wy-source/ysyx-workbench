@@ -2167,13 +2167,14 @@ module ysyx_24110012_xbar #(
   parameter P_UART_END = P_UART_START + 32'h8;
 
 `else
+  parameter P_DEV_BASE = 32'ha000_0000;
   parameter P_SOC_START = 32'h0f00_0000;
   parameter P_SOC_END = 32'hffff_ffff;
-
 `endif
 
-  parameter P_CLINT_START = 32'h0200_0000;
-  parameter P_CLINT_END = P_CLINT_START + 32'hffff;
+  // parameter P_CLINT_START = 32'h0200_0000;
+  parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
+  parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
 
 `ifdef NPC
   // indicate the write/read operation is done for all dev io

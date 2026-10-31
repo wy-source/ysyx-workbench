@@ -1399,6 +1399,7 @@ module ysyx_24110012_lsu (
       mem_rmask_q    <= 3'b000;
       mem_sign_ext_q <= 1'b0;
       r_active       <= 1'b0;
+      lsu_wbu_mem_rdata <= 32'b0;
     end else begin
       case (next_state)
         S_IDLE: begin
@@ -1429,6 +1430,7 @@ module ysyx_24110012_lsu (
           araddr         <= 32'b0;
           mem_rmask_q    <= 3'b000;
           mem_sign_ext_q <= 1'b0;
+          lsu_wbu_mem_rdata <= 32'b0;
           r_active       <= 1'b0;
         end
       endcase

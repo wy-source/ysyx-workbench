@@ -3875,6 +3875,9 @@ module ysyx_24110012 (
 `endif
       end
     end
+    // if (cycle_done) begin
+    //   $display("done_pc = 0x%08h, done_inst = 0x%08h", done_pc, done_inst);
+    // end
   end
 `endif
 

@@ -2981,7 +2981,9 @@ module ysyx_24110012_vuart (
     wvalid_q <= wvalid;
     if (!wvalid_q &&wvalid) begin
       // the offset of the uart data is 0x0
+`ifndef SYNTHESIS
       $write("%c", wdata[7:0]);
+`endif
       wready <= 1'b1;
     end
 

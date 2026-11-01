@@ -2180,11 +2180,11 @@ module ysyx_24110012_xbar #(
   // indicate the write/read operation is done for all dev io
   // 0 -> mem, 1 -> clint, 2 -> uart
   function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
-    return (addr >= P_UART_START) && (addr <= P_UART_END);
+    addr_is_uart = (addr >= P_UART_START) && (addr <= P_UART_END);
   endfunction
 
   function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);
-    return (addr >= P_MEM_START) && (addr < P_MEM_END);
+    addr_is_mem = (addr >= P_MEM_START) && (addr < P_MEM_END);
   endfunction
 `else
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
@@ -2965,10 +2965,12 @@ module ysyx_24110012_vuart (
 
   reg wvalid_q;
   always @(posedge clk) begin
+`ifndef SYNTHESIS
     if (awvalid) begin
       assert (awaddr[1:0] == 2'b00) else
       $error("awaddr is %h not 4-byte aligned.", awaddr);
     end
+`endif
 
     if (awvalid) begin
       awready  <= 1'b1;
@@ -4561,6 +4563,7 @@ module ysyx_24110012_mem (
     end
   endfunction
 
+`ifndef SYNTHESIS
   initial begin
     integer i;
     for (i = 0; i < MEM_WORDS; i = i + 1) begin
@@ -4574,6 +4577,7 @@ module ysyx_24110012_mem (
     $display("MEM INIT %m addr=803fffc4 index=ffff1 data=%08h",
              mem_iverilog[20'hffff1]);
   end
+`endif
 `endif
 
   // mem write operation which requires all 4 byte aligned
@@ -4650,7 +4654,9 @@ module ysyx_24110012_mem (
           wready <= 1'b1;
           if (wvalid && wready) begin
 `ifndef __ICARUS__
+`ifndef SYNTHESIS
             npc_pmem_write(awaddr, wdata, {4'b0, wstrb});
+`endif
 `else
             if (wstrb[0]) mem_iverilog[awaddr[21:2]][7:0]   <= wdata[7:0];
             if (wstrb[1]) mem_iverilog[awaddr[21:2]][15:8]  <= wdata[15:8];
@@ -4754,7 +4760,9 @@ module ysyx_24110012_mem (
           if (!rlast) begin
             rvalid <= 1'b1;
 `ifndef __ICARUS__
+`ifndef SYNTHESIS
             rdata <= npc_pmem_read(read_addr, {5'b0, 3'b111});
+`endif
 `else
             rdata <= mem_iverilog[read_addr[21:2]];
 `endif

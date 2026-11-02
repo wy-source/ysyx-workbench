@@ -736,12 +736,11 @@ module ysyx_24110012_ifu (
 `endif
 `endif
 
-`ifndef LFSR_SIM
-
   always @(posedge clk) begin
     if (reset) begin
       ifu_idu_inst  <= 32'b0;
       ifu_idu_valid <= 1'b0;
+      ifu_idu_pc <= RESET_PC;
       arvalid       <= 1'b0;
       rready        <= 1'b0;
     end else begin
@@ -788,47 +787,9 @@ module ysyx_24110012_ifu (
     end
   end
 
-`else
-  reg [4:0] arvalid_lfsr = 5'b00101;
-  reg [4:0] arvalid_delay_cnt;
-  reg arvalid_start;
-
-  always @(posedge clk) begin
-    ifu_idu_inst  <= 32'b0;
-    ifu_idu_valid <= 1'b0;
-    if (inst_fetch) begin
-      araddr <= ifu_idu_pc;
-      if (arvalid_start == 1'b0) begin
-        arvalid_lfsr <= {arvalid_lfsr[3:0], arvalid_lfsr[2] ^ arvalid_lfsr[0]};
-      end
-      arvalid_start     <= 1'b1;
-      arvalid_delay_cnt <= 5'b0;
-    end
-    if (arvalid_start) begin
-      arvalid_delay_cnt <= arvalid_delay_cnt + 1'b1;
-      if (arvalid_delay_cnt == arvalid_lfsr) begin
-        arvalid           <= 1'b1;
-        arvalid_start     <= 1'b0;
-        arvalid_delay_cnt <= 5'b0;
-      end
-    end
-    if (arvalid && arready) begin
-      rready  <= 1'b1;
-      arvalid <= 1'b0;
-    end
-    if (rvalid && rready) begin
-      araddr        <= 32'b0;
-      ifu_idu_valid <= 1'b1;
-      ifu_idu_inst  <= rdata;
-      rready        <= 1'b0;
-    end
-  end
-`endif
-
   always @(posedge clk) begin
     if (reset) begin
       req_pc     <= RESET_PC;
-      ifu_idu_pc <= RESET_PC;
       inst_fetch <= 1'b1;
     end else begin
       if (wbu_redirect) begin

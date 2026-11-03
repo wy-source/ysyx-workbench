@@ -726,8 +726,9 @@ module ysyx_24110012_ifu (
   assign awsize  = 3'b010;
   assign arsize  = 3'b010;
 
-  reg flush_inflight;
-  reg [31:0] inflight_pc;
+  reg redirect_q, flush_q;
+  reg [31:0] last_pc;
+  //reg [31:0] inflight_pc;
 
 `ifndef __ICARUS__
 `ifndef SYNTHESIS
@@ -736,85 +737,212 @@ module ysyx_24110012_ifu (
 `endif
 `endif
 
+  localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10, S_PUT = 2'b11;
+  reg [1:0] state, next_state;
+
   always @(posedge clk) begin
     if (reset) begin
-      ifu_idu_inst  <= 32'b0;
-      ifu_idu_valid <= 1'b0;
-      ifu_idu_pc <= RESET_PC;
-      arvalid       <= 1'b0;
-      rready        <= 1'b0;
+      state <= S_IDLE;
     end else begin
-      if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
-        ifu_idu_valid <= 1'b0;
-        ifu_idu_pc    <= 32'b0;
-        ifu_idu_inst  <= 32'b0;
-        araddr        <= wbu_ifu_npc;
-        arvalid       <= 1'b1;
-      end else if (flush && !arvalid && !rready && !flush_inflight) begin
-        ifu_idu_valid <= 1'b0;
-        ifu_idu_pc    <= 32'b0;
-        ifu_idu_inst  <= 32'b0;
-        araddr        <= req_pc;
-        arvalid       <= 1'b1;
-      end else if (inst_fetch && !arvalid && !rready) begin
-        araddr  <= req_pc;
-        arvalid <= 1'b1;
-      end
-      if (arvalid && arready) begin
-        inflight_pc <= araddr;
-        rready      <= 1'b1;
-        arvalid     <= 1'b0;
-      end
-      if (rvalid && rready) begin
-        araddr <= 32'b0;
-        rready <= 1'b0;
-        if (flush_inflight || wbu_redirect || flush) begin
-          flush_inflight <= 1'b0;
-          ifu_idu_valid  <= 1'b0;
-          ifu_idu_pc     <= 32'b0;
-          ifu_idu_inst   <= 32'b0;
-          araddr         <= wbu_redirect ? wbu_ifu_npc : req_pc;
-          arvalid        <= 1'b1;
+      state <= next_state;
+    end
+  end
+
+  always @(*) begin
+    case (state)
+      S_IDLE: begin
+        if (inst_fetch) begin
+          next_state = S_AR;
         end else begin
-          ifu_idu_valid <= 1'b1;
-          ifu_idu_pc    <= inflight_pc;
-          ifu_idu_inst  <= rdata;
+          next_state = S_IDLE;
         end
       end
-      if (idu_ifu_ready && ifu_idu_valid) begin
-        ifu_idu_valid <= 1'b0;
+      S_AR: begin
+        if (arvalid && arready) begin
+          next_state = S_R;
+        end else begin
+          next_state = S_AR;
+        end
       end
-    end
+      S_R: begin
+       if (rvalid && rready) begin
+          next_state = S_PUT;
+        end else begin
+          next_state = S_R;
+        end
+      end
+      S_PUT: begin
+         if (wbu_redirect || flush || redirect_q || flush_q) begin
+          next_state = S_IDLE;
+        end else if (ifu_idu_valid && idu_ifu_ready) begin
+          next_state = S_IDLE;
+        end else begin
+          next_state = S_PUT;
+        end
+      end
+      default: next_state = S_IDLE;
+    endcase
   end
 
   always @(posedge clk) begin
     if (reset) begin
-      req_pc     <= RESET_PC;
-      inst_fetch <= 1'b1;
+      ifu_idu_valid <= 1'b0;
+      ifu_idu_inst  <= 32'b0;
+      ifu_idu_pc    <= RESET_PC;
+      arvalid       <= 1'b0;
+      rready        <= 1'b0;
+      req_pc        <= RESET_PC;
+      last_pc       <= 32'b0;
+      inst_fetch    <= 1'b1;
+      redirect_q    <= 1'b0;
+      flush_q       <= 1'b0;
     end else begin
-      if (wbu_redirect) begin
-        req_pc     <= wbu_ifu_npc;
-        inst_fetch <= 1'b1;
-        if (arvalid || rready) begin
-          flush_inflight <= 1'b1;
-        end else begin
-          flush_inflight <= 1'b0;
+      case (next_state)
+        S_IDLE: begin
+          ifu_idu_valid <= 1'b0;
+          ifu_idu_inst  <= 32'b0;
+          ifu_idu_pc    <= 32'b0;
+          arvalid       <= 1'b0;
+          rready        <= 1'b0;
+          inst_fetch    <= 1'b1;
+          redirect_q    <= 1'b0;
+          flush_q       <= 1'b0;
+          if (wbu_redirect) begin
+            req_pc <= wbu_ifu_npc;
+          end else if (!flush && !flush_q && !redirect_q) begin
+            req_pc <= last_pc + 4;
+          end
         end
-      end else if (flush) begin
-        inst_fetch <= 1'b1;
-        if (arvalid || rready) begin
-          flush_inflight <= 1'b1;
-        end else begin
-          flush_inflight <= 1'b0;
+        S_AR: begin
+          arvalid    <= 1'b1;
+          araddr     <= req_pc;
+          inst_fetch <= 1'b0;
+          if (wbu_redirect) begin
+            redirect_q <= 1'b1;
+            req_pc <= wbu_ifu_npc;
+          end
+          if (flush) begin
+            flush_q <= 1'b1;
+          end
         end
-      end else if (ifu_idu_valid && idu_ifu_ready) begin
-        req_pc     <= ifu_idu_pc + 4;
-        inst_fetch <= 1'b1;
-      end else begin
-        inst_fetch <= 1'b0;
-      end
+        S_R: begin
+          arvalid <= 1'b0;
+          if (rvalid) begin
+            rready        <= 1'b1;
+          end
+          if (wbu_redirect) begin
+            redirect_q <= 1'b1;
+            req_pc     <= wbu_ifu_npc;
+          end
+          if (flush) begin
+            flush_q <= 1'b1;
+          end
+        end
+        S_PUT: begin
+          if (!flush_q && !redirect_q && !wbu_redirect && !flush) begin
+            ifu_idu_valid <= 1'b1;
+            ifu_idu_pc    <= req_pc;
+            ifu_idu_inst  <= rdata;
+            last_pc       <= req_pc;
+          end
+          if (wbu_redirect) begin
+            redirect_q <= 1'b1;
+            req_pc <= wbu_ifu_npc;
+          end
+        end
+        default: begin
+          ifu_idu_valid <= 1'b0;
+          ifu_idu_inst  <= 32'b0;
+          ifu_idu_pc    <= RESET_PC;
+          arvalid       <= 1'b0;
+          rready        <= 1'b0;
+          req_pc        <= RESET_PC;
+          last_pc       <= 32'b0;
+          inst_fetch    <= 1'b1;
+        end
+      endcase
     end
   end
+
+  // always @(posedge clk) begin
+  //   if (reset) begin
+  //     ifu_idu_inst  <= 32'b0;
+  //     ifu_idu_valid <= 1'b0;
+  //     ifu_idu_pc <= RESET_PC;
+  //     arvalid       <= 1'b0;
+  //     rready        <= 1'b0;
+  //   end else begin
+  //     if (wbu_redirect && !arvalid && !rready && !flush_inflight) begin
+  //       ifu_idu_valid <= 1'b0;
+  //       ifu_idu_pc    <= 32'b0;
+  //       ifu_idu_inst  <= 32'b0;
+  //       araddr        <= wbu_ifu_npc;
+  //       arvalid       <= 1'b1;
+  //     end else if (flush && !arvalid && !rready && !flush_inflight) begin
+  //       ifu_idu_valid <= 1'b0;
+  //       ifu_idu_pc    <= 32'b0;
+  //       ifu_idu_inst  <= 32'b0;
+  //       araddr        <= req_pc;
+  //       arvalid       <= 1'b1;
+  //     end else if (inst_fetch && !arvalid && !rready) begin
+  //       araddr  <= req_pc;
+  //       arvalid <= 1'b1;
+  //     end
+  //     if (arvalid && arready) begin
+  //       inflight_pc <= araddr;
+  //       rready      <= 1'b1;
+  //       arvalid     <= 1'b0;
+  //     end
+  //     if (rvalid && rready) begin
+  //       araddr <= 32'b0;
+  //       rready <= 1'b0;
+  //       if (flush_inflight || wbu_redirect || flush) begin
+  //         flush_inflight <= 1'b0;
+  //         ifu_idu_valid  <= 1'b0;
+  //         ifu_idu_pc     <= 32'b0;
+  //         ifu_idu_inst   <= 32'b0;
+  //         araddr         <= wbu_redirect ? wbu_ifu_npc : req_pc;
+  //         arvalid        <= 1'b1;
+  //       end else begin
+  //         ifu_idu_valid <= 1'b1;
+  //         ifu_idu_pc    <= inflight_pc;
+  //         ifu_idu_inst  <= rdata;
+  //       end
+  //     end
+  //     if (idu_ifu_ready && ifu_idu_valid) begin
+  //       ifu_idu_valid <= 1'b0;
+  //     end
+  //   end
+  // end
+
+  // always @(posedge clk) begin
+  //   if (reset) begin
+  //     req_pc     <= RESET_PC;
+  //     inst_fetch <= 1'b1;
+  //   end else begin
+  //     if (wbu_redirect) begin
+  //       req_pc     <= wbu_ifu_npc;
+  //       inst_fetch <= 1'b1;
+  //       if (arvalid || rready) begin
+  //         flush_inflight <= 1'b1;
+  //       end else begin
+  //         flush_inflight <= 1'b0;
+  //       end
+  //     end else if (flush) begin
+  //       inst_fetch <= 1'b1;
+  //       if (arvalid || rready) begin
+  //         flush_inflight <= 1'b1;
+  //       end else begin
+  //         flush_inflight <= 1'b0;
+  //       end
+  //     end else if (ifu_idu_valid && idu_ifu_ready) begin
+  //       req_pc     <= ifu_idu_pc + 4;
+  //       inst_fetch <= 1'b1;
+  //     end else begin
+  //       inst_fetch <= 1'b0;
+  //     end
+  //   end
+  // end
 
 `ifndef __ICARUS__
 `ifndef SYNTHESIS

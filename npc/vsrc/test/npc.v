@@ -1,4 +1,5 @@
 `timescale 1ns / 100ps
+//`define WAVE_DUMP
 
 module tb_ysyxSoCFull;
 
@@ -53,27 +54,26 @@ module tb_ysyxSoCFull;
     $display("[TB INFO] Reset released after 10 clock cycles at time %t", $time);
   end
 
-  // Print each committed instruction when done_pc/done_inst change
-  always @(posedge clock) begin
-    if (!reset) begin
-      if (u_dut.cpu.done_pc !== last_done_pc || u_dut.cpu.done_inst !== last_done_inst) begin
-        $fdisplay(fd, "[TB INFO] [time %t] exec pc=%h inst=%h", $time, u_dut.cpu.done_pc,
-                  u_dut.cpu.done_inst);
-        last_done_pc   <= u_dut.cpu.done_pc;
-        last_done_inst <= u_dut.cpu.done_inst;
-      end
-    end
-  end
-
   // 5. Simulation control and waveform dumping
   initial begin
     // Create VCD waveform file
-    $dumpfile("build/sim_ysyxSoCFull.fsd");
+`ifdef WAVE_DUMP
+    $dumpfile("build/riscv-iverilog.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
+`endif
 
-    #1000000
-    //wait (u_dut.cpu.ifu_idu_inst_o == 32'h00100073);
-    $display("[TB INFO] Simulation finished.");
+    fork : stop_conditions
+      begin
+        wait (u_dut.cpu.done_inst == 32'h00100073);
+        $display("[TB INFO] EBREAK retired; simulation finished.");
+      end
+      begin
+        repeat (8000001) @(posedge clock);
+        $display("[TB INFO] Cycle limit exceeded; last retired pc=%h inst=%h",
+                 u_dut.cpu.done_pc, u_dut.cpu.done_inst);
+      end
+    join_any
+    disable fork;
     $finish;
   end
 

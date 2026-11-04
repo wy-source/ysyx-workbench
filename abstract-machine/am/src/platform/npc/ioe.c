@@ -1,6 +1,8 @@
 #include <am.h>
 #include <klib-macros.h>
 
+#define CONFIG_NPC_IVERILOG
+
 void __am_timer_init();
 void __am_gpu_init();
 
@@ -28,6 +30,12 @@ static void *lut[128] = {
   [AM_UART_CONFIG]  = __am_uart_config,
 };
 
+#ifdef CONFIG_NPC_IVERILOG
+bool ioe_init() {
+  __am_timer_init();
+  return true;
+}
+#else
 static void fail(void *buf) { panic("access nonexist register"); }
 
 bool ioe_init() {
@@ -37,6 +45,7 @@ bool ioe_init() {
   __am_timer_init();
   return true;
 }
+#endif
 
 void ioe_read (int reg, void *buf) { ((handler_t)lut[reg])(buf); }
 void ioe_write(int reg, void *buf) { ((handler_t)lut[reg])(buf); }

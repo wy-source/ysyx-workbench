@@ -2251,35 +2251,23 @@ module ysyx_24110012_xbar #(
   parameter P_MEM_START = 32'h8000_0000;
   parameter P_MEM_END = 32'h8100_0000;
 
+`else
+  parameter P_MEM_START = 32'h0f00_0000;
+  parameter P_MEM_END = 32'hffff_ffff;
+`endif
+
   parameter P_DEV_BASE = 32'ha000_0000;
+
   parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
   parameter P_UART_END = P_UART_START + 32'h8;
 
-`else
-  parameter P_DEV_BASE = 32'ha000_0000;
-  parameter P_SOC_START = 32'h0f00_0000;
-  parameter P_SOC_END = 32'hffff_ffff;
-`endif
-
-  // parameter P_CLINT_START = 32'h0200_0000;
   parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
   parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
 
-`ifdef NPC
-  // indicate the write/read operation is done for all dev io
-  // 0 -> mem, 1 -> clint, 2 -> uart
-  function automatic logic addr_is_uart(input [DATA_WIDTH-1:0] addr);
-    addr_is_uart = (addr >= P_UART_START) && (addr <= P_UART_END);
-  endfunction
-
-  function automatic logic addr_is_mem(input [DATA_WIDTH-1:0] addr);
-    addr_is_mem = (addr >= P_MEM_START) && (addr < P_MEM_END);
-  endfunction
-`else
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
-    addr_is_soc = (addr >= P_SOC_START) && (addr < P_SOC_END);
+    addr_is_soc = ((addr >= P_MEM_START) && (addr < P_MEM_END) ||
+                   (addr >= P_UART_START) && (addr <= P_UART_END));
   endfunction
-`endif
 
   // 0 -> soc, 1 -> clint
   function automatic logic addr_is_clint(input [DATA_WIDTH-1:0] addr);
@@ -2293,21 +2281,11 @@ module ysyx_24110012_xbar #(
 
   // write op
   // this to consider the s_awaddr no change
-`ifdef NPC
-  wire aw_sel_uart = addr_is_uart(s_awaddr);
-  wire aw_sel_mem = addr_is_mem(s_awaddr);
-  wire aw_sel_clint = addr_is_clint(s_awaddr);
-`else
   wire aw_sel_soc = addr_is_soc(s_awaddr);
   wire aw_sel_clint = addr_is_clint(s_awaddr);
-`endif
 
-`ifdef NPC
-  assign master_index_aw = aw_sel_mem ? 2'b0 : aw_sel_clint ? 2'b1 : aw_sel_uart ? 2'b10 : 2'bxx;
-`else
-  // 0 stands for mem, 1 stands for uart
-  assign master_index_aw = aw_sel_clint ? 1'b1 : 1'b0;
-`endif
+  // 0 stands for soc, 1 stands for clint
+  assign master_index_aw = aw_sel_clint ? 1'b1 : (aw_sel_soc ? 1'b0 : 1'bx);
 
   genvar i_aw;
   generate
@@ -2329,22 +2307,11 @@ module ysyx_24110012_xbar #(
 
   // read op
   // this to consider the s_araddr no change
-`ifdef NPC
-  wire ar_sel_uart = addr_is_uart(s_araddr);
-  wire ar_sel_mem = addr_is_mem(s_araddr);
-  wire ar_sel_clint = addr_is_clint(s_araddr);
-`else
   wire ar_sel_soc = addr_is_soc(s_araddr);
   wire ar_sel_clint = addr_is_clint(s_araddr);
-`endif
 
-`ifdef NPC
-  assign master_index_ar = ar_sel_clint ? 1'b1 : ar_sel_mem ? 2'b0 : ar_sel_uart ? 2'b10 : 2'bxx;
-`else
   // 0 stands for mem, 1 stands for uart
   assign master_index_ar = ar_sel_clint ? 1'b1 : (ar_sel_soc ? 1'b0 : 1'bx);
-`endif
-
 
   genvar i_ar;
   generate
@@ -3868,11 +3835,7 @@ module ysyx_24110012 (
   );
 
   // XBAR
-`ifdef NPC
-  localparam integer NUM_XBAR_MASTERS = 3;
-`else
   localparam integer NUM_XBAR_MASTERS = 2;
-`endif
   wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
   m_xbar_bvalid, m_xbar_bready;
   wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_bresp;

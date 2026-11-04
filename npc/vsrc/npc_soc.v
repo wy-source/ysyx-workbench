@@ -288,6 +288,94 @@ module ysyx_24110012_mem (
 
 endmodule
 
+module ysyx_24110012_vuart (
+    input clk,
+
+    // AR
+    input wire [31:0] araddr,
+    input wire arvalid,
+    output reg arready,
+
+    // R
+    output reg [31:0] rdata,
+    output reg rvalid,
+    input wire rready,
+
+    // AW
+    input wire [31:0] awaddr,
+    input wire awvalid,
+    output reg awready,
+
+    // W
+    input wire [31:0] wdata,
+    input wire [3:0] wstrb,
+    input wire wvalid,
+    output reg wready,
+
+    // B
+    output reg [1:0] bresp,
+    output reg bvalid,
+    input wire bready
+);
+
+  reg wvalid_q;
+  always @(posedge clk) begin
+`ifndef SYNTHESIS
+    if (awvalid) begin
+      assert (awaddr[1:0] == 2'b00) else
+      $error("awaddr is %h not 4-byte aligned.", awaddr);
+    end
+`endif
+
+    if (awvalid) begin
+      awready  <= 1'b1;
+    end else begin
+      awready <= 1'b0;
+    end
+
+    wvalid_q <= wvalid;
+    if (!wvalid_q &&wvalid) begin
+      // the offset of the uart data is 0x0
+`ifndef SYNTHESIS
+      $write("%c", wdata[7:0]);
+`endif
+      wready <= 1'b1;
+    end
+
+    if (wready) begin
+      bresp   <= 2'b00;  // OKAY response
+      bvalid  <= 1'b1;  // indicate write response is valid
+      wready  <= 1'b0;
+      awready <= 1'b0;
+    end else if (bready) begin
+      wready <= 1'b0;
+      bvalid <= 1'b0;  // clear bvalid when bready is asserted
+    end
+  end
+
+  // should not be used for uart read in current design
+  always @(posedge clk) begin
+    if (arvalid) begin
+      arready  <= 1'b1;
+    end else begin
+      arready <= 1'b0;
+    end
+
+    if (arvalid && arready) begin
+      rdata   <= 32'b0;
+      arready <= 1'b0;
+      rvalid  <= 1'b1;
+    end
+
+
+    if (rvalid && rready) begin
+      rvalid <= 1'b0;
+      rdata  <= 32'b0;
+    end
+  end
+
+endmodule
+
 module ysyxSoCFull (
   input clock,
   input reset,
@@ -416,27 +504,106 @@ module ysyxSoCFull (
   .io_slave_rid   (io_slave_rid)
   );
 
+  localparam integer NUM_XBAR_MASTERS = 3;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_awvalid, m_xbar_awready, m_xbar_wvalid, m_xbar_wready,
+  m_xbar_bvalid, m_xbar_bready;
+  wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_bresp;
+  wire [NUM_XBAR_MASTERS-1:0][31:0] m_xbar_awaddr, m_xbar_wdata;
+  wire [NUM_XBAR_MASTERS-1:0][3:0] m_xbar_wstrb;
+  wire [NUM_XBAR_MASTERS-1:0][2:0] m_xbar_awsize, m_xbar_arsize;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_arvalid, m_xbar_arready, m_xbar_rvalid, m_xbar_rready;
+  wire [NUM_XBAR_MASTERS-1:0][31:0] m_xbar_araddr, m_xbar_rdata;
+  wire [NUM_XBAR_MASTERS-1:0][1:0] m_xbar_arburst;
+  wire [NUM_XBAR_MASTERS-1:0][7:0] m_xbar_arlen;
+  wire [NUM_XBAR_MASTERS-1:0] m_xbar_rlast;
+
+  ysyx_24110012_xbar #(32, 32, NUM_XBAR_MASTERS) u_xbar (
+  .clk      (clock),
+  .s_awvalid(io_master_awvalid),
+  .s_awready(io_master_awready),
+  .s_awaddr (io_master_awaddr),
+  .s_awsize (io_master_awsize),
+  .s_wvalid (io_master_wvalid),
+  .s_wready (io_master_wready),
+  .s_wdata  (io_master_wdata),
+  .s_wstrb  (io_master_wstrb),
+  .s_bresp  (io_master_bresp),
+  .s_bvalid (io_master_bvalid),
+  .s_bready (io_master_bready),
+  .s_arvalid(io_master_arvalid),
+  .s_arsize (io_master_arsize),
+  .s_arburst(io_master_arburst),
+  .s_arlen  (io_master_arlen),
+  .s_arready(io_master_arready),
+  .s_araddr (io_master_araddr),
+  .s_rvalid (io_master_rvalid),
+  .s_rready (io_master_rready),
+  .s_rdata  (io_master_rdata),
+  .s_rlast  (io_master_rlast),
+  .m_awvalid(m_xbar_awvalid),
+  .m_awready(m_xbar_awready),
+  .m_awaddr (m_xbar_awaddr),
+  .m_awsize (m_xbar_awsize),
+  .m_wvalid (m_xbar_wvalid),
+  .m_wready (m_xbar_wready),
+  .m_wdata  (m_xbar_wdata),
+  .m_wstrb  (m_xbar_wstrb),
+  .m_bresp  (m_xbar_bresp),
+  .m_bvalid (m_xbar_bvalid),
+  .m_bready (m_xbar_bready),
+  .m_arvalid(m_xbar_arvalid),
+  .m_arready(m_xbar_arready),
+  .m_araddr (m_xbar_araddr),
+  .m_arsize (m_xbar_arsize),
+  .m_arburst(m_xbar_arburst),
+  .m_arlen  (m_xbar_arlen),
+  .m_rvalid (m_xbar_rvalid),
+  .m_rready (m_xbar_rready),
+  .m_rdata  (m_xbar_rdata),
+  .m_rlast  (m_xbar_rlast)
+  );
+
   ysyx_24110012_mem my_mem (
   .clk    (clock),
   .reset  (reset),
-  .araddr (io_master_araddr),
-  .arvalid(io_master_arvalid),
-  .arlen  (io_master_arlen),
-  .arready(io_master_arready),
-  .rdata  (io_master_rdata),
-  .rvalid (io_master_rvalid),
-  .rlast  (io_master_rlast),
-  .rready (io_master_rready),
-  .awaddr (io_master_awaddr),
-  .awvalid(io_master_awvalid),
-  .awready(io_master_awready),
-  .wdata  (io_master_wdata),
-  .wstrb  (io_master_wstrb),
-  .wvalid (io_master_wvalid),
-  .wready (io_master_wready),
-  .bresp  (io_master_bresp),
-  .bvalid (io_master_bvalid),
-  .bready (io_master_bready)
+  .araddr (m_xbar_araddr[0]),
+  .arvalid(m_xbar_arvalid[0]),
+  .arlen  (m_xbar_arlen[0]),
+  .arready(m_xbar_arready[0]),
+  .rdata  (m_xbar_rdata[0]),
+  .rvalid (m_xbar_rvalid[0]),
+  .rlast  (m_xbar_rlast[0]),
+  .rready (m_xbar_rready[0]),
+  .awaddr (m_xbar_awaddr[0]),
+  .awvalid(m_xbar_awvalid[0]),
+  .awready(m_xbar_awready[0]),
+  .wdata  (m_xbar_wdata[0]),
+  .wstrb  (m_xbar_wstrb[0]),
+  .wvalid (m_xbar_wvalid[0]),
+  .wready (m_xbar_wready[0]),
+  .bresp  (m_xbar_bresp[0]),
+  .bvalid (m_xbar_bvalid[0]),
+  .bready (m_xbar_bready[0])
+  );
+
+  ysyx_24110012_vuart u_vuart (
+  .clk    (clock),
+  .araddr (m_xbar_araddr[2]),
+  .arvalid(m_xbar_arvalid[2]),
+  .arready(m_xbar_arready[2]),
+  .rdata  (m_xbar_rdata[2]),
+  .rvalid (m_xbar_rvalid[2]),
+  .rready (m_xbar_rready[2]),
+  .awaddr (m_xbar_awaddr[2]),
+  .awvalid(m_xbar_awvalid[2]),
+  .awready(m_xbar_awready[2]),
+  .wdata  (m_xbar_wdata[2]),
+  .wstrb  (m_xbar_wstrb[2]),
+  .wvalid (m_xbar_wvalid[2]),
+  .wready (m_xbar_wready[2]),
+  .bresp  (m_xbar_bresp[2]),
+  .bvalid (m_xbar_bvalid[2]),
+  .bready (m_xbar_bready[2])
   );
 
 endmodule

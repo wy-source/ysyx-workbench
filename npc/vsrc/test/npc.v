@@ -58,7 +58,7 @@ module tb_ysyxSoCFull;
   initial begin
     // Create VCD waveform file
 `ifdef WAVE_DUMP
-    $dumpfile("build/riscv-iverilog.fsd");
+    $dumpfile("build/riscv.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
 `endif
 

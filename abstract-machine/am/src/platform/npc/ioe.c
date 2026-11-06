@@ -2,6 +2,7 @@
 #include <klib-macros.h>
 
 #define CONFIG_NPC_IVERILOG
+#define CONFIG_NPC_IVERILOG_NET
 
 void __am_timer_init();
 void __am_gpu_init();
@@ -30,7 +31,7 @@ static void *lut[128] = {
   [AM_UART_CONFIG]  = __am_uart_config,
 };
 
-#ifdef CONFIG_NPC_IVERILOG
+#if defined(CONFIG_NPC_IVERILOG) || defined(CONFIG_NPC_IVERILOG_NET)
 bool ioe_init() {
   __am_timer_init();
   return true;

@@ -53,7 +53,7 @@ ifdef NO_FORWARD
 VERILATOR_FLAGS += -DNO_FORWARD
 endif
 
-ifdef CONFIG_NPC_IVERILOG
+ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 IVERILOG_FLAGS += -g2012
 endif
 
@@ -106,13 +106,13 @@ hw_app: $(BINARY)
 ifdef CONFIG_NVBOARD
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC) $(NVBOARD_ARCHIVE)
 else ifdef CONFIG_NPC
-ifndef CONFIG_NPC_IVERILOG
+ifeq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 else
 $(BINARY)::
 endif
 endif
-ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
+ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 	@ echo + IVERILOG working 100MHz
 	@ mkdir -p build
 	iverilog $(IVERILOG_FLAGS) $(VSRCS) -o $(BINARY)

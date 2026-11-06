@@ -1526,46 +1526,6 @@ module ysyx_24110012_lsu (
     end
   end
 
-  // always @(posedge clk) begin
-  //   if (reset) begin
-  //     arvalid        <= 1'b0;
-  //     rready         <= 1'b0;
-  //     awvalid        <= 1'b0;
-  //     wvalid         <= 1'b0;
-  //     bready         <= 1'b0;
-  //     io_w_done      <= 1'b0;
-  //     w_active       <= 1'b0;
-  //     r_active       <= 1'b0;
-  //   end
-
-  //   if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
-  //     araddr         <= exu_lsu_mem_addr;
-  //     mem_rmask_q    <= exu_lsu_mem_mask;
-  //     mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-  //     arvalid        <= 1'b1;
-  //     set_mem_sizes(exu_lsu_mem_mask);
-  //   end
-
-  //   if (arvalid && arready) begin
-  //     arvalid  <= 1'b0;
-  //     r_active <= 1'b1;
-  //   end
-
-  //   if (rvalid) begin
-  //     arvalid           <= 1'b0;
-  //     rready            <= 1'b1;
-  //     lsu_wbu_mem_rdata <= rdata_ext;
-  //   end
-
-  //   if (rvalid && rready) begin
-  //     rready         <= 1'b0;
-  //     araddr         <= 32'b0;
-  //     mem_rmask_q    <= 3'b000;
-  //     mem_sign_ext_q <= 1'b0;
-  //     r_active       <= 1'b0;
-  //   end
-  // end
-
   localparam S_W_IDLE = 2'b00, S_W_AW = 2'b01, S_W_W = 2'b10, S_W_B = 2'b11;
   reg [1:0] w_state, w_next_state;
 
@@ -1659,45 +1619,6 @@ module ysyx_24110012_lsu (
       endcase
     end
   end
-
-  // always @(posedge clk) begin
-
-  //   if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
-  //     awaddr <= exu_lsu_mem_addr;
-  //     awvalid <= 1'b1;
-  //     wdata <= (exu_lsu_mem_mask == 3'b111) ?
-  //     exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
-  //     wstrb <= (exu_lsu_mem_mask == 3'b111) ?
-  //     4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
-  //     w_active <= 1'b1;
-  //   end
-
-
-  //   if (awvalid) begin
-  //     wvalid <= 1'b1;
-  //   end
-
-  //   if (awready && awvalid) begin
-  //     awvalid  <= 1'b0;
-  //   end
-
-  //   if (wvalid && wready) begin
-  //     wvalid <= 1'b0;
-  //     wstrb  <= 4'b0;  // prevent continuous writing
-  //   end
-
-  //   if (bvalid) begin
-  //     bready    <= 1'b1;
-  //     io_w_done <= 1'b1;
-  //   end
-
-  //   if (bvalid && bready) begin
-  //     bready    <= 1'b0;
-  //     awaddr    <= 32'b0;
-  //     w_active  <= 1'b0;
-  //     io_w_done <= 1'b0;
-  //   end
-  // end
 
 `else
 

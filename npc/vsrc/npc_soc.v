@@ -290,6 +290,7 @@ endmodule
 
 module ysyx_24110012_vuart (
     input clk,
+    input reset,
 
     // AR
     input wire [31:0] araddr,
@@ -320,6 +321,13 @@ module ysyx_24110012_vuart (
 
   reg wvalid_q;
   always @(posedge clk) begin
+    if (reset) begin
+      awready <= 1'b0;
+      wready <= 1'b0;
+      bresp <= 2'b00;
+      bvalid <= 1'b0;
+      wvalid_q <= 1'b0;
+    end else begin
 `ifndef SYNTHESIS
     if (awvalid) begin
       assert (awaddr[1:0] == 2'b00) else
@@ -351,10 +359,16 @@ module ysyx_24110012_vuart (
       wready <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
     end
+    end
   end
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
+    if (reset) begin
+      arready <= 1'b0;
+      rdata <= 32'b0;
+      rvalid <= 1'b0;
+    end else begin
     if (arvalid) begin
       arready  <= 1'b1;
     end else begin
@@ -371,6 +385,7 @@ module ysyx_24110012_vuart (
     if (rvalid && rready) begin
       rvalid <= 1'b0;
       rdata  <= 32'b0;
+    end
     end
   end
 
@@ -724,6 +739,7 @@ module ysyxSoCFull (
 
   ysyx_24110012_vuart u_vuart (
   .clk    (clock),
+  .reset  (reset),
   .araddr (m_xbar_araddr[1]),
   .arvalid(m_xbar_arvalid[1]),
   .arready(m_xbar_arready[1]),

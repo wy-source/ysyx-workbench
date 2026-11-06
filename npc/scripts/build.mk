@@ -109,9 +109,22 @@ else ifdef CONFIG_NPC
 ifeq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 $(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 else
-$(BINARY)::
+# FORCE keeps the old "always re-run iverilog" behaviour,
+# $(VSRCS) makes sure generated sources (e.g. the netlist) are built first
+$(BINARY):: $(VSRCS) FORCE
 endif
 endif
+
+ifdef CONFIG_NPC_IVERILOG_NET
+# Regenerate the post-synthesis netlist when the RTL changes
+$(NETLIST_SIM): $(NETLIST_RTL) $(YOSYS_STA_HOME)/scripts/yosys.tcl
+	$(MAKE) -C $(YOSYS_STA_HOME) clean
+	$(MAKE) -C $(YOSYS_STA_HOME) syn
+	cp $(YOSYS_STA_HOME)/result/*/ysyx_24110012.netlist.v.sim $@
+endif
+
+.PHONY: FORCE
+FORCE:
 ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 	@ echo + IVERILOG working 100MHz
 	@ mkdir -p build

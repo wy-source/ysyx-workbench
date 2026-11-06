@@ -19,8 +19,11 @@ ifdef CONFIG_NPC
 VSRCS += vsrc/npc_soc.v
 
 ifdef CONFIG_NPC_IVERILOG_NET
-VSRCS += vsrc/ysyx_24110012.netlist.v.sim
-VSRCS += $(NPC_HOME)/../yosys-sta/pdk/nangate45/sim/cells.v
+YOSYS_STA_HOME ?= $(NPC_HOME)/../yosys-sta
+NETLIST_RTL = vsrc/ysyx_24110012.v
+NETLIST_SIM = vsrc/ysyx_24110012.netlist.v.sim
+VSRCS += $(NETLIST_SIM)
+VSRCS += $(YOSYS_STA_HOME)/pdk/nangate45/sim/cells.v
 else
 VSRCS += vsrc/ysyx_24110012.v
 endif

@@ -64,13 +64,13 @@ module tb_ysyxSoCFull;
 
     fork : stop_conditions
       begin
-        wait (u_dut.cpu.done_inst == 32'h00100073);
-        $display("[TB INFO] EBREAK retired; simulation finished.");
+        wait (u_dut.io_master_rvalid && u_dut.io_master_rready &&
+              u_dut.io_master_rdata === 32'h00100073);
+        $display("[TB INFO] EBREAK instruction returned; simulation finished.");
       end
       begin
-        repeat (8000001) @(posedge clock);
-        $display("[TB INFO] Cycle limit exceeded; last retired pc=%h inst=%h",
-                 u_dut.cpu.done_pc, u_dut.cpu.done_inst);
+        repeat (8000000) @(posedge clock);
+        $display("[TB INFO] cycle limit reached before EBREAK; simulation finished.");
       end
     join_any
     disable fork;

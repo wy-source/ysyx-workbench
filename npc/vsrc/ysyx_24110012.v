@@ -1010,6 +1010,10 @@ module ysyx_24110012_exu (
   reg  [31:0] alu_p2;  // alu parameter 2
   wire [31:0] alu_out;  // alu output from submodule
 
+  wire alu_uses_rs2 = (idu_exu_opcode == `ysyx_24110012_OPT_R_LOGIC) ||
+  (idu_exu_opcode == `ysyx_24110012_OPT_B);
+  wire [31:0] alu_rs2 = alu_uses_rs2 ? idu_exu_rs2 : 32'b0;
+
   assign exu_lsu_csr_idx   = idu_exu_csr_idx;
   assign exu_lsu_csr_rdata = idu_exu_csr_rdata;
   assign exu_lsu_ecall     = idu_exu_ecall;
@@ -1119,11 +1123,11 @@ module ysyx_24110012_exu (
     case (idu_exu_opcode)
       `ysyx_24110012_OPT_R_LOGIC: begin  // R-Type
         alu_p1 = idu_exu_rs1;
-        alu_p2 = idu_exu_rs2;
+        alu_p2 = alu_rs2;
         if (idu_exu_func3 == 3'b000) begin
           alu_type = `ysyx_24110012_FUNC_ADD;  // add
           if (idu_exu_func7[5]) begin  // sub
-            alu_p2 = ~idu_exu_rs2 + 1;
+            alu_p2 = ~alu_rs2 + 1;
           end
         end else if (idu_exu_func3 == 3'b001) begin
           alu_type = `ysyx_24110012_FUNC_SH_L;  // sll
@@ -1191,7 +1195,7 @@ module ysyx_24110012_exu (
       end
       `ysyx_24110012_OPT_B: begin  // B-Type
         alu_p1 = idu_exu_rs1;
-        alu_p2 = idu_exu_rs2;
+        alu_p2 = alu_rs2;
         case (idu_exu_func3)
           3'b000: alu_type = `ysyx_24110012_FUNC_EQ;  // beq
           3'b001: alu_type = `ysyx_24110012_FUNC_NEQ;  // bne
@@ -1201,7 +1205,7 @@ module ysyx_24110012_exu (
           3'b111: alu_type = `ysyx_24110012_FUNC_BGE;  //bgeu
           default: begin
             alu_p1   = idu_exu_rs1;
-            alu_p2   = idu_exu_rs2;
+            alu_p2   = alu_rs2;
             alu_type = `ysyx_24110012_FUNC_EQ;
           end
         endcase

@@ -126,8 +126,7 @@ module ysyx_24110012_GPR_CSR_File #(
   parameter GPR_ADDR_WIDTH     = 1,
   parameter GPR_DATA_WIDTH     = 1,
   parameter CSR_ADDR_WIDTH     = 1,
-  parameter CSR_DATA_WIDTH     = 1,
-  parameter MASTER_INDEX_WIDTH = 1
+  parameter CSR_DATA_WIDTH     = 1
 ) (
   input clk,
   input reset,
@@ -1428,16 +1427,16 @@ module ysyx_24110012_lsu (
     begin
       case (mem_mask)
         3'b001: begin  // lb
-          awsize = 3'b000;
-          arsize = 3'b000;
+          awsize <= 3'b000;
+          arsize <= 3'b000;
         end
         3'b011: begin  // lu
-          awsize = 3'b001;
-          arsize = 3'b001;
+          awsize <= 3'b001;
+          arsize <= 3'b001;
         end
         default: begin  // lw
-          awsize = 3'b010;
-          arsize = 3'b010;
+          awsize <= 3'b010;
+          arsize <= 3'b010;
         end
       endcase
     end
@@ -2306,7 +2305,6 @@ module ysyx_24110012_icache #(
   reg                            valid_array        [NUM_LINES];
   reg     [                31:0] data_array         [NUM_LINES] [WORDS_PER_LINE];
 
-  reg     [                31:0] miss_addr;
   reg     [        TAG_BITS-1:0] miss_tag;
   reg     [      INDEX_BITS-1:0] miss_index;
   reg     [WORD_OFFSET_BITS-1:0] miss_word_off;
@@ -2384,7 +2382,6 @@ module ysyx_24110012_icache #(
       mem_arburst        <= 2'b00;
       mem_rready         <= 1'b0;
 
-      miss_addr          <= 32'b0;
       miss_tag           <= {TAG_BITS{1'b0}};
       miss_index         <= {INDEX_BITS{1'b0}};
       miss_word_off      <= {WORD_OFFSET_BITS{1'b0}};
@@ -2410,7 +2407,7 @@ module ysyx_24110012_icache #(
         STATE_IDLE: begin
           mem_arvalid <= 1'b0;
           mem_rready  <= 1'b0;
-          mem_arlen   <= uncached ? 0 : WORDS_PER_LINE - 1;  // Number of beats in a burst (0-based)
+          mem_arlen   <= uncached ? 8'd0 : 8'(WORDS_PER_LINE - 1);  // Number of beats in a burst (0-based)
           mem_arburst <= uncached ? 2'b00 : 2'b10;  // WRAP burst
 
           if (ifu_req_valid && ifu_req_ready) begin
@@ -2422,7 +2419,6 @@ module ysyx_24110012_icache #(
               ifu_resp_data  <= hit_word;
               ifu_resp_valid <= 1'b1;
             end else begin
-              miss_addr              <= ifu_req_addr;
               miss_tag               <= req_tag;
               miss_index             <= req_index;
               miss_word_off          <= req_word_off;
@@ -2458,7 +2454,7 @@ module ysyx_24110012_icache #(
             end
 
             // WORDS_PER_LINE perhaps bigger than 1 so need loop here
-            if (miss_fill_cnt == WORDS_PER_LINE - 1) begin
+            if (miss_fill_cnt == WORD_OFFSET_BITS'(WORDS_PER_LINE - 1)) begin
               tag_array[miss_index] <= miss_tag;
               if (flush) begin
                 valid_array[miss_index] <= 1'b0;
@@ -3098,7 +3094,6 @@ module ysyx_24110012 (
   wire [31:0] wbu_csr_wdata;
   wire wbu_rf_reg_wen;
   wire wbu_rf_csr_wen;
-  wire rf_wbu_done;
 
   wire [31:0] exu_lsu_result_o;
   wire [31:0] lsu_wbu_wdata_o;
@@ -3662,7 +3657,7 @@ module ysyx_24110012 (
 
   // AXI arbiter
   parameter NUM_MASTERS = 2'b10;
-  parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
+  //parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
   //wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
 
   wire [NUM_MASTERS-1:0] m_arb_awvalid, m_arb_awready, m_arb_wvalid, m_arb_wready, m_arb_bvalid,

@@ -2174,12 +2174,6 @@ module ysyx_24110012_xbar #(
 `ifdef NPC
   parameter P_MEM_START = 32'h8000_0000;
   parameter P_MEM_END = 32'h8100_0000;
-
-`else
-  parameter P_MEM_START = 32'h0f00_0000;
-  parameter P_MEM_END = 32'hffff_ffff;
-`endif
-
   parameter P_DEV_BASE = 32'ha000_0000;
 
   parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
@@ -2188,9 +2182,33 @@ module ysyx_24110012_xbar #(
   parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
   parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
 
+`else
+  parameter P_SRAM_START = 32'h0f00_0000;
+  parameter P_SRAM_END = 32'h0fff_ffff;
+
+  parameter P_SDRAM_START = 32'ha000_0000;
+  parameter P_SDRAM_END = 32'hbfff_ffff;
+
+  parameter P_FLASH_START = 32'h3000_0000;
+  parameter P_FLASH_END = 32'h3fff_ffff;
+
+  parameter P_UART_START = 32'h1000_0000;
+  parameter P_UART_END = P_UART_START + 32'h8;
+
+  parameter P_CLINT_START = 32'h0200_0000;
+  parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
+`endif
+
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
+`ifdef NPC
     addr_is_soc = ((addr >= P_MEM_START) && (addr < P_MEM_END) ||
                    (addr >= P_UART_START) && (addr <= P_UART_END));
+`else
+    addr_is_soc = ((addr >= P_SRAM_START) && (addr < P_SRAM_END) ||
+                   (addr >= P_SDRAM_START) && (addr < P_SDRAM_END) ||
+                   (addr >= P_FLASH_START) && (addr < P_FLASH_END) ||
+                   (addr >= P_UART_START) && (addr <= P_UART_END));
+`endif
   endfunction
 
   // 0 -> soc, 1 -> clint

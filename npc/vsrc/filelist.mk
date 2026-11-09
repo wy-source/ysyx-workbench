@@ -32,4 +32,6 @@ ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 VSRCS += vsrc/test/npc.v
 endif
 
+else
+VSRCS += vsrc/ysyx_24110012.v
 endif

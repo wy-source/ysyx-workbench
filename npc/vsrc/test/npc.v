@@ -1,5 +1,5 @@
 `timescale 1ns / 100ps
-`define WAVE_DUMP
+//`define WAVE_DUMP
 
 module tb_ysyxSoCFull;
 
@@ -58,20 +58,19 @@ module tb_ysyxSoCFull;
   initial begin
     // Create VCD waveform file
 `ifdef WAVE_DUMP
-    $dumpfile("build/riscv-ivlg.fsd");
+    $dumpfile("build/riscv-iverilog.fsd");
     $dumpvars(0, tb_ysyxSoCFull);
 `endif
 
     fork : stop_conditions
       begin
-        //wait (u_dut.cpu.done_inst == 32'h00100073);
-        repeat (80004) @(posedge clock);
-        $display("[TB INFO] EBREAK retired; simulation finished.");
+        wait (u_dut.io_master_rvalid && u_dut.io_master_rready &&
+              u_dut.io_master_rdata === 32'h00100073);
+        $display("[TB INFO] EBREAK instruction returned; simulation finished.");
       end
       begin
-        repeat (60001) @(posedge clock);
-        //$display("[TB INFO] Cycle limit exceeded; last retired pc=%h inst=%h",
-        //         u_dut.cpu.done_pc, u_dut.cpu.done_inst);
+        repeat (8000000) @(posedge clock);
+        $display("[TB INFO] cycle limit reached before EBREAK; simulation finished.");
       end
     join_any
     disable fork;

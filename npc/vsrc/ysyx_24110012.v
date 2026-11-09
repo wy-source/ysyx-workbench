@@ -126,8 +126,7 @@ module ysyx_24110012_GPR_CSR_File #(
   parameter GPR_ADDR_WIDTH     = 1,
   parameter GPR_DATA_WIDTH     = 1,
   parameter CSR_ADDR_WIDTH     = 1,
-  parameter CSR_DATA_WIDTH     = 1,
-  parameter MASTER_INDEX_WIDTH = 1
+  parameter CSR_DATA_WIDTH     = 1
 ) (
   input clk,
   input reset,
@@ -1010,6 +1009,10 @@ module ysyx_24110012_exu (
   reg  [31:0] alu_p2;  // alu parameter 2
   wire [31:0] alu_out;  // alu output from submodule
 
+  wire alu_uses_rs2 = (idu_exu_opcode == `ysyx_24110012_OPT_R_LOGIC) ||
+  (idu_exu_opcode == `ysyx_24110012_OPT_B);
+  wire [31:0] alu_rs2 = alu_uses_rs2 ? idu_exu_rs2 : 32'b0;
+
   assign exu_lsu_csr_idx   = idu_exu_csr_idx;
   assign exu_lsu_csr_rdata = idu_exu_csr_rdata;
   assign exu_lsu_ecall     = idu_exu_ecall;
@@ -1119,11 +1122,11 @@ module ysyx_24110012_exu (
     case (idu_exu_opcode)
       `ysyx_24110012_OPT_R_LOGIC: begin  // R-Type
         alu_p1 = idu_exu_rs1;
-        alu_p2 = idu_exu_rs2;
+        alu_p2 = alu_rs2;
         if (idu_exu_func3 == 3'b000) begin
           alu_type = `ysyx_24110012_FUNC_ADD;  // add
           if (idu_exu_func7[5]) begin  // sub
-            alu_p2 = ~idu_exu_rs2 + 1;
+            alu_p2 = ~alu_rs2 + 1;
           end
         end else if (idu_exu_func3 == 3'b001) begin
           alu_type = `ysyx_24110012_FUNC_SH_L;  // sll
@@ -1191,7 +1194,7 @@ module ysyx_24110012_exu (
       end
       `ysyx_24110012_OPT_B: begin  // B-Type
         alu_p1 = idu_exu_rs1;
-        alu_p2 = idu_exu_rs2;
+        alu_p2 = alu_rs2;
         case (idu_exu_func3)
           3'b000: alu_type = `ysyx_24110012_FUNC_EQ;  // beq
           3'b001: alu_type = `ysyx_24110012_FUNC_NEQ;  // bne
@@ -1201,7 +1204,7 @@ module ysyx_24110012_exu (
           3'b111: alu_type = `ysyx_24110012_FUNC_BGE;  //bgeu
           default: begin
             alu_p1   = idu_exu_rs1;
-            alu_p2   = idu_exu_rs2;
+            alu_p2   = alu_rs2;
             alu_type = `ysyx_24110012_FUNC_EQ;
           end
         endcase
@@ -1424,16 +1427,16 @@ module ysyx_24110012_lsu (
     begin
       case (mem_mask)
         3'b001: begin  // lb
-          awsize = 3'b000;
-          arsize = 3'b000;
+          awsize <= 3'b000;
+          arsize <= 3'b000;
         end
         3'b011: begin  // lu
-          awsize = 3'b001;
-          arsize = 3'b001;
+          awsize <= 3'b001;
+          arsize <= 3'b001;
         end
         default: begin  // lw
-          awsize = 3'b010;
-          arsize = 3'b010;
+          awsize <= 3'b010;
+          arsize <= 3'b010;
         end
       endcase
     end
@@ -1525,46 +1528,6 @@ module ysyx_24110012_lsu (
       endcase
     end
   end
-
-  // always @(posedge clk) begin
-  //   if (reset) begin
-  //     arvalid        <= 1'b0;
-  //     rready         <= 1'b0;
-  //     awvalid        <= 1'b0;
-  //     wvalid         <= 1'b0;
-  //     bready         <= 1'b0;
-  //     io_w_done      <= 1'b0;
-  //     w_active       <= 1'b0;
-  //     r_active       <= 1'b0;
-  //   end
-
-  //   if (exu_lsu_valid && exu_lsu_mem_r && !r_active) begin
-  //     araddr         <= exu_lsu_mem_addr;
-  //     mem_rmask_q    <= exu_lsu_mem_mask;
-  //     mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-  //     arvalid        <= 1'b1;
-  //     set_mem_sizes(exu_lsu_mem_mask);
-  //   end
-
-  //   if (arvalid && arready) begin
-  //     arvalid  <= 1'b0;
-  //     r_active <= 1'b1;
-  //   end
-
-  //   if (rvalid) begin
-  //     arvalid           <= 1'b0;
-  //     rready            <= 1'b1;
-  //     lsu_wbu_mem_rdata <= rdata_ext;
-  //   end
-
-  //   if (rvalid && rready) begin
-  //     rready         <= 1'b0;
-  //     araddr         <= 32'b0;
-  //     mem_rmask_q    <= 3'b000;
-  //     mem_sign_ext_q <= 1'b0;
-  //     r_active       <= 1'b0;
-  //   end
-  // end
 
   localparam S_W_IDLE = 2'b00, S_W_AW = 2'b01, S_W_W = 2'b10, S_W_B = 2'b11;
   reg [1:0] w_state, w_next_state;
@@ -1659,45 +1622,6 @@ module ysyx_24110012_lsu (
       endcase
     end
   end
-
-  // always @(posedge clk) begin
-
-  //   if (exu_lsu_valid && exu_lsu_mem_w && !w_active) begin
-  //     awaddr <= exu_lsu_mem_addr;
-  //     awvalid <= 1'b1;
-  //     wdata <= (exu_lsu_mem_mask == 3'b111) ?
-  //     exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
-  //     wstrb <= (exu_lsu_mem_mask == 3'b111) ?
-  //     4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
-  //     w_active <= 1'b1;
-  //   end
-
-
-  //   if (awvalid) begin
-  //     wvalid <= 1'b1;
-  //   end
-
-  //   if (awready && awvalid) begin
-  //     awvalid  <= 1'b0;
-  //   end
-
-  //   if (wvalid && wready) begin
-  //     wvalid <= 1'b0;
-  //     wstrb  <= 4'b0;  // prevent continuous writing
-  //   end
-
-  //   if (bvalid) begin
-  //     bready    <= 1'b1;
-  //     io_w_done <= 1'b1;
-  //   end
-
-  //   if (bvalid && bready) begin
-  //     bready    <= 1'b0;
-  //     awaddr    <= 32'b0;
-  //     w_active  <= 1'b0;
-  //     io_w_done <= 1'b0;
-  //   end
-  // end
 
 `else
 
@@ -2250,12 +2174,6 @@ module ysyx_24110012_xbar #(
 `ifdef NPC
   parameter P_MEM_START = 32'h8000_0000;
   parameter P_MEM_END = 32'h8100_0000;
-
-`else
-  parameter P_MEM_START = 32'h0f00_0000;
-  parameter P_MEM_END = 32'hffff_ffff;
-`endif
-
   parameter P_DEV_BASE = 32'ha000_0000;
 
   parameter P_UART_START = P_DEV_BASE + 32'h0000_03f8;
@@ -2264,9 +2182,33 @@ module ysyx_24110012_xbar #(
   parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
   parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
 
+`else
+  parameter P_SRAM_START = 32'h0f00_0000;
+  parameter P_SRAM_END = 32'h0fff_ffff;
+
+  parameter P_SDRAM_START = 32'ha000_0000;
+  parameter P_SDRAM_END = 32'hbfff_ffff;
+
+  parameter P_FLASH_START = 32'h3000_0000;
+  parameter P_FLASH_END = 32'h3fff_ffff;
+
+  parameter P_UART_START = 32'h1000_0000;
+  parameter P_UART_END = P_UART_START + 32'h8;
+
+  parameter P_CLINT_START = 32'h0200_0000;
+  parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
+`endif
+
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
+`ifdef NPC
     addr_is_soc = ((addr >= P_MEM_START) && (addr < P_MEM_END) ||
                    (addr >= P_UART_START) && (addr <= P_UART_END));
+`else
+    addr_is_soc = ((addr >= P_SRAM_START) && (addr < P_SRAM_END) ||
+                   (addr >= P_SDRAM_START) && (addr < P_SDRAM_END) ||
+                   (addr >= P_FLASH_START) && (addr < P_FLASH_END) ||
+                   (addr >= P_UART_START) && (addr <= P_UART_END));
+`endif
   endfunction
 
   // 0 -> soc, 1 -> clint
@@ -2285,7 +2227,7 @@ module ysyx_24110012_xbar #(
   wire aw_sel_clint = addr_is_clint(s_awaddr);
 
   // 0 stands for soc, 1 stands for clint
-  assign master_index_aw = aw_sel_clint ? 1'b1 : (aw_sel_soc ? 1'b0 : 1'bx);
+  assign master_index_aw = aw_sel_clint ? 1'b1 : (aw_sel_soc ? 1'b0 : 1'b0);
 
   genvar i_aw;
   generate
@@ -2311,7 +2253,7 @@ module ysyx_24110012_xbar #(
   wire ar_sel_clint = addr_is_clint(s_araddr);
 
   // 0 stands for mem, 1 stands for uart
-  assign master_index_ar = ar_sel_clint ? 1'b1 : (ar_sel_soc ? 1'b0 : 1'bx);
+  assign master_index_ar = ar_sel_clint ? 1'b1 : (ar_sel_soc ? 1'b0 : 1'b0);
 
   genvar i_ar;
   generate
@@ -2381,7 +2323,6 @@ module ysyx_24110012_icache #(
   reg                            valid_array        [NUM_LINES];
   reg     [                31:0] data_array         [NUM_LINES] [WORDS_PER_LINE];
 
-  reg     [                31:0] miss_addr;
   reg     [        TAG_BITS-1:0] miss_tag;
   reg     [      INDEX_BITS-1:0] miss_index;
   reg     [WORD_OFFSET_BITS-1:0] miss_word_off;
@@ -2459,7 +2400,6 @@ module ysyx_24110012_icache #(
       mem_arburst        <= 2'b00;
       mem_rready         <= 1'b0;
 
-      miss_addr          <= 32'b0;
       miss_tag           <= {TAG_BITS{1'b0}};
       miss_index         <= {INDEX_BITS{1'b0}};
       miss_word_off      <= {WORD_OFFSET_BITS{1'b0}};
@@ -2485,7 +2425,7 @@ module ysyx_24110012_icache #(
         STATE_IDLE: begin
           mem_arvalid <= 1'b0;
           mem_rready  <= 1'b0;
-          mem_arlen   <= uncached ? 0 : WORDS_PER_LINE - 1;  // Number of beats in a burst (0-based)
+          mem_arlen   <= uncached ? 8'd0 : 8'(WORDS_PER_LINE - 1);  // Number of beats in a burst (0-based)
           mem_arburst <= uncached ? 2'b00 : 2'b10;  // WRAP burst
 
           if (ifu_req_valid && ifu_req_ready) begin
@@ -2497,7 +2437,6 @@ module ysyx_24110012_icache #(
               ifu_resp_data  <= hit_word;
               ifu_resp_valid <= 1'b1;
             end else begin
-              miss_addr              <= ifu_req_addr;
               miss_tag               <= req_tag;
               miss_index             <= req_index;
               miss_word_off          <= req_word_off;
@@ -2533,7 +2472,7 @@ module ysyx_24110012_icache #(
             end
 
             // WORDS_PER_LINE perhaps bigger than 1 so need loop here
-            if (miss_fill_cnt == WORDS_PER_LINE - 1) begin
+            if (miss_fill_cnt == WORD_OFFSET_BITS'(WORDS_PER_LINE - 1)) begin
               tag_array[miss_index] <= miss_tag;
               if (flush) begin
                 valid_array[miss_index] <= 1'b0;
@@ -3173,7 +3112,6 @@ module ysyx_24110012 (
   wire [31:0] wbu_csr_wdata;
   wire wbu_rf_reg_wen;
   wire wbu_rf_csr_wen;
-  wire rf_wbu_done;
 
   wire [31:0] exu_lsu_result_o;
   wire [31:0] lsu_wbu_wdata_o;
@@ -3737,7 +3675,7 @@ module ysyx_24110012 (
 
   // AXI arbiter
   parameter NUM_MASTERS = 2'b10;
-  parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
+  //parameter MASTER_INDEX_WIDTH = NUM_MASTERS == 1 ? 1 : $clog2(NUM_MASTERS);
   //wire [MASTER_INDEX_WIDTH-1:0] mem_r_grant;
 
   wire [NUM_MASTERS-1:0] m_arb_awvalid, m_arb_awready, m_arb_wvalid, m_arb_wready, m_arb_bvalid,

@@ -16,9 +16,22 @@
 #VSRCS += $(wildcard vsrc/*.sv)
 #VSRCS += $(wildcard vsrc/*.v)
 ifdef CONFIG_NPC
-VSRCS += vsrc/ysyx_24110012.v
 VSRCS += vsrc/npc_soc.v
-ifdef CONFIG_NPC_IVERILOG
+
+ifdef CONFIG_NPC_IVERILOG_NET
+YOSYS_STA_HOME ?= $(NPC_HOME)/../yosys-sta
+NETLIST_RTL = vsrc/ysyx_24110012.v
+NETLIST_SIM = vsrc/ysyx_24110012.netlist.v.sim
+VSRCS += $(NETLIST_SIM)
+VSRCS += $(YOSYS_STA_HOME)/pdk/nangate45/sim/cells.v
+else
+VSRCS += vsrc/ysyx_24110012.v
+endif
+
+ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 VSRCS += vsrc/test/npc.v
 endif
+
+else
+VSRCS += vsrc/ysyx_24110012.v
 endif

@@ -31,7 +31,7 @@ override ARGS += $(ARGS_DIFF)
 # Command to execute NPC
 IMG ?=
 # MEM_FILE ?= $(BUILD_DIR)/mem_iverilog.txt
-ifneq ($(strip $(CONFIG_NPC_IVERILOG)),)
+ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 NPC_EXEC := vvp $(BINARY) +mem="$(IVER_ARGS)"
 else
 NPC_EXEC := $(BINARY) $(ARGS) $(IMG)

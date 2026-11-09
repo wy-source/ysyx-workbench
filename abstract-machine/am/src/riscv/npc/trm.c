@@ -28,7 +28,7 @@ void halt(int code) {
 
 void _trm_init() {
 
-  //ioe_init();
+  ioe_init();
 
   uint32_t mvendorid, marchid;
   __asm__ volatile("csrr %0, mvendorid" : "=r"(mvendorid));

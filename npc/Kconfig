@@ -82,6 +82,8 @@ choice
   default verilator
 config NPC_IVERILOG
   bool "NPC iverilog build"
+config NPC_IVERILOG_NET
+  bool "NPC iverilog + net build"
 config NPC_VERILATOR
   bool "NPC verilator build"
 endchoice

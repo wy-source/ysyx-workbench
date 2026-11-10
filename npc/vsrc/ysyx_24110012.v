@@ -1361,8 +1361,14 @@ module ysyx_24110012_lsu (
   wire [ 4:0] offset = {araddr[1:0], 3'b000};
   wire [31:0] rdata_sh = rdata >> offset;
 
+`ifndef NPC
   localparam [31:0] SKIP_START = 32'h02000000;
   localparam [31:0] SKIP_R1 = 32'h0200ffff;
+`else
+  localparam [31:0] SKIP_START = 32'ha0000000;
+  localparam [31:0] SKIP_R1 = 32'ha00000ff;
+`endif
+
   localparam [31:0] SKIP_R2 = 32'h10000000;
   localparam [31:0] SKIP_END = 32'h22000000;
 

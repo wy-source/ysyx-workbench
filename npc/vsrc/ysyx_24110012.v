@@ -1270,7 +1270,6 @@ module ysyx_24110012_exu (
 
 endmodule
 //`define LFSR_SIM_LSU
-`define DIFF_TEST
 
 `ifdef DIFF_TEST
 import "DPI-C" function void difftest_skip_ref();
@@ -1361,17 +1360,6 @@ module ysyx_24110012_lsu (
   wire [ 4:0] offset = {araddr[1:0], 3'b000};
   wire [31:0] rdata_sh = rdata >> offset;
 
-`ifndef NPC
-  localparam [31:0] SKIP_START = 32'h02000000;
-  localparam [31:0] SKIP_R1 = 32'h0200ffff;
-`else
-  localparam [31:0] SKIP_START = 32'ha0000000;
-  localparam [31:0] SKIP_R1 = 32'ha00000ff;
-`endif
-
-  localparam [31:0] SKIP_R2 = 32'h10000000;
-  localparam [31:0] SKIP_END = 32'h22000000;
-
   assign io_r_done          = rvalid && rready;
   assign lsu_wbu_reg_wen    = exu_lsu_reg_wen;
   assign lsu_wbu_func3      = exu_lsu_func3;
@@ -1414,6 +1402,18 @@ module ysyx_24110012_lsu (
   assign lsu_exu_ready = lsu_done && wbu_lsu_ready;
 
 `ifdef DIFF_TEST
+
+`ifndef NPC
+  localparam [31:0] SKIP_START = 32'h02000000;
+  localparam [31:0] SKIP_R1 = 32'h0200ffff;
+`else
+  localparam [31:0] SKIP_START = 32'ha0000000;
+  localparam [31:0] SKIP_R1 = 32'ha00000ff;
+`endif
+
+  localparam [31:0] SKIP_R2 = 32'h10000000;
+  localparam [31:0] SKIP_END = 32'h22000000;
+
   wire ar_skip_region = (araddr >= SKIP_START && araddr <= SKIP_R1) ||
   (araddr >= SKIP_R2 && araddr <= SKIP_END);
   wire aw_skip_region = (awaddr >= SKIP_START && awaddr <= SKIP_R1) ||

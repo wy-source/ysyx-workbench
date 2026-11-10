@@ -62,6 +62,10 @@ VERILATOR_FLAGS += -DNPC
 IVERILOG_FLAGS += -DNPC
 endif
 
+ifdef CONFIG_DIFFTEST
+VERILATOR_FLAGS += -DDIFF_TEST
+endif
+
 ifeq ($(CC),clang)
 CXX := clang++
 else

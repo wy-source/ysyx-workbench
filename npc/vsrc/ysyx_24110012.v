@@ -1270,7 +1270,7 @@ module ysyx_24110012_exu (
 
 endmodule
 //`define LFSR_SIM_LSU
-//`define DIFF_TEST
+`define DIFF_TEST
 
 `ifdef DIFF_TEST
 import "DPI-C" function void difftest_skip_ref();

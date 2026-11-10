@@ -1854,7 +1854,7 @@ module ysyx_24110012_wbu (
     if (reset) begin
       cycle_done_r <= 1'b0;
     end else begin
-      cycle_done_r <= lsu_wbu_valid && wbu_lsu_ready;
+      cycle_done_r <= (lsu_wbu_valid && wbu_lsu_ready) || icache_flush_done;
     end
   end
 

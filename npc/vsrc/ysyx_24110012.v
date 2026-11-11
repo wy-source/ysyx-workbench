@@ -726,7 +726,6 @@ module ysyx_24110012_ifu (
   assign arsize  = 3'b010;
 
   reg redirect_q, flush_q;
-  reg [31:0] last_pc;
   //reg [31:0] inflight_pc;
 
 `ifndef __ICARUS__
@@ -793,7 +792,6 @@ module ysyx_24110012_ifu (
       arvalid       <= 1'b0;
       rready        <= 1'b0;
       req_pc        <= RESET_PC;
-      last_pc       <= 32'b0;
       inst_fetch    <= 1'b1;
       redirect_q    <= 1'b0;
       flush_q       <= 1'b0;
@@ -809,7 +807,7 @@ module ysyx_24110012_ifu (
           if (wbu_redirect) begin
             req_pc <= wbu_ifu_npc;
           end else if (!flush && !flush_q && !redirect_q) begin
-            req_pc <= last_pc + 4;
+            req_pc <= req_pc + 4;
           end
         end
         S_AR: begin
@@ -839,7 +837,6 @@ module ysyx_24110012_ifu (
         S_PUT: begin
           if (!flush_q && !redirect_q && !wbu_redirect && !flush) begin
             ifu_idu_valid <= 1'b1;
-            last_pc       <= req_pc;
           end
           if (wbu_redirect) begin
             redirect_q <= 1'b1;
@@ -851,7 +848,6 @@ module ysyx_24110012_ifu (
           arvalid       <= 1'b0;
           rready        <= 1'b0;
           req_pc        <= RESET_PC;
-          last_pc       <= 32'b0;
           inst_fetch    <= 1'b1;
         end
       endcase

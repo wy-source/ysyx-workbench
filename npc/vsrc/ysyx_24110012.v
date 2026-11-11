@@ -251,140 +251,16 @@ module ysyx_24110012_GPR_CSR_File #(
 endmodule
 //`include "opcode_defines.v"
 
-module ysyx_24110012_adder (
-  input  wire [31:0] a,     // operator 1
-  input  wire [31:0] b,     // operator 2
-  input  wire        cin,
-  output wire [31:0] sum,   // result
-  output wire        carry  // carry out
-);
-  assign {carry, sum} = {1'b0, a} + {1'b0, b} + {32'b0, cin};
-endmodule
-
-module ysyx_24110012_shifter (
-  input [3:0] shift_type,
-  input wire [31:0] shift_input,
-  input wire [31:0] shift_count,
-  output wire [31:0] shift_output
-);
-  wire        sign_bit = shift_input[31];
-  wire [31:0] sign_extension = {32{sign_bit}};
-  wire [31:0] right_shift = shift_input >> (shift_count[4:0]);
-  wire [31:0] sign_padded = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
-
-  assign
-  shift_output = (shift_type == `ysyx_24110012_FUNC_SH_L) ? (shift_input << (shift_count[4:0])) :
-  (shift_type == `ysyx_24110012_FUNC_SH_AR ? sign_padded : right_shift);
-endmodule
-
-module ysyx_24110012_logicer (
-  input [3:0] logic_type,
-  input [31:0] a,
-  input [31:0] b,
-  output reg [31:0] logic_out
-);
-
-  always @(*) begin
-    logic_out = 32'b0;  // Default output
-    if (logic_type == `ysyx_24110012_FUNC_AND) begin  // AND
-      logic_out = a & b;
-    end else if (logic_type == `ysyx_24110012_FUNC_OR) begin  // OR
-      logic_out = a | b;
-    end else if (logic_type == `ysyx_24110012_FUNC_XOR) begin  // XOR
-      logic_out = a ^ b;
-    end else if (logic_type == `ysyx_24110012_FUNC_NOR) begin  // NOR
-      logic_out = ~(a | b);
-    end
-  end
-endmodule
-
-//module ysyx_24110012_comparator (
-//     input  [3:0] cmp_type,      // compare type
-//     input wire [31:0] a,        // op1
-//     input wire [31:0] b,        // op2
-//     output reg [31:0] cmp_out   // result of comparison
-// );
-//     // use extra bit [32] for overflow handling
-//     // this will happen when rs1 is 0x0, and rs2 is 0x80000000
-//     // in this case, the cmp_out will overflow to 0x80000000, which is negative
-//     reg signed [32:0] diff;
-//     reg cmp_imter;
-
-//     always @(*) begin
-//         diff = $signed(a) - $signed(b);
-//         case (cmp_type)
-//             `ysyx_24110012_FUNC_EQ: cmp_imter = (diff == 0);      // BEQ: rs1 == rs2
-//             `ysyx_24110012_FUNC_NEQ: cmp_imter = (diff != 0);      // BNE: rs1 != rs2
-//             `ysyx_24110012_FUNC_LESS_SIGN: cmp_imter = (diff < 0);       // BLT: rs1 < rs2 (signed)
-//             `ysyx_24110012_FUNC_LESS: cmp_imter = (a < b);      // BLTU: rs1 < rs2 (unsigned)
-//             `ysyx_24110012_FUNC_BGE_SIGN: cmp_imter = (diff >= 0);       // BGE: rs1 >= rs2 (signed)
-//             `ysyx_24110012_FUNC_BGE: cmp_imter = (a >= b);      // BGEU: rs1 >= rs2 (unsigned)
-//             default: cmp_imter = 1'b0;            // Default case
-//         endcase
-//         cmp_out = {31'b0, cmp_imter}; // Set the output to 32 bits
-//     end
-// endmodule
-
-module ysyx_24110012_comparator (
-  input       [ 3:0] cmp_type,  // compare type
-  input  wire [31:0] a,         // op A
-  input  wire [31:0] b,         // op B
-  output reg  [31:0] cmp_out    // Comparison result (1 for True, 0 for False)
-);
-
-  // 1. Subtraction control logic: A - B = A + ~B + 1
-  wire [31:0] b_operand = ~b;  // Bitwise inversion of B
-  wire        cin_signal = 1'b1;  // Set carry-in to 1 to complete 2's complement
-
-  wire [31:0] sub_sum;
-  wire        sub_carry;
-
-  // Instantiate the adder with carry-in to perform subtraction
-  ysyx_24110012_adder sub_adder (
-  .a    (a),
-  .b    (b_operand),
-  .cin  (cin_signal),
-  .sum  (sub_sum),
-  .carry(sub_carry)
-  );
-
-  // 2. Extract status flags
-
-  // Zero Flag: High if the subtraction result is exactly zero
-  wire zero = (sub_sum == 32'b0);
-
-  // Unsigned Less Than Flag:
-  // For A + ~B + 1, if A < B, no carry-out is generated (i.e., sub_carry == 0)
-  wire unsigned_lt = ~sub_carry;
-
-  // Signed Less Than Flag:
-  // Requires overflow correction.
-  // Overflow occurs when operands A and B have different signs,
-  // and the result sign differs from operand A's sign.
-  wire sign_a = a[31];
-  wire sign_b = b[31];
-  wire sign_res = sub_sum[31];
-  wire overflow = (sign_a ^ sign_b) & (sign_res ^ sign_a);
-
-  // Signed Less Than: Negative result without overflow, or positive result with overflow
-
-  wire signed_lt = sign_res ^ overflow;
-
-  // 3. Select output based on comparison type
-
-  always @(*) begin
-    case (cmp_type)
-      `ysyx_24110012_FUNC_EQ:        cmp_out = {31'b0, zero};  // A == B
-      `ysyx_24110012_FUNC_NEQ:       cmp_out = {31'b0, ~zero};  // A != B
-      `ysyx_24110012_FUNC_LESS:      cmp_out = {31'b0, unsigned_lt};  // A < B  (unsigned)
-      `ysyx_24110012_FUNC_BGE:       cmp_out = {31'b0, ~unsigned_lt};  // A >= B (unsigned)
-      `ysyx_24110012_FUNC_LESS_SIGN: cmp_out = {31'b0, signed_lt};  // A < B  (signed)
-      `ysyx_24110012_FUNC_BGE_SIGN:  cmp_out = {31'b0, ~signed_lt};  // A >= B (signed)
-      default:                       cmp_out = 32'b0;
-    endcase
-  end
-endmodule
-
+// ---------------------------------------------------------------------------
+// ALU (area-optimized)
+//   * ONE 32-bit adder shared by ADD / SUB / all compares:
+//       a - b = a + ~b + 1, so SUB and compares reuse the adder with b inverted
+//       and carry-in = 1. unsigned a<b  <=> no carry-out; signed a<b derived
+//       from sign bits + sum[31]. EQ/NEQ use the XOR result (a^b == 0).
+//   * ONE right barrel shifter shared by SLL / SRL / SRA:
+//       SRA: shift a 33-bit value whose top bit is a[31] (sign fill).
+//       SLL: reverse bits, shift right, reverse back (a << n == rev(rev(a) >> n)).
+// ---------------------------------------------------------------------------
 module ysyx_24110012_alu (
   input [3:0] alu_type,
   input [31:0] alu_p1,
@@ -392,51 +268,56 @@ module ysyx_24110012_alu (
   output reg [31:0] alu_out
 );
 
-  wire [31:0] add_out;
-  reg [31:0] logic_out;
-  reg [31:0] shift_out;
-  wire [31:0] cmp_out;
-  wire add_carry;
+  function automatic [31:0] bit_reverse(input [31:0] x);
+    integer k;
+    for (k = 0; k < 32; k = k + 1) bit_reverse[k] = x[31-k];
+  endfunction
 
-  ysyx_24110012_adder my_adder (
-  .a    (alu_p1),
-  .b    (alu_p2),
-  .cin  (1'b0),
-  .sum  (add_out),
-  .carry(add_carry)
-  );
+  // ---- shared adder: ADD (sub=0) / SUB and compares (sub=1) ----
+  wire        is_sub = (alu_type != `ysyx_24110012_FUNC_ADD);  // only meaningful for SUB / compares
+  wire [31:0] add_b = alu_p2 ^ {32{is_sub}};
+  wire [31:0] sum;
+  wire        carry;
+  assign {carry, sum} = {1'b0, alu_p1} + {1'b0, add_b} + {32'b0, is_sub};
 
-  ysyx_24110012_comparator u_comparator (
-  .cmp_type(alu_type),
-  .a       (alu_p1),
-  .b       (alu_p2),
-  .cmp_out (cmp_out)
-  );
+  // ---- compare flags ----
+  wire [31:0] xor_out = alu_p1 ^ alu_p2;
+  wire        eq = ~|xor_out;
+  wire        ltu = ~carry;  // a + ~b + 1 has no carry-out  <=>  a < b (unsigned)
+  // signs differ: a<b iff a is negative; signs equal: no overflow, look at sum sign
+  wire        lts = (alu_p1[31] ^ alu_p2[31]) ? alu_p1[31] : sum[31];
 
-  ysyx_24110012_logicer u_logicer (
-  .logic_type(alu_type),
-  .a         (alu_p1),
-  .b         (alu_p2),
-  .logic_out (logic_out)
-  );
-
-  ysyx_24110012_shifter u_shifter (
-  .shift_type  (alu_type),
-  .shift_input (alu_p1),
-  .shift_count (alu_p2),
-  .shift_output(shift_out)
-  );
-
+  reg         cmp;
   always @(*) begin
     case (alu_type)
-      `ysyx_24110012_FUNC_ADD: alu_out = add_out;
-      `ysyx_24110012_FUNC_SUB: alu_out = add_out;
-      `ysyx_24110012_FUNC_AND, `ysyx_24110012_FUNC_OR, `ysyx_24110012_FUNC_XOR,
-      `ysyx_24110012_FUNC_NOR:
-      alu_out = logic_out;
+      `ysyx_24110012_FUNC_EQ:        cmp = eq;
+      `ysyx_24110012_FUNC_NEQ:       cmp = ~eq;
+      `ysyx_24110012_FUNC_LESS:      cmp = ltu;
+      `ysyx_24110012_FUNC_BGE:       cmp = ~ltu;
+      `ysyx_24110012_FUNC_LESS_SIGN: cmp = lts;
+      `ysyx_24110012_FUNC_BGE_SIGN:  cmp = ~lts;
+      default:                       cmp = 1'b0;
+    endcase
+  end
+
+  // ---- shared shifter ----
+  wire        sh_left = (alu_type == `ysyx_24110012_FUNC_SH_L);
+  wire        sh_arith = (alu_type == `ysyx_24110012_FUNC_SH_AR);
+  wire [31:0] sh_in = sh_left ? bit_reverse(alu_p1) : alu_p1;
+  wire [32:0] sh_ext = {sh_arith & alu_p1[31], sh_in};
+  wire [32:0] sh_r = $signed(sh_ext) >>> alu_p2[4:0];
+  wire [31:0] shift_out = sh_left ? bit_reverse(sh_r[31:0]) : sh_r[31:0];
+
+  // ---- result select ----
+  always @(*) begin
+    case (alu_type)
+      `ysyx_24110012_FUNC_ADD, `ysyx_24110012_FUNC_SUB: alu_out = sum;
+      `ysyx_24110012_FUNC_AND: alu_out = alu_p1 & alu_p2;
+      `ysyx_24110012_FUNC_OR:  alu_out = alu_p1 | alu_p2;
+      `ysyx_24110012_FUNC_XOR: alu_out = xor_out;
       `ysyx_24110012_FUNC_EQ, `ysyx_24110012_FUNC_NEQ, `ysyx_24110012_FUNC_LESS,
       `ysyx_24110012_FUNC_LESS_SIGN, `ysyx_24110012_FUNC_BGE, `ysyx_24110012_FUNC_BGE_SIGN:
-      alu_out = cmp_out;
+      alu_out = {31'b0, cmp};
       `ysyx_24110012_FUNC_SH_L, `ysyx_24110012_FUNC_SH_R, `ysyx_24110012_FUNC_SH_AR:
       alu_out = shift_out;
       default: alu_out = 32'b0;
@@ -912,9 +793,8 @@ module ysyx_24110012_exu (
   reg  [31:0] alu_p2;  // alu parameter 2
   wire [31:0] alu_out;  // alu output from submodule
 
-  wire alu_uses_rs2 = (idu_exu_opcode == `ysyx_24110012_OPT_R_LOGIC) ||
-  (idu_exu_opcode == `ysyx_24110012_OPT_B);
-  wire [31:0] alu_rs2 = alu_uses_rs2 ? idu_exu_rs2 : 32'b0;
+  // alu_p2 mux below already selects rs2 only for R/B types, no extra masking needed
+  wire [31:0] alu_rs2 = idu_exu_rs2;
 
   assign exu_lsu_csr_idx   = idu_exu_csr_idx;
   // CSR instructions (csrrw/csrrs): rd gets the old CSR value through exu_lsu_result
@@ -1036,10 +916,8 @@ module ysyx_24110012_exu (
         alu_p1 = idu_exu_rs1;
         alu_p2 = alu_rs2;
         if (idu_exu_func3 == 3'b000) begin
-          alu_type = `ysyx_24110012_FUNC_ADD;  // add
-          if (idu_exu_func7[5]) begin  // sub
-            alu_p2 = ~alu_rs2 + 1;
-          end
+          // add / sub: ALU's shared adder does a + ~b + 1 for SUB
+          alu_type = idu_exu_func7[5] ? `ysyx_24110012_FUNC_SUB : `ysyx_24110012_FUNC_ADD;
         end else if (idu_exu_func3 == 3'b001) begin
           alu_type = `ysyx_24110012_FUNC_SH_L;  // sll
         end else if (idu_exu_func3 == 3'b010) begin
@@ -1146,6 +1024,14 @@ module ysyx_24110012_exu (
 
   assign exu_lsu_result = alu_out;
 
+  // jump/branch target: one shared adder, base = rs1 for jalr, pc for jal/branch.
+  // bit0 is cleared unconditionally: required for jalr, and already 0 for pc+imm
+  // (pc is 4-byte aligned, B/J immediates are even).
+  wire        is_jalr = (idu_exu_opcode == `ysyx_24110012_OPT_I_JALR);
+  wire [31:0] tgt_base = is_jalr ? idu_exu_rs1 : idu_exu_pc;
+  wire [31:0] tgt_sum = tgt_base + idu_exu_imm;
+  wire [31:0] jump_target = {tgt_sum[31:1], 1'b0};
+
   // update dynamic next pc
   always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
@@ -1154,16 +1040,12 @@ module ysyx_24110012_exu (
     if (idu_exu_valid) begin
       case (idu_exu_opcode)
         `ysyx_24110012_OPT_B: begin  // B-Type
-          if (alu_out == 32'b1) exu_lsu_branch = 1;  // branch taken
-          else exu_lsu_branch = 0;  // branch not taken
-          exu_lsu_npc        = idu_exu_pc + idu_exu_imm;
+          exu_lsu_branch     = alu_out[0];  // compare result is in bit 0, upper bits are 0
+          exu_lsu_npc        = jump_target;
           exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
         end
-        `ysyx_24110012_OPT_I_JALR: begin
-          exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
-        end
-        `ysyx_24110012_OPT_J_JAL: begin
-          exu_lsu_npc = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
+        `ysyx_24110012_OPT_I_JALR, `ysyx_24110012_OPT_J_JAL: begin
+          exu_lsu_npc = jump_target;
         end
         default: begin
           exu_lsu_branch = 0;  // not a branch instruction

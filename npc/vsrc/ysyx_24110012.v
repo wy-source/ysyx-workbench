@@ -267,14 +267,32 @@ module ysyx_24110012_shifter (
   input wire [31:0] shift_count,
   output wire [31:0] shift_output
 );
-  wire        sign_bit = shift_input[31];
-  wire [31:0] sign_extension = {32{sign_bit}};
-  wire [31:0] right_shift = shift_input >> (shift_count[4:0]);
-  wire [31:0] sign_padded = (sign_extension & (~(32'hffffffff >> shift_count))) | right_shift;
+  // Only ONE right shifter is used for SLL / SRL / SRA:
+  //   SLL: a << n == reverse( reverse(a) >> n )   (bit reverse is just wiring, no gates)
+  //   SRA: put sign bit on top of a 33-bit value, then arithmetic right shift
+  //   SRL: top bit is 0, so the same 33-bit shift becomes a logical shift
+  wire is_left  = (shift_type == `ysyx_24110012_FUNC_SH_L);
+  wire is_arith = (shift_type == `ysyx_24110012_FUNC_SH_AR);
 
-  assign
-  shift_output = (shift_type == `ysyx_24110012_FUNC_SH_L) ? (shift_input << (shift_count[4:0])) :
-  (shift_type == `ysyx_24110012_FUNC_SH_AR ? sign_padded : right_shift);
+  wire [31:0] input_rev;   // shift_input with bit order reversed
+  wire [31:0] result_rev;  // right_result with bit order reversed
+
+  wire [31:0] right_in     = is_left ? input_rev : shift_input;
+  wire [32:0] right_ext    = {is_arith & shift_input[31], right_in};  // bit32 = fill bit
+  wire [32:0] right_shift  = $signed(right_ext) >>> shift_count[4:0];
+  wire [31:0] right_result = right_shift[31:0];
+
+  // bit reverse: pure wiring. Use separate assigns (not one always block) so the
+  // simulator does not see a false combinational loop through input_rev/result_rev.
+  genvar g;
+  generate
+    for (g = 0; g < 32; g = g + 1) begin : gen_bit_rev
+      assign input_rev[g]  = shift_input[31-g];
+      assign result_rev[g] = right_result[31-g];
+    end
+  endgenerate
+
+  assign shift_output = is_left ? result_rev : right_result;
 endmodule
 
 module ysyx_24110012_logicer (
@@ -1146,6 +1164,14 @@ module ysyx_24110012_exu (
 
   assign exu_lsu_result = alu_out;
 
+  // jump/branch target: one shared adder, base = rs1 for jalr, pc for jal/branch.
+  // bit0 is cleared unconditionally: required for jalr, and already 0 for pc+imm
+  // (pc is 4-byte aligned, B/J immediates are even).
+  wire        is_jalr = (idu_exu_opcode == `ysyx_24110012_OPT_I_JALR);
+  wire [31:0] tgt_base = is_jalr ? idu_exu_rs1 : idu_exu_pc;
+  wire [31:0] tgt_sum = tgt_base + idu_exu_imm;
+  wire [31:0] jump_target = {tgt_sum[31:1], 1'b0};
+
   // update dynamic next pc
   always @(*) begin
     exu_lsu_cycle_done = idu_exu_cycle_done;
@@ -1156,14 +1182,11 @@ module ysyx_24110012_exu (
         `ysyx_24110012_OPT_B: begin  // B-Type
           if (alu_out == 32'b1) exu_lsu_branch = 1;  // branch taken
           else exu_lsu_branch = 0;  // branch not taken
-          exu_lsu_npc        = idu_exu_pc + idu_exu_imm;
+          exu_lsu_npc        = jump_target;
           exu_lsu_cycle_done = idu_exu_cycle_done | 1'b1;
         end
-        `ysyx_24110012_OPT_I_JALR: begin
-          exu_lsu_npc = (idu_exu_rs1 + idu_exu_imm) & ~32'h1;  // jalr, align to 2-byte boundary
-        end
-        `ysyx_24110012_OPT_J_JAL: begin
-          exu_lsu_npc = idu_exu_pc + idu_exu_imm;  // jal, jump to target address
+        `ysyx_24110012_OPT_I_JALR, `ysyx_24110012_OPT_J_JAL: begin
+          exu_lsu_npc = jump_target;
         end
         default: begin
           exu_lsu_branch = 0;  // not a branch instruction

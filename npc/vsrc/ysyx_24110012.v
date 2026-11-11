@@ -347,24 +347,12 @@ module ysyx_24110012_comparator (
   input       [ 3:0] cmp_type,  // compare type
   input  wire [31:0] a,         // op A
   input  wire [31:0] b,         // op B
+  input  wire [31:0] sub_sum,   // A - B = A + ~B + 1, from the ALU's shared adder
+  input  wire        sub_carry, // carry-out of A + ~B + 1, from the ALU's shared adder
   output reg  [31:0] cmp_out    // Comparison result (1 for True, 0 for False)
 );
 
-  // 1. Subtraction control logic: A - B = A + ~B + 1
-  wire [31:0] b_operand = ~b;  // Bitwise inversion of B
-  wire        cin_signal = 1'b1;  // Set carry-in to 1 to complete 2's complement
-
-  wire [31:0] sub_sum;
-  wire        sub_carry;
-
-  // Instantiate the adder with carry-in to perform subtraction
-  ysyx_24110012_adder sub_adder (
-  .a    (a),
-  .b    (b_operand),
-  .cin  (cin_signal),
-  .sum  (sub_sum),
-  .carry(sub_carry)
-  );
+  // 1. Subtraction is done by the ALU's shared adder (no private subtractor here)
 
   // 2. Extract status flags
 
@@ -416,19 +404,25 @@ module ysyx_24110012_alu (
   wire [31:0] cmp_out;
   wire add_carry;
 
+  // One shared adder: a + b (ADD) or a - b = a + ~b + 1 (SUB and all compares).
+  // For logic/shift types the adder output is not selected, so is_sub is don't-care.
+  wire is_sub = (alu_type != `ysyx_24110012_FUNC_ADD);
+
   ysyx_24110012_adder my_adder (
   .a    (alu_p1),
-  .b    (alu_p2),
-  .cin  (1'b0),
+  .b    (alu_p2 ^ {32{is_sub}}),  // invert b for subtraction
+  .cin  (is_sub),                 // +1 for subtraction
   .sum  (add_out),
   .carry(add_carry)
   );
 
   ysyx_24110012_comparator u_comparator (
-  .cmp_type(alu_type),
-  .a       (alu_p1),
-  .b       (alu_p2),
-  .cmp_out (cmp_out)
+  .cmp_type (alu_type),
+  .a        (alu_p1),
+  .b        (alu_p2),
+  .sub_sum  (add_out),
+  .sub_carry(add_carry),
+  .cmp_out  (cmp_out)
   );
 
   ysyx_24110012_logicer u_logicer (
@@ -1055,8 +1049,8 @@ module ysyx_24110012_exu (
         alu_p2 = alu_rs2;
         if (idu_exu_func3 == 3'b000) begin
           alu_type = `ysyx_24110012_FUNC_ADD;  // add
-          if (idu_exu_func7[5]) begin  // sub
-            alu_p2 = ~alu_rs2 + 1;
+          if (idu_exu_func7[5]) begin  // sub: ALU's shared adder computes rs1 + ~rs2 + 1
+            alu_type = `ysyx_24110012_FUNC_SUB;
           end
         end else if (idu_exu_func3 == 3'b001) begin
           alu_type = `ysyx_24110012_FUNC_SH_L;  // sll

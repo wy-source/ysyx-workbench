@@ -147,28 +147,20 @@ module ysyx_24110012_GPR_CSR_File #(
   output reg [CSR_DATA_WIDTH-1:0] csr_rdata
 );
 
-  // GPR registers
-  reg [GPR_DATA_WIDTH-1:0] rf[2**GPR_ADDR_WIDTH-1:0];
+  // GPR registers: x0 is hard-wired to zero, so only x1..x15 are stored
+  reg [GPR_DATA_WIDTH-1:0] rf[2**GPR_ADDR_WIDTH-1:1];
 
-  // write
+  // write: CSR instructions also write rd through rf_wen (reg_wen set in EXU)
   always @(posedge clk) begin
-    if (rf_wen) begin
-      if (rd_idx == {GPR_ADDR_WIDTH{1'b0}}) begin
-        rf[rd_idx] <= {GPR_DATA_WIDTH{1'b0}};
-      end else begin
-        rf[rd_idx] <= rd;
-      end
-    end else if (csr_wen == 1'b1) begin
+    if (rf_wen && (rd_idx != {GPR_ADDR_WIDTH{1'b0}})) begin
       rf[rd_idx] <= rd;
     end
   end
 
-  // read with internal write-first forwarding (WBU to IDU hazard resolution)
-  assign rs1 = (rs1_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
-  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs1_idx)) ? rd : rf[rs1_idx];
-  assign rs2 = (rs2_idx == {GPR_ADDR_WIDTH{1'b0}}) ?
-  {GPR_DATA_WIDTH{1'b0}} : (rf_wen && (rd_idx == rs2_idx)) ? rd : rf[rs2_idx];
-  assign rdata_x = rf[{GPR_ADDR_WIDTH{1'b0}}+10];
+  // read: WB->ID same-cycle forwarding is handled by the hazard unit (rs*_wb_hit)
+  assign rs1 = (rs1_idx == {GPR_ADDR_WIDTH{1'b0}}) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs1_idx];
+  assign rs2 = (rs2_idx == {GPR_ADDR_WIDTH{1'b0}}) ? {GPR_DATA_WIDTH{1'b0}} : rf[rs2_idx];
+  assign rdata_x = rf[10];
 
 
   // CSR registers
@@ -925,7 +917,13 @@ module ysyx_24110012_exu (
   wire [31:0] alu_rs2 = alu_uses_rs2 ? idu_exu_rs2 : 32'b0;
 
   assign exu_lsu_csr_idx   = idu_exu_csr_idx;
-  assign exu_lsu_csr_rdata = idu_exu_csr_rdata;
+  // CSR instructions (csrrw/csrrs): rd gets the old CSR value through exu_lsu_result
+  // (ALU passes csr_rdata through), and the new CSR value travels in the csr_rdata
+  // field, which is otherwise only used by ecall/mret as the redirect target.
+  wire        is_csr_op = (idu_exu_opcode == `ysyx_24110012_OPT_I_EC) && (idu_exu_func3 != 3'b000);
+  wire [31:0] csr_new   = (idu_exu_func3 == 3'b010) ? (idu_exu_rs1 | idu_exu_csr_rdata) :  // csrrs
+                          idu_exu_rs1;                                                    // csrrw
+  assign exu_lsu_csr_rdata = is_csr_op ? csr_new : idu_exu_csr_rdata;
   assign exu_lsu_ecall     = idu_exu_ecall;
   assign exu_lsu_mret      = idu_exu_mret;
   assign exu_lsu_fencei    = idu_exu_fencei;
@@ -988,7 +986,10 @@ module ysyx_24110012_exu (
         exu_lsu_jump    = 1;  // jalr
       end
       `ysyx_24110012_OPT_I_EC: begin  // I-Type (ecall/ebreak/csr)
-        if (idu_exu_func3 != 3'b000) exu_lsu_csr_wen = 1'b1;
+        if (idu_exu_func3 != 3'b000) begin
+          exu_lsu_csr_wen = 1'b1;
+          exu_lsu_reg_wen = 1'b1;  // rd <= old CSR value, visible to hazard forwarding
+        end
       end
       `ysyx_24110012_OPT_S_STORE: begin  // S-Type (sw)
         exu_lsu_mem_w = 1;
@@ -1091,17 +1092,10 @@ module ysyx_24110012_exu (
         alu_p2   = idu_exu_imm;
         alu_type = `ysyx_24110012_FUNC_ADD;
       end
-      `ysyx_24110012_OPT_I_EC: begin  // I-Type for csrrs
-        if (idu_exu_func3 == 3'b010) begin  // csrrs
-          alu_p1   = idu_exu_rs1;
-          alu_p2   = idu_exu_csr_rdata;
-          alu_type = `ysyx_24110012_FUNC_OR;
-        end
-        if (idu_exu_func3 == 3'b001) begin  // csrrw
-          alu_p1   = idu_exu_rs1;
-          alu_p2   = 32'b0;
-          alu_type = `ysyx_24110012_FUNC_OR;
-        end
+      `ysyx_24110012_OPT_I_EC: begin  // csr: result = old CSR value (written to rd)
+        alu_p1   = idu_exu_csr_rdata;
+        alu_p2   = 32'b0;
+        alu_type = `ysyx_24110012_FUNC_ADD;
       end
       `ysyx_24110012_OPT_B: begin  // B-Type
         alu_p1 = idu_exu_rs1;
@@ -1587,8 +1581,8 @@ module ysyx_24110012_wbu (
     // The PC should get from address from EXU
     wbu_ifu_pc     = lsu_wbu_npc;
 
-    // Provide default value
-    wbu_csr_wdata  = lsu_wbu_wdata;
+    // Provide default value: new CSR value is carried in csr_rdata field (see EXU)
+    wbu_csr_wdata  = lsu_wbu_csr_rdata;
     wbu_rf_csr_idx = lsu_wbu_csr_idx;
 
     // Ecall:
@@ -1607,19 +1601,9 @@ module ysyx_24110012_wbu (
 
   end
 
+  // rd data: ALU/mem result; for CSR instructions EXU already put the old CSR value here
   always @(*) begin
-    // wb_from_mem is only set when read is done from lsu
-    if (lsu_wbu_reg_wen) begin
-      wbu_rf_wdata = lsu_wbu_wdata;
-    end else if (lsu_wbu_csr_wen) begin
-      wbu_rf_wdata = lsu_wbu_csr_rdata;
-      // this is for csrrs instruction - csrrs, R(rd) = SR(csr); SR(csr) = src1|SR(csr);
-      if (lsu_wbu_func3 == 3'b010) begin
-        wbu_rf_wdata = lsu_wbu_wdata;
-      end
-    end else begin
-      wbu_rf_wdata = lsu_wbu_wdata;
-    end
+    wbu_rf_wdata = lsu_wbu_wdata;
   end
 endmodule
 

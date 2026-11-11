@@ -736,6 +736,10 @@ module ysyx_24110012_ifu (
 `endif
 `endif
 
+ assign araddr = req_pc;
+ assign ifu_idu_pc = req_pc;
+ assign ifu_idu_inst = rdata;
+
   localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10, S_PUT = 2'b11;
   reg [1:0] state, next_state;
 
@@ -786,8 +790,6 @@ module ysyx_24110012_ifu (
   always @(posedge clk) begin
     if (reset) begin
       ifu_idu_valid <= 1'b0;
-      ifu_idu_inst  <= 32'b0;
-      ifu_idu_pc    <= RESET_PC;
       arvalid       <= 1'b0;
       rready        <= 1'b0;
       req_pc        <= RESET_PC;
@@ -799,8 +801,6 @@ module ysyx_24110012_ifu (
       case (next_state)
         S_IDLE: begin
           ifu_idu_valid <= 1'b0;
-          ifu_idu_inst  <= 32'b0;
-          ifu_idu_pc    <= 32'b0;
           arvalid       <= 1'b0;
           rready        <= 1'b0;
           inst_fetch    <= 1'b1;
@@ -814,7 +814,6 @@ module ysyx_24110012_ifu (
         end
         S_AR: begin
           arvalid    <= 1'b1;
-          araddr     <= req_pc;
           inst_fetch <= 1'b0;
           if (wbu_redirect) begin
             redirect_q <= 1'b1;
@@ -840,8 +839,6 @@ module ysyx_24110012_ifu (
         S_PUT: begin
           if (!flush_q && !redirect_q && !wbu_redirect && !flush) begin
             ifu_idu_valid <= 1'b1;
-            ifu_idu_pc    <= req_pc;
-            ifu_idu_inst  <= rdata;
             last_pc       <= req_pc;
           end
           if (wbu_redirect) begin
@@ -851,8 +848,6 @@ module ysyx_24110012_ifu (
         end
         default: begin
           ifu_idu_valid <= 1'b0;
-          ifu_idu_inst  <= 32'b0;
-          ifu_idu_pc    <= RESET_PC;
           arvalid       <= 1'b0;
           rready        <= 1'b0;
           req_pc        <= RESET_PC;

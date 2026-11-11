@@ -2379,7 +2379,7 @@ module ysyx_24110012_vclint (
   output reg arready,
 
   // R
-  output reg [31:0] rdata,
+  output wire [31:0] rdata,
   output reg rvalid,
   output reg rlast,
   input wire rready,
@@ -2458,8 +2458,13 @@ module ysyx_24110012_vclint (
     end
   end
 
-  reg [7:0] araddr_p;
+  // mtime low word is at 0x48, high word at 0x4c: they differ only in addr bit 2,
+  // so only that bit is latched. rdata is driven directly from mtime (no 32-bit
+  // rdata register); the LSU samples it at the R handshake.
+  reg araddr_hi;
   reg [63:0] mtime;
+
+  assign rdata = araddr_hi ? mtime[63:32] : mtime[31:0];
 `ifdef LFSR_SIM
   reg [4:0] r_delay_cnt;
   reg [4:0] r_lfsr = 5'b00011;
@@ -2472,8 +2477,7 @@ module ysyx_24110012_vclint (
       arready <= 1'b0;
       rvalid  <= 1'b0;
       rlast   <= 1'b0;
-      rdata   <= 32'b0;
-      araddr_p <= 8'b0;
+      araddr_hi <= 1'b0;
       mtime   <= 64'b0;
       r_done  <= 1'b0;
     end else begin
@@ -2481,7 +2485,7 @@ module ysyx_24110012_vclint (
     r_done <= 1'b0;  // default not done
     if (arvalid) begin
       arready  <= 1'b1;
-      araddr_p <= araddr[7:0];
+      araddr_hi <= araddr[2];
 `ifdef LFSR_SIM
       difftest_skip_ref();
       // generate new lfsr here assuming arvalid once high
@@ -2494,11 +2498,6 @@ module ysyx_24110012_vclint (
     end
 
     if (arvalid && arready) begin
-      if (araddr_p[7:0] == 8'h48) begin
-        rdata <= mtime[31:0];
-      end else if (araddr_p[7:0] == 8'h4c) begin
-        rdata <= mtime[63:32];
-      end
       rvalid  <= 1'b1;
       rlast   <= 1'b1;
       arready <= 1'b0;
@@ -2521,9 +2520,7 @@ module ysyx_24110012_vclint (
     if (rvalid && rready) begin
       rvalid   <= 1'b0;
       rlast    <= 1'b0;
-      rdata    <= 32'b0;
       r_done   <= 1'b1;
-      araddr_p <= 8'b0;
     end
   end
   end

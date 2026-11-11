@@ -1268,9 +1268,6 @@ module ysyx_24110012_lsu (
 );
 
   reg [31:0] rdata_ext;
-  reg [31:0] lsu_wbu_mem_rdata;
-  reg [2:0] mem_rmask_q;  // hold this incase mem_mask changes
-  reg mem_sign_ext_q;
 
   reg io_r_done;
   reg io_w_done;
@@ -1280,10 +1277,17 @@ module ysyx_24110012_lsu (
   wire [ 4:0] offset = {araddr[1:0], 3'b000};
   wire [31:0] rdata_sh = rdata >> offset;
 
+  assign araddr = exu_lsu_mem_addr;
+  assign awaddr = exu_lsu_mem_addr;
+  assign wdata  = (exu_lsu_mem_mask == 3'b111) ?
+          exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
+  assign wstrb = (exu_lsu_mem_mask == 3'b111) ?
+          4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
+
   assign io_r_done          = rvalid && rready;
   assign lsu_wbu_reg_wen    = exu_lsu_reg_wen;
   assign lsu_wbu_func3      = exu_lsu_func3;
-  assign lsu_wbu_wdata      = exu_lsu_wb_from_mem ? lsu_wbu_mem_rdata : exu_lsu_result;
+  assign lsu_wbu_wdata      = exu_lsu_wb_from_mem ? rdata_ext : exu_lsu_result;
   assign lsu_wbu_rd_idx     = exu_lsu_rd_idx;
   assign lsu_wbu_csr_idx    = exu_lsu_csr_idx;
   assign lsu_wbu_csr_rdata  = exu_lsu_csr_rdata;
@@ -1297,18 +1301,38 @@ module ysyx_24110012_lsu (
   // read data will be set to rd regs so it does not affect cycle_done signal
   assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 
+  task automatic set_mem_sizes(input [2:0] mem_mask);
+    begin
+      case (mem_mask)
+        3'b001: begin  // lb
+          awsize = 3'b000;
+          arsize = 3'b000;
+        end
+        3'b011: begin  // lu
+          awsize = 3'b001;
+          arsize = 3'b001;
+        end
+        default: begin  // lw
+          awsize = 3'b010;
+          arsize = 3'b010;
+        end
+      endcase
+    end
+  endtask
+
   always @(*) begin
-    case (mem_rmask_q)
+    case (exu_lsu_mem_mask)
       3'b001: begin  // lb
-        rdata_ext = mem_sign_ext_q ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
+        rdata_ext = exu_lsu_mem_sign_ext ? {{24{rdata_sh[7]}}, rdata_sh[7:0]} : {24'b0, rdata_sh[7:0]};
       end
       3'b011: begin  // lu
-        rdata_ext = mem_sign_ext_q ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
+        rdata_ext = exu_lsu_mem_sign_ext ? {{16{rdata_sh[15]}}, rdata_sh[15:0]} : {16'b0, rdata_sh[15:0]};
       end
       default: begin  // lw
         rdata_ext = rdata;
       end
     endcase
+    set_mem_sizes(exu_lsu_mem_mask);
   end
 
   //valid/ready
@@ -1349,26 +1373,7 @@ module ysyx_24110012_lsu (
   end
 `endif
 
-  task automatic set_mem_sizes(input [2:0] mem_mask);
-    begin
-      case (mem_mask)
-        3'b001: begin  // lb
-          awsize <= 3'b000;
-          arsize <= 3'b000;
-        end
-        3'b011: begin  // lu
-          awsize <= 3'b001;
-          arsize <= 3'b001;
-        end
-        default: begin  // lw
-          awsize <= 3'b010;
-          arsize <= 3'b010;
-        end
-      endcase
-    end
-  endtask
-
-  localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
+ localparam S_IDLE = 2'b00, S_AR = 2'b01, S_R = 2'b10;
   reg [1:0] state, next_state;
 
   always @(posedge clk) begin
@@ -1410,42 +1415,26 @@ module ysyx_24110012_lsu (
     if (reset) begin
       arvalid        <= 1'b0;
       rready         <= 1'b0;
-      araddr         <= 32'b0;
-      mem_rmask_q    <= 3'b000;
-      mem_sign_ext_q <= 1'b0;
       r_active       <= 1'b0;
-      lsu_wbu_mem_rdata <= 32'b0;
     end else begin
       case (next_state)
         S_IDLE: begin
           arvalid        <= 1'b0;
           rready         <= 1'b0;
-          araddr         <= 32'b0;
-          mem_rmask_q    <= 3'b000;
-          mem_sign_ext_q <= 1'b0;
           r_active       <= 1'b0;
         end
         S_AR: begin
           arvalid        <= 1'b1;
-          araddr         <= exu_lsu_mem_addr;
-          mem_rmask_q    <= exu_lsu_mem_mask;
-          mem_sign_ext_q <= exu_lsu_mem_sign_ext;
-          set_mem_sizes(exu_lsu_mem_mask);
         end
         S_R: begin
           r_active          <= 1'b1;
           arvalid           <= 1'b0;
           if (rvalid) begin
             rready            <= 1'b1;
-            lsu_wbu_mem_rdata <= rdata_ext;
           end
         end
         default: begin
           rready         <= 1'b0;
-          araddr         <= 32'b0;
-          mem_rmask_q    <= 3'b000;
-          mem_sign_ext_q <= 1'b0;
-          lsu_wbu_mem_rdata <= 32'b0;
           r_active       <= 1'b0;
         end
       endcase
@@ -1506,7 +1495,6 @@ module ysyx_24110012_lsu (
       bready    <= 1'b0;
       w_active  <= 1'b0;
       io_w_done <= 1'b0;
-      awaddr    <= 32'b0;
     end else begin
       case (w_next_state)
         S_W_IDLE: begin
@@ -1515,15 +1503,9 @@ module ysyx_24110012_lsu (
           bready    <= 1'b0;
           w_active  <= 1'b0;
           io_w_done <= 1'b0;
-          awaddr    <= 32'b0;
         end
         S_W_AW: begin
-          awaddr <= exu_lsu_mem_addr;
           awvalid <= 1'b1;
-          wdata <= (exu_lsu_mem_mask == 3'b111) ?
-          exu_lsu_mem_wdata : (exu_lsu_mem_wdata << {exu_lsu_mem_addr[1:0], 3'b000});
-          wstrb <= (exu_lsu_mem_mask == 3'b111) ?
-          4'b1111 : ({1'b0, exu_lsu_mem_mask} << exu_lsu_mem_addr[1:0]);
           w_active <= 1'b1;
           if (awvalid) begin
             wvalid <= 1'b1;
@@ -1536,7 +1518,6 @@ module ysyx_24110012_lsu (
         S_W_B: begin
           awvalid <= 1'b0;
           wvalid <= 1'b0;
-          wstrb  <= 4'b0;
           if (bvalid) begin
             bready    <= 1'b1;
             io_w_done <= 1'b1;

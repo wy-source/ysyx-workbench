@@ -2081,7 +2081,7 @@ module ysyx_24110012_icache #(
     begin
       for (i = 0; i < NUM_LINES; i = i + 1) begin
         valid_array[i] <= 1'b0;
-        tag_array[i]   <= {TAG_BITS{1'b0}};
+        //tag_array[i]   <= {TAG_BITS{1'b0}};
         // for (j = 0; j < WORDS_PER_LINE; j = j + 1) begin
         //   data_array[i][j] <= 32'b0;
         // end
@@ -2199,7 +2199,7 @@ module ysyx_24110012_icache #(
             data_array[miss_index][miss_fill_cnt] <= mem_rdata;
 
             if (miss_fill_cnt == miss_word_off) begin
-              miss_req_word_data <= mem_rdata;
+              ifu_resp_data <= mem_rdata;
             end
 
             if (mem_rlast || mem_arlen == 0) begin
@@ -2213,11 +2213,6 @@ module ysyx_24110012_icache #(
                 valid_array[miss_index] <= 1'b0;
               end else begin
                 valid_array[miss_index] <= 1'b1;
-              end
-
-              ifu_resp_data <= miss_req_word_data;
-              if (miss_word_off == miss_fill_cnt) begin
-                ifu_resp_data <= mem_rdata;
               end
               ifu_resp_valid <= 1'b1;
               state          <= STATE_IDLE;

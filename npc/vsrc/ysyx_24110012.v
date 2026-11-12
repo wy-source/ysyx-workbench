@@ -96,7 +96,9 @@ typedef struct packed {
   logic        jump;          // whether JAL/JALR
   logic        wb_from_mem;   // 1 for mem, 0 for ALU
   logic        csr_wen;       // CSR write enable
-  logic [31:0] npc;
+`ifndef SYNTHESIS
+  logic [31:0] npc;           // only for difftest (done_npc)
+`endif
   logic        cycle_done;
 } ex_ls_packet_t;
 
@@ -118,7 +120,9 @@ typedef struct packed {
   logic        branch;
 //  logic        jump;
   logic        csr_wen;
-  logic [31:0] npc;
+`ifndef SYNTHESIS
+  logic [31:0] npc;           // only for difftest (done_npc)
+`endif
   logic        cycle_done;
 } ls_wb_packet_t;
 
@@ -1105,7 +1109,8 @@ module ysyx_24110012_exu (
         alu_type = `ysyx_24110012_FUNC_ADD;
       end
       `ysyx_24110012_OPT_I_EC: begin  // csr: result = old CSR value (written to rd)
-        alu_p1   = idu_exu_csr_rdata;
+        // ecall does not write rd, so result carries pc to WBU (written to mepc)
+        alu_p1   = idu_exu_ecall ? idu_exu_pc : idu_exu_csr_rdata;
         alu_p2   = 32'b0;
         alu_type = `ysyx_24110012_FUNC_ADD;
       end
@@ -1184,7 +1189,7 @@ module ysyx_24110012_exu (
         end
         default: begin
           exu_lsu_branch = 0;  // not a branch instruction
-          exu_lsu_npc    = idu_exu_pc;  // default next pc is pc which used to store mepc in wbu
+          exu_lsu_npc    = idu_exu_pc;
         end
       endcase
     end
@@ -1220,7 +1225,6 @@ module ysyx_24110012_lsu (
   input exu_lsu_jump,
   input exu_lsu_wb_from_mem,
   input exu_lsu_csr_wen,
-  input [31:0] exu_lsu_npc,
   input exu_lsu_cycle_done,
 
   input  wire exu_lsu_valid,
@@ -1238,7 +1242,6 @@ module ysyx_24110012_lsu (
   output wire lsu_wbu_branch,
   //output wire lsu_wbu_jump,
   output wire lsu_wbu_csr_wen,
-  output wire [31:0] lsu_wbu_npc,
   output wire lsu_wbu_cycle_done,
 
   output wire lsu_wbu_valid,
@@ -1299,7 +1302,6 @@ module ysyx_24110012_lsu (
   assign lsu_wbu_branch     = exu_lsu_branch;
   //assign lsu_wbu_jump       = exu_lsu_jump;
   assign lsu_wbu_csr_wen    = exu_lsu_csr_wen;
-  assign lsu_wbu_npc        = exu_lsu_npc;
   // read data will be set to rd regs so it does not affect cycle_done signal
   assign lsu_wbu_cycle_done = exu_lsu_cycle_done | io_w_done;
 
@@ -1547,7 +1549,6 @@ module ysyx_24110012_wbu (
   input wire lsu_wbu_branch,
   //input wire lsu_wbu_jump,
   input wire lsu_wbu_csr_wen,
-  input wire [31:0] lsu_wbu_npc,
   input wire lsu_wbu_cycle_done,
 
   input  wire lsu_wbu_valid,
@@ -1594,9 +1595,9 @@ module ysyx_24110012_wbu (
   assign wbu_cycle_done = cycle_done_r;
 
   always @(*) begin
-    // Jump/Branch:
-    // The PC should get from address from EXU
-    wbu_ifu_pc     = lsu_wbu_npc;
+    // Jump/Branch are redirected in EXU; WBU only redirects on ecall/mret,
+    // and in both cases the target comes from csr_rdata (mtvec/mepc)
+    wbu_ifu_pc     = lsu_wbu_csr_rdata;
 
     // Provide default value: new CSR value is carried in csr_rdata field (see EXU)
     wbu_csr_wdata  = lsu_wbu_csr_rdata;
@@ -1606,7 +1607,7 @@ module ysyx_24110012_wbu (
     // The PC should get from mtvec from CSR
     // And the PC should store to mepc
     if (lsu_wbu_ecall) begin
-      wbu_csr_wdata  = lsu_wbu_npc;
+      wbu_csr_wdata  = lsu_wbu_wdata;  // pc of ecall, carried in result (see EXU)
       wbu_rf_csr_idx = CSR_MEPC;
       wbu_ifu_pc     = lsu_wbu_csr_rdata;
     end
@@ -3147,7 +3148,9 @@ module ysyx_24110012 (
   assign ex_ls_packet_i.jump         = exu_lsu_jump_o;
   assign ex_ls_packet_i.wb_from_mem  = exu_lsu_wb_from_mem_o;
   assign ex_ls_packet_i.csr_wen      = exu_lsu_csr_wen_o;
+`ifndef SYNTHESIS
   assign ex_ls_packet_i.npc          = exu_lsu_npc_o;
+`endif
   assign ex_ls_packet_i.cycle_done   = exu_lsu_cycle_done_o;
 
   ysyx_24110012_ppconn #(
@@ -3166,7 +3169,7 @@ module ysyx_24110012 (
   .out_data (ex_ls_packet_o)
   );
 
-  wire [31:0] exu_lsu_rs2_i, exu_lsu_npc_i;
+  wire [31:0] exu_lsu_rs2_i;
   wire [31:0] exu_lsu_result_i;
   wire [11:0] exu_lsu_csr_idx_i;
   wire [31:0] exu_lsu_csr_rdata_i;
@@ -3194,11 +3197,10 @@ module ysyx_24110012 (
   assign exu_lsu_jump_i         = ex_ls_packet_o.jump;
   assign exu_lsu_wb_from_mem_i  = ex_ls_packet_o.wb_from_mem;
   assign exu_lsu_csr_wen_i      = ex_ls_packet_o.csr_wen;
-  assign exu_lsu_npc_i          = ex_ls_packet_o.npc;
   assign exu_lsu_cycle_done_i   = ex_ls_packet_o.cycle_done;
 
   wire lsu_wbu_valid_i, wbu_lsu_ready_o;
-  wire [31:0] lsu_wbu_npc_o, lsu_wbu_csr_rdata_o;
+  wire [31:0] lsu_wbu_csr_rdata_o;
   wire [ 3:0] lsu_wbu_rd_idx_o;
   wire [11:0] lsu_wbu_csr_idx_o;
   wire [ 2:0] lsu_wbu_func3_o;
@@ -3228,7 +3230,6 @@ module ysyx_24110012 (
   .exu_lsu_jump        (exu_lsu_jump_i),
   .exu_lsu_wb_from_mem (exu_lsu_wb_from_mem_i),
   .exu_lsu_csr_wen     (exu_lsu_csr_wen_i),
-  .exu_lsu_npc         (exu_lsu_npc_i),
   .exu_lsu_cycle_done  (exu_lsu_cycle_done_i),
 
   .exu_lsu_valid(exu_lsu_valid_o),
@@ -3246,7 +3247,6 @@ module ysyx_24110012 (
   .lsu_wbu_branch    (lsu_wbu_branch_o),
   //.lsu_wbu_jump      (lsu_wbu_jump_o),
   .lsu_wbu_csr_wen   (lsu_wbu_csr_wen_o),
-  .lsu_wbu_npc       (lsu_wbu_npc_o),
   .lsu_wbu_cycle_done(lsu_wbu_cycle_done_o),
 
   .lsu_wbu_valid(lsu_wbu_valid_i),
@@ -3289,7 +3289,9 @@ module ysyx_24110012 (
   assign ls_wb_packet_i.branch     = lsu_wbu_branch_o;
   //assign ls_wb_packet_i.jump       = lsu_wbu_jump_o;
   assign ls_wb_packet_i.csr_wen    = lsu_wbu_csr_wen_o;
-  assign ls_wb_packet_i.npc        = lsu_wbu_npc_o;
+`ifndef SYNTHESIS
+  assign ls_wb_packet_i.npc        = ex_ls_packet_o.npc;  // npc bypasses LSU, difftest only
+`endif
   assign ls_wb_packet_i.cycle_done = lsu_wbu_cycle_done_o;
 
   ysyx_24110012_ppconn #(
@@ -3308,7 +3310,7 @@ module ysyx_24110012 (
   .out_data (ls_wb_packet_o)
   );
 
-  wire [31:0] lsu_wbu_wdata_i, lsu_wbu_npc_i, lsu_wbu_csr_rdata_i;
+  wire [31:0] lsu_wbu_wdata_i, lsu_wbu_csr_rdata_i;
   wire [ 3:0] lsu_wbu_rd_idx_i;
   wire [11:0] lsu_wbu_csr_idx_i;
   wire [ 2:0] lsu_wbu_func3_i;
@@ -3327,7 +3329,6 @@ module ysyx_24110012 (
   assign lsu_wbu_branch_i     = ls_wb_packet_o.branch;
   //assign lsu_wbu_jump_i       = ls_wb_packet_o.jump;
   assign lsu_wbu_csr_wen_i    = ls_wb_packet_o.csr_wen;
-  assign lsu_wbu_npc_i        = ls_wb_packet_o.npc;
   assign lsu_wbu_cycle_done_i = ls_wb_packet_o.cycle_done;
 
   ysyx_24110012_wbu my_wbu (
@@ -3346,7 +3347,6 @@ module ysyx_24110012 (
   .lsu_wbu_branch    (lsu_wbu_branch_i),
   //.lsu_wbu_jump      (lsu_wbu_jump_i),
   .lsu_wbu_csr_wen   (lsu_wbu_csr_wen_i),
-  .lsu_wbu_npc       (lsu_wbu_npc_i),
   .lsu_wbu_cycle_done(lsu_wbu_cycle_done_i),
 
   .lsu_wbu_valid(lsu_wbu_valid_o),

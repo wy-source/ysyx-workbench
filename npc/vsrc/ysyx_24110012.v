@@ -1712,6 +1712,10 @@ module ysyx_24110012_arbiter #(
     end
   end
 
+  // transaction finished: last read beat / write response handshake
+  wire r_done = s_rvalid && s_rready && (s_rlast || s_arlen == 0);
+  wire b_done = s_bvalid && s_bready;
+
   always @(posedge clk) begin
     if (reset) begin
       ar_active <= 1'b0;
@@ -1719,32 +1723,31 @@ module ysyx_24110012_arbiter #(
     end else begin
       if (s_arvalid && !ar_active) begin
         ar_active <= 1'b1;
-      end else if (s_rvalid && s_rready && (s_rlast || s_arlen == 0) && ar_active) begin
+      end else if (r_done && ar_active) begin
         ar_active <= 1'b0;
       end
 
       if (s_awvalid && !aw_active) begin
         aw_active <= 1'b1;
-      end else if (s_bvalid && s_bready && aw_active) begin
+      end else if (b_done && aw_active) begin
         aw_active <= 1'b0;
       end
     end
   end
 
   // update grants
+  // grant may change only when the channel is free: no transaction in progress
+  // and no request being issued (AXI: addr must stay stable while valid is high),
+  // or at the end of a transaction.
   always @(posedge clk) begin
     if (reset) begin
       aw_grant <= 0;
       ar_grant <= 0;
     end else begin
-      if ((s_bvalid && s_bready) || (!aw_active && !m_awvalid[aw_grant] && |m_awvalid) ||
-          (!aw_active && (aw_grant_next != aw_grant) && |m_awvalid)) begin
+      if (b_done || (!aw_active && !s_awvalid)) begin
         aw_grant <= aw_grant_next;
       end
-      // s_arvalid is not needed to check for write as ifu only read
-      if ((s_rvalid && s_rready && (s_rlast || s_arlen == 0)) ||
-          (!ar_active && !m_arvalid[ar_grant] && |m_arvalid) ||
-          (!ar_active && (ar_grant_next != ar_grant) && |m_arvalid && !s_arvalid)) begin
+      if (r_done || (!ar_active && !s_arvalid)) begin
         ar_grant <= ar_grant_next;
       end
     end

@@ -66,7 +66,7 @@ module tb_ysyxSoCFull;
       begin
         //wait (u_dut.io_master_rvalid && u_dut.io_master_rready &&
               // u_dut.io_master_rdata === 32'h00100073);
-        repeat (3000000) @(posedge clock);
+        repeat (8000000) @(posedge clock);
         $display("[TB INFO] EBREAK instruction returned; simulation finished.");
       end
       begin

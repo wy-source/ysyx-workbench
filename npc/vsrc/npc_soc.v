@@ -346,6 +346,7 @@ module ysyx_24110012_vuart (
       // the offset of the uart data is 0x0
 `ifndef SYNTHESIS
       $write("%c", wdata[7:0]);
+      $fflush;  // flush now, stdout is line-buffered (e.g. 'y' in yield has no newline)
 `endif
       wready <= 1'b1;
     end

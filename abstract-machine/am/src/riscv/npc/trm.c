@@ -21,8 +21,15 @@ Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
 #endif
 static const char mainargs[] = MAINARGS;
 
+// finisher: writing the exit code here tells the simulation environment
+// (npc_soc.v vuart, offset 4) that the program has finished. Unlike ebreak it is
+// a bus write, so it is visible in both RTL and gate-level netlist simulation,
+// and it is never prefetched.
+#define NPC_FINISHER_ADDR 0xa00003fc
+
 void halt(int code) {
-  __asm__ volatile ("ebreak");
+  *(volatile uint32_t *)NPC_FINISHER_ADDR = code;
+  __asm__ volatile ("ebreak");  // still used by verilator/difftest flow
   while (1);
 }
 

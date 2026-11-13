@@ -343,10 +343,20 @@ module ysyx_24110012_vuart (
 
     wvalid_q <= wvalid;
     if (!wvalid_q &&wvalid) begin
-      // the offset of the uart data is 0x0
 `ifndef SYNTHESIS
-      $write("%c", wdata[7:0]);
-      $fflush;  // flush now, stdout is line-buffered (e.g. 'y' in yield has no newline)
+      if (awaddr[2] == 1'b0) begin
+        // offset 0x0: uart data
+        $write("%c", wdata[7:0]);
+        $fflush;  // flush now, stdout is line-buffered (e.g. 'y' in yield has no newline)
+      end else begin
+        // offset 0x4: finisher, written by halt() in AM with the exit code.
+        // Only ends iverilog sim; verilator flow still ends at ebreak (DPI).
+`ifdef __ICARUS__
+        if (wdata == 32'b0) $display("[TB INFO] HIT GOOD TRAP");
+        else $display("[TB INFO] HIT BAD TRAP, exit code = %0d", wdata);
+        $finish;
+`endif
+      end
 `endif
       wready <= 1'b1;
     end

@@ -62,18 +62,11 @@ module tb_ysyxSoCFull;
     $dumpvars(0, tb_ysyxSoCFull);
 `endif
 
-    fork : stop_conditions
-      begin
-        wait (u_dut.io_master_rvalid && u_dut.io_master_rready &&
-              u_dut.io_master_rdata === 32'h00100073);
-        $display("[TB INFO] EBREAK instruction returned; simulation finished.");
-      end
-      begin
-        repeat (8000000) @(posedge clock);
-        $display("[TB INFO] cycle limit reached before EBREAK; simulation finished.");
-      end
-    join_any
-    disable fork;
+    // Normal end: halt() in AM writes the exit code to the finisher
+    // (npc_soc.v vuart offset 0x4), which prints GOOD/BAD TRAP and calls $finish.
+    // This is only a safety net for programs that never halt (e.g. yield).
+    repeat (8000000) @(posedge clock);
+    $display("[TB INFO] cycle limit reached before halt; simulation finished.");
     $finish;
   end
 

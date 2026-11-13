@@ -1131,6 +1131,11 @@ module ysyx_24110012_exu (
           end
         endcase
       end
+      `ysyx_24110012_OPT_I_FENCE: begin  // fence.i: no rd, result = pc + 4 for refetch in WBU
+        alu_p1   = idu_exu_pc;
+        alu_p2   = 32'h4;
+        alu_type = `ysyx_24110012_FUNC_ADD;
+      end
       `ysyx_24110012_OPT_U_LUI: begin  // U-Type, use add to implement lui
         alu_p1   = idu_exu_imm;
         alu_p2   = 32'b0;
@@ -1574,7 +1579,10 @@ module ysyx_24110012_wbu (
   assign wbu_rf_csr_wen = lsu_wbu_valid && wbu_lsu_ready && (lsu_wbu_csr_wen || lsu_wbu_ecall);
   assign wbu_rf_reg_wen = lsu_wbu_valid && wbu_lsu_ready && lsu_wbu_reg_wen;
   assign wbu_fencei     = lsu_wbu_valid && lsu_wbu_fencei;
-  assign wbu_redirect_i = lsu_wbu_valid && wbu_lsu_ready && (lsu_wbu_ecall || lsu_wbu_mret);
+  // fence.i also redirects (to pc+4) so that younger instructions flushed from the
+  // pipeline are refetched from the freshly invalidated icache
+  assign wbu_redirect_i = lsu_wbu_valid && wbu_lsu_ready &&
+                          (lsu_wbu_ecall || lsu_wbu_mret || lsu_wbu_fencei);
   assign wbu_redirect   = lsu_wbu_valid ? wbu_redirect_i : 1'b0;
 
   localparam CSR_MEPC = 12'h341;
@@ -1588,7 +1596,7 @@ module ysyx_24110012_wbu (
     if (reset) begin
       cycle_done_r <= 1'b0;
     end else begin
-      cycle_done_r <= (lsu_wbu_valid && wbu_lsu_ready) || icache_flush_done;
+      cycle_done_r <= lsu_wbu_valid && wbu_lsu_ready;
     end
   end
 
@@ -1615,6 +1623,11 @@ module ysyx_24110012_wbu (
       // Eret:
       // The PC should get from mepc from CSR
       wbu_ifu_pc = lsu_wbu_csr_rdata;
+    end
+    if (lsu_wbu_fencei) begin
+      // Fence.i:
+      // Refetch from pc+4, carried in result (see EXU)
+      wbu_ifu_pc = lsu_wbu_wdata;
     end
 
   end
@@ -3302,7 +3315,9 @@ module ysyx_24110012 (
   ) ls_wb_ppconn (
   .clk  (clock),
   .reset(reset),
-  .flush(wbu_redirect | wbu_fencei),
+  // not flushed by fence.i: fence.i stays in WB until icache flush is done,
+  // then retires normally and redirects to pc+4
+  .flush(wbu_redirect),
 
   .in_valid(lsu_wbu_valid_i),
   .in_ready(wbu_lsu_ready_o),

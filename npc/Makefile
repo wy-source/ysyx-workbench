@@ -82,3 +82,20 @@ verilog:
 	@ echo "Generating verilog build for CI"
 	@ mkdir -p $(NPC_HOME)/build
 	cp $(NPC_HOME)/vsrc/ysyx_24110012.v $(NPC_HOME)/build/
+
+# make -C npc sim-iverilog IMG=xxx.bin
+# Same .bin -> readmemh conversion as AM's npc.mk, then reuse the iverilog
+# `run` flow with the configs forced on, so it also works without menuconfig.
+IVER_HEX = $(BUILD_DIR)/mem_iverilog.txt
+
+# Same .bin -> readmemh conversion as AM's npc.mk `image` target
+img:
+	@test -n "$(IMG)" || (echo "Usage: make sim-iverilog IMG=xxx.bin"; exit 1)
+	@mkdir -p $(BUILD_DIR)
+	objcopy -I binary -O verilog --verilog-data-width=4 $(IMG) $(IVER_HEX)
+
+sim-iverilog: verilog img
+	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
+		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX)
+
+.PHONY: verilog img sim-iverilog

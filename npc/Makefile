@@ -77,3 +77,21 @@ perf:
 	make sta
 	cd ../am-kernels/benchmarks/microbench
 	make ARCH=riscv32e-ysyxsoc mainargs=train run
+
+verilog:
+	@ echo "Generating verilog build for CI"
+	@ mkdir -p $(NPC_HOME)/build
+	cp $(NPC_HOME)/vsrc/ysyx_24110012.v $(NPC_HOME)/build/
+
+# make -C npc sim-iverilog IMG=xxx.bin
+# Same .bin -> readmemh conversion as AM's npc.mk, then reuse the iverilog
+# `run` flow with the configs forced on, so it also works without menuconfig.
+IVER_HEX = $(BUILD_DIR)/mem_iverilog.txt
+
+sim-iverilog: verilog
+	@test -n "$(IMG)" || (echo "Usage: make sim-iverilog IMG=xxx.bin"; exit 1)
+	objcopy -I binary -O verilog --verilog-data-width=4 $(IMG) $(IVER_HEX)
+	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
+		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX)
+
+.PHONY: verilog sim-iverilog

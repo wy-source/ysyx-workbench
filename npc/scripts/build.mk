@@ -111,8 +111,8 @@ ifdef CONFIG_NPC_IVERILOG_NET
 # Regenerate the post-synthesis netlist when the RTL changes
 $(NETLIST_SIM): $(NETLIST_RTL) $(YOSYS_STA_HOME)/scripts/yosys.tcl
 	$(MAKE) -C $(YOSYS_STA_HOME) clean
-	$(MAKE) -C $(YOSYS_STA_HOME) sta
-	cp $(YOSYS_STA_HOME)/result/*/ysyx_24110012.netlist.fixed.v $@
+	$(MAKE) -C $(YOSYS_STA_HOME) syn
+	cp $(YOSYS_STA_HOME)/result/*/ysyx_24110012.netlist.v.sim $@
 endif
 
 # Link all files to generate the final binary

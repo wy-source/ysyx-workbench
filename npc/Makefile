@@ -77,3 +77,8 @@ perf:
 	make sta
 	cd ../am-kernels/benchmarks/microbench
 	make ARCH=riscv32e-ysyxsoc mainargs=train run
+
+verilog:
+	@ echo "Generating verilog build for CI"
+	@ mkdir -p $(NPC_HOME)/build
+	cp $(NPC_HOME)/vsrc/ysyx_24110012.v $(NPC_HOME)/build/

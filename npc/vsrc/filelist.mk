@@ -22,8 +22,11 @@ ifdef CONFIG_NPC_IVERILOG_NET
 YOSYS_STA_HOME ?= $(NPC_HOME)/../yosys-sta
 NETLIST_RTL = vsrc/ysyx_24110012.v
 NETLIST_SIM = vsrc/ysyx_24110012.netlist.v.sim
-VSRCS += $(NETLIST_SIM)
-VSRCS += $(YOSYS_STA_HOME)/pdk/nangate45/sim/cells.v
+# NETLIST/CELLS can be overridden, e.g. by `make sim-iverilog-netlist`
+NETLIST ?= $(NETLIST_SIM)
+CELLS ?= $(YOSYS_STA_HOME)/pdk/nangate45/sim/cells.v
+VSRCS += $(NETLIST)
+VSRCS += $(CELLS)
 else
 VSRCS += vsrc/ysyx_24110012.v
 endif

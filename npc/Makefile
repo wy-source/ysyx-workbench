@@ -94,8 +94,23 @@ img:
 	@mkdir -p $(BUILD_DIR)
 	objcopy -I binary -O verilog --verilog-data-width=4 $(IMG) $(IVER_HEX)
 
-sim-iverilog: verilog img
-	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
-		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX)
+# Separate vvp per target, removed before each run: `$(BINARY)` is only
+# rebuilt by timestamp, so a shared one could silently run the other design.
+IVER_RTL_BIN = $(BUILD_DIR)/sim-iverilog.vvp
+IVER_NET_BIN = $(BUILD_DIR)/sim-iverilog-netlist.vvp
 
-.PHONY: verilog img sim-iverilog
+sim-iverilog: verilog img
+	@rm -f $(IVER_RTL_BIN)
+	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
+		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX) BINARY=$(IVER_RTL_BIN)
+
+# make -C npc sim-iverilog-netlist IMG=xxx.bin NETLIST=yyy CELLS=zzz
+sim-iverilog-netlist: img
+	@test -n "$(NETLIST)" -a -n "$(CELLS)" || \
+		(echo "Usage: make sim-iverilog-netlist IMG=xxx.bin NETLIST=yyy CELLS=zzz"; exit 1)
+	@rm -f $(IVER_NET_BIN)
+	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG= CONFIG_NPC_IVERILOG_NET=y \
+		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX) BINARY=$(IVER_NET_BIN) \
+		NETLIST=$(abspath $(NETLIST)) CELLS=$(abspath $(CELLS))
+
+.PHONY: verilog img sim-iverilog sim-iverilog-netlist

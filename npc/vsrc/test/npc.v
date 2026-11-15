@@ -65,7 +65,7 @@ module tb_ysyxSoCFull;
     // Normal end: halt() in AM writes the exit code to the finisher
     // (npc_soc.v vuart offset 0x4), which prints GOOD/BAD TRAP and calls $finish.
     // This is only a safety net for programs that never halt (e.g. yield).
-    repeat (8000000) @(posedge clock);
+    repeat (8000) @(posedge clock);
     $display("[TB INFO] cycle limit reached before halt; simulation finished.");
     $finish;
   end

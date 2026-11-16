@@ -101,7 +101,7 @@ IVER_NET_BIN = $(BUILD_DIR)/sim-iverilog-netlist.vvp
 
 sim-iverilog: verilog img
 	@rm -f $(IVER_RTL_BIN)
-	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
+	$(MAKE) run CONFIG_NPC=y CONFIG_SOC= CONFIG_NPC_IVERILOG=y CONFIG_NPC_IVERILOG_NET= \
 		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX) BINARY=$(IVER_RTL_BIN)
 
 # make -C npc sim-iverilog-netlist IMG=xxx.bin NETLIST=yyy CELLS=zzz
@@ -109,7 +109,7 @@ sim-iverilog-netlist: img
 	@test -n "$(NETLIST)" -a -n "$(CELLS)" || \
 		(echo "Usage: make sim-iverilog-netlist IMG=xxx.bin NETLIST=yyy CELLS=zzz"; exit 1)
 	@rm -f $(IVER_NET_BIN)
-	$(MAKE) run CONFIG_NPC=y CONFIG_NPC_IVERILOG= CONFIG_NPC_IVERILOG_NET=y \
+	$(MAKE) run CONFIG_NPC=y CONFIG_SOC= CONFIG_NPC_IVERILOG= CONFIG_NPC_IVERILOG_NET=y \
 		CONFIG_DIFFTEST= IVER_ARGS=$(IVER_HEX) BINARY=$(IVER_NET_BIN) \
 		NETLIST=$(abspath $(NETLIST)) CELLS=$(abspath $(CELLS))
 

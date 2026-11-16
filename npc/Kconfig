@@ -263,7 +263,7 @@ endif
 
 config NVBOARD
   bool "Enable NVBOARD adaption"
-  default n
+  default y
 
 menu "Miscellaneous"
 choice

@@ -126,6 +126,9 @@ else
 # $(VSRCS) makes sure generated sources (e.g. the netlist) are built first
 $(BINARY):: $(VSRCS)
 endif
+else
+# SOC: verilator build
+$(BINARY):: $(C_OBJS) $(CPPSRC) $(CXXSRC)
 endif
 ifneq ($(or $(CONFIG_NPC_IVERILOG),$(CONFIG_NPC_IVERILOG_NET)),)
 	@ echo + IVERILOG working 100MHz

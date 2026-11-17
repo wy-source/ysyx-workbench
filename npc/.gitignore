@@ -15,6 +15,7 @@
 !*.vh
 !*.sv
 !*.svh
+!.config
 build/
 include/config/
 include/generated

@@ -42,6 +42,12 @@ VERILATOR_FLAGS += -sv
 # soc flags
 VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 
+# uart output goes through nvboard's uart decoder, so disable the $write
+# backdoor in uart_tfifo.v to avoid printing every char twice
+ifdef CONFIG_NVBOARD
+VERILATOR_FLAGS += -DNVBOARD_UART
+endif
+
 # performance counter
 ifdef CONFIG_PERF
 VERILATOR_FLAGS += -DPERF

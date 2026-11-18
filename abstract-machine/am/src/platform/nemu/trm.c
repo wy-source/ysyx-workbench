@@ -86,6 +86,7 @@ __attribute__((section(".ssboot"))) static void ssbootloader() {
   copy_section_ss((uint32_t *)_text_start, (uint32_t *)_text_lma,
                   TEXT_LEN / sizeof(uint32_t));
 #ifdef __RTTHREAD__
+xxx
   copy_section_ss((uint32_t *)_extra_data_start, (uint32_t *)_extra_data_lma,
                   EXTRA_DATA_LEN / sizeof(uint32_t));
 #endif

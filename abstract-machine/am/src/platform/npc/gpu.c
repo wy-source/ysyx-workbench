@@ -18,14 +18,16 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
-  uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
-  uint32_t *pixels = (uint32_t *)(ctl->pixels);
-
   int x = ctl->x, y = ctl->y, w = ctl->w, h = ctl->h;
+  // local copy: fb stores can't alias it, so no reload + __mulsi3 per pixel
+  // (rv32e has no M extension)
+  int sw = screen_width;
+  uint32_t *dst = (uint32_t *)(uintptr_t)FB_ADDR + y * sw + x;  // one multiply per call
+  uint32_t *src = (uint32_t *)(ctl->pixels);
 
-  for (int j = 0; j < h; j++) {
+  for (int j = 0; j < h; j++, dst += sw, src += w) {
     for (int i = 0; i < w; i++) {
-      fb[(y + j) * screen_width + (x + i)] = pixels[j * w + i];
+      dst[i] = src[i];
     }
   }
   if (ctl->sync) {

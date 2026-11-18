@@ -7,10 +7,10 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
-static void itoa(int value, char *buffer, int base) {
+static void itoa(long value, char *buffer, int base) {
     char temp[32];
     int i = 0, is_negative = 0;
-    unsigned abs = value;
+    unsigned long abs = value;
 
     if (value == 0) {
         buffer[i++] = '0';
@@ -20,14 +20,8 @@ static void itoa(int value, char *buffer, int base) {
 
     if (value < 0 && base == 10) {
         is_negative = 1;
-        // special handle for INT_MIN as INT_MIN is -2147483648
-        // and INT_MAX is 2147483647 to avoid overflow.
-        if (value == INT_MIN) {
-            value = INT_MAX;
-            temp[i++] = '8';
-        } else {
-            value = -value;
-        }
+        // negate in unsigned domain: also correct for LONG_MIN
+        abs = -(unsigned long)value;
     }
 
     while (abs) {
@@ -67,9 +61,15 @@ static int vformat(void (*output)(char, char **), char **buf, const char *fmt, v
                 fmt_ptr++;
             }
 
+            int is_long = 0;
+            while (*fmt_ptr == 'l') {  // %ld / %lx (%lld treated as long)
+                is_long++;
+                fmt_ptr++;
+            }
+
             switch (*fmt_ptr) {
-                case 'd': {  // int
-                    int value = va_arg(args, int);
+                case 'd': {  // int / long
+                    long value = is_long ? va_arg(args, long) : va_arg(args, int);
                     itoa(value, num_buffer, 10);
                     int num_len = strlen(num_buffer);
 
@@ -86,8 +86,9 @@ static int vformat(void (*output)(char, char **), char **buf, const char *fmt, v
                     }
                     break;
                 }
-                case 'x': {  // int
-                    int value = va_arg(args, int);
+                case 'x': {  // unsigned int / unsigned long
+                    unsigned long value = is_long ? va_arg(args, unsigned long)
+                                                  : va_arg(args, unsigned int);
                     itoa(value, num_buffer, 16);
                     int num_len = strlen(num_buffer);
 

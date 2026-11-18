@@ -1922,7 +1922,7 @@ module ysyx_24110012_xbar #(
   parameter P_DEV_BASE = 32'ha000_0000;
 
   parameter P_UART_START = P_DEV_BASE + 32'h0000_0000;
-  parameter P_UART_END = P_UART_START + 32'h100_0000;
+  parameter P_UART_END = P_UART_START + 32'h130_0000;
 
   parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
   parameter P_CLINT_END = P_CLINT_START + 32'h00ff;

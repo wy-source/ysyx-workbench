@@ -17,6 +17,8 @@ void __am_input_keybrd(AM_INPUT_KEYBRD_T *);
 static void __am_timer_config(AM_TIMER_CONFIG_T *cfg) { cfg->present = true; cfg->has_rtc = true; }
 static void __am_input_config(AM_INPUT_CONFIG_T *cfg) { cfg->present = true;  }
 static void __am_uart_config(AM_UART_CONFIG_T *cfg) { cfg->present = false;  }
+// no audio device on npc; report absent so apps (e.g. fceux) skip audio
+static void __am_audio_config(AM_AUDIO_CONFIG_T *cfg) { cfg->present = false; }
 
 typedef void (*handler_t)(void *buf);
 static void *lut[128] = {
@@ -29,6 +31,7 @@ static void *lut[128] = {
   [AM_GPU_FBDRAW  ] = __am_gpu_fbdraw,
   [AM_GPU_STATUS  ] = __am_gpu_status,
   [AM_UART_CONFIG]  = __am_uart_config,
+  [AM_AUDIO_CONFIG] = __am_audio_config,
 };
 
 #if defined(CONFIG_NPC_IVERILOG) || defined(CONFIG_NPC_IVERILOG_NET)

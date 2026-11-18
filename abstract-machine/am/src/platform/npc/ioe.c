@@ -1,8 +1,8 @@
 #include <am.h>
 #include <klib-macros.h>
 
-#define CONFIG_NPC_IVERILOG
-#define CONFIG_NPC_IVERILOG_NET
+// #define CONFIG_NPC_IVERILOG
+// #define CONFIG_NPC_IVERILOG_NET
 
 void __am_timer_init();
 void __am_gpu_init();

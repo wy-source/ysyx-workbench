@@ -47,6 +47,9 @@ static const char mainargs[] = MAINARGS;
 
 void putch(char ch) { outb(SERIAL_PORT, ch); }
 
+// NEMU serial is output-only: always report "no data" (same as soc timeout)
+char getch(void) { return 0xff; }
+
 #define COPY_SECTION_BODY                                                      \
   for (uint32_t i = 0; i < len; ++i)                                           \
     dst[i] = src[i];

@@ -1,11 +1,11 @@
-From 0b8257a4882a2a14fa7065e124c906bb5e645a8b Mon Sep 17 00:00:00 2001
-From: Yuan Wang <yuan1.wang@intel.com>
-Date: Wed, 18 Nov 2026 15:41:03 +0800
-Subject: [PATCH 10/11] [uart] update uart default input
+From 10dfb43665cfe57b82b3cd71152d92e66f24298b Mon Sep 17 00:00:00 2001
+From: "24110012-Wang, Yuan" <hallo_sun@hotmail.com>
+Date: Wed, 18 Nov 2026 21:49:32 +0800
+Subject: [PATCH 10/13] [uart] update uart default input
 
 The uart of rt-thread expect -1 for no data.
 
-Signed-off-by: Yuan Wang <yuan1.wang@intel.com>
+Signed-off-by: 24110012-Wang, Yuan <hallo_sun@hotmail.com>
 ---
  bsp/abstract-machine/src/uart.c | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)

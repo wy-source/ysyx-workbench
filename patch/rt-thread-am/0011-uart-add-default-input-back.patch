@@ -1,12 +1,12 @@
-From 10a27d900e708ac1b9225cf2c4ed97d949e8b27e Mon Sep 17 00:00:00 2001
-From: Yuan Wang <yuan1.wang@intel.com>
-Date: Wed, 18 Nov 2026 15:51:38 +0800
-Subject: [PATCH 11/11] [uart] add default input back
+From 81a2de02b21c204a112a8ef49775a50892095de3 Mon Sep 17 00:00:00 2001
+From: "24110012-Wang, Yuan" <hallo_sun@hotmail.com>
+Date: Wed, 18 Nov 2026 21:49:40 +0800
+Subject: [PATCH 11/13] [uart] add default input back
 
 This is for nemu test since it cannot support
 get_char.
 
-Signed-off-by: Yuan Wang <yuan1.wang@intel.com>
+Signed-off-by: 24110012-Wang, Yuan <hallo_sun@hotmail.com>
 ---
  bsp/abstract-machine/src/uart.c | 5 +++--
  1 file changed, 3 insertions(+), 2 deletions(-)

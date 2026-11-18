@@ -20,7 +20,7 @@ NEMUFLAGS += -r $(shell dirname $(IMAGE).elf)/nemu-log-redirect.txt
 NEMUFLAGS += -e $(IMAGE).elf
 
 # batch mode for nemu
-#NEMUFLAGS += -b
+NEMUFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/nemu/include

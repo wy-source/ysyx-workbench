@@ -29,6 +29,21 @@ NPCFLAGS += -b
 
 CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
+
+# follow npc menuconfig: iverilog sim has no vga, so ioe.c must skip gpu init
+NPC_CONFIG := $(NPC_HOME)/.config
+ifneq ($(shell grep -s '^CONFIG_NPC_IVERILOG=y' $(NPC_CONFIG)),)
+CFLAGS += -DCONFIG_NPC_IVERILOG
+endif
+ifneq ($(shell grep -s '^CONFIG_NPC_IVERILOG_NET=y' $(NPC_CONFIG)),)
+CFLAGS += -DCONFIG_NPC_IVERILOG_NET
+endif
+# rebuild the whole am library whenever npc/.config changes
+# (prerequisite only, recipes still come from the %.o pattern rules)
+ifeq ($(NAME),am)
+$(OBJS): $(wildcard $(NPC_CONFIG))
+endif
+
 .PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c
 
 image: $(IMAGE).elf

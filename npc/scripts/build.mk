@@ -79,12 +79,12 @@ CXX := g++
 endif
 LD := $(CXX)
 INCLUDES = $(addprefix -I, $(INC_PATH))
-CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
-CXXFLAGS  += -O0 -g -MMD -Wall $(INCLUDES) -rdynamic
+CFLAGS  := -O2 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
+CXXFLAGS  += -O2 -g -MMD -Wall $(INCLUDES) -rdynamic
 ifdef CONFIG_NVBOARD
 CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\"" $(shell sdl2-config --cflags)
 endif
-LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
+LDFLAGS := -O2 $(LDFLAGS) $(LIBS) -rdynamic
 
 
 CPPSRC := $(abspath $(CPPSRC))

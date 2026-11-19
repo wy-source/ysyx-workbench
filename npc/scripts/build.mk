@@ -48,6 +48,11 @@ ifdef CONFIG_NVBOARD
 VERILATOR_FLAGS += -DNVBOARD_UART
 endif
 
+# skip SPI timing for flash reads in simulation (spi_top_apb.v FAST_FLASH)
+ifdef CONFIG_FAST_FLASH
+VERILATOR_FLAGS += -DFAST_FLASH
+endif
+
 # performance counter
 ifdef CONFIG_PERF
 VERILATOR_FLAGS += -DPERF

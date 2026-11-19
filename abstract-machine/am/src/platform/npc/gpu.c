@@ -25,16 +25,16 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   int sw = screen_width;
   uint32_t *dst = (uint32_t *)(uintptr_t)FB_ADDR + y * sw + x;  // one multiply per call
   uint32_t *src = (uint32_t *)(ctl->pixels);
+  printf("start draw, x=%d, y=%d, w=%d, h=%d\n", x, y, w, h);
 
   for (int j = 0; j < h; j++, dst += sw, src += w) {
     for (int i = 0; i < w; i++) {
       dst[i] = src[i];
     }
-    printf("draw %d %d %d\n", x, y + j, w);
   }
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
-    printf("flush draw\n");
+    printf("flush draw, x=%d, y=%d, w=%d, h=%d\n", x, y, w, h);
   }
 }
 

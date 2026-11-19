@@ -1921,11 +1921,11 @@ module ysyx_24110012_xbar #(
   parameter P_MEM_END = 32'h8100_0000;
   parameter P_DEV_BASE = 32'ha000_0000;
 
-  parameter P_UART_START = P_DEV_BASE + 32'h0000_0000;
-  parameter P_UART_END = P_UART_START + 32'h130_0000;
+  parameter P_PDEV_START = P_DEV_BASE + 32'h0000_0060;
+  parameter P_PDEV_END = P_PDEV_START + 32'h130_0000;
 
   parameter P_CLINT_START = P_DEV_BASE + 32'h0000_0048;
-  parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
+  parameter P_CLINT_END = P_CLINT_START + 32'h0008;  // mtime only: 0x48~0x4f, must not cover VGACTL(0x100)
 
 `else
   parameter P_SRAM_START = 32'h0f00_0000;
@@ -1947,7 +1947,7 @@ module ysyx_24110012_xbar #(
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);
 `ifdef NPC
     addr_is_soc = ((addr >= P_MEM_START) && (addr < P_MEM_END) ||
-                   (addr >= P_UART_START) && (addr <= P_UART_END));
+                   (addr >= P_PDEV_START) && (addr < P_PDEV_END));
 `else
     addr_is_soc = ((addr >= P_SRAM_START) && (addr < P_SRAM_END) ||
                    (addr >= P_SDRAM_START) && (addr < P_SDRAM_END) ||

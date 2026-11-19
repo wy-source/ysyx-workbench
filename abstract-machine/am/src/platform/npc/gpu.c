@@ -1,5 +1,6 @@
 #include <am.h>
 #include <npc.h>
+#include <klib.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
 int screen_width;
@@ -29,9 +30,11 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
     for (int i = 0; i < w; i++) {
       dst[i] = src[i];
     }
+    printf("draw %d %d %d\n", x, y + j, w);
   }
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
+    printf("flush draw\n");
   }
 }
 

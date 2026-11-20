@@ -170,7 +170,13 @@ extern "C" int isa_exec_once(Decode *s) {
     s->isa.inst.val = get_inst();
     s->snpc         = s->pc + 4;
     s->dnpc         = get_npc();
+#ifdef CONFIG_DIFFTEST
     get_npc_gpr_regs(&cpu);
+#else
+    // cpu.gpr is only consumed by difftest;
+    // other users read GPRs via DPI
+    cpu.pc = s->pc;
+#endif
     return 1;
   }
   return 0;

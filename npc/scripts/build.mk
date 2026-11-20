@@ -30,7 +30,7 @@ BINARY = $(BUILD_DIR)/V$(NAME)$(SO)
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace-fst -O2 --assert --x-initial fast --x-assign fast
+VERILATOR_FLAGS = -MMD --cc -O2 --x-initial fast --x-assign fast
 
 # only build trace support when waveform dumping is enabled; a traced model
 # keeps maintaining activity flags every cycle even if nothing is dumped

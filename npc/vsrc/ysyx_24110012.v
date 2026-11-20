@@ -2803,7 +2803,7 @@ module ysyx_24110012 (
 // synthesis should never defines it
 `ifdef ICACHE_SIM_LARGE
   localparam integer ICACHE_BLOCK_BYTES = 32;
-  localparam integer ICACHE_NUM_LINES = 64;
+  localparam integer ICACHE_NUM_LINES = 128;
 `else
   localparam integer ICACHE_BLOCK_BYTES = 8;
   localparam integer ICACHE_NUM_LINES = 4;

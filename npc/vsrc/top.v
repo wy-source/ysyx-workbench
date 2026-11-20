@@ -221,7 +221,7 @@ wire [2:0] icache_arsize;
 wire [1:0] icache_arburst;
 wire [7:0] icache_arlen;
 
-`ifdef CONFIG_ICACHE_TEST
+`ifdef ICACHE_SIM_LARGE
 localparam integer ICACHE_BLOCK_BYTES = 32;
 localparam integer ICACHE_NUM_LINES   = 64;
 `else

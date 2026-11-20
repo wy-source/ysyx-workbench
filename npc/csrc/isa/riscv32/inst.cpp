@@ -23,7 +23,6 @@
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
-// CONFIG_* is only defined after the includes above pull in autoconf.h
 #ifdef CONFIG_WTRACE
 #include <verilated_fst_c.h>
 #endif

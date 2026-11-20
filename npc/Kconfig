@@ -228,6 +228,14 @@ config WATCHPOINT
   help
     Enable watchpointers for NPC which is disabled by default
 
+config EXEC_TIMEOUT
+  bool "Enable simulation timeout check"
+  default n
+  help
+    Check the host time in every cycle of isa_exec_once() and exit when a
+    single instruction runs longer than 3 seconds. Useful for catching a
+    hung bus, but slows down the simulation.
+
 config PERF
   bool "Enable PERF monitor for npc"
   default y

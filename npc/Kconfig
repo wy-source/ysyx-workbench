@@ -144,6 +144,16 @@ config CC_ASAN
   default n
 endmenu
 
+config FAST_FLASH
+  bool "Fast flash: skip SPI timing for flash"
+  depends on SOC
+  default n
+  help
+    Define FAST_FLASH for ysyxSoC's spi_top_apb.v, so flash reads go to the
+    flash model via DPI directly instead of through XIP + SPI transfers.
+    SPI register writes are acked and dropped, so the SPI controller and
+    the SPI-register based flash_read() test can't be used.
+
 menu "Testing and Debugging"
 
 

@@ -30,7 +30,7 @@ BINARY = $(BUILD_DIR)/V$(NAME)$(SO)
 VERILATOR := verilator
 
 # verilator settings
-VERILATOR_FLAGS = -MMD --cc --trace-fst -O0 --assert --x-initial fast --x-assign fast
+VERILATOR_FLAGS = -MMD --cc --trace-fst -O2 --assert --x-initial fast --x-assign fast
 
 # Chisel-generated AsyncQueue index expressions can trigger WIDTH false positives
 # on some Verilator versions; keep simulation flow unblocked.
@@ -46,6 +46,11 @@ VERILATOR_FLAGS += --timescale "1ns/1ns" --no-timing --autoflush
 # backdoor in uart_tfifo.v to avoid printing every char twice
 ifdef CONFIG_NVBOARD
 VERILATOR_FLAGS += -DNVBOARD_UART
+endif
+
+# skip SPI timing for flash reads in simulation (spi_top_apb.v FAST_FLASH)
+ifdef CONFIG_FAST_FLASH
+VERILATOR_FLAGS += -DFAST_FLASH
 endif
 
 # performance counter
@@ -79,12 +84,12 @@ CXX := g++
 endif
 LD := $(CXX)
 INCLUDES = $(addprefix -I, $(INC_PATH))
-CFLAGS  := -O0 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
-CXXFLAGS  += -O0 -g -MMD -Wall $(INCLUDES) -rdynamic
+CFLAGS  := -O2 -g -MMD -Wall -Werror $(INCLUDES) $(CFLAGS)
+CXXFLAGS  += -O2 -g -MMD -Wall $(INCLUDES) -rdynamic
 ifdef CONFIG_NVBOARD
 CXXFLAGS += -DTOP_NAME="\"V$(TOP_MODULE)\"" $(shell sdl2-config --cflags)
 endif
-LDFLAGS := -O0 $(LDFLAGS) $(LIBS) -rdynamic
+LDFLAGS := -O2 $(LDFLAGS) $(LIBS) -rdynamic
 
 
 CPPSRC := $(abspath $(CPPSRC))

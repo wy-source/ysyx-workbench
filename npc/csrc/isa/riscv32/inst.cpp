@@ -44,6 +44,7 @@ static VysyxSoCFull *top = NULL;
 static VerilatedFstC *tfp = NULL;
 #endif
 
+#ifdef CONFIG_EXEC_TIMEOUT
 static void check_exec_timeout(const struct timespec *exec_start) {
   struct timespec now;
   time_t elapsed_sec;
@@ -62,6 +63,7 @@ static void check_exec_timeout(const struct timespec *exec_start) {
     exit(EXIT_FAILURE);
   }
 }
+#endif
 
 void verilator_signal_handler(int signum) {
   deinit_verilator_env();
@@ -138,8 +140,10 @@ extern "C" int isa_exec_once(Decode *s) {
   setup_scope("cpu");
   if(!contextp->gotFinish()) {
     s->cycles_per_exec = 0;
+#ifdef CONFIG_EXEC_TIMEOUT
     struct timespec exec_start;
     clock_gettime(CLOCK_MONOTONIC, &exec_start);
+#endif
     /* for single-cycle cpu, the pc is got from
     the last cycle and executed in this cycle */
     do {
@@ -156,9 +160,11 @@ extern "C" int isa_exec_once(Decode *s) {
 #endif
       s->cycles_per_exec++;
       s->exe_done = get_cycle_done();
+#ifdef CONFIG_EXEC_TIMEOUT
       if (!s->exe_done) {
         check_exec_timeout(&exec_start);
       }
+#endif
     } while (!s->exe_done);
     s->pc           = get_pc();
     s->isa.inst.val = get_inst();

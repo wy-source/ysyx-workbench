@@ -2800,7 +2800,8 @@ module ysyx_24110012 (
   wire [1:0] icache_arburst;
   wire [7:0] icache_arlen;
 
-`ifdef CONFIG_ICACHE_TEST
+// synthesis should never defines it
+`ifdef ICACHE_SIM_LARGE
   localparam integer ICACHE_BLOCK_BYTES = 32;
   localparam integer ICACHE_NUM_LINES = 64;
 `else

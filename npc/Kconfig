@@ -154,6 +154,14 @@ config FAST_FLASH
     SPI register writes are acked and dropped, so the SPI controller and
     the SPI-register based flash_read() test can't be used.
 
+config ICACHE_SIM_LARGE
+  bool "Larger icache for simulation speedup"
+  default n
+  help
+    Define ICACHE_SIM_LARGE for the RTL, so the icache uses 32-byte lines
+    x 64 lines (2KB) instead of the default 8-byte x 4 lines. Only used
+    to speed up long-running programs in simulation.
+
 menu "Testing and Debugging"
 
 

@@ -59,6 +59,11 @@ ifdef CONFIG_FAST_FLASH
 VERILATOR_FLAGS += -DFAST_FLASH
 endif
 
+# simulation-only larger icache (ysyx_24110012.v ICACHE_SIM_LARGE)
+ifdef CONFIG_ICACHE_SIM_LARGE
+VERILATOR_FLAGS += -DICACHE_SIM_LARGE
+endif
+
 # performance counter
 ifdef CONFIG_PERF
 VERILATOR_FLAGS += -DPERF

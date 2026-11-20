@@ -14,7 +14,6 @@
 ***************************************************************************************/
 
 #include <verilated.h>
-#include <verilated_fst_c.h>
 #include "VysyxSoCFull.h"
 #include <time.h>
 #include <stdlib.h>
@@ -24,6 +23,9 @@
 #include <memory/paddr.h>
 #include <signal.h>
 #include "dpi.h"
+#ifdef CONFIG_WTRACE
+#include <verilated_fst_c.h>
+#endif
 #ifdef CONFIG_NVBOARD
 #include <nvboard.h>
 #endif
@@ -38,7 +40,9 @@ void nvboard_bind_all_pins(TOP_NAME* top);
 
 static VerilatedContext *contextp = NULL;
 static VysyxSoCFull *top = NULL;
+#ifdef CONFIG_WTRACE
 static VerilatedFstC *tfp = NULL;
+#endif
 
 static void check_exec_timeout(const struct timespec *exec_start) {
   struct timespec now;

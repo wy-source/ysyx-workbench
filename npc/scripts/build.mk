@@ -32,6 +32,12 @@ VERILATOR := verilator
 # verilator settings
 VERILATOR_FLAGS = -MMD --cc --trace-fst -O2 --assert --x-initial fast --x-assign fast
 
+# only build trace support when waveform dumping is enabled; a traced model
+# keeps maintaining activity flags every cycle even if nothing is dumped
+ifdef CONFIG_WTRACE
+VERILATOR_FLAGS += --trace-fst
+endif
+
 # Chisel-generated AsyncQueue index expressions can trigger WIDTH false positives
 # on some Verilator versions; keep simulation flow unblocked.
 VERILATOR_FLAGS += -Wno-WIDTH

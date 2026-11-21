@@ -40,10 +40,7 @@ extern char _pmem_start;
 
 #define HEAP_SIZE (1024 * 1024)
 Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
-#ifndef MAINARGS
-#define MAINARGS ""
-#endif
-static const char mainargs[] = MAINARGS;
+static const char mainargs[MAINARGS_MAX_LEN] = MAINARGS_PLACEHOLDER; // defined in CFLAGS
 
 void putch(char ch) { outb(SERIAL_PORT, ch); }
 

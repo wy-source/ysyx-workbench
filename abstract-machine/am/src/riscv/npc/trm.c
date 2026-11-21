@@ -16,10 +16,7 @@ extern void _trm_init(void);
 extern char _heap_start;
 #define HEAP_SIZE (1024 * 1024)
 Area heap = RANGE(&_heap_start, &_heap_start + HEAP_SIZE);
-#ifndef MAINARGS
-#define MAINARGS ""
-#endif
-static const char mainargs[] = MAINARGS;
+static const char mainargs[MAINARGS_MAX_LEN] = MAINARGS_PLACEHOLDER; // defined in CFLAGS
 
 // finisher: writing the exit code here tells the simulation environment
 // (npc_soc.v vuart, offset 4) that the program has finished. Unlike ebreak it is

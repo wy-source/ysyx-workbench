@@ -27,8 +27,14 @@ IVER_ARGS ?= $(IMAGE_ELF_DIR)/mem_iverilog.txt
 # batch mode
 NPCFLAGS += -b
 
-CFLAGS += -DMAINARGS=\"$(mainargs)\"
 CFLAGS += -I$(AM_HOME)/am/src/platform/npc/include
+
+MAINARGS_MAX_LEN = 64
+MAINARGS_PLACEHOLDER = The insert-arg rule in Makefile will insert mainargs here.
+CFLAGS += -DMAINARGS_MAX_LEN=$(MAINARGS_MAX_LEN) -DMAINARGS_PLACEHOLDER=\""$(MAINARGS_PLACEHOLDER)"\"
+
+insert-arg: image
+	@python $(AM_HOME)/tools/insert-arg.py $(IMAGE).bin $(MAINARGS_MAX_LEN) "$(MAINARGS_PLACEHOLDER)" "$(mainargs)"
 
 # follow npc menuconfig: iverilog sim has no vga, so ioe.c must skip gpu init
 NPC_CONFIG := $(NPC_HOME)/.config
@@ -44,8 +50,6 @@ ifeq ($(NAME),am)
 $(OBJS): $(wildcard $(NPC_CONFIG))
 endif
 
-.PHONY: $(AM_HOME)/am/src/riscv/npc/trm.c
-
 image: $(IMAGE).elf
 	$(OBJDUMP) -d $(IMAGE).elf > $(IMAGE).txt
 	$(OBJDUMP) -S $(IMAGE).elf > $(IMAGE)_s.txt
@@ -55,11 +59,13 @@ image: $(IMAGE).elf
 	@$(OBJCOPY) -I binary -O verilog --verilog-data-width=4 $(IMAGE).bin $(IMAGE_ELF_DIR)/mem_iverilog.txt
 
 
-run: image
+run: insert-arg
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) run ARGS="$(NPCFLAGS)" IVER_ARGS="$(IVER_ARGS)" IMG=$(IMAGE).bin
 
-gdb:
+gdb: insert-arg
 	$(MAKE) -C $(NPC_HOME) ISA=$(ISA) gdb ARGS="$(NPCFLAGS)" IMG=$(IMAGE).bin
 
 plot:
 	python3 $(AM_HOME)/tools/plot_mem_trace.py $(IMAGE_ELF_DIR)/npc-log-mem.txt --output-dir $(IMAGE_ELF_DIR)/../plots
+
+.PHONY: insert-arg

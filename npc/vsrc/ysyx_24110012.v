@@ -2657,8 +2657,14 @@ module ysyx_24110012 (
   output [ 3:0] io_slave_rid
 );
 
-`ifndef __ICARUS__
+  wire cycle_done, wbu_cycle_done;
+  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
+
 `ifndef SYNTHESIS
+  reg [31:0] done_inst;
+  reg [31:0] done_pc;
+  reg [31:0] done_npc;
+`ifndef __ICARUS__
   // DPI-C
   // Function to get PC value from C++
   export "DPI-C" function get_pc;
@@ -2720,7 +2726,6 @@ module ysyx_24110012 (
 `endif
 `endif
 
-  wire cycle_done, wbu_cycle_done;
   assign cycle_done = wbu_cycle_done;
 
   // IFU AR/R
@@ -2880,7 +2885,6 @@ module ysyx_24110012 (
   wire exu_lsu_reg_wen_o;
   wire exu_lsu_branch_o, exu_lsu_jump_o, exu_lsu_wb_from_mem_o, exu_lsu_csr_wen_o;
   wire exu_lsu_valid_o, lsu_exu_ready_i;
-  wire lsu_wbu_valid_o, wbu_lsu_ready_i;
   wire exu_lsu_branch_i, exu_lsu_jump_i, exu_lsu_wb_from_mem_i, exu_lsu_csr_wen_i;
   wire exu_lsu_reg_wen_i;
   wire [ 3:0] exu_lsu_rd_idx_i;
@@ -3386,9 +3390,6 @@ module ysyx_24110012 (
 
 `ifndef SYNTHESIS
   localparam [31:0] EBREAK = 32'h00100073;
-  reg [31:0] done_inst;
-  reg [31:0] done_pc;
-  reg [31:0] done_npc;
   always @(posedge clock) begin
     if (lsu_wbu_valid_o && wbu_lsu_ready_i) begin
       done_inst <= ls_wb_packet_o.inst;

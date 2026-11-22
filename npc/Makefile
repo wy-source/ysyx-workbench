@@ -78,9 +78,10 @@ perf:
 	cd ../am-kernels/benchmarks/microbench
 	make ARCH=riscv32e-ysyxsoc mainargs=train run
 
-verilog:
-	@ echo "generate fixdep"
-	make -s -j1 -C tools/fixdep
+# Also prepare host tools and generated config, so a fresh checkout with
+# only .config can build: fixdep, auto.conf and generated/autoconf.h
+verilog: $(FIXDEP) $(CONF)
+	$(Q)$(CONF) $(silent) --syncconfig $(Kconfig)
 	@ echo "Generating verilog build for CI"
 	@ mkdir -p $(NPC_HOME)/build
 	cp $(NPC_HOME)/vsrc/ysyx_24110012.v $(NPC_HOME)/build/

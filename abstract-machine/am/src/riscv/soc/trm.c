@@ -18,6 +18,15 @@ extern char _extra_data_end[] __attribute__((weak));
 extern char _extra_data_lma[] __attribute__((weak));
 #define EXTRA_DATA_LEN (uint32_t)(_extra_data_end - _extra_data_start)
 
+// .bss is NOLOAD in SDRAM, so it must be zeroed by software (do not rely on
+// the memory model being zero-initialized)
+extern char _bss_start[];
+extern char _bss_end[];
+// rt-thread's extra.ld adds .bss.extra outside [_bss_start, _bss_end); weak so
+// other programs link with an empty range
+extern char __am_apps_bss_start[] __attribute__((weak));
+extern char __am_apps_bss_end[] __attribute__((weak));
+
 extern char _text_start[];
 extern char _text_lma[];
 extern char _etext[];
@@ -95,6 +104,13 @@ copy_section_ss(uint32_t *dst, uint32_t *src, uint32_t len) {
   COPY_SECTION_BODY
 }
 
+// zero [start, end) word by word; end is rounded up to a word boundary, which
+// may touch at most 3 bytes past _bss_end (the start of the heap)
+__attribute__((section(".ssboot"), noinline, aligned(16))) static void
+zero_section_ss(uint32_t *start, uint32_t *end) {
+  for (volatile uint32_t *p = start; p < end; ++p) *p = 0;
+}
+
 __attribute__((section(".ssboot"))) static void ssbootloader() {
 
 #ifdef CONFIG_ICACHE_TEST
@@ -118,6 +134,9 @@ __attribute__((section(".ssboot"))) static void ssbootloader() {
   //              RODATA_LEN / sizeof(uint32_t));
   copy_section_ss((uint32_t *)_extra_data_start, (uint32_t *)_extra_data_lma,
                   EXTRA_DATA_LEN / sizeof(uint32_t));
+
+  zero_section_ss((uint32_t *)_bss_start, (uint32_t *)_bss_end);
+  zero_section_ss((uint32_t *)__am_apps_bss_start, (uint32_t *)__am_apps_bss_end);
 }
 
 __attribute__((section(".ssboot"))) void _trm_init() {

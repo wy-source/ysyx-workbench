@@ -2412,12 +2412,6 @@ module ysyx_24110012_vclint (
 );
   reg r_done, w_done;
 
-`ifdef LFSR_SIM
-  reg w_once;
-  reg [4:0] wready_delay_cnt;
-  reg [4:0] wready_lfsr = 5'b00101;  // wready_lfsr for random delay
-`endif
-
   always @(posedge clk) begin
     w_done <= 1'b0;
 `ifndef SYNTHESIS
@@ -2434,23 +2428,7 @@ module ysyx_24110012_vclint (
     end
 
     if (wvalid) begin
-`ifdef LFSR_SIM
-      if (w_once == 1'b0) begin
-        // skip the difftest when uart write happens since nemu does not suppor device as ref
-        difftest_skip_ref();
-        wready_lfsr <= {
-          wready_lfsr[3:0], wready_lfsr[4] ^ wready_lfsr[3] ^ wready_lfsr[2] ^ wready_lfsr[0]
-        };
-      end
-      w_once <= 1'b1;
-      if (wready_delay_cnt == wready_lfsr) begin
-        wready_delay_cnt <= 5'b0;
-        wready           <= 1'b1;
-      end
-      wready_delay_cnt <= wready_delay_cnt + 1;
-`else
       wready <= 1'b1;
-`endif
     end
 
     if (wready) begin
@@ -2462,9 +2440,6 @@ module ysyx_24110012_vclint (
       wready <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
       w_done <= 1'b1;
-`ifdef LFSR_SIM
-      w_once <= 1'b0;
-`endif
     end
   end
 
@@ -2475,11 +2450,6 @@ module ysyx_24110012_vclint (
   reg [63:0] mtime;
 
   assign rdata = araddr_hi ? mtime[63:32] : mtime[31:0];
-`ifdef LFSR_SIM
-  reg [4:0] r_delay_cnt;
-  reg [4:0] r_lfsr = 5'b00011;
-  reg r_once;
-`endif
 
   // should not be used for uart read in current design
   always @(posedge clk) begin
@@ -2496,13 +2466,6 @@ module ysyx_24110012_vclint (
     if (arvalid) begin
       arready  <= 1'b1;
       araddr_hi <= araddr[2];
-`ifdef LFSR_SIM
-      difftest_skip_ref();
-      // generate new lfsr here assuming arvalid once high
-      if (r_once == 1'b0) begin
-        r_lfsr <= {r_lfsr[3:0], r_lfsr[3] ^ r_lfsr[2] ^ r_lfsr[0]};
-      end
-`endif
     end else begin
       arready <= 1'b0;
     end
@@ -2511,28 +2474,14 @@ module ysyx_24110012_vclint (
       rvalid  <= 1'b1;
       rlast   <= 1'b1;
       arready <= 1'b0;
-`ifdef LFSR_SIM
-      r_once <= 1'b1;  // add this for test purpose
-`endif
     end
-
-`ifdef LFSR_SIM
-    if (r_once) begin
-      if (r_delay_cnt == r_lfsr) begin
-        r_delay_cnt <= 5'b0;
-        rvalid      <= 1'b1;
-        r_once      <= 1'b0;
-      end
-      r_delay_cnt <= r_delay_cnt + 1;
-    end
-`endif
 
     if (rvalid && rready) begin
       rvalid   <= 1'b0;
       rlast    <= 1'b0;
       r_done   <= 1'b1;
     end
-  end
+    end
   end
 
 endmodule

@@ -1450,8 +1450,10 @@ module ysyx_24110012_lsu (
     end
   end
 
-  localparam S_W_IDLE = 2'b00, S_W_AW = 2'b01, S_W_W = 2'b10, S_W_B = 2'b11;
-  reg [1:0] w_state, w_next_state;
+  // S_W_AW: AW and W both pending; S_W_W: AW done, W pending;
+  // S_W_WAIT_AW: W done, AW pending (slave may accept W before AW)
+  localparam S_W_IDLE = 3'd0, S_W_AW = 3'd1, S_W_W = 3'd2, S_W_B = 3'd3, S_W_WAIT_AW = 3'd4;
+  reg [2:0] w_state, w_next_state;
 
   always @(posedge clk) begin
     if (reset) begin
@@ -1471,12 +1473,21 @@ module ysyx_24110012_lsu (
         end
       end
       S_W_AW: begin
-        if (wvalid && wready) begin
+        if ((awvalid && awready) && (wvalid && wready)) begin
           w_next_state = S_W_B;
         end else if (awvalid && awready) begin
           w_next_state = S_W_W;
+        end else if (wvalid && wready) begin
+          w_next_state = S_W_WAIT_AW;
         end else begin
           w_next_state = S_W_AW;
+        end
+      end
+      S_W_WAIT_AW: begin
+        if (awvalid && awready) begin
+          w_next_state = S_W_B;
+        end else begin
+          w_next_state = S_W_WAIT_AW;
         end
       end
       S_W_W: begin
@@ -1524,6 +1535,10 @@ module ysyx_24110012_lsu (
           wvalid <= 1'b1;
           awvalid <= 1'b0;
         end
+        S_W_WAIT_AW: begin
+          wvalid <= 1'b0;
+          awvalid <= 1'b1;
+        end
         S_W_B: begin
           awvalid <= 1'b0;
           wvalid <= 1'b0;
@@ -1531,6 +1546,13 @@ module ysyx_24110012_lsu (
             bready    <= 1'b1;
             io_w_done <= 1'b1;
           end
+        end
+        default: begin
+          awvalid   <= 1'b0;
+          wvalid    <= 1'b0;
+          bready    <= 1'b0;
+          w_active  <= 1'b0;
+          io_w_done <= 1'b0;
         end
       endcase
     end

@@ -1963,7 +1963,9 @@ module ysyx_24110012_xbar #(
   parameter P_UART_END = P_UART_START + 32'h8;
 
   parameter P_CLINT_START = 32'h0200_0000;
-  parameter P_CLINT_END = P_CLINT_START + 32'h00ff;
+  // whole CLINT space 0x0200_0000~0x0200_ffff (end exclusive): covers both
+  // mtime at 0x0200_0000/4 and the standard layout mtime at 0x0200_bff8/c
+  parameter P_CLINT_END = P_CLINT_START + 32'h0001_0000;
 `endif
 
   function automatic logic addr_is_soc(input [DATA_WIDTH-1:0] addr);

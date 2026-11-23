@@ -2463,6 +2463,14 @@ module ysyx_24110012_vclint (
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
       w_done <= 1'b1;
     end
+
+    if (reset) begin
+      awready <= 1'b0;
+      wready  <= 1'b0;
+      bvalid  <= 1'b0;
+      bresp   <= 2'b00;
+      w_done  <= 1'b0;
+    end
   end
 
   // mtime low word is at 0x48, high word at 0x4c: they differ only in addr bit 2,

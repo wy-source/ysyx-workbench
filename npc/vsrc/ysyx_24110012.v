@@ -2441,32 +2441,33 @@ module ysyx_24110012_vclint (
       wready  <= 1'b0;
       bvalid  <= 1'b0;
       bresp   <= 2'b00;
-    end
+    end else begin
 `ifndef SYNTHESIS
-    if (awvalid) begin
-      assert (awaddr[1:0] == 2'b00)
-      else $error("awaddr is %h not 4-byte aligned.", awaddr);
-    end
+      if (awvalid) begin
+        assert (awaddr[1:0] == 2'b00)
+        else $error("awaddr is %h not 4-byte aligned.", awaddr);
+      end
 `endif
 
-    if (awvalid) begin
-      awready  <= 1'b1;
-    end else begin
-      awready <= 1'b0;
-    end
+      if (awvalid) begin
+        awready <= 1'b1;
+      end else begin
+        awready <= 1'b0;
+      end
 
-    if (wvalid) begin
-      wready <= 1'b1;
-    end
+      if (wvalid) begin
+        wready <= 1'b1;
+      end
 
-    if (wready) begin
-      bresp   <= 2'b00;  // OKAY response
-      bvalid  <= 1'b1;  // indicate write response is valid
-      wready  <= 1'b0;
-      awready <= 1'b0;
-    end else if (bready) begin
-      wready <= 1'b0;
-      bvalid <= 1'b0;  // clear bvalid when bready is asserted
+      if (wready) begin
+        bresp   <= 2'b00;  // OKAY response
+        bvalid  <= 1'b1;  // indicate write response is valid
+        wready  <= 1'b0;
+        awready <= 1'b0;
+      end else if (bready) begin
+        wready <= 1'b0;
+        bvalid <= 1'b0;  // clear bvalid when bready is asserted
+      end
     end
   end
 
@@ -2481,30 +2482,30 @@ module ysyx_24110012_vclint (
   // should not be used for uart read in current design
   always @(posedge clk) begin
     if (reset) begin
-      arready <= 1'b0;
-      rvalid  <= 1'b0;
-      rlast   <= 1'b0;
+      arready   <= 1'b0;
+      rvalid    <= 1'b0;
+      rlast     <= 1'b0;
       araddr_hi <= 1'b0;
-      mtime   <= 64'b0;
+      mtime     <= 64'b0;
     end else begin
-    mtime  <= mtime + 1;
-    if (arvalid) begin
-      arready  <= 1'b1;
-      araddr_hi <= araddr[2];
-    end else begin
-      arready <= 1'b0;
-    end
+      mtime <= mtime + 1;
+      if (arvalid) begin
+        arready   <= 1'b1;
+        araddr_hi <= araddr[2];
+      end else begin
+        arready <= 1'b0;
+      end
 
-    if (arvalid && arready) begin
-      rvalid  <= 1'b1;
-      rlast   <= 1'b1;
-      arready <= 1'b0;
-    end
+      if (arvalid && arready) begin
+        rvalid  <= 1'b1;
+        rlast   <= 1'b1;
+        arready <= 1'b0;
+      end
 
-    if (rvalid && rready) begin
-      rvalid   <= 1'b0;
-      rlast    <= 1'b0;
-    end
+      if (rvalid && rready) begin
+        rvalid <= 1'b0;
+        rlast  <= 1'b0;
+      end
     end
   end
 

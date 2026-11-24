@@ -2434,10 +2434,14 @@ module ysyx_24110012_vclint (
   output reg bvalid,
   input wire bready
 );
-  reg r_done, w_done;
 
   always @(posedge clk) begin
-    w_done <= 1'b0;
+    if (reset) begin
+      awready <= 1'b0;
+      wready  <= 1'b0;
+      bvalid  <= 1'b0;
+      bresp   <= 2'b00;
+    end
 `ifndef SYNTHESIS
     if (awvalid) begin
       assert (awaddr[1:0] == 2'b00)
@@ -2463,15 +2467,6 @@ module ysyx_24110012_vclint (
     end else if (bready) begin
       wready <= 1'b0;
       bvalid <= 1'b0;  // clear bvalid when bready is asserted
-      w_done <= 1'b1;
-    end
-
-    if (reset) begin
-      awready <= 1'b0;
-      wready  <= 1'b0;
-      bvalid  <= 1'b0;
-      bresp   <= 2'b00;
-      w_done  <= 1'b0;
     end
   end
 
@@ -2491,10 +2486,8 @@ module ysyx_24110012_vclint (
       rlast   <= 1'b0;
       araddr_hi <= 1'b0;
       mtime   <= 64'b0;
-      r_done  <= 1'b0;
     end else begin
     mtime  <= mtime + 1;
-    r_done <= 1'b0;  // default not done
     if (arvalid) begin
       arready  <= 1'b1;
       araddr_hi <= araddr[2];
@@ -2511,7 +2504,6 @@ module ysyx_24110012_vclint (
     if (rvalid && rready) begin
       rvalid   <= 1'b0;
       rlast    <= 1'b0;
-      r_done   <= 1'b1;
     end
     end
   end

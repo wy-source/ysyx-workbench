@@ -13,6 +13,7 @@
 !/navy-apps/*
 !/npc/*
 !/patch/**
+!/env/**
 
 !Makefile
 !README.md

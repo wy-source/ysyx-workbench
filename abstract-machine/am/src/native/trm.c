@@ -13,6 +13,14 @@ void putch(char ch) {
   putchar(ch);
 }
 
+// stdin is set O_NONBLOCK by __am_uart_init();
+// return 0xff when no data (same as nemu/npc)
+char getch(void) {
+  int ret = fgetc(stdin);
+  if (ret == EOF) { clearerr(stdin); return 0xff; }
+  return ret;
+}
+
 void halt(int code) {
   const char *fmt = "Exit code = 40h\n";
   for (const char *p = fmt; *p; p++) {

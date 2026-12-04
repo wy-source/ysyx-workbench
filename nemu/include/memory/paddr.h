@@ -26,7 +26,7 @@
 
 // Flash related settings
 #define FLASH_BASE  0x30000000
-#define FLASH_SIZE  (16 * 1024 * 1024)
+#define FLASH_SIZE  (64 * 1024 * 1024) // Match the AM linker FLASH region.
 #define PFLASH_LEFT (FLASH_BASE + CONFIG_PC_RESET_OFFSET)
 
 #define PSRAM_BASE  0x80000000

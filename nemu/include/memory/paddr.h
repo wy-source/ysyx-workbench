@@ -33,7 +33,7 @@
 #define PSRAM_SIZE  (4 * 1024 * 1024)
 
 #define SDRAM_BASE  0xa0000000
-#define SDRAM_SIZE  (4 * 8192 * 512)
+#define SDRAM_SIZE  (4 * 8192 * 1024) //32MB
 
 // define RESET_VECTOR as MROM base
 #define RESET_VECTOR (PFLASH_LEFT)

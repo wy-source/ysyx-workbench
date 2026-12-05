@@ -17,13 +17,20 @@
 #include "sim.h"
 #include "../../include/common.h"
 #include <difftest-def.h>
+#include <memory/paddr.h>
 
 #define NR_GPR MUXDEF(CONFIG_RVE, 16, 32)
 
 static std::vector<std::pair<reg_t, abstract_device_t*>> difftest_plugin_devices;
 static std::vector<std::string> difftest_htif_args;
-static std::vector<std::pair<reg_t, mem_t*>> difftest_mem(
-    1, std::make_pair(reg_t(DRAM_BASE), new mem_t(CONFIG_MSIZE)));
+// Match NEMU's physical memory map, including the Flash boot image and SDRAM stack.
+static std::vector<std::pair<reg_t, mem_t*>> difftest_mem = {
+  {reg_t(CONFIG_MBASE), new mem_t(CONFIG_MSIZE)},
+  {reg_t(MROM_BASE), new mem_t(0x1000)},
+  {reg_t(FLASH_BASE), new mem_t(FLASH_SIZE)},
+  {reg_t(PSRAM_BASE), new mem_t(PSRAM_SIZE)},
+  {reg_t(SDRAM_BASE), new mem_t(SDRAM_SIZE)},
+};
 static debug_module_config_t difftest_dm_config = {
   .progbufsize = 2,
   .max_sba_data_width = 0,
@@ -48,6 +55,9 @@ static state_t *state = NULL;
 void sim_t::diff_init(int port) {
   p = get_core("0");
   state = p->get_state();
+  // Implementation IDs must match restart() in NEMU's RISC-V init.c.
+  state->csrmap[CSR_MVENDORID] = std::make_shared<const_csr_t>(p, CSR_MVENDORID, 0x79737978);
+  state->csrmap[CSR_MARCHID] = std::make_shared<const_csr_t>(p, CSR_MARCHID, 0x24110012);
 }
 
 void sim_t::diff_step(uint64_t n) {

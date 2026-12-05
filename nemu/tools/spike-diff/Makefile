@@ -42,7 +42,7 @@ NAME = $(GUEST_ISA)-spike-so
 BINARY = $(BUILD_DIR)/$(NAME)
 SRCS = difftest.cc
 
-$(BINARY): $(SPIKE) $(SRCS)
+$(BINARY): $(SPIKE) $(SRCS) $(NEMU_HOME)/include/memory/paddr.h $(NEMU_HOME)/include/generated/autoconf.h
 	g++ -std=c++17 -O2 -shared -fPIC -fvisibility=hidden $(INC_PATH) $(SRCS) $(INC_LIBS) -o $@
 
 clean:
